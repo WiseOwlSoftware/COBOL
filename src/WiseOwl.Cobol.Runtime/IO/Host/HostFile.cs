@@ -66,7 +66,7 @@ internal static class HostFile
     /// (<see cref="PhysicalFileComparer"/>); a handle keeps naming the one it was opened on, also once that file is removed or
     /// renamed away and another is made at its path outside the run unit, which a host that lets a file be unlinked under an
     /// open handle (Linux) permits whatever the handle's share mode.</summary>
-    internal static PhysicalFileIdentity? IdentityOf(Microsoft.Win32.SafeHandles.SafeFileHandle handle) => HostFileIdentity.Of(handle);
+    internal static PhysicalFileIdentity? IdentityOf(Microsoft.Win32.SafeHandles.SafeFileHandle handle) => Told(HostFileIdentity.Of(handle));
 
     /// <summary>Another name, in the directory of <paramref name="path"/>, of the physical file with <paramref name="identity"/> (a hard link, or the name it was given instead); null when there is
     /// none. It looks at every file of the directory, so it is asked only when the file is not at the path where it was.</summary>
@@ -78,7 +78,15 @@ internal static class HostFile
 
     /// <summary>Which physical file <paramref name="hostPath"/> names now (<see cref="IdentityOf"/>), or null when it names none
     /// or the host cannot tell. It opens nothing another handle could refuse, or be refused by.</summary>
-    internal static PhysicalFileIdentity? IdentityAt(string hostPath) => HostFileIdentity.At(hostPath);
+    internal static PhysicalFileIdentity? IdentityAt(string hostPath) => Told(HostFileIdentity.At(hostPath));
+
+    /// <summary>Gives the files other identities than the host's in the calling flow, for a test whose files are to stand in the same order in every run on every host
+    /// (the <see cref="Store.PageMediumObserver"/> precedent); null: the host's own. It gives two identities that are equal the same answer, and two that differ different ones.</summary>
+    internal static readonly AsyncLocal<Func<PhysicalFileIdentity, PhysicalFileIdentity>?> IdentityObserver = new();
+
+    /// <summary>What the runtime takes for the identity of the file to which the host gives <paramref name="ofTheHost"/>. The one place that reads <see cref="IdentityObserver"/>.</summary>
+    internal static PhysicalFileIdentity? Told(PhysicalFileIdentity? ofTheHost) =>
+        ofTheHost is { } file && IdentityObserver.Value is { } observer ? observer(file) : ofTheHost;
 
     /// <summary>Whether <paramref name="hostPath"/> names the file that <paramref name="handle"/> is open on. Another program can have removed that file since, or put another in its place. True
     /// where the host gives files no identity, or does not let this process look.</summary>

@@ -40,12 +40,48 @@ internal sealed class FaultHostMedium : IHostMedium
 
     private bool IsToLosePower => LosesPower || On is not null || _fault is Fault.Power or Fault.PowerKeepingData or Fault.PowerKeepingSome;
 
-    /// <summary>The machine that several run units are on: a loss of power starts it anew, and takes what none of them has made durable.</summary>
+    /// <summary>The machine that several run units are on: a loss of power starts it anew, and takes what none of them has made durable. The flow that makes it, and every thread that begins there, is on
+    /// it from then on: whoever asks there for the identity of a file gets the machine's own (<see cref="FileNumbers"/>).</summary>
     internal sealed class Machine
     {
+        internal Machine() => HostFile.IdentityObserver.Value = Files.Of;
+
         internal Guid Boot { get; set; } = Guid.NewGuid();
 
         internal Disk Disk { get; } = new();
+
+        internal FileNumbers Files { get; } = new();
+    }
+
+    /// <summary>The identities of a machine's files: the number of a file is its place in the order in which they were met, and it has that by whatever name, wherever it is moved. A COMMIT takes the files
+    /// in the order of their identities, and a host gives its numbers as it likes: that of a removed file again, or one before those of older files. By these a run goes the same way whenever it is
+    /// repeated, on every host.</summary>
+    internal sealed class FileNumbers
+    {
+        private static long _machines;
+
+        /// <summary>No other machine of the process has this volume, so what the process keeps by identity is not mixed.</summary>
+        private readonly ulong _volume = 0x574F_0000_0000_0000 + (ulong)Interlocked.Increment(ref _machines);
+
+        private readonly Dictionary<PhysicalFileIdentity, PhysicalFileIdentity> _numbers = [];
+        private ulong _last;
+
+        /// <summary>The identity here of the file that the host knows by <paramref name="ofTheHost"/>.</summary>
+        internal PhysicalFileIdentity Of(PhysicalFileIdentity ofTheHost)
+        {
+            lock (_numbers) return _numbers.TryGetValue(ofTheHost, out var here) ? here : _numbers[ofTheHost] = new(_volume, ++_last);
+        }
+
+        /// <summary>A run unit has opened a file. One that <paramref name="isNew"/> gets the next number, also where the host gives it all that a removed one had.</summary>
+        internal void Meet(SafeFileHandle handle, bool isNew)
+        {
+            if (HostFileIdentity.Of(handle) is not { } ofTheHost) return;
+            lock (_numbers)
+            {
+                if (isNew) _numbers.Remove(ofTheHost);
+                Of(ofTheHost);
+            }
+        }
     }
 
     /// <summary>What the medium holds of the files that somebody has touched, and what only the operating environment's cache has.</summary>
@@ -397,43 +433,11 @@ internal sealed class FaultHostMedium : IHostMedium
         Track(path);
         if (access != FileAccess.Read) Operation(kind, path);
         else if (_dead) throw new Death();
-        if (On is not null && mode is FileMode.CreateNew && !InLockDirectory(path) && !File.Exists(path))
-        {
-            MakeBehindAllOthers(path);
-            mode = FileMode.Open;
-        }
+        bool isNew = !File.Exists(path);
         var stream = FaultFileStream.Open(this, path, mode, access, share, options);
+        On?.Files.Meet(stream.SafeFileHandle, isNew);
         _streams.Add(stream);
         return stream;
-    }
-
-    /// <summary>Make the empty file at <paramref name="path"/>, with an identity behind those of all files beside it. A COMMIT takes the files in the order of their identities, and a host that gives the
-    /// number of a removed file to the next one, whoever makes that, would have a run go otherwise when it is repeated.</summary>
-    private static void MakeBehindAllOthers(string path)
-    {
-        string directory = Path.GetDirectoryName(path)!;
-        var order = Comparer<PhysicalFileIdentity?>.Create(PhysicalFileIdentity.Order);
-        var last = Directory.EnumerateFiles(directory).Select(static f => HostFile.IdentityAt(f)).Max(order);
-        var tooEarly = new List<string>();
-        try
-        {
-            while (tooEarly.Count < 20_000)
-            {
-                string made = Path.Combine(directory, $"made-{Guid.NewGuid():N}");
-                File.WriteAllBytes(made, []);
-                if (order.Compare(HostFile.IdentityAt(made), last) > 0)
-                {
-                    File.Move(made, path);
-                    return;
-                }
-                tooEarly.Add(made);   // it keeps its number until there is a later one
-            }
-            throw new InvalidOperationException($"the host gives no file beside '{path}' an identity behind {last}");
-        }
-        finally
-        {
-            foreach (string file in tooEarly) File.Delete(file);
-        }
     }
 
     public FileStream OpenConnectorStream(string hostPath, FileMode mode, FileAccess access, FileShare share, FileOptions options) =>

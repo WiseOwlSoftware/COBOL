@@ -26,10 +26,11 @@ internal sealed class ScenePages(FaultHostMedium.Machine machine)
     /// <summary>Make the files, empty, so that their identities, which say in what order a COMMIT takes the ends, are in the order of <paramref name="paths"/>, or in the opposite one.</summary>
     internal static void MakeInOrder(string[] paths, bool areEndsInOrder)
     {
-        string[] made = [.. paths.Select(static n => n + ".new")];
-        foreach (string file in made) File.WriteAllBytes(file, []);
-        made = [.. made.OrderBy(static f => HostFile.IdentityAt(f), Comparer<PhysicalFileIdentity?>.Create(PhysicalFileIdentity.Order))];
-        for (int i = 0; i < paths.Length; i++) File.Move(made[areEndsInOrder ? i : paths.Length - 1 - i], paths[i]);
+        foreach (string path in areEndsInOrder ? paths : paths.Reverse())
+        {
+            File.WriteAllBytes(path, []);
+            _ = HostFile.IdentityAt(path);   // the machine gives the numbers in the order in which it is asked
+        }
     }
 
     /// <summary>Do a statement that may open the file at <paramref name="path"/>, for <paramref name="actor"/>, whose every write, sync and cut of a page is a step, or for nobody of the scene.</summary>

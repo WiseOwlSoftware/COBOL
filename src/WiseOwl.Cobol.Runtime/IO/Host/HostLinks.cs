@@ -59,7 +59,7 @@ internal static class HostLinks
         TargetOf(link) is not null && (identity is null || IdentityOf(link) is not { } there || there == identity);
 
     /// <summary>The identity of the symbolic link at <paramref name="link"/> itself, or null when the host does not tell.</summary>
-    internal static PhysicalFileIdentity? IdentityOf(string link) => HostFileIdentity.OfTheNameAt(link);
+    internal static PhysicalFileIdentity? IdentityOf(string link) => HostFile.Told(HostFileIdentity.OfTheNameAt(link));
 
     /// <summary>What the link at <paramref name="path"/> says; null when there is no link, and when the host does not let this process look.</summary>
     private static string? TargetOf(string path)
