@@ -58,16 +58,18 @@ It prints the record, then the status `10` of the second READ after the one reco
 program creates only `notes.txt`. A data file never has a catalog or attribute file beside it: the attributes Wise Owl COBOL
 validates when a file is opened are those its own bytes record (Annex A.1 item 129).
 
-While a file is in use there may be a directory beside it whose name is `.wolk-` and 16 hexadecimal digits. It holds the locks
-of the run units that share the file, or could share it, where they need a file of their own, and the commit journal of a sequential
-file under APPLY COMMIT. It goes away when the last program closes the file. A program that was killed can leave it behind; the
-next program that opens the file rolls the unfinished transaction back from the journal and removes the directory. Never delete
-or move it yourself, and copy or back up a file only when no such directory is beside it: without its journal, a file whose
-program was killed keeps the records of the unfinished transaction.
+While a file is in use there may be a hidden directory beside it whose name is `.wolk-` and 16 hexadecimal digits. It holds the locks
+of the programs that share the file, where they need a file of their own, and what a COMMIT needs (see [Transactions](#transactions)). It goes
+away when the last program closes the file.
 
-Programs compiled with 1.0.0-preview.1 or 1.0.0-preview.2 do not run on one sequential file together with programs compiled with a later version:
-while a later one uses the file, their statements are refused with the I-O status `51`, `61` or `62`. After a later one was killed they are refused until a program of
-the later version has opened the file. Compile the programs that share a file with one version.
+**Never delete, move or change it.** A program that was killed can leave it behind, and it may then hold records that a COMMIT has made permanent
+and that are not in the data file yet. The next program that opens the file puts them there and removes the directory. So copy or back up a file only when no such directory is beside it. If one
+is there and no program is running, open and close the file with a program first. A file in it whose name begins with `orphan-` stays until you remove it: it has the records of a COMMIT whose
+data file was deleted or replaced before they were written, and a message on the standard error stream has named it.
+
+Do not use a sequential file with programs compiled with 1.0.0-preview.1 or 1.0.0-preview.2 and with a later version at the same time: nothing keeps them apart, and records can be
+lost. Compile the programs that share a file with one version. If a program of an earlier preview was killed while it had a file under APPLY COMMIT, let a program of that version open the file once
+before you change over.
 
 ## How text is encoded
 
@@ -89,18 +91,49 @@ at each COMMIT. A sequential file that no one shares, which is the default, keep
 file or waits in an ACCEPT or a CONTINUE AFTER, and when the program ends, also when a runtime error or Ctrl+C ends it.
 A program that is killed loses at most the records in the buffer. The file it leaves always ends after a whole record.
 
-A COBOL-85 program can add records to a file that another program has under APPLY COMMIT. While records of the COBOL-85 program
-are in the buffer, the first WRITE of the other program's transaction gets the I-O status `51`. Give that WRITE a RETRY phrase, or
-repeat it: the COBOL-85 program sends its buffer at its next WRITE, or after about a tenth of a second when it computes or waits, and
-for at least one second its records go to the file at once, so the transaction can begin. A file that also has another name (a hard
-link) has no records in the buffer: each WRITE sends its own.
-
-That first WRITE also gets `51` while a program that is not COBOL, such as a backup, has locked the whole file, and an OPEN OUTPUT
-under APPLY COMMIT gets `30` or `61`. RETRY waits for the lock to go.
-
 To have every record in the file at its own WRITE, say `SHARING WITH READ ONLY` in the SELECT entry, or in the OPEN statement (COBOL 2002 and later). A million
-WRITEs of 80 bytes then take about 3.5 seconds instead of 0.3. Surviving a power failure takes APPLY COMMIT and a COMMIT, which wait for the
+WRITEs of 80 bytes then take about 3.5 seconds instead of 0.3. To survive a power failure as well, use APPLY COMMIT and COMMIT, which wait for the
 disk.
+
+## Transactions
+
+In COBOL 2023 an I-O-CONTROL entry `APPLY COMMIT ON file-name ...` puts files under commit control. COMMIT makes their changes since the
+last COMMIT permanent, and ROLLBACK takes them back. The end of the program commits, and an abnormal end rolls back.
+
+**A COMMIT over several files is one step.** All files get their changes, or none does. That holds for files of every organization together,
+and also when the program is killed or the power fails in the middle of the COMMIT.
+
+| What happens | What the files have afterwards |
+|---|---|
+| the program is killed before COMMIT | the state of the last COMMIT |
+| the program is killed during COMMIT | all changes of that COMMIT, or none, in every file |
+| the program is killed after COMMIT | everything that was committed |
+| the power fails after COMMIT has ended | everything that was committed. COMMIT waits for the disk |
+| the power fails during COMMIT | all changes of that COMMIT, or none, in every file |
+
+The next OPEN of a file finishes what a killed program left, before the program sees the first record. That OPEN needs the right to write the
+file and its directory. Without it, and when a COMMIT is unfinished, the OPEN gives `30`, a message on the standard error stream names the file, and nothing is lost.
+When COMMIT itself gives `30`, the message says which of two things happened: the changes are rolled back, or they are committed and the disk did not take all of them yet.
+
+**What other programs see.** Until the COMMIT nobody else sees a change to a sequential file. They read and add records beside the transaction and never wait for it.
+Your added records come behind theirs. A record you have rewritten is locked until the COMMIT: another REWRITE of it, and a READ without IGNORING LOCK, gives `51`.
+
+**One COMMIT waits once for the disk** in the usual case, a sequential file that the program keeps open. Each further file adds one wait, and so do the first COMMIT
+on a file and its last CLOSE. To write many records fast, COMMIT after every few hundred, not after each.
+
+### What to avoid
+
+- **Give a shared file one name.** Let all programs that use a file under APPLY COMMIT open it by the same path, not one of them through a hard link. A program that uses another name
+  does not see that a COMMIT is unfinished. After a kill in the middle of a COMMIT it can find incomplete records, and after a power failure its own added record can be lost when it
+  equals one of the COMMIT. Do not open a file by two names while a program replaces it with OPEN OUTPUT: a reader by the other name goes on in the middle of the new content.
+- **Do not edit the file with another tool** while programs use it, or before the next program has opened it after a power failure.
+- **Do not rewrite a file both in and out of transactions** when a power failure matters. A REWRITE outside a transaction promises nothing about the disk: after
+  a power failure the record can have its last committed value again, or stand in the file beside it.
+- A program that is killed in the moment in which its OPEN creates a file can leave the file empty.
+
+**Network drives.** Programs on several computers can share a file on a network drive when the drive carries byte-range locks to its server (SMB does, and NFS version 4). A COMMIT there waits for the disk
+more often. This has been tested on local disks only, so test your own drive first. On macOS, which has no locks on parts of a file, no other program can write to a sequential file that a
+program has open under APPLY COMMIT: its OPEN gives `61`.
 
 ## Files that are damaged or incomplete
 
@@ -123,7 +156,7 @@ also sends the records that were still in the buffer, so look at its status as w
 An OPEN that is refused leaves the file as it was. To go on, restore the file from a backup, or start again with an empty one: OPEN OUTPUT creates the
 file anew whatever its state, and DELETE FILE removes it, after which an OPTIONAL file is created by OPEN I-O. A file of 0 bytes is an empty file.
 
-A power failure can take the last changes to a relative or indexed file whose program had not closed it. The next OPEN is successful and gives the file as it
+A power failure can take the last changes to a relative or indexed file whose program had neither committed nor closed it. The next OPEN is successful and gives the file as it
 was at its last COMMIT, CLOSE or checkpoint. A notice on the standard error stream names the file, because the I-O status cannot say it.
 
 A file written with `WRITE ... ADVANCING` holds line ends beside its records. A program that opens the same file EXTEND and has no `ADVANCING` on it

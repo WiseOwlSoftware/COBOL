@@ -7,14 +7,14 @@ using WiseOwl.Cobol.Runtime.IO.Sharing;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE FAULT-INJECTING HOST MEDIUM of docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.12: the
-/// <see cref="IHostMedium"/> a run unit's sequential files and their transaction journals are written through, over REAL files,
+/// ⛔ THE FAULT-INJECTING HOST MEDIUM of docs/rearchitecture/DESIGN-runtime-library.md 2.2.2: the
+/// <see cref="IHostMedium"/> a run unit's files and their transaction logs are written through, over REAL files,
 /// which counts every operation that changes the medium — a create or open of a file it may write, a write, a sync
 /// (<see cref="FileStream.Flush(bool)"/> with <c>true</c>), a truncation, a removal, a directory sync, a holder published — and
 /// at the n-th one REFUSES it (an <see cref="IOException"/>, the process continues), DIES (the run unit's handles and locks go
 /// as a killed process's do, its unsynced writes stay in the operating environment, and nothing it runs afterwards touches the
 /// medium) or LOSES POWER (as a death, and then every file keeps only what was synced: its last synced bytes, and its name only
-/// when a directory sync made the creation or the removal durable). The model (<c>scripts/models/sequential_journal_model.py</c>)
+/// when a directory sync made the creation or the removal durable). The model (<c>scripts/models/commit_model.py</c>)
 /// holds the protocol over tokens; this re-runs the same rows over bytes, framings and checksums.
 /// </summary>
 internal sealed class FaultHostMedium : IHostMedium
@@ -221,7 +221,7 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Every file the medium touched keeps only what was synced (the bytes of its last sync; its name only when a
     /// directory sync made it durable) — or, with <paramref name="keepData"/>, the adversarial subset for a write-ahead rule:
     /// every PHYSICAL file keeps everything the operating environment was handed (its cache reached the medium), while the
-    /// journal's own files in the lock directory keep only what was synced; or, with <paramref name="dice"/>, any part of what was written since.</summary>
+    /// files in the lock directory keep only what was synced; or, with <paramref name="dice"/>, any part of what was written since.</summary>
     private void LosePower(bool keepData, Random? dice = null)
     {
         if (On is { } machine) machine.Boot = Guid.NewGuid();

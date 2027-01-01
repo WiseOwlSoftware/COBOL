@@ -295,8 +295,9 @@ after UNLOCK: 00
 last COMMIT permanent; ROLLBACK undoes them. ROLLBACK also closes a file that was opened after the last COMMIT and gives
 the FILE STATUS items the values they had then, so a program that goes on after a ROLLBACK needs a COMMIT after the OPEN,
 or opens the file again. Commit control applies to sequential, line sequential, relative and indexed files. A
-run unit that ends normally commits, one that ends abnormally rolls back, and a run unit that is killed has its
-unfinished transaction rolled back by the next program that opens the file.
+run unit that ends normally commits, one that ends abnormally rolls back, and the changes that a killed run unit had not
+committed are gone when the next program opens the file. [Transactions](../files/#transactions) says what a COMMIT over several files promises, and what a
+kill and a power failure can cost.
 
 ```cobol title="comdemo.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.

@@ -47,6 +47,7 @@ REPORT_EFFECT = {
     "ReportUsing": "The program goes on and its exit status is unchanged.",
     "ReportRelease": "The program goes on and its exit status is unchanged.",
     "ReportRollback": "The program goes on and its exit status is unchanged.",
+    "ReportRollbackOfNothing": "The program goes on and its exit status is unchanged.",
     "ReportClose": "Exit status 1, unless the program ended with a status of its own.",
     "ReportCommit": "Exit status 1, unless the program ended with a status of its own.",
     "ReportOwed": "The COMMIT has I-O status 30, the program goes on and its exit status is unchanged.",

@@ -891,6 +891,37 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     }
 
     [Fact]
+    public void A_record_added_by_another_name_after_a_kill_stays()
+    {
+        // A dead transaction's changes are taken back (§2023:9.1.18.5), and no other program's. The other opens the file through a hard link in another directory, so it sees nothing of the
+        // transaction; its WRITE was '00', so the record is in the file (§2023:14.9.51.4 GR12), and the next OPEN by the first name leaves it there.
+        string dir = ScratchDirectory.Create("scc-"), f = Path.Combine(dir, "f.dat"), other = Path.Combine(Directory.CreateDirectory(Path.Combine(dir, "other")).FullName, "g.dat");
+        try
+        {
+            File.WriteAllText(f, "C1C2", Encoding.Latin1);
+            HardLink.Create(other, f);
+            var medium = new FaultHostMedium();
+            using (medium.OwnColumnLocks())
+            {
+                var a = new Unit(f, covered: true, medium);
+                Ok(a.Open(FileOpenMode.Extend));
+                Ok(a.Write("X1"));
+            }
+            medium.Kill();
+            foreach (var (path, record) in new[] { (other, "B1"), (f, "D1") })
+            {
+                var next = new Unit(path, covered: false);
+                Ok(next.Open(FileOpenMode.Extend));
+                Ok(next.Write(record));
+                next.Reg.CloseAll();
+            }
+            Assert.Equal("C1C2B1D1", File.ReadAllText(f, Encoding.Latin1));
+            AssertNoLitter(f);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    [Fact]
     public void A_killed_run_units_transaction_is_rolled_back_by_the_next_writable_open()
     {
         // §2023:9.1.18.5 for the terminations the runtime cannot see.
@@ -1186,11 +1217,8 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ A DEAD TRANSACTION WHOSE FILE IS SHORTER THAN ITS COMMITTED LENGTH IS SETTLED (design 2.2.2.7, §2023:9.1.18.5 for the terminations the runtime cannot see): L counts what the operating environment
-    /// was handed, another connector's released and never synced appends included, and a power loss takes those; the external
-    /// truncation below stands for it (F loses the bytes past C1, the killed run unit's X1 with them). None of the transaction's
-    /// appends survived, so the next writable OPEN settles it leaving F as it stands — the settle does not refuse a truncation
-    /// that would extend F, which would leave every later writable OPEN answering '30' until an administrator removed the lock directory.</summary>
+    /// <summary>A DEAD TRANSACTION WHOSE FILE HAS BECOME SHORTER IS SETTLED (§2023:9.1.18.5 for the terminations the runtime cannot see): a power failure takes what another connector added and never synced, and the cut
+    /// from outside below stands for it. The next writable OPEN leaves the file as it stands.</summary>
     [Fact]
     public void A_dead_transaction_whose_file_is_shorter_than_its_committed_length_is_settled()
     {
