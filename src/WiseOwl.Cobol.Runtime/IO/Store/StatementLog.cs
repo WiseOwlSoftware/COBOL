@@ -108,7 +108,7 @@ internal sealed class StatementLog
 
     /// <summary>What a statement leaves behind it in its segment: room for a <see cref="LogKind.Syncing"/>, for a <see cref="LogKind.Checkpoint"/> or <see cref="LogKind.Synced"/>, and for the
     /// <see cref="LogKind.Segment"/> that leads on, each with its random bytes. A small record leaves the last of them.</summary>
-    private const int TailBytes = 32 + 40 + LeadBytes, LeadBytes = 40;
+    private const int TailBytes = SyncingBytes + 40 + LeadBytes, LeadBytes = 40, SyncingBytes = 32;
 
     private readonly PageIo _io;
     private readonly ILogPages? _pages;
@@ -337,8 +337,10 @@ internal sealed class StatementLog
             payload = default;
             var segment = _segments[_at.Segment];
             int room = segment.Bytes - _at.Offset;
+            end = LogEnd.Here;
+            if (room < LogRecord.HeaderBytes) return false;
             end = LogEnd.Refused;
-            if (!Ahead(segment, Math.Min(LogRecord.HeaderBytes, room))) return false;
+            if (!Ahead(segment, LogRecord.HeaderBytes)) return false;
             int length = LogRecord.ClaimedLength(AheadOfPosition(), room);
             end = LogEnd.Here;
             if (length == 0 || BinaryPrimitives.ReadUInt64LittleEndian(AheadOfPosition()[8..]) != _at.Next) return false;
@@ -474,6 +476,9 @@ internal sealed class StatementLog
         var record = Small([]);
         return LogRecord.Room(record.Length) > RoomLeft || Put(record, Seal(record, LogKind.CheckpointSyncing));
     }
+
+    /// <summary>Whether a checkpoint can have begun its sync here without a word: some run unit had no room to say it (<see cref="AppendCheckpointSyncing"/>).</summary>
+    public bool CanHideASync => RoomLeft < SyncingBytes;
 
     /// <summary>Where the log goes on behind a checkpoint that ends its segment (<see cref="EndsWithCheckpoint"/>): in a spare segment, which gets its header here. The log is there when the checkpoint's meta says so
     /// (<see cref="Jump"/>), and until then the segment stays spare. Null when none is to be had: the log goes on behind a later checkpoint.</summary>

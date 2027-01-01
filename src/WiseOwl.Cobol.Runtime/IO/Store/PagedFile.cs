@@ -505,9 +505,18 @@ internal sealed class PagedFile : ILogPages
         {
             LogEnd.Refused => StoreStatus.PermanentError,
             LogEnd.SegmentGone when sharing => StartFromNewer(out _),
-            LogEnd.Here when sharing && !_log.CanLeadOn => StartFromNewer(out _),   // the log may go on elsewhere, and only a meta says so
+            LogEnd.Here when !_log.CanLeadOn => MeetEndOfSegment(sharing),
             _ => StoreStatus.Ok,
         };
+    }
+
+    /// <summary>The log has no more room where it ends. It may go on elsewhere, and only a meta says so. Where it does not, a sync that nobody could announce can have been refused.</summary>
+    private StoreStatus MeetEndOfSegment(bool sharing)
+    {
+        bool started = false;
+        var status = sharing ? StartFromNewer(out started) : StoreStatus.Ok;
+        if (!started && _log.CanHideASync) _syncUnanswered = true;
+        return status;
     }
 
     /// <summary>Start from the metas as an OPEN does, when they have a checkpoint this store did not start from: what it knows of the file is of a time before. The newest there is, not
