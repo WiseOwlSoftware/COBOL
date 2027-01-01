@@ -484,24 +484,30 @@ public sealed class RecordSlotsTests
     /// <summary>What became of the medium after the statements ended: the process died and the host has everything, or the power failed and of what no sync had made durable that many of a hundred writes are left.</summary>
     private const int ProcessDied = -1;
 
+    /// <summary>Which records the statements write and delete: any, the next one and the oldest one, or one that is deleted again at once, so that the file is empty after every second statement.</summary>
+    public enum Places { Anywhere, Onwards, Emptied }
+
     /// <summary>The process dies at any operation of the medium: every statement answered before is there, and every record can be read. The power fails there: the file is the state after some completed
     /// statement, and at least that of the last CLOSE. With a cache of one page a checkpoint begins with nearly every statement that adds or takes a record; <paramref name="held"/>: the host answers its
-    /// sync some statements later. <paramref name="moves"/>: the records move through the numbers, so extents are emptied and made again in the same pages.</summary>
+    /// sync some statements later. <paramref name="places"/>: where the records are, which says how often extents are emptied and made again in the same pages.</summary>
     [Theory]
-    [InlineData(11, false, false, false, false)]
-    [InlineData(12, false, true, true, false)]
-    [InlineData(13, true, false, true, false)]
-    [InlineData(14, true, true, false, false)]
-    [InlineData(15, false, false, true, true)]
-    [InlineData(16, true, true, false, true)]
-    public void A_death_and_a_power_failure_at_every_operation(int seed, bool maps, bool held, bool diesAfter, bool moves)
+    [InlineData(11, false, false, false, Places.Anywhere)]
+    [InlineData(12, false, true, true, Places.Anywhere)]
+    [InlineData(13, true, false, true, Places.Anywhere)]
+    [InlineData(14, true, true, false, Places.Anywhere)]
+    [InlineData(15, false, false, true, Places.Onwards)]
+    [InlineData(16, true, true, false, Places.Onwards)]
+    [InlineData(17, false, true, false, Places.Emptied)]
+    [InlineData(18, true, true, true, Places.Emptied)]
+    [InlineData(19, false, false, false, Places.Emptied)]
+    public void A_death_and_a_power_failure_at_every_operation(int seed, bool maps, bool held, bool diesAfter, Places places)
     {
         foreach (int fate in (int[])[ProcessDied, 0, 50, 100])
-            for (int at = 1; Dies(seed, maps, held, moves, diesAfter ? MemoryPageMedium.Fault.DeathAfter : MemoryPageMedium.Fault.Death, at, fate); at++) { }
+            for (int at = 1; Dies(seed, maps, held, places, diesAfter ? MemoryPageMedium.Fault.DeathAfter : MemoryPageMedium.Fault.Death, at, fate); at++) { }
     }
 
     /// <summary>Run the statements up to operation <paramref name="at"/> and judge what is left; false when they ended before it.</summary>
-    private static bool Dies(int seed, bool maps, bool held, bool moves, MemoryPageMedium.Fault fault, int at, int fate)
+    private static bool Dies(int seed, bool maps, bool held, Places places, MemoryPageMedium.Fault fault, int at, int fate)
     {
         string where = $"seed {seed}, operation {at}, fate {fate}";
         var random = new Random(seed);
@@ -523,11 +529,12 @@ public sealed class RecordSlotsTests
             {
                 long number = random.Next(3) == 0 ? 1 + random.Next(4) * 1000 : random.Next(1, 25);
                 byte[]? frame = random.Next(4) == 0 ? null : Frame(random, i % 10 == 0 ? 200 : 60);
-                if (moves)
+                if (places == Places.Onwards)
                 {
                     number = i % 2 == 0 || model.Count < 2 ? 1 + i / 4 * 700L + random.Next(3) : model.First().Key;
                     frame = i % 2 == 0 || model.Count < 2 ? Frame(random, 60) : null;
                 }
+                if (places == Places.Emptied) (number, frame) = (1 + i / 2 % 3 * 700L, i % 2 == 0 ? Frame(random, 60) : null);
                 if (frame is null) model.Remove(number);
                 else model[number] = frame;
                 states.Add(Show(model));

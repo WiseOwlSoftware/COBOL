@@ -684,7 +684,7 @@ internal sealed class PagedFile : ILogPages
     /// <inheritdoc/>
     void ILogPages.Entered(LogSegment segment)
     {
-        if (segment.First < _pageCount) _free.Remove([new PageRun(segment.First, segment.Pages)]);
+        _free.Remove([new PageRun(segment.First, segment.Pages)]);
     }
 
     /// <summary>Make sure that a checkpoint made now, with <paramref name="more"/> pages more than there are to write, finds a free page for each: the file grows when it does not
@@ -902,8 +902,8 @@ internal sealed class PagedFile : ILogPages
     {
         _extentsTaken++;
         if (_spare.Remove(run)) return;
-        // After a death the pages this store knows can end within the extent: the rest of it is found with the growth.
-        if (run.First < _pageCount) _free.Remove([run]);
+        // After a death the pages this store knows can end before the extent or within it: the rest of it is found with the growth. It can be free all the same, when the log made it an extent before.
+        _free.Remove([run]);
         if (run.End > _pageCount) _takenAhead.Add(run);
     }
 
