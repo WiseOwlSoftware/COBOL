@@ -78,7 +78,8 @@ internal sealed class CommitRun
     private readonly List<Commit> _commits = [];
     private readonly List<string> _wrong = [];
 
-    /// <summary>What the run units have read, and who and where.</summary>
+    /// <summary>What the run units have read in plain files, where nobody sees a change before its COMMIT, and who and where. In a keyed file a READ with IGNORING LOCK, as it is here, may find a record
+    /// that is rolled back afterwards (§2023:14.9.30.4 GR12, §2023:D.2.5).</summary>
     private readonly List<(string Who, int File, List<string> Records)> _read = [];
 
     /// <summary>The records that are in every file before the first run unit begins.</summary>
@@ -278,7 +279,7 @@ internal sealed class CommitRun
 
     private void SeeThatNothingIsMissing(string who, int file, List<string> records, int began)
     {
-        _read.Add((who, file, records));
+        if (_scene.Files[file] is FileOrg.Sequential) _read.Add((who, file, records));
         foreach (var commit in _commits)
             if (commit.Answer is Answer.Committed && commit.Answered <= began && commit.Files.Contains(file) && !IsIn(commit, records))
                 _wrong.Add($"{who} opened file {file} after COMMIT {commit.Name} was answered, and did not find it: {string.Join(' ', records)}");
