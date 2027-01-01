@@ -42,6 +42,12 @@ public sealed class FaultProofTests
     public void The_log_takes_no_page_that_waits_for_a_checkpoint() =>
         Assert.Null(FaultProof.Run(377, ScenarioKind.Alone, FaultKind.FullMedium, Statements, out _));
 
+    /// <summary>Pages that the log makes an extent, gives up and makes an extent again have one owner in a recovery, also where the newest meta knows the file as shorter than that: a scenario in which a
+    /// power failure takes the meta of a checkpoint between the two.</summary>
+    [Fact]
+    public void Pages_that_were_an_extent_twice_have_one_owner_in_a_recovery() =>
+        Assert.Null(FaultProof.Run(30015, ScenarioKind.Transactions, FaultKind.PowerFailure, 120, out _));
+
     /// <summary>Over a medium that answers every sync and makes none, no store can keep what it promises, and the proof notices.</summary>
     [Theory]
     [InlineData(nameof(ScenarioKind.Alone))]

@@ -317,7 +317,8 @@ internal sealed class RelativeConnector : KeyedConnector
     public const long HighestRelativeRecordNumber = int.MaxValue;
 
     /// <summary>WRITE (§2023:14.9.51.4 GR29): sequential access releases consecutive RRNs (OUTPUT from 1, EXTEND from
-    /// highest+1); RRN digit overflow of the key item → invalid key '24' (GR29a/GR33c). Random/dynamic writes the
+    /// highest+1); RRN digit overflow of the key item, or a number above <see cref="HighestRelativeRecordNumber"/>, which is beyond
+    /// the boundary of the file → invalid key '24' (GR29a/GR33 b) and c)). Random/dynamic writes the
     /// slot staged in the key item: occupied → '22' (GR33a), key &lt; 1 or above
     /// <see cref="HighestRelativeRecordNumber"/> → permanent error '34' (GR29b, from 2014; below it the invalid key '24',
     /// <see cref="DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError"/>). A record whose pages would take the
@@ -351,6 +352,7 @@ internal sealed class RelativeConnector : KeyedConnector
         if (sequentialRelease)
         {
             if (NextSequentialSlot(out slot) is { } torn) return Status = torn;
+            if (slot > HighestRelativeRecordNumber) return Status = FileStatusCode.BoundaryViolation;   // '24' §2023:14.9.51.4 GR33 b), §2023:9.1.13.5 GR4
             if (_keyDigits > 0 && slot.ToString(System.Globalization.CultureInfo.InvariantCulture).Length > _keyDigits)
                 return Status = FileStatusCode.BoundaryViolation;          // '24' §2023:14.9.51.4 GR29a / GR33 c)
         }

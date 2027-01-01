@@ -423,27 +423,91 @@ public sealed class RecordSlotsTests
         Assert.Equal(Enumerable.Range(statements - 49, 50), left.Values.Select(static f => BitConverter.ToInt32(f)));
     }
 
+    /// <summary>A file that is filled and emptied again and again between two checkpoints: an extent that was made since the last one is in no meta, so the next record that needs an extent gets it. The file has
+    /// room for the extents of the records, those that the two checkpoints before had, and the spare ones. With <paramref name="others"/> a second run unit takes turns, and each has to know of the other's extents
+    /// what it knows of its own.</summary>
+    [Theory]
+    [InlineData(1, 1, false)]
+    [InlineData(1, 1, true)]
+    [InlineData(1000, 1, false)]
+    [InlineData(1000, 7, true)]
+    public void A_file_that_is_emptied_again_and_again_stays_as_long_as_it_is(int numbers, int live, bool others)
+    {
+        var medium = new MemoryPageMedium();
+        PagedFile Coherent(string unit)
+        {
+            Assert.Equal(StoreStatus.Ok, PagedFile.Open(medium.Open(unit), writable: true, coherent: others, Orders, out var store, new(4096)));
+            return store!;
+        }
+        Assert.Equal(StoreStatus.Ok, Created(medium.Open("0")).Close());
+        PagedFile[] stores = others ? [Coherent("A"), Coherent("B")] : [Coherent("A")];
+        var there = new Queue<long>();
+        for (int n = 1; n <= 20_000; n++)
+        {
+            long number = 1 + (long)n * 7919 % numbers * 100_000;   // each in an extent of its own
+            if (!there.Contains(number))
+            {
+                Assert.Equal(StoreStatus.Ok, Change(stores[n % stores.Length], (number, BitConverter.GetBytes(number))));
+                there.Enqueue(number);
+            }
+            if (there.Count >= live) Assert.Equal(StoreStatus.Ok, Change(stores[(n + 1) % stores.Length], (there.Dequeue(), null)));
+        }
+        foreach (var store in stores) Assert.Equal(StoreStatus.Ok, store.Enter());
+        Assert.InRange(Extents(stores[0]), 1, 4 * live + 4);
+        foreach (var store in stores) Assert.Equal(StoreStatus.Ok, store.Close());
+        Assert.Equal(there.Order(), All(Opened(medium.Open("C"))).Keys);
+    }
+
+    /// <summary>How many extents the file has pages for: those with records, the spare ones, and those that wait for a checkpoint or two.</summary>
+    private static int Extents(PagedFile store) =>
+        store.Account().Values.Count(static whose => whose is "extent" or "spare extent" or "given up" or "wait") / (int)store.Current.Kind.Slots!.Value.PagesPerExtent;
+
+    /// <summary>A window of records moves through the numbers between two checkpoints: the file has room for the window, not for every extent that it was in.</summary>
+    [Fact]
+    public void A_window_of_records_has_the_room_of_the_window()
+    {
+        const int Window = 120, Longest = 1930;
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"), Longest);
+        int slots = Kind(Longest).Slots!.Value.SlotsPerExtent;
+        var random = new Random(5);
+        for (int n = 1; n <= 30_000; n++)
+        {
+            Assert.Equal(StoreStatus.Ok, Change(store, (n, new byte[random.Next(30, Longest)])));
+            if (n > Window) Assert.Equal(StoreStatus.Ok, Change(store, (n - Window, null)));
+        }
+        Assert.InRange(Extents(store), 1, 4 * (Window / slots + 2));
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        Assert.Equal(Enumerable.Range(30_001 - Window, Window).Select(static n => (long)n), All(Opened(medium.Open("B"))).Keys);
+    }
+
     /// <summary>What became of the medium after the statements ended: the process died and the host has everything, or the power failed and of what no sync had made durable that many of a hundred writes are left.</summary>
     private const int ProcessDied = -1;
 
+    /// <summary>Which records the statements write and delete: any, the next one and the oldest one, or one that is deleted again at once, so that the file is empty after every second statement.</summary>
+    public enum Places { Anywhere, Onwards, Emptied }
+
     /// <summary>The process dies at any operation of the medium: every statement answered before is there, and every record can be read. The power fails there: the file is the state after some completed
     /// statement, and at least that of the last CLOSE. With a cache of one page a checkpoint begins with nearly every statement that adds or takes a record; <paramref name="held"/>: the host answers its
-    /// sync some statements later. <paramref name="moves"/>: the records move through the numbers, so extents are emptied and made again in the same pages.</summary>
+    /// sync some statements later. <paramref name="places"/>: where the records are, which says how often extents are emptied and made again in the same pages.</summary>
     [Theory]
-    [InlineData(11, false, false, false, false)]
-    [InlineData(12, false, true, true, false)]
-    [InlineData(13, true, false, true, false)]
-    [InlineData(14, true, true, false, false)]
-    [InlineData(15, false, false, true, true)]
-    [InlineData(16, true, true, false, true)]
-    public void A_death_and_a_power_failure_at_every_operation(int seed, bool maps, bool held, bool diesAfter, bool moves)
+    [InlineData(11, false, false, false, Places.Anywhere)]
+    [InlineData(12, false, true, true, Places.Anywhere)]
+    [InlineData(13, true, false, true, Places.Anywhere)]
+    [InlineData(14, true, true, false, Places.Anywhere)]
+    [InlineData(15, false, false, true, Places.Onwards)]
+    [InlineData(16, true, true, false, Places.Onwards)]
+    [InlineData(17, false, true, false, Places.Emptied)]
+    [InlineData(18, true, true, true, Places.Emptied)]
+    [InlineData(19, false, false, false, Places.Emptied)]
+    public void A_death_and_a_power_failure_at_every_operation(int seed, bool maps, bool held, bool diesAfter, Places places)
     {
         foreach (int fate in (int[])[ProcessDied, 0, 50, 100])
-            for (int at = 1; Dies(seed, maps, held, moves, diesAfter ? MemoryPageMedium.Fault.DeathAfter : MemoryPageMedium.Fault.Death, at, fate); at++) { }
+            for (int at = 1; Dies(seed, maps, held, places, diesAfter ? MemoryPageMedium.Fault.DeathAfter : MemoryPageMedium.Fault.Death, at, fate); at++) { }
     }
 
     /// <summary>Run the statements up to operation <paramref name="at"/> and judge what is left; false when they ended before it.</summary>
-    private static bool Dies(int seed, bool maps, bool held, bool moves, MemoryPageMedium.Fault fault, int at, int fate)
+    private static bool Dies(int seed, bool maps, bool held, Places places, MemoryPageMedium.Fault fault, int at, int fate)
     {
         string where = $"seed {seed}, operation {at}, fate {fate}";
         var random = new Random(seed);
@@ -465,11 +529,12 @@ public sealed class RecordSlotsTests
             {
                 long number = random.Next(3) == 0 ? 1 + random.Next(4) * 1000 : random.Next(1, 25);
                 byte[]? frame = random.Next(4) == 0 ? null : Frame(random, i % 10 == 0 ? 200 : 60);
-                if (moves)
+                if (places == Places.Onwards)
                 {
                     number = i % 2 == 0 || model.Count < 2 ? 1 + i / 4 * 700L + random.Next(3) : model.First().Key;
                     frame = i % 2 == 0 || model.Count < 2 ? Frame(random, 60) : null;
                 }
+                if (places == Places.Emptied) (number, frame) = (1 + i / 2 % 3 * 700L, i % 2 == 0 ? Frame(random, 60) : null);
                 if (frame is null) model.Remove(number);
                 else model[number] = frame;
                 states.Add(Show(model));

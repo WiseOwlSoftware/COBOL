@@ -349,7 +349,7 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
         uint? old = before is null ? null : new ExtentEntry(before).First, now = edit.IsDelete ? null : new ExtentEntry(edit.Value).First;
         if (old == now) return edit.Value;
         if (old is { } gone)
-            file.GiveUp(new PageRun(gone, layout.PagesPerExtent));
+            file.GiveUp(new PageRun(gone, layout.PagesPerExtent), new ExtentEntry(before).Birth);
         if (now is not { } taken) return edit.Value;
         file.ExtentTaken(new PageRun(taken, layout.PagesPerExtent));
         var made = edit.Value.ToArray();
