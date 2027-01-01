@@ -22,9 +22,13 @@ Each release adds a section to this page, newest first, headed with the version 
 - Reading and writing a sequential file that other programs may share is much faster. In COBOL-85 every sequential file is open to other
   programs unless it says otherwise, so this is where it shows most: a test program that writes and reads back a large file takes 2
   seconds on Windows, where it took 23, and 0.8 seconds on Linux, where it took 16. Compile your programs again to get it.
-- Writing an indexed file is faster, and the more records the file has, the more it shows. A test program that writes and reads back 8,000
-  records takes 0.5 seconds on Linux, where it took 1.6; with 32,000 records it takes 1.5 seconds, where it took 4.2. The files are the
-  same as before.
+- Relative and indexed files have a new engine and a new format. Reading and writing them is much faster, in files that other programs share as well, and a statement is still in the file when the program is
+  killed the next moment.
+  - A file made with preview.1 or preview.2 is read as it is by OPEN INPUT. The first OPEN that may write converts it, and after that the programs of those previews refuse it with status `39`.
+    Compile all programs that use a file again before the first of them opens it for writing, and keep a copy of the file if you may want to go back.
+  - Do not use a file with a program of an earlier preview and one of this version at the same time.
+  - A program keeps the pages of its files in memory, at most an eighth of the machine's memory and at most 256 MB. `WISEOWL_COBOL_STORE_CACHE` sets another limit, and `WISEOWL_COBOL_STORE_LOG` says how changes reach the
+    file. See [Environment variables](../user-guide/environment-variables/#files).
 - A compiled program reaches its full speed earlier, because .NET optimizes a method as soon as it has been called often. Most
   programs that run for half a second or longer gain. On a computer or in a container with one processor, a job of less than a second can take up to 0.4 seconds longer.
   It is the setting `System.Runtime.TieredCompilation.CallCountingDelayMs` in the program's `.runtimeconfig.json`: delete it there

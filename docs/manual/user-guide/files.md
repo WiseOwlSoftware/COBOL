@@ -144,8 +144,9 @@ program has open under APPLY COMMIT: its OPEN gives `61`.
 | the length of a file of fixed-length records is no multiple of the record | `39` at OPEN EXTEND; with INPUT, a notice on the standard error stream at the OPEN, and `04` at the READ of the incomplete last record |
 | the last line of a line sequential file has no line end | nothing: it is a record, and an EXTEND ends it before it adds one |
 | a page of a relative or indexed file is damaged | `30` at the statement that reads it |
-| one of the first two pages of a relative or indexed file is damaged, or the third in a file that was closed | nothing: these three pages describe the file, any two of them are enough, and the next OPEN that can write repairs the third |
-| the third page is damaged in a file whose program did not close it, or two of the three are | `30` at OPEN. The program's last records may be in the file, but nothing names them |
+| one of the first two pages of a relative or indexed file is damaged | nothing: each of the two describes the file, one is enough, and no record is lost. A program that changes the file writes the other again |
+| both of them are damaged | `30` at OPEN |
+| a program was killed with a relative or indexed file open, and after that the part with its last changes was damaged | nothing: the file has the changes up to the damage. It looks like a file whose last changes a power failure took |
 | a relative or indexed file is cut short | `30` at OPEN, or at the statement that needs a missing page |
 
 A status that begins with `3` stays with the open file. After a READ, WRITE, REWRITE, DELETE or START has given `30` or `34`, every later statement for that
@@ -157,7 +158,8 @@ An OPEN that is refused leaves the file as it was. To go on, restore the file fr
 file anew whatever its state, and DELETE FILE removes it, after which an OPTIONAL file is created by OPEN I-O. A file of 0 bytes is an empty file.
 
 A power failure can take the last changes to a relative or indexed file whose program had neither committed nor closed it. The next OPEN is successful and gives the file as it
-was at its last COMMIT, CLOSE or checkpoint. A notice on the standard error stream names the file, because the I-O status cannot say it.
+was after one of the program's statements: no statement is there in part, none is there without those before it, and everything up to the last COMMIT or CLOSE is there. The I-O status cannot say
+that changes are missing. A program that has to know writes its own progress into a record of the file, or uses APPLY COMMIT.
 
 A file written with `WRITE ... ADVANCING` holds line ends beside its records. A program that opens the same file EXTEND and has no `ADVANCING` on it
 describes records of one fixed length, which the size of the file contradicts: the OPEN is `39`. Write `ADVANCING` in both programs, or make the

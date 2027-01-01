@@ -130,15 +130,24 @@ first of bin A1: B200 02
 
 ## How relative and indexed files are stored
 
-Both organizations use one engine. The file is a sequence of 4,096-byte pages that hold B+ trees: one tree for a relative
-file, and for an indexed file one for the prime key and one for each alternate key. The format is Wise Owl COBOL's own.
+Both organizations use one engine. The file is a sequence of 4,096-byte pages. An indexed file has a B+ tree for the prime key, with the records, and
+one for each alternate key. The records of a relative file are in slots of one size, and the slot is found from the record number. The format is Wise Owl COBOL's own.
 A file of another format, including a file made by another compiler, is refused at OPEN with status `39`, and the file is
 left as it was. Copy a relative or indexed file only when no program has it open.
 
-A keyed READ, WRITE, REWRITE or DELETE reads and writes a number of pages that grows with the depth of the tree, not with
-the number of records, and OPEN does not read the records. A statement never overwrites a page that the last committed
-state uses, so a program that is killed leaves the file as it was after its last completed statement
+A file made with 1.0.0-preview.1 or preview.2 is read as it is by OPEN INPUT. The first OPEN that may write gives it the format of this version, in place, and from then on the
+programs of those previews refuse it with status `39`. The conversion reads the whole file once.
+
+A keyed READ, WRITE, REWRITE or DELETE reads a number of pages that grows with the depth of the tree, not with
+the number of records, and OPEN does not read the records. A statement that changes the file adds one short entry to a log, which is part of the file. The changed pages are written later, many at once, beside
+those they replace. So a program that is killed leaves the file as it was after its last completed statement
 ([Files and I-O](../files/#files-that-are-damaged-or-incomplete) says what a power failure can take).
+
+The file is larger than its records. An indexed file that was loaded in random order has pages that are about 60 % full. Beside them it has the log and pages that are
+free again, together at most about 110 MB however large the file is, and little in a small one. They are used again, so a program that changes the same records over and over does not make the file grow.
+
+The pages that a program uses stay in memory: at most an eighth of the memory of the machine and at most 256 MB, for all its files together. `WISEOWL_COBOL_STORE_CACHE` sets another limit
+([Environment variables](../environment-variables/#files)). A program that reads a large file in random order is faster with more.
 
 The limits are the host's: a WRITE or REWRITE that would take the file past the largest file the file system holds, or
 past 16 TiB, is status `24`, and the file is unchanged (Annex A.1 item 107).
