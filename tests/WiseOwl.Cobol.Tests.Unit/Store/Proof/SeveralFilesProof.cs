@@ -160,7 +160,7 @@ internal sealed class SeveralFilesProof : IDisposable
     {
         var handle = file.Pages.Open(Guid.NewGuid().ToString("N"));
         handle.Maps = _maps;
-        return new FatedMedium(handle, this, _now);
+        return new FatedMedium(handle, file.Pages, _now, this);
     }
 
     private string Open(Writer writer, ProofFile file, FileOpenMode mode)
@@ -396,7 +396,7 @@ internal sealed class SeveralFilesProof : IDisposable
     }
 
     /// <summary>The pages of a store on the one disk, of a run unit that can be dead: it is told nothing of that, and nothing it does reaches the medium.</summary>
-    private sealed class FatedMedium(MemoryPageMedium.Handle handle, SeveralFilesProof disk, Writer writer) : IPageMedium
+    private sealed class FatedMedium(MemoryPageMedium.Handle handle, MemoryPageMedium pages, Writer writer, SeveralFilesProof disk) : IPageMedium
     {
         public long Length => handle.Length;
 
@@ -427,7 +427,9 @@ internal sealed class SeveralFilesProof : IDisposable
 
         public void Sync()
         {
-            if (writer.Goes()) handle.Sync();
+            if (!writer.Goes()) return;
+            if (disk._writers.Length > 1) pages.ViewsAreGone();   // only Linux has views of a file that others may have open, and there a sync covers everybody's
+            handle.Sync();
         }
 
         public void SetLength(long bytes)
