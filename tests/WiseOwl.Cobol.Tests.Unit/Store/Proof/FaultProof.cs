@@ -144,6 +144,8 @@ internal sealed class FaultProof
             if (_medium is { Armed: true, Fired: false } or { Owed: true }) continue;
             _medium?.Heal();
             if (i >= next) next = i + _random.Next(1, 12);
+            // Each page has one owner, or a later checkpoint writes over one that is in use.
+            if (Store is { IsLost: false } store) store.Account();
         }
         return null;
     }

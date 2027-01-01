@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 
 using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
@@ -325,7 +326,8 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
     private byte[]? _run, _slot;
 
     /// <summary>The <paramref name="length"/> bytes from byte <paramref name="at"/> of <paramref name="extent"/> on, from the cache where it has their pages. What it has not is read with one call: with
-    /// <paramref name="whole"/> all of the extent, otherwise the pages of these bytes where it pays to keep them (<see cref="PageCache.IsWorthAPlace"/>), and these bytes alone where it does not. They can be
+    /// <paramref name="whole"/>, and where READs come to the extent again and again (<see cref="PaysWhole"/>), all of the extent; where the cache has no room for that, the pages of these bytes if they were
+    /// asked for not long ago (<see cref="PageCache.IsReturning"/>); and otherwise these bytes alone. They can be
     /// read until the next operation on the store. False when the medium refused.</summary>
     public bool TryReadSlot(PageRun extent, int at, int length, bool whole, out ReadOnlySpan<byte> bytes)
     {
@@ -339,7 +341,9 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
             return true;
         }
         if (_slot is null || _slot.Length < length) _slot = new byte[length];
-        if (!whole && ((on is null && !_cache.IsWorthAPlace(page)) | (page != last && SlotsOn(last) is null && !_cache.IsWorthAPlace(last))))
+        bool hasRoom = false;
+        whole = whole || PaysWhole(extent, length, out hasRoom) && hasRoom;
+        if (!whole && (hasRoom || (on is null && !_cache.IsReturning(page)) | (page != last && SlotsOn(last) is null && !_cache.IsReturning(last))))
         {
             try { medium.ReadAt((long)extent.First * PageHeader.PageSize + at, _slot.AsSpan(0, length)); }
             catch (Exception e) when (IsRefusal(e)) { return false; }
@@ -374,6 +378,24 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         return bytes;
     }
 
+    /// <summary>How often the medium was asked for a slot of an extent, by the extent's first page; forgotten when they are many.</summary>
+    private readonly Dictionary<uint, int> _asked = [];
+    private const int MostAsked = 1 << 16;
+
+    /// <summary>The slots that are read one by one before their extent is read whole. To have an extent here takes about as long as to read thirty slots, most of it for the memory of its pages and not for the
+    /// host: a few READs in a large file are so no dearer than the slots they read, and a program that goes on reading has lost little.</summary>
+    internal const int SlotsBeforeWhole = 8;
+
+    /// <summary>Whether so many READs came to <paramref name="extent"/> that it pays to have all of it here, each for <paramref name="length"/> bytes, and whether the cache has room for it that nobody uses.</summary>
+    private bool PaysWhole(PageRun extent, int length, out bool hasRoom)
+    {
+        if (_asked.Count >= MostAsked) _asked.Clear();
+        ref int asked = ref CollectionsMarshal.GetValueRefOrAddDefault(_asked, extent.First, out _);
+        bool pays = ++asked > SlotsBeforeWhole || (long)asked * length >= extent.Pages * PageHeader.PageSize;
+        hasRoom = _cache.HasRoomFor((int)extent.Pages);
+        return pays;
+    }
+
     private byte[]? SlotsOn(uint page) => _cache.Get(page) is { HoldsSlots: true } cached ? cached.Bytes : null;
 
     /// <summary>Read the pages of <paramref name="run"/> with one call and keep them; the bytes of <paramref name="wanted"/>, null when the medium refused.</summary>
@@ -387,6 +409,7 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         byte[]? found = null;
         for (uint page = run.First; page < run.End; page++, read = read[PageHeader.PageSize..])
         {
+            if (page != wanted && SlotsOn(page) is not null) continue;
             byte[] bytes = _cache.TakeArray();
             read[..PageHeader.PageSize].CopyTo(bytes);
             _cache.Put(page, bytes, holdsSlots: true);

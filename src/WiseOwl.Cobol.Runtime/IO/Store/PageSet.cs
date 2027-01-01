@@ -28,6 +28,19 @@ internal sealed class PageSet
         get { for (int i = _runs.Count - 1; i >= 0; i--) yield return _runs[i]; }
     }
 
+    /// <summary>Whether a page of <paramref name="run"/> is in the set.</summary>
+    public bool Has(PageRun run)
+    {
+        int low = 0, high = _runs.Count;   // the first run that begins before the end of this one: no run behind it in the list reaches further
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            if (_runs[middle].First < run.End) high = middle;
+            else low = middle + 1;
+        }
+        return low < _runs.Count && _runs[low].End > run.First;
+    }
+
     /// <summary>Take the lowest page out.</summary>
     public uint TakeLowest()
     {

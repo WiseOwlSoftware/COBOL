@@ -315,6 +315,59 @@ public sealed class RecordSlotsTests
         }
     }
 
+    /// <summary>READs at random read one slot each until so many came to an extent that all of it is read, with one call; after that the host is not asked for it again. A few READs in a large file cost the
+    /// bytes of their slots, and READs all over a file that fits the memory cost a few calls an extent, however many records there are.</summary>
+    [Fact]
+    public void An_extent_is_read_whole_when_READs_keep_coming_to_it()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        var layout = Kind().Slots!.Value;
+        int extents = 40, records = extents * layout.SlotsPerExtent;
+        for (int n = 1; n <= records; n += 500) Assert.Equal(StoreStatus.Ok, Change(store, [.. Enumerable.Range(n, Math.Min(500, records - n + 1)).Select(static r => ((long)r, (byte[]?)BitConverter.GetBytes(r)))]));
+        for (int i = 0; i < 2; i++) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        var handle = medium.Open("B");
+        store = Opened(handle);
+        Assert.Equal(0, Waiting(store));
+        (int Calls, long Bytes) Cost(int extent, int slot)
+        {
+            long n = layout.NumberOf(extent, slot);
+            Assert.Equal(StoreStatus.Ok, Slots(store).Holds(n, out _));   // the way through the table of the extents
+            (int calls, long bytes) = (handle.ReadsPerformed, handle.BytesRead);
+            Assert.Equal(BitConverter.GetBytes((int)n), Get(store, n));
+            return (handle.ReadsPerformed - calls, handle.BytesRead - bytes);
+        }
+        var random = new Random(7);
+        for (int i = 0; i < PageIo.SlotsBeforeWhole; i++)
+            for (int extent = 0; extent < extents; extent++) Assert.Equal((1, layout.SlotBytes), Cost(extent, random.Next(layout.SlotsPerExtent)));
+        for (int extent = 0; extent < extents; extent++) Assert.Equal((1, layout.PagesPerExtent * PageHeader.PageSize), Cost(extent, random.Next(layout.SlotsPerExtent)));
+        for (int i = 0; i < 2000; i++) Assert.Equal((0, 0), Cost(random.Next(extents), random.Next(layout.SlotsPerExtent)));
+    }
+
+    /// <summary>What a store remembers of its extents is what they are after any statement: records that come and go in many extents, each asked for between the changes of the others.</summary>
+    [Fact]
+    public void An_extent_is_known_as_the_last_statement_left_it()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        var layout = Kind().Slots!.Value;
+        var random = new Random(11);
+        var model = new HashSet<long>();
+        for (int i = 0; i < 4000; i++)
+        {
+            long n = layout.NumberOf(random.Next(6), random.Next(3));
+            bool there = model.Contains(n);
+            Assert.Equal(StoreStatus.Ok, Change(store, (n, there ? null : [(byte)n])));
+            if (there) model.Remove(n);
+            else model.Add(n);
+            if (random.Next(200) == 0) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+            long asked = layout.NumberOf(random.Next(6), random.Next(3));
+            Assert.Equal(model.Contains(asked) ? [(byte)asked] : null, Get(store, asked));
+        }
+        Assert.Equal(model.Order(), All(store).Keys);
+    }
+
     /// <summary>A damaged slot is '30', whichever bit it is, for the READ of that record alone; the others stand.</summary>
     [Fact]
     public void A_damaged_slot_is_never_a_record()

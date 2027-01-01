@@ -344,17 +344,42 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
     public ReadOnlySpan<byte> TakeExtentEdit(scoped in StatementEdits.Reader edit, ulong sequence)
     {
         if (NumberIn(edit.Key) is var extent && extent >= _gap.First && extent < _gap.End && (edit.IsBit ? edit.Bit.Set : !edit.IsDelete && new ExtentEntry(edit.Value).Next(0) >= 0)) _gap = default;
-        if (edit.IsBit) return edit.Value;
+        if (edit.IsBit)
+        {
+            if (Extents.Version == _entriesVersion)
+            {
+                if (_entries.GetValueOrDefault(NumberIn(edit.Key)) is { } known) ExtentEntry.Set(known, edit.Bit.Number, edit.Bit.Set);
+                _entriesVersion++;
+            }
+            return edit.Value;
+        }
         if (Find(NumberIn(edit.Key), out var before) != StoreStatus.Ok) throw new TornPage(PageCheck.ChecksumFails);
         uint? old = before is null ? null : new ExtentEntry(before).First, now = edit.IsDelete ? null : new ExtentEntry(edit.Value).First;
-        if (old == now) return edit.Value;
+        if (old == now)
+        {
+            if (now is not null) Foresee(edit.Key, edit.Value.ToArray());
+            return edit.Value;
+        }
         if (old is { } gone)
             file.GiveUp(new PageRun(gone, layout.PagesPerExtent), new ExtentEntry(before).Birth);
-        if (now is not { } taken) return edit.Value;
+        if (now is not { } taken)
+        {
+            Foresee(edit.Key, null);
+            return edit.Value;
+        }
         file.ExtentTaken(new PageRun(taken, layout.PagesPerExtent));
         var made = edit.Value.ToArray();
         ExtentEntry.SetBirth(made, sequence);
+        Foresee(edit.Key, made);
         return made;
+    }
+
+    /// <summary>The tree is about to get <paramref name="entry"/> for an extent, or to lose the one it has: the entries looked up so far stay right, for that is its next version. When the tree cannot
+    /// be changed, the version does not come, and they are looked up again.</summary>
+    private void Foresee(ReadOnlySpan<byte> key, byte[]? entry)
+    {
+        Remember(NumberIn(key), entry);
+        _entriesVersion++;
     }
 
     /// <summary>A checkpoint begins: what the slots whose newest statement is before <paramref name="before"/> are to hold, and where. Throws <see cref="TornPage"/> when the medium will not say
