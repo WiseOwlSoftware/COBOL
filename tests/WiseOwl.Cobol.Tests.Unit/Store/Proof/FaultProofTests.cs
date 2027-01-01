@@ -37,6 +37,11 @@ public sealed class FaultProofTests
         Assert.True(met >= Seeds, $"only {met} faults met an operation in {Seeds} scenarios");
     }
 
+    /// <summary>On a full medium the log goes on in free pages of the file, and not in pages that the meta on the medium still needs: a scenario in which the next OPEN reads those.</summary>
+    [Fact]
+    public void The_log_takes_no_page_that_waits_for_a_checkpoint() =>
+        Assert.Null(FaultProof.Run(377, ScenarioKind.Alone, FaultKind.FullMedium, Statements, out _));
+
     /// <summary>Over a medium that answers every sync and makes none, no store can keep what it promises, and the proof notices.</summary>
     [Theory]
     [InlineData(nameof(ScenarioKind.Alone))]
