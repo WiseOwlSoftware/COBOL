@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Shared;
@@ -149,6 +150,34 @@ public static partial class FileHarness
         foreach (var (key, payload) in records) Assert.Equal("00", Write(seed, "S", org, key, payload));
         seed.Close("S");
         Assert.Equal("00", seed.Status("S"));
+    }
+
+    /// <summary>Tear the record whose image is <paramref name="record"/> where a statement reads it, and nothing an OPEN needs: in an
+    /// INDEXED file its pages, in a RELATIVE one its slot, into which the record is put first (<see cref="PutInSlots"/>). The number of
+    /// pages torn.</summary>
+    internal static int TearRecord(string host, FileOrg org, ReadOnlySpan<byte> record)
+    {
+        if (org != FileOrg.Relative) return TearPagesCarrying(host, record);
+        var extents = PutInSlots(host);
+        return TearPagesCarrying(host, record, page => extents.Any(extent => extent.First <= page && page < extent.End));
+    }
+
+    /// <summary>Have every record of the closed RELATIVE file <paramref name="host"/>, which has <see cref="Register"/>'s attributes, in its
+    /// slot. A checkpoint writes the slots whose records of the log the checkpoint before it has proven
+    /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.20). That one was the CLOSE's, so one more writes them all, and no OPEN needs
+    /// their log any more. Returns the extents the slots are in.</summary>
+    internal static List<PageRun> PutInSlots(string host)
+    {
+        var file = new RelativeConnector(host, 8, FileAccessMode.Dynamic, relativeKeyDigits: 4);
+        Assert.Equal("00", file.Open(FileOpenMode.IO));
+        var store = file.PagedStore!;
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        var slots = Assert.IsType<RecordSlots>(store.Current.Slots);
+        Assert.Equal(0, slots.Changed);   // none waits for its slot
+        var extents = new List<PageRun>();
+        slots.Reach(extents.Add);
+        Assert.Equal("00", file.Close());
+        return extents;
     }
 
     /// <summary>A file of <paramref name="records"/> records, 1 to n, each payload "AAAA", CLOSEd.</summary>

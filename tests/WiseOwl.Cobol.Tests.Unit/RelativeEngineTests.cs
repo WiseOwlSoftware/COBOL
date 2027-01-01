@@ -887,4 +887,46 @@ public sealed class RelativeEngineTests
             FileHarness.TryDelete(host);
         }
     }
+
+    /// <summary>The last changes of a file closed in order are in its log alone, until the next checkpoint writes their slots. When those bytes are damaged the OPEN says so, '30' (§2023:9.1.13.6 GR1):
+    /// without them nobody can tell which records are not as they were written.</summary>
+    [Fact]
+    public void Damage_in_the_log_that_alone_has_a_record_is_the_30_of_the_OPEN()
+    {
+        string host = FileHarness.Tmp("log-needed");
+        try
+        {
+            FileHarness.SeedRecords(host, FileOrg.Relative, 3000);
+            FileHarness.TearPagesCarrying(host, "0004AAAA"u8);
+            foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO })
+                Assert.Equal("30", new RelativeConnector(host, 8, FileAccessMode.Dynamic, relativeKeyDigits: 4).Open(mode));
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>When the slots have the records, nothing needs that part of the log: damage there is no error, and every record is read.</summary>
+    [Fact]
+    public void Damage_in_a_part_of_the_log_that_nothing_needs_is_no_error()
+    {
+        string host = FileHarness.Tmp("log-not-needed");
+        try
+        {
+            FileHarness.SeedRecords(host, FileOrg.Relative, 3000);
+            var extents = FileHarness.PutInSlots(host);
+            FileHarness.TearPagesCarrying(host, "0004AAAA"u8, page => !extents.Any(extent => extent.First <= page && page < extent.End));
+            foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO })
+            {
+                var file = new RelativeConnector(host, 8, FileAccessMode.Dynamic, relativeKeyDigits: 4);
+                Assert.Equal("00", file.Open(mode));
+                for (int n = 1; n <= 3000; n++)
+                {
+                    Assert.Equal("00", file.ReadNext(out string image));
+                    Assert.Equal(FileHarness.Rec(n, "AAAA"), image);
+                }
+                Assert.Equal("10", file.ReadNext(out _));
+                Assert.Equal("00", file.Close());
+            }
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
 }
