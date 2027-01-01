@@ -246,8 +246,8 @@ public sealed class PendingCheckpointTests
             }
             return last;
         });
-        // It goes on to the limit by itself; answered only from there, it can have passed the limit by nothing.
-        SpinWait.SpinUntil(() => Volatile.Read(ref most) >= 4 * SmallCache || loading.IsCompleted);
+        // It goes on by itself to the statement that passes the limit, whose record is in the log by then: that one waits, and nothing is written to the medium while it is answered.
+        SpinWait.SpinUntil(() => store.Dirty > 4 * SmallCache || loading.IsCompleted);
         Assert.False(loading.IsCompleted);
         handle.HoldSyncs = false;
         handle.Answer();
