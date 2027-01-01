@@ -405,16 +405,21 @@ internal sealed class StatementLog
         return LogRoom.Ready;
     }
 
-    /// <summary>Have the segment the log goes on in ready before the host begins to write the file to its disk: it holds up whoever makes the file longer or maps it until it is done. A refusal is no
-    /// error of anybody: the statement that needs the segment asks for it again.</summary>
+    /// <summary>Have the segments the log goes on in ready before the host begins to write the file to its disk: it holds up whoever makes the file longer or maps it until it is done. They are for twice
+    /// what was written since the last checkpoint, and at least one. A refusal is no error of anybody: the statement that needs the segment asks for it again.</summary>
     public void MakeNextReady()
     {
-        if (Held == _segments.Count)
+        long ready = _segments[_at.Segment].Bytes - _at.Offset, enough = 2 * BytesSinceStart;
+        for (int i = Held; i == Held || ready < enough; i++)
         {
-            if (_segments.Count >= MaxSegments - 2 || !TryMake(needed: 0, out var made)) return;
-            _segments.Add(made);
+            if (i == _segments.Count)
+            {
+                if (_segments.Count >= MaxSegments - 2 || !TryMake(needed: 0, out var made)) return;
+                _segments.Add(made);
+            }
+            else if (!_views.ContainsKey(_segments[i])) _views[_segments[i]] = _io.Map(_segments[i].Offset, _segments[i].Bytes, storedFrom: 0);
+            ready += _segments[i].Bytes;
         }
-        else if (!_views.ContainsKey(_segments[Held])) _views[_segments[Held]] = _io.Map(_segments[Held].Offset, _segments[Held].Bytes, storedFrom: 0);
     }
 
     /// <summary>Decide the form the records of the current segment are written in, at the first of them. A segment another store made can share its blocks with a copy of

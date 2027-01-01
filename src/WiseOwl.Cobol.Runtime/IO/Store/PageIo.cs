@@ -164,20 +164,20 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
     /// <inheritdoc cref="PageCache.Forget"/>
     public void Forget(uint page) => _cache.Forget(page);
 
-    /// <summary>A checkpoint is due when more nodes than this are changed: 8 MiB of them, or half of a small memory. It does not grow with the cache, for a checkpoint of more nodes keeps a statement and the
-    /// next OPEN after a failure waiting longer. Where the changed nodes of all stores are more than the memory, half of what this store has is enough.</summary>
-    public int ChangedForCheckpoint => memory.IsOver ? Math.Min(MostChanged, _cache.Capacity / 2) : MostChanged;
+    /// <summary>A checkpoint of a file of <paramref name="filePages"/> pages is due when more nodes than this are changed: a sixteenth of the file, so that a larger file has the more statements between two
+    /// syncs, but no fewer than 8 MiB, and no more than a quarter of the memory. Where the changed nodes of all stores are more than the memory, half of what this store has is enough.</summary>
+    public int ChangedForCheckpoint(ulong filePages)
+    {
+        int due = Math.Min(Share(filePages, 16, 2048), memory.Limit / 4);
+        return memory.IsOver ? Math.Min(due, _cache.Capacity / 2) : due;
+    }
 
-    private int MostChanged => Math.Min(2048, memory.Limit / 2);
+    /// <summary>With more changed nodes than this a statement waits for the checkpoint that is on its way: a sixth of the file, no fewer than 16 MiB, and no more than three quarters of the memory. The slower
+    /// the medium the nearer a store comes to it. A checkpoint writes the changed nodes to free pages, and the pages they were on are free after the next one, so the file has at most three times as
+    /// many pages beside its trees: with a sixth, as many as the trees have. Where the changed nodes of all stores are more than the memory every checkpoint that is due is waited for.</summary>
+    public int ChangedForWaiting(ulong filePages) => memory.IsOver ? 0 : Math.Min(Share(filePages, 6, 4096), memory.Limit / 4 * 3);
 
-    /// <summary>With more changed nodes than this a statement waits for the checkpoint that is on its way: twice what makes one due. A checkpoint writes the changed nodes to free pages, and the pages
-    /// they were on are free after the next one, so the file has room for three times as many beside its trees. That, and not a large memory, sets the
-    /// number. Where the changed nodes of all stores are more than the memory the statement waits sooner, but not before it has <see cref="WorthAWait"/>: when many files are open at a small limit the pages each
-    /// store keeps are more than it, and every statement would wait for the medium.</summary>
-    public int ChangedForWaiting => memory.IsOver ? WorthAWait : Math.Max(WorthAWait, 2 * MostChanged);
-
-    /// <summary>A store may have 1 MiB of changed nodes, whatever the others have.</summary>
-    private const int WorthAWait = 256;
+    private static int Share(ulong filePages, uint part, int least) => (int)Math.Clamp(filePages / part, (ulong)least, int.MaxValue);
 
     /// <inheritdoc cref="PageCache.HoldChanged"/>
     public void HoldChanged(int nodes) => _cache.HoldChanged(nodes);
