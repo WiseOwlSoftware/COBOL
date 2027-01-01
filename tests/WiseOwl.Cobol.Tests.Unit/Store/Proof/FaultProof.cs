@@ -448,6 +448,7 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
     private void NeedsRoom(long end)
     {
         if (end <= _room) return;
+        if (Held) AnswerSync();   // a statement that finds no room waits for the checkpoint on its way, and the proof has one thread
         Fired = true;
         throw new IOException("simulated full medium");
     }

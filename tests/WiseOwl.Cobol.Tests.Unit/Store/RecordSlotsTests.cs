@@ -38,7 +38,7 @@ public sealed class RecordSlotsTests
             var status = frame is null ? Slots(store).Delete(edits, number) : Slots(store).Put(edits, number, frame);
             if (status != StoreStatus.Ok) return status;
         }
-        return Slots(store).Finish(edits) ? store.Execute(edits, out _) : store.Pages.LastRefusal;
+        return store.Execute(edits, out _);
     }
 
     private static RecordSlots Slots(PagedFile store) => store.Current.Slots!;

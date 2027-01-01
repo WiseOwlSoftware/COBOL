@@ -75,6 +75,9 @@ internal static class TransactionKeys
     /// <summary>Whether <paramref name="key"/> is a record holding.</summary>
     public static bool IsRecord(ReadOnlySpan<byte> key) => key.Length > 0 && key[0] == RecordKind;
 
+    /// <summary>The record identity in the key of a record holding.</summary>
+    public static ReadOnlySpan<byte> IdentityIn(ReadOnlySpan<byte> key) => key[IdentityAt..];
+
     /// <summary>The record identity of a record holding's key.</summary>
     public static byte[] IdentityOf(byte[] key) => key[IdentityAt..];
 

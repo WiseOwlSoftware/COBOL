@@ -31,7 +31,7 @@ internal static class PageMediumObserver
 
     private static readonly AsyncLocal<int?> SettlementBytes = new();
 
-    /// <summary>The bytes one record of the log has for the end of a transaction, where a test asks for fewer than <see cref="KeyedStore"/> gives it, so that a short transaction takes several.</summary>
+    /// <summary>The most edits one record of the log has for the end of a transaction, where a test asks for fewer than <see cref="KeyedStore"/> gives it, so that a short transaction takes several.</summary>
     public static int? LargestSettlement
     {
         get => SettlementBytes.Value;

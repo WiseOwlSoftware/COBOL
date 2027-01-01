@@ -186,8 +186,11 @@ internal sealed class BTree
         if (_root.IsEmpty) return 1 + value;
         var path = PathTo(key, out bool found);
         if (found) _values.Prepare(path.Last.Node.Slot(path.Last.Index));
-        // Each level: the node, and the sibling a split makes or a merge reads; and a new root.
-        return 2 * path.Count + 1 + value;
+        // Each level: the sibling a split makes or a merge changes, and the node, unless the checkpoint writes it already; and a new root.
+        int pages = path.Count + 1 + value;
+        for (int level = 0; level < path.Count; level++)
+            if (!path[level].Node.Dirty) pages++;
+        return pages;
     }
 
     /// <summary>Make <paramref name="value"/> the value of <paramref name="key"/>, or take the key out (<paramref name="delete"/>; nothing happens when it is not there). The one

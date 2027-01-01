@@ -114,7 +114,7 @@ public class FormatSixTests
         if (store.Enter() is var entered and not StoreStatus.Ok) return entered;
         var (slots, edits) = (store.Current.Slots!, new StatementEdits().Clear());
         var built = frame is null ? slots.Delete(edits, Number) : slots.Put(edits, Number, frame);
-        return built != StoreStatus.Ok ? built : slots.Finish(edits) ? store.Execute(edits, out _) : store.Pages.LastRefusal;
+        return built != StoreStatus.Ok ? built : store.Execute(edits, out _);
     }
 
     private static byte[] Versions(MemoryPageMedium medium) => [MetaPage.VersionOf(medium.Snapshot(MetaPage.SlotA)), MetaPage.VersionOf(medium.Snapshot(MetaPage.SlotB))];

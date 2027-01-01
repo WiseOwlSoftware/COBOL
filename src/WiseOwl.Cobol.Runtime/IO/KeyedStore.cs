@@ -183,18 +183,8 @@ internal closed class KeyedStore
     /// <summary>No edit yet, of a tree or of a slot.</summary>
     private StatementEdits NewStatement(PagedFile file)
     {
-        file.BeginStatement();
-        file.Current.Slots?.Forget();
-        file.New?.Slots?.Forget();
+        file.ForgetSlots();
         return _edits.Clear();
-    }
-
-    /// <summary>Hand <paramref name="edits"/> to the store, with what they make of a relative file's extents.</summary>
-    private static StoreStatus Execute(PagedFile file, StatementEdits edits, out bool done)
-    {
-        done = false;
-        if (file.Current.Slots is { } slots && !slots.Finish(edits) || file.New?.Slots is { } begun && !begun.Finish(edits)) return file.Pages.LastRefusal;
-        return file.Execute(edits, out done);
     }
 
     // ── The contents: OPEN OUTPUT inside a transaction ──────────────────────────────────────────────────────────
@@ -303,7 +293,7 @@ internal closed class KeyedStore
                 return held;
             }
         }
-        var status = Execute(file, edits, out done);
+        var status = file.Execute(edits, out done);
         if (done && drawn != 0) (Transaction, _liveness) = (drawn, work!.Drawer);
         else if (!done) GiveBack(work?.Drawer, drawn);
         return status;
@@ -520,8 +510,10 @@ internal closed class KeyedStore
         _ => throw new InvalidOperationException("an owner liveness the dead-owner step does not read"),
     };
 
-    /// <summary>The most a statement that gives holdings back puts into one record of the log.</summary>
-    private readonly int _largestSettlement = PageMediumObserver.LargestSettlement ?? 1 << 20;
+    /// <summary>The most edits and bytes that one record of the log has for the end of a transaction. The room a record needs is the sum of what each of its edits can change, and two that change the same
+    /// pages count twice, so a long record would ask for many times the file.</summary>
+    private readonly int _mostEditsToEnd = PageMediumObserver.LargestSettlement ?? 32;
+    private const int MostBytesToEnd = 8192;
 
     /// <summary>Roll transaction <paramref name="id"/> back (§2023:14.9.36.4 GR3): every before-image written back through the organization's
     /// <paramref name="restoring"/>, every holding given up, and the transaction's entry removed. Without <paramref name="restoring"/> it is ended as it stands, committed. A long one takes more than one
@@ -536,6 +528,7 @@ internal closed class KeyedStore
         var status = TransactionEntry.Of(file, id, out var standing);
         if (status != StoreStatus.Ok || standing is null) return status;
         if (standing.State == TransactionState.Committed) restoring = null;   // decided: what is left is given back
+        int most = _mostEditsToEnd;
         var begun = standing.NewContent != 0 && file.New is { } other && other.Number == standing.NewContent ? other : null;
         if (begun is not null && restoring is not null)
         {
@@ -543,7 +536,7 @@ internal closed class KeyedStore
             var drop = NewStatement(file);
             drop.Drop(begun.Number);
             (standing = TransactionEntry.Open).PutInto(drop, id);
-            if ((status = Execute(file, drop, out _)) != StoreStatus.Ok) return status;
+            if ((status = file.Execute(drop, out _, ends: true)) != StoreStatus.Ok) return status;
             begun = null;
         }
         while (true)
@@ -557,13 +550,14 @@ internal closed class KeyedStore
                 all = begun.Kind.Conflicts(file.Current.Kind);
             }
             status = file.Tree(TreeId.Undo).Seek(owner, SeekRelation.GreaterOrEqual, out var cursor);
-            while (!all && status == StoreStatus.Ok && (edits.Count == 0 || edits.Payload.Length < _largestSettlement))
+            while (!all && status == StoreStatus.Ok && (edits.Count == 0 || edits.Count < most && edits.Payload.Length < MostBytesToEnd))
             {
                 all = !cursor.HasCurrent || TransactionKeys.TransactionOf(cursor.Key) != id;
                 if (all) break;
                 byte[] undo = cursor.Key, holding = TransactionKeys.HoldingOf(undo);
                 // A content that is gone took the record with it.
-                if (restoring is not null && TransactionKeys.IsRecord(holding) && file.ContentOf(TransactionKeys.ContentOf(holding)) is { } content)
+                var content = TransactionKeys.IsRecord(holding) ? file.ContentOf(TransactionKeys.ContentOf(holding)) : null;
+                if (restoring is not null && content is not null)
                 {
                     if ((status = cursor.ReadValue(out var value)) != StoreStatus.Ok) break;
                     byte[] identity = TransactionKeys.IdentityOf(holding);
@@ -571,19 +565,24 @@ internal closed class KeyedStore
                     if ((status = restoring(content, edits, identity, image)) != StoreStatus.Ok) break;
                     if (ReferenceEquals(content, file.New)) MarkSince(edits, content, identity, image is not null);
                 }
+                // Not in the content that goes with this statement.
+                if (content?.Slots is { } slots && (begun is null || ReferenceEquals(content, begun))
+                    && (status = slots.Touch((long)BinaryPrimitives.ReadUInt64BigEndian(TransactionKeys.IdentityIn(holding)))) != StoreStatus.Ok) break;
                 edits.Delete(TreeId.Holdings, holding);
                 edits.Delete(TreeId.Undo, undo);
                 status = cursor.Next();
             }
             if (status != StoreStatus.Ok) return status;
             if (all) edits.Delete(TreeId.Transactions, owner);
-            else if (restoring is null && standing.State != TransactionState.Committed)
+            else if (restoring is null && standing.State != TransactionState.Committed) TransactionEntry.Committed.PutInto(edits, id);   // more than one record: the decision is in the first
+            status = file.Execute(edits, out _, ends: true);
+            if (status != StoreStatus.Ok && file.LacksRoom && !file.IsLost && most > 1)
             {
-                // More than one record: the decision is in the first of them.
-                standing = TransactionEntry.Committed;
-                standing.PutInto(edits, id);
+                most = Math.Max(1, most / 4);   // there may be room for a smaller one
+                continue;
             }
-            if ((status = Execute(file, edits, out _)) != StoreStatus.Ok || all) return status;
+            if (status != StoreStatus.Ok || all) return status;
+            if (restoring is null) standing = TransactionEntry.Committed;
             begun = null;
         }
     }
@@ -706,9 +705,9 @@ internal closed class KeyedStore
         if (Transaction == 0) return StoreStatus.Ok;
         var status = Ready(orders, out var file);
         if (status != StoreStatus.Ok) return status;
-        var edits = _edits.Clear();
+        var edits = NewStatement(file!);
         new TransactionEntry(TransactionState.Prepared, commit, _replaces).PutInto(edits, Transaction);
-        status = file!.Execute(edits, out _);
+        status = file!.Execute(edits, out _, ends: true);
         return status == StoreStatus.Ok ? file.Sync() : status;
     }
 
