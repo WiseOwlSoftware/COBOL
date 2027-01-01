@@ -224,8 +224,7 @@ With neither, OPEN INPUT takes `READ ONLY` and every other open mode takes `NO O
 the mode refuses is status `61`, and a DELETE FILE of a file another connector has open is `62`. COBOL-85 has no file
 sharing: at `--std 85` a second OPEN of a file the run unit has open is status `41`.
 
-On a Windows drive mounted in WSL (`/mnt/c`), file sharing works but commit control does not: the first change of a file
-under APPLY COMMIT is status `30` there. Keep such files on the Linux disk.
+Under WSL, file sharing and APPLY COMMIT work on the Linux disk and on a mounted Windows drive (`/mnt/c`).
 
 Record locks are taken only through a file whose SELECT entry has a LOCK MODE clause, open in a sharing mode other than
 `NO OTHER`. A file without the clause takes none, but still respects the locks of others (Annex A.1 item 153). A

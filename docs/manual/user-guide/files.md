@@ -132,7 +132,7 @@ on a file and its last CLOSE. To write many records fast, COMMIT after every few
 - A program that is killed in the moment in which its OPEN creates a file can leave the file empty.
 
 **Network drives.** Programs on several computers can share a file on a network drive when the drive carries byte-range locks to its server (SMB does, and NFS version 4). A COMMIT there waits for the disk
-more often. This has been tested on local disks only, so test your own drive first. On macOS, which has no locks on parts of a file, no other program can write to a sequential file that a
+more often. This has been tested on the disks of one computer only, so test your own drive first. On macOS, which has no locks on parts of a file, no other program can write to a sequential file that a
 program has open under APPLY COMMIT: its OPEN gives `61`.
 
 ## Files that are damaged or incomplete
