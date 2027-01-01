@@ -85,15 +85,15 @@ internal abstract partial class KeyedConnector
 
     private void TakeBackWhatWasPutInPlace()
     {
-        if (_putInPlace is not var (changes, wasRemoved, before)) return;
+        if (_putInPlace is not { } put) return;
         _putInPlace = null;
         if (Modes.IsOpen) return;
-        changes.DropTheNewFile();
-        Physical?.StandFor(before);
-        if (wasRemoved) return;
-        changes.Log.NotRemoved();
-        changes.LetGo();
-        EndWithoutChanges(changes);
+        put.Changes.DropTheNewFile();
+        Physical?.StandFor(put.Before);
+        if (put.WasRemoved) return;
+        put.Changes.Log.NotRemoved();
+        put.Changes.LetGo();
+        EndWithoutChanges(put.Changes);
     }
 
     /// <summary>The transaction has nothing to do to the file beside what its store does.</summary>
