@@ -249,7 +249,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     private void Conclude()
     {
         IsLeftAlone = _keeper!.HasLeftAlone;
-        if (((_section is { } own ? Log.Sections.Of(own.Id) : null)?.Space ?? _section?.Space) is { } space) changes.NoteApplied(space.Offset + space.Lead.Length + _aheadLength);
+        if ((Log.Last is { } last && last.Id == _section?.Id ? last : _section)?.Space is { } space) changes.NoteApplied(space.Offset + space.Lead.Length + _aheadLength);
         IsFinished = true;
         if (Changes.Created is null) changes.RemoveTheNote();   // that of a creation stays as long as the log
     }
@@ -258,7 +258,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     internal void BringAtOnce()
     {
         if (_keeper is null) return;
-        if (Log.Sections.Of(_id) is { } section) section.AreItsStoresSettled = true;
+        if (Log.Last is { } own && own.Id == _id) own.AreItsStoresSettled = true;   // of an earlier one each store is asked, once
         if (IsLeftAlone || Log.Last is not { } last || !(last.IsBroughtAtOnce || LogKeeper.MustCheckpointAtOnce(medium, HostPath))) return;
         try { _keeper.Checkpoint(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }

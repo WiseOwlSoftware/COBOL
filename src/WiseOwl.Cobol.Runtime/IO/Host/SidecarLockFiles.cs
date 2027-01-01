@@ -173,7 +173,7 @@ internal static class SidecarLockFiles
             HostFile.CreateLockDirectory(directory);
             FileStream log;
             try { log = create(path); }
-            catch (DirectoryNotFoundException) { continue; }   // a sibling's CLOSE removed the empty directory
+            catch (IOException e) when (HostFaultClassifier.IsRemoved(e)) { continue; }   // a sibling's CLOSE removed the empty directory, or is removing it: then the name is there, and nothing can be made in it
             catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e) || HostFaultClassifier.IsExistsRefusal(e)) { continue; }   // another program has the empty log, and removes it
             if (!OperatingSystem.IsWindows()) HostFile.GiveTheDirectorysMode(log.SafeFileHandle, path);
             var state = HostFile.ProbeLockFile(path);

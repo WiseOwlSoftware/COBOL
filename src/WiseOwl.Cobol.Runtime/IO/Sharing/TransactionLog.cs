@@ -33,9 +33,9 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
     private Guid _name;
     private LoggedChanges? _open;
 
-    private TransactionLog(IHostMedium medium, string path, FileStream file)
+    private TransactionLog(IHostMedium medium, string path, FileStream file, List<LogSection>? every)
     {
-        (_medium, Path, _file) = (medium, path, file);
+        (_medium, Path, _file, Sections) = (medium, path, file, new(every));
         _users = HostRegionLocks.Open(file.SafeFileHandle, path, file.CanWrite);
         _doubt = DoubtfulSyncs.KeyOf(file, path);
     }
@@ -53,7 +53,7 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
     internal bool IsUnknown { get; private set; }
 
     /// <summary>The COMMITs since the last checkpoint.</summary>
-    internal LogSections Sections { get; } = new();
+    internal LogSections Sections { get; }
 
     /// <summary>The last of them, or null.</summary>
     internal LogSection? Last => Sections.Last;
@@ -93,6 +93,14 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
         return Of(medium, path, file);
     }
 
+    /// <summary>A second reader of this log, which is the caller's, with every section since the last checkpoint in <paramref name="sections"/>.</summary>
+    internal TransactionLog ReadWithEverySection(out IReadOnlyList<LogSection> sections)
+    {
+        var every = new List<LogSection>();
+        sections = every;
+        return Of(_medium, Path, _medium.OpenTransient(Path, FileMode.Open, FileAccess.Read), every);
+    }
+
     /// <summary>Make the log of the file with <paramref name="identity"/> in <paramref name="directory"/>, whose lock the caller holds. It has no unit yet.</summary>
     internal static TransactionLog Create(IHostMedium medium, string directory, PhysicalFileIdentity? identity)
     {
@@ -102,12 +110,12 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
         return Of(medium, path, file);
     }
 
-    private static TransactionLog Of(IHostMedium medium, string path, FileStream file)
+    private static TransactionLog Of(IHostMedium medium, string path, FileStream file, List<LogSection>? every = null)
     {
         TransactionLog? log = null;
         try
         {
-            log = new(medium, path, file);
+            log = new(medium, path, file, every);
             log.ReadFrom(0, 0);
             return log;
         }

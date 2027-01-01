@@ -2858,8 +2858,8 @@ writes whole:
 
 A failure in the middle begins the work again from the start, or from the new section.
 
-**2.2.2.8 Several files, one decision** (`RunUnitCommit`, `CommitAnswers`). The first plain file in the order of the paths
-decides, and its section lists the others. Each other plain file writes its section with the path of the first one; each keyed
+**2.2.2.8 Several files, one decision** (`RunUnitCommit`, `CommitAnswers`). The first plain file in the order of the log
+locks (2.2.2.10) decides, and its section lists the others. Each other plain file writes its section with the path of the first one; each keyed
 file brings its transaction to PREPARED (2.2.1.10). All of them are synced, then the first file's section. Its sync commits every
 file, and before it none. With keyed files alone the deciding log stands beside the first of them. One keyed file alone commits in
 its own pages.
@@ -2884,6 +2884,17 @@ is for a kill, because what is written is in the host's cache. All are for a pow
 | after an OPEN OUTPUT of a file with records | the log, 4 more, and the checkpoint |
 | after a creation | 1, the directory, and 1 for the data |
 
+The work of a COMMIT depends on what it changes, not on what came before or what else is open:
+
+- `LogSections` keeps the last section and what those before it add up to: the known end of the file, the last section that says
+  where its records are, and the other files that may still need an answer. So no COMMIT goes through the sections since the
+  checkpoint, and the run unit does not hold them. What needs each of them, the work after a power failure and the writing again
+  after a refused sync, reads the log anew (`ReadWithEverySection`). `CommitOverManyFilesTests` counts the sections that are alive
+  after 200 COMMITs.
+- A COMMIT visits the changed files and the files closed since the last one (`RunUnitChanges`), and the connectors on which a
+  statement has run since (`FileConnector.HasRunSinceTheCommit`). `TransactionCoordinator.ConnectorsOn` finds the connectors of a
+  file by its path and its identity. The same tests compare what a COMMIT allocates beside 3 open files and beside 300.
+
 A program that names no file in an APPLY COMMIT clause pays one look for the directory at each OPEN, DELETE FILE and fill of a
 shared file. `HostFile.SyncDirectory` is the directory sync: `fsync` of the directory on Linux and macOS; nothing on Windows, where
 NTFS and ReFS journal a name and the next flush of any file of the volume carries it (DOC-A.1-75).
@@ -2891,9 +2902,21 @@ NTFS and ReFS journal a name and the next flush of any file of the volume carrie
 **2.2.2.10 The locks.** The LOG LOCK is a byte of `turn`, which a run unit waits for at most one minute. The APPEND BYTE is a byte
 of the data file past its contents: whoever adds at the end, in a transaction or not, holds it from the measure of the end to his
 last byte. Every run unit that commits to a file holds a shared byte of the log, which says that the log is in use. The order is
-the log locks of all files by path, then the append byte of each in the same order. Record locks and the use of a whole file are
+the log locks of all files, then the append byte of each. No path decides it, because a junction or a link gives a file several:
+the log locks go by the identity of the file's directory and the name of `D(F)` (`LogLockPlace`), the append bytes by the identity
+of the file. The log of a file whose section asks another file's log takes that lock second. Where that is against the order it
+waits a tenth of a second, and the question stays open until the next time (`LogLockTimeoutException`). Whoever takes `turn`
+looks whether the name still leads to the file that he has (`HostFile.LeadsTo`), because its last user removes it. Record locks and the use of a whole file are
 asked for with a bounded wait, so they are in no circle. None of the two is held while the program does something else: a run unit
-waits for one COMMIT of another, never for its transaction.
+waits for one COMMIT of another, never for its transaction. The locks are asked for again and again with pauses, in no queue, so a
+program that commits without a pause can make another one miss several turns.
+
+A READ on a file that others may write holds the append byte, shared, from the first byte of the record to its last
+(`FileViewStream.HoldForARecord`). So it gives the record as it was before a COMMIT or as it is after it, also WITH NO LOCK or
+IGNORING LOCK, which ask for no record lock.
+
+A record that the transaction itself added has no place in the file yet. Other run units cannot see it, but the other connectors
+of this one can, so its lock is in the run unit's table only, under its number among the added ones (`FileViewStream.AddedMark`).
 
 A record lock is asked for only for a record that is there. A READ at the end names the record that the next WRITE brings, and a
 lock on it would refuse that WRITE. So the READ first looks whether the file has data there (`ReadHoldingsGate`).
@@ -2904,8 +2927,11 @@ print file's line ends, form feeds and LINAGE margins are added bytes.
 
 **2.2.2.12 CLOSE, a new OPEN, and a file that changes under the path.** One rule for every organization.
 
-- A CLOSE under commit control keeps the handle and the file lock (`KeptFile`). The next OPEN of the connector takes them over,
-  and the COMMIT or the ROLLBACK gives them back.
+- A CLOSE under commit control keeps the handle and the file lock (`KeptFile`; of a sequential file `CoveredHandle`). The next OPEN
+  of the connector takes them over, and the COMMIT or the ROLLBACK gives them back.
+- `CoveredHandle` is one value: none, open, kept, or kept and given back for a question. A handle that is kept is there, so what the
+  COMMIT closes is never the open connector's. `CommitControlWalkTests` runs random programs (every OPEN, CLOSE, DELETE FILE,
+  COMMIT, ROLLBACK, READ, WRITE, REWRITE; one and two connectors, one and two files) against a small reference.
 - Whether a file is open is part of what a ROLLBACK restores (§2023:14.9.36.4 GR3, §2023:9.1.15). `FileConnector.Committed` keeps
   what stood at the last COMMIT: the OPEN with its modes, its position and its WRITE anchor. The ROLLBACK closes what was opened
   since and opens what was closed since, in the order of the OPENs, an OUTPUT file as EXTEND (`OpenStatement.MakeAgain`). A reader

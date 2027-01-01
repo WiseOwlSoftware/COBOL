@@ -93,7 +93,7 @@ internal sealed class LogKeeper : IDisposable
             }
             Log.Append(TransactionLogFormat.Unit.Applied);
         }
-        if (IsDoneByLooking(last) ? Finish(isFirst: false) is ApplyResult.Busy : HasRecords && new PowerFailureRedo(_medium, _hostPath, Log, File).Run() is ApplyResult.Busy) return PendingCommit.Held;
+        if (IsDoneByLooking(last) ? Finish(isFirst: false) is ApplyResult.Busy : HasRecords && PowerFailureRedo.Run(_medium, _hostPath, Log, File) is ApplyResult.Busy) return PendingCommit.Held;
         Checkpoint();
         return PendingCommit.None;
     }
@@ -113,7 +113,7 @@ internal sealed class LogKeeper : IDisposable
             if (found is PendingCommit.None && Log.Sections.Count > 0) there.Checkpoint();   // the next one who comes to this path does not have the file
             return found;
         }
-        if (last is not { Changes.Removed: not null, IsNotCommitted: false } && Log.Sections.Any(s => !s.IsNotCommitted && !s.Changes.IsEmpty)) LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
+        if (last is not { Changes.Removed: not null, IsNotCommitted: false } && Log.Sections.HasChanges) LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
         Checkpoint();
         return PendingCommit.None;
     }
@@ -192,7 +192,7 @@ internal sealed class LogKeeper : IDisposable
     /// <summary>The log says of several files that their COMMIT was decided, and forgets it only when each of them has its own copy of the answer on the medium. Those that have not, because they cannot
     /// be reached now.</summary>
     private List<CommitParticipant> Unsettled() =>
-        [.. Log.Sections.SelectMany(s => s.Others.Where(o => !(o.IsStore && s.AreItsStoresSettled))).Distinct().Where(o => !CommitAnswers.Settle(_medium, _locks, o, Log))];
+        [.. Log.Sections.Others.Where(o => !CommitAnswers.Settle(_medium, _locks, o, Log))];
 
     /// <summary>The log has become long: everything goes to the medium, and the log begins again. The notes that it answers go for good before the answer does.</summary>
     internal void BeginAnew()

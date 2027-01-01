@@ -231,7 +231,8 @@ Record locks are taken only through a file whose SELECT entry has a LOCK MODE cl
 statement that meets a record another file connector has locked is status `51`; a RETRY phrase tries again, every 100
 milliseconds against another run unit, for at most one day. A run unit holds at most 255 record locks and one
 file connector at most 15 (status `53` and `54`, Annex A.1 items 154 and 155); the locks of a file under APPLY COMMIT do
-not count. Status `52`, deadlock, is detected only
+not count. A READ of a file that other programs may have open asks each time whether another program has locked a
+record; `SHARING WITH NO OTHER` does without that question. Status `52`, deadlock, is detected only
 for `RETRY FOREVER` waiting on a record that another connector of the same run unit holds (item 109).
 
 ```cobol title="shrdemo.cob" edition=2023 format=fixed

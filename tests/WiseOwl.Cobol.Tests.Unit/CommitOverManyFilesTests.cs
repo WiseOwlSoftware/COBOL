@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
@@ -98,6 +99,24 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         Assert.True(ours.Take(places[1], makes: true));
     });
 
+    /// <summary>The last user of a lock directory is removing it. On Unix its name then still leads to it while the host makes nothing in it, and says that there is no such FILE. A COMMIT makes the
+    /// directory again, however often that happens, and an OPEN that only asks what is there finds nothing.</summary>
+    [Fact]
+    public void A_lock_directory_in_the_middle_of_its_removal_is_one_that_is_not_there() => InADirectory(directory =>
+    {
+        string place = SidecarLockFiles.LockDirectoryOf(Files(directory, 1)[0]);
+        Directory.CreateDirectory(place);
+        int left = 0;
+        var medium = new FaultHostMedium { BeforeOperation = operation => { if (left-- > 0) throw new FileNotFoundException(operation); } };
+        left = 1;
+        Assert.Null(LogLock.Hold(medium, place, makes: false, TimeSpan.FromMinutes(1)));
+        left = 20;
+        using (var held = LogLock.Hold(medium, place, makes: true, TimeSpan.FromMinutes(1))) Assert.NotNull(held);
+        left = 1;
+        using var log = medium.CreateHeldFile(place, "log-of-a-test");
+        Assert.True(File.Exists(log.Name));
+    });
+
     /// <summary>Two run units commit to the same two files, which each names through links whose order is the other way round. With an order of the names each held what the other one waited for. Of
     /// relative files alone the COMMIT has a log beside the first of them.</summary>
     [Theory]
@@ -141,41 +160,52 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         reader.CloseAll();
     });
 
-    /// <summary>A COMMIT asks for the end of the file and for its own section. It does not go through the sections of the COMMITs before it.</summary>
+    /// <summary>A run unit keeps nothing of the COMMITs that are over, however many are in the log: of one file, and of several, where the log names the others and answers them.</summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void A_commit_looks_at_no_section_of_an_earlier_one(bool rewrites) => InADirectory(directory =>
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    [InlineData(3, false)]
+    public void A_run_unit_keeps_no_section_of_an_earlier_commit(int files, bool rewrites) => InADirectory(directory =>
     {
         const int Commits = 200;
-        string file = Files(directory, 1)[0];
-        File.WriteAllText(file, new string('a', 2 * Commits));
-        var registry = RunUnit(file);
-        registry.OpenStatic(Name(0), rewrites ? FileOpenMode.IO : FileOpenMode.Extend);
-        void Change()
+        string[] paths = Files(directory, files);
+        foreach (string path in paths) File.WriteAllText(path, new string('a', 2 * Commits));
+        var registry = RunUnit(paths);
+        for (int i = 0; i < files; i++) registry.OpenStatic(Name(i), rewrites ? FileOpenMode.IO : FileOpenMode.Extend);
+        var sections = new List<WeakReference>();
+        for (int commit = 1; commit <= Commits; commit++)
+        {
+            for (int i = 0; i < files; i++) Change(i);
+            Assert.Null(registry.Transactions.Commit());
+            foreach (string path in paths) Assert.Equal(commit, Note(path));   // no checkpoint has come between
+        }
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        Assert.InRange(sections.Count(static s => s.IsAlive), 0, 2 * files);   // the last one, and the last one that has added records
+        Assert.Equal(files - 1, paths.SelectMany(p => Of(p).Others).Distinct().Count());
+        registry.CloseAll();
+        foreach (string path in paths) AssertNoLitter(path);
+
+        void Change(int file)
         {
             if (!rewrites)
             {
-                Write(registry, 0);
+                Write(registry, file);
                 return;
             }
-            Assert.Equal("00", registry.ReadShared(Name(0), previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
-            Assert.Equal("00", registry.RewriteShared(Name(0), TransferRecord.Undivided("cc"), -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("00", registry.ReadShared(Name(file), previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
+            Assert.Equal("00", registry.RewriteShared(Name(file), TransferRecord.Undivided("cc"), -1, FileRecordLock.None, FileRetryKind.None, 0));
         }
-        LogSections Sections() => registry.Transactions.Changes.Logs.Of(Path.GetFullPath(file), HostFile.IdentityAt(file), out _).Sections;
-        long second = 0, before = 0;
-        for (int i = 1; i <= Commits; i++)
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        int Note(string path)
         {
-            Change();
-            Assert.Null(registry.Transactions.Commit());
-            Assert.Equal(i, Sections().Count);   // no checkpoint has come between
-            long looked = Sections().LookedAt - before;
-            before += looked;
-            if (i == 2) second = looked;
-            if (i > 2) Assert.Equal(second, looked);
+            sections.Add(new(Of(path).Last));
+            return Of(path).Count;
         }
-        registry.CloseAll();
-        AssertNoLitter(file);
+
+        LogSections Of(string path) => registry.Transactions.Changes.Logs.Of(Path.GetFullPath(path), HostFile.IdentityAt(path), out _).Sections;
     });
 
     /// <summary>The COMMIT of one file beside 300 that are only open allocates what it does beside three, though each has been in a COMMIT before.</summary>
@@ -262,6 +292,7 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
                     reader.Registration.Register(Name(0), file, Width, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 2023);
                     reader.Sharing.RegisterSharing(Name(0), FileSharing.AllOther, FileLockMode.Manual, multiple: false);
                     reader.OpenStatic(Name(0), FileOpenMode.Input);
+                    Assert.Equal("00", reader.Status(Name(0)));
                     Assert.Equal("00", reader.ReadShared(Name(0), previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: true, FileRetryKind.None, 0, out string record));
                     Assert.Equal(Width, record.Length);
                     Assert.True(record.AsSpan().IndexOfAnyExcept(record[0]) < 0, $"READ {i}: a record of '{record[0]}' and '{record[^1]}'");

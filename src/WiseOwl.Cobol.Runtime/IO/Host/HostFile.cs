@@ -82,8 +82,13 @@ internal static class HostFile
 
     /// <summary>Whether <paramref name="hostPath"/> names the file that <paramref name="handle"/> is open on. Another program can have removed that file since, or put another in its place. True
     /// where the host gives files no identity, or does not let this process look.</summary>
-    internal static bool LeadsTo(string hostPath, Microsoft.Win32.SafeHandles.SafeFileHandle handle) =>
-        IdentityOf(handle) is not { } open || (IdentityAt(hostPath) is { } there ? there == open : Probe(hostPath) is not FilePresence.Absent);
+    internal static bool LeadsTo(string hostPath, Microsoft.Win32.SafeHandles.SafeFileHandle handle)
+    {
+        if (IdentityOf(handle) is not { } open) return true;
+        if (IdentityAt(hostPath) is { } there) return there == open;
+        if (Probe(hostPath) is FilePresence.Absent) return false;
+        return IdentityAt(hostPath) is not { } since || since == open;   // somebody can have put another file there after the first question, which found none
+    }
 
     /// <summary>Take every byte out of <paramref name="file"/>. What has no length (a device, a FIFO) has nothing to lose.</summary>
     internal static void Empty(FileStream file)
