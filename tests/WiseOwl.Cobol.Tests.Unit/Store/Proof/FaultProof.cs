@@ -159,8 +159,7 @@ internal sealed class FaultProof
     {
         int syncs = _syncs;
         bool ofRecord = step.Verb is not (Verb.Open or Verb.Close or Verb.Commit or Verb.Rollback);
-        // A statement waits for a checkpoint that is on its way when too much is changed or the log has no segment left, and the proof has one thread.
-        if (!ofRecord || _random.Next(6) == 0 || Changed > 2 * CachePages || Store is { IsLogNearlyFull: true }) AnswerSync();
+        if (!ofRecord || _random.Next(6) == 0 || Changed > 2 * CachePages) AnswerSync();
         if (_medium is not null) _medium.Holds = Late && ofRecord;
         var got = _engine.Run(step);
         if (_medium is not null) _medium.Holds = false;
@@ -463,7 +462,7 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
     private void NeedsRoom(long end)
     {
         if (end <= _room) return;
-        if (Held) AnswerSync();   // a statement that finds no room waits for the checkpoint on its way, and the proof has one thread
+        AnswerBeforeRefusing();
         HadNoRoom = true;
         throw new IOException("simulated full medium");
     }
@@ -480,8 +479,15 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
         catch (IOException)
         {
             Fired = true;
+            AnswerBeforeRefusing();
             throw;
         }
+    }
+
+    /// <summary>A statement that finds no room, or whose log cannot go on in another segment, waits for the checkpoint on its way and tries again, and the proof has one thread.</summary>
+    private void AnswerBeforeRefusing()
+    {
+        if (Held) AnswerSync();
     }
 
     private sealed class View(ProofMedium medium, ILogView view) : ILogView

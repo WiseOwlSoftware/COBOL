@@ -1019,11 +1019,8 @@ internal sealed class PagedFile : ILogPages
         return status;
     }
 
-    /// <summary>Whether the log has hardly a segment left: a statement can need the checkpoint that frees some.</summary>
-    internal bool IsLogNearlyFull => _log.IsNearlyFull;
-
     /// <summary>Whether the log has hardly a segment left and another run unit makes the checkpoint that frees some.</summary>
-    internal bool NeedsCheckpointOfAnother => Coherent && IsLogNearlyFull && _pending is null && Turn is { IsAnothers: true };
+    internal bool NeedsCheckpointOfAnother => Coherent && _log.IsNearlyFull && _pending is null && Turn is { IsAnothers: true };
 
     /// <summary>Whether a checkpoint waits for the host.</summary>
     internal bool IsCheckpointPending => _pending is not null;
