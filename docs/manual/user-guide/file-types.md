@@ -144,9 +144,9 @@ those they replace. So a program that is killed leaves the file as it was after 
 ([Files and I-O](../files/#files-that-are-damaged-or-incomplete) says what a power failure can take).
 
 The file is larger than its records. An indexed file that was loaded in random order has pages that are about 60 % full. Beside them it has the log and pages that are
-free again, together at most about 110 MB however large the file is, and little in a small one. They are used again, so a program that changes the same records over and over does not make the file grow.
+free again, together at most about 120 MB however large the file is: 60 to 75 MB in a file of 1,000,000 records, and up to about 20 MB in a small one that changes much. They are used again, so a program that changes the same records over and over does not make the file grow.
 
-The pages that a program uses stay in memory: at most an eighth of the memory of the machine and at most 256 MB, for all its files together. `WISEOWL_COBOL_STORE_CACHE` sets another limit
+The pages that a program uses stay in memory: at most an eighth of the memory of the machine and at most 256 MB, for all its files together. The program itself takes memory beside them. `WISEOWL_COBOL_STORE_CACHE` sets another limit
 ([Environment variables](../environment-variables/#files)). A program that reads a large file in random order is faster with more.
 
 The limits are the host's: a WRITE or REWRITE that would take the file past the largest file the file system holds, or

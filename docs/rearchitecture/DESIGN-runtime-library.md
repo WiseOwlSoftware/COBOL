@@ -907,8 +907,8 @@ GENERATION, the number of the checkpoint that wrote it. A POINTER is 12 bytes, p
 | `E` | a checkpoint was made: its generation and slot |
 
 **The size of a file.** The trees and slots, and beside them: at most three times the pages that may be changed when a statement waits (3 × 16 MiB: the pages of a checkpoint, those it replaces, those the one
-before it replaced), the log, and what the file grows by at once (12 to 256 pages). The log since the last checkpoint is at most 32 MiB, in segments of at most 64 MiB together; their place is used again after the
-next checkpoint. None of it grows with the file. Of 1,000,000 records of 120 bytes loaded in random order, the trees take 149 MiB, with leaves 62 % full as random insertion leaves them, and
+before it replaced), the log, and what the file grows by at once (12 to 256 pages). The log since the last checkpoint is at most 32 MiB, and 16 in a relative file. Its segments grow from 16 KiB, each as large as all before it, to what makes a
+checkpoint due, 4 to 16 MiB, so together they are at most 64 MiB; their place is used again after the next checkpoint. None of it grows with the file. Of 1,000,000 records of 120 bytes loaded in random order, the trees take 149 MiB, with leaves 62 % full as random insertion leaves them, and
 the whole file about 1.5 times that.
 
 **2.2.1.5 The code set and the character set.** The frame payload and the key bytes are the channel bytes of
@@ -1098,7 +1098,8 @@ eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE
   place again when a page of its path has left the cache.
 - *Beside the limit* are the changed slots of a relative file between two checkpoints (at most 65,536 images), the log's segment in use and the next one, which are mapped and are the host's memory, and the ordinary objects of a statement, which the collector keeps in a
   generation the size of the processor's cache. Loading, reading, rewriting and deleting records of an indexed file of 1,000,000 in random order, a process has at most 146 to 162 MB of its own with a limit of 16 MiB, 173 to 198 with 64 MiB and
-  293 to 312 with 256 MiB; with three alternate keys 200 to 205, 251 to 261 and 441 to 450. What is beside the limit is mostly that generation, which comes and goes.
+  293 to 312 with 256 MiB; with three alternate keys 200 to 205, 251 to 261 and 441 to 450. With an indexed file and a relative file of 1,000,000 records changed in turn it has at most 216 to 270 MB with 16 MiB, and 300 to 500
+with 256 MiB, half of the time 134 and 237 to 325. What is beside the limit is mostly that generation, which comes and goes.
 
 **2.2.1.14 Where the engine lives.** `src/WiseOwl.Cobol.Runtime/IO/Store/`, which uses the host adapter `IO/Host/` and no type of `IO/`: `PagedFile` (the statement, the checkpoint, OPEN and recovery), `StatementLog` with `LogRecord` and `SharedLogView` (the log in both forms), `Checkpoint` and `CheckpointTurn`,
 `MetaPage` and `MetaSlots`, `PageSet` (the sets of pages), `BTree`, `BTreeNode`, `BTreeCursor`, `KeyOrders` and `OverflowChain` (the trees), `PageIo`, `PageCache` and `StoreMemory` (2.2.1.13), `SlotLayout`, `RecordSlots`, `ChangedSlots` and `SlotWrites` (2.2.1.20), `StoreContent`, `ContentPage` and

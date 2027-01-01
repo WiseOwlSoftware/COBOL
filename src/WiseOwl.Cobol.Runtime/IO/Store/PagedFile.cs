@@ -651,6 +651,9 @@ internal sealed class PagedFile : ILogPages
     }
 
     /// <inheritdoc/>
+    long ILogPages.LogCap => LogCap;
+
+    /// <inheritdoc/>
     uint? ILogPages.TakeFree(uint pages)
     {
         if (_checkpointUnanswered) return null;   // as for an extent: another run unit's checkpoint can have pages there
@@ -943,7 +946,8 @@ internal sealed class PagedFile : ILogPages
         return StoreStatus.PermanentError;
     }
 
-    private long LogCap => Math.Clamp((long)_pageCount * PageHeader.PageSize / 4, LeastLogBytes, Current.Slots is null && New?.Slots is null ? MostLogBytes : DueSlotLogBytes);
+    /// <inheritdoc cref="ILogPages.LogCap"/>
+    internal long LogCap => Math.Clamp((long)_pageCount * PageHeader.PageSize / 4, LeastLogBytes, Current.Slots is null && New?.Slots is null ? MostLogBytes : DueSlotLogBytes);
 
     /// <summary>Whether what is in memory is all of the store: the orders of all its trees are known, or those that are not had no statement.</summary>
     private bool KnowsAll => !Orders.TransactionsAlone && !Current.IsBehind && New is not { IsBehind: true };

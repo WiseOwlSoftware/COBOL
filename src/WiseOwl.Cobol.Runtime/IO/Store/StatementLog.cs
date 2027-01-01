@@ -39,6 +39,9 @@ internal enum LogEnd
 /// <summary>The pages of the store that the log has its segments in (<see cref="PagedFile"/>).</summary>
 internal interface ILogPages
 {
+    /// <summary>The bytes of log that make a checkpoint due.</summary>
+    long LogCap { get; }
+
     /// <summary>The first of <paramref name="pages"/> neighbouring free pages, which are the log's from now on; null when there are none.</summary>
     uint? TakeFree(uint pages);
 
@@ -89,9 +92,6 @@ internal sealed class StatementLog
 
     /// <summary>The first segment of a new store, in pages.</summary>
     public const uint FirstPages = 4;
-
-    /// <summary>The largest segment the log makes unasked, in pages (64 MiB); a record that needs more gets more.</summary>
-    private const uint LargestPages = 16384;
 
     private const uint SegmentMagic = 0x474C_4357;   // "WCLG"
 
@@ -454,13 +454,14 @@ internal sealed class StatementLog
         if (_view is not null) StopLooking();
     }
 
-    /// <summary>A new segment at the real end of the file, as large as all there are together: a log of n bytes has made log n segments. Nobody has a copy of it, so its view is made at once.</summary>
+    /// <summary>A new segment at the real end of the file, as large as all there are together, so that a log of n bytes has made log n segments, and no larger than what makes a checkpoint due: the next
+    /// checkpoints give back what is before them, and a larger one would be room in the file that nobody ever needs. A record that needs more gets more. Nobody has a copy of it, so its view is made at once.</summary>
     private bool TryMake(long needed, out LogSegment segment)
     {
         segment = default;
         long all = 0;
         foreach (var s in _segments) all += s.Pages;
-        long least = PagesFor(needed), pages = Math.Max(least, Math.Min(LargestPages, all));
+        long least = PagesFor(needed), pages = Math.Max(least, _pages is null ? all : Math.Min(PagesFor(_pages.LogCap), all));
         if (pages * PageHeader.PageSize > int.MaxValue) return _io.Refuse(StoreStatus.PermanentError);
         if (!_io.TryLength(out long length)) return false;
         long first = (length + PageHeader.PageSize - 1) / PageHeader.PageSize;
