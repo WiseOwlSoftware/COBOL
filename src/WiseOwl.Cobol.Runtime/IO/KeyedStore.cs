@@ -598,6 +598,13 @@ internal sealed class RelativeStore : KeyedStore
         return Tree().TryGet(Key(rrn), out value);
     }
 
+    /// <summary>Whether the file holds record <paramref name="rrn"/>.</summary>
+    public StoreStatus Holds(long rrn, out bool there)
+    {
+        there = false;
+        return File is null || rrn < 1 ? StoreStatus.Ok : Tree().Holds(Key(rrn), out there);
+    }
+
     /// <summary>The record the seek <paramref name="relation"/> <paramref name="probe"/> finds (a probe below 1 seeks from
     /// 0, below every record number): its number, and its frame bytes when <paramref name="withValue"/>; null when no
     /// record satisfies it.</summary>

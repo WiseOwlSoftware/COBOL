@@ -211,7 +211,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
         string status = linageRefusal ?? c.Open(mode);
         if (status[0] == '0')   // the success family '00'/'05'/'07': §2023:9.1.13.2
         {
-            st.Open[name] = (sharing, mode);   // register only a successful open
+            st.Open[name] = (sharing, mode, c.OptionalNotPresent);   // register only a successful open
             c.OpenNumber = registry.NextOpenNumber();
             if (st.Identity is null && c.FileLock is { } held) registry.Physical.Learn(st, HostFile.IdentityOf(held.SafeFileHandle));   // the handle tells which file
             // nothing after c.Open(mode) may touch the physical file. A record-locking
@@ -266,7 +266,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
         _ = new OpenStatement(registry, name, mode, open.Sharing, page: null).Attempt();
         if (!c.Modes.IsOpen) return;
         c.ResumeAsCommitted(open);
-        if (c.Physical is { } st) st.Open[name] = (open.Sharing, open.Mode);
+        if (c.Physical is { } st) st.Open[name] = (open.Sharing, open.Mode, c.OptionalNotPresent);
     }
 
     // ── The tape phrases ────────────────────────────────────────────────────────────────────────────────────

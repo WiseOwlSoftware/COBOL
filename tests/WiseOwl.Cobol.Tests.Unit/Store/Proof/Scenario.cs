@@ -90,20 +90,9 @@ internal sealed class ReferenceSide
     public IReadOnlyList<ReferenceRecord> Committed => _before?.Records ?? File.Records;
 
     /// <summary>Whether the statement comes at a time the reference can judge: it does not model what a run unit under commit control holds against others while its
-    /// transaction is open, so a connector that is not under commit control works between the transactions only. Five situations are left out unless the
-    /// comparison is strict, because the present engine answers them otherwise:
-    /// <list type="bullet">
-    /// <item>an OPEN while another connector of the run unit is open on the same optional file that was not present: Table 19 of §2023:14.9.27.4 is about
-    /// <i>"available shared files"</i>, so Table 18 applies and the file is created; the runtime answers '61';</item>
-    /// <item>a sequential WRITE after OPEN OUTPUT of a relative file, when another connector has written the next number: by §2023:14.9.51.4 GR29a the numbers of a
-    /// file that is not open in the extend mode are consecutive; the runtime skips the number;</item>
-    /// <item>a WRITE or a REWRITE that gives a record the unique alternate key value at which a connector's last READ left it, after that record lost it: by
-    /// §2023:14.9.30.4 GR21e the next record is one with a greater value; the runtime makes the new one available;</item>
-    /// <item>an OPEN OUTPUT under commit control while another run unit is open on the file: it is refused with '61', and then the runtime refuses the COMMIT or the
-    /// ROLLBACK as well;</item>
-    /// <item>a sequential READ after a READ that the record lock limit refused with '54': §2023:9.1.13.8 names '54' a record operation conflict condition, so by
-    /// §2023:14.9.30.4 GR10a the file position indicator is unchanged; the runtime answers '46'.</item>
-    /// </list></summary>
+    /// transaction is open, so a connector that is not under commit control works between the transactions only. One situation is left out unless the
+    /// comparison is strict, because the runtime answers it otherwise: an OPEN OUTPUT under commit control while another run unit is open on the file. It is refused with '61', and then
+    /// the runtime refuses the COMMIT or the ROLLBACK as well.</summary>
     public bool Judges(Step step)
     {
         var c = Connectors[step.Connector];
@@ -112,18 +101,8 @@ internal sealed class ReferenceSide
         if (step.Verb is Verb.Rollback && Covered(step).Any(each => each.WouldFindItsFile(_atCommit[each]))) return false;
         // nor whether '51' or '54' is the answer for a record that another connector has locked when this one has no lock left to give
         if (step.Reads && c.AtLockLimit && Connectors.Any(each => each != c && each.HoldsLocks)) return false;
-        if (_strict) return true;
-        return step.Verb switch
-        {
-            Verb.Open => !Others(sameRunUnit: true).Any(o => o.WithoutFile)
-                && !(c.Declared.CommitControlled && step.Mode is FileOpenMode.Output && Others(sameRunUnit: false).Any(o => o.Mode is not null)),
-            Verb.ReadNext or Verb.ReadPrevious => !c.RefusedAtLockLimit,
-            Verb.Write or Verb.Rewrite => !c.NextNumberIsTaken && !Connectors.Any(o => o.StandsAtUniqueValueOf(step.Area)),
-            _ => true,
-        };
-
-        IEnumerable<ReferenceConnector> Others(bool sameRunUnit) => Connectors.Where((_, i) => i != step.Connector
-            && _scenario.RunUnits[i] == _scenario.RunUnits[step.Connector] == sameRunUnit);
+        return _strict || !(step is { Verb: Verb.Open, Mode: FileOpenMode.Output } && c.Declared.CommitControlled
+            && Connectors.Where((_, i) => _scenario.RunUnits[i] != _scenario.RunUnits[step.Connector]).Any(o => o.Mode is not null));
     }
 
     /// <summary>Whether the connector is to do nothing before the open transaction of another run unit has ended.</summary>

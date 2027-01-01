@@ -220,9 +220,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     private bool OpenByAnotherConnector(FileConnector target)
     {
         var file = registry.Physical.For(target.HostPath, HostFile.IdentityAt(target.HostPath));
-        foreach (var other in file.Open.Keys)
-            if (!CobolNames.Same(other, name)) return true;
-        return false;
+        return file.IsOpenByAnother(name);
     }
 
     /// <summary>The holder of a DELETE FILE's sharing conflict the host reported ('62', §2023:9.1.13.9 GR2): this run unit's own when
