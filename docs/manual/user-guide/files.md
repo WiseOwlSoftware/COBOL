@@ -157,7 +157,7 @@ First check that the record length in the program is the one the file was writte
 rest is the part of the last one. That WRITE never ended. Make a copy of the file, and then cut the part off. For a record of 80 bytes this is `truncate -s /80 stock.dat` on Linux, and in PowerShell:
 
 ```powershell
-$f = [IO.File]::Open("C:\data\stock.dat", "Open")
+$f = [IO.File]::Open("D:\data\orders\stock.dat", "Open")
 $f.SetLength($f.Length - $f.Length % 80)
 $f.Close()
 ```
