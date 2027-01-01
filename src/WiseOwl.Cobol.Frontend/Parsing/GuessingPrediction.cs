@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
 using Antlr4.Runtime.Dfa;
+using Antlr4.Runtime.Sharpen;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -11,7 +12,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// it learned, and where two alternatives match the same tokens it reads on to the token that tells them apart, or to the end of the sentence: a list of n literals
 /// or a nest of n statements is then read n times. The prediction without the context (<see cref="PredictionMode.SLL"/>) answers from the shared DFA, and a decision
 /// over a whole construct is answered from the next tokens (<see cref="Known"/>). Both are guesses: each answers the first alternative that some text goes on after,
-/// so where a guess is not the answer in context, the parse stops at a token the right one takes.
+/// so where a guess is not the answer in context, the parse stops at a token the right one takes. A prediction without the context ends at the second period it reads (<see cref="LastPeriod"/>):
+/// the alternatives of an index-name after another differ in nothing up to the end of the data division, and each of n tables would read the tables after it.
 /// <para>A parse that stops therefore asks <see cref="WasMisled"/>. One walk over the sentence settles it: where no reading takes the token, the fault is the text's, and
 /// the guesses before it stand. Where one does, the decision that led away is predicted in full context from then on (<see cref="_misleading"/>), and the parse is made
 /// again; each round adds a decision of the grammar, so there are few.</para>
@@ -70,6 +72,7 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     {
         var was = PredictionMode;
         PredictionMode = mode;
+        _periods = 0;
         try { return base.AdaptivePredict(input, decision, outerContext); }
         finally { PredictionMode = was; }
     }
@@ -146,9 +149,34 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         bool PassesFrom(Guess guess, ATNState start) => ReadingWalk.Takes(parser, input, start, guess.Context, guess.Index, fault);
     }
 
-    protected override DFAState GetExistingTargetState(DFAState previousD, int t) => _reached = Alive(base.GetExistingTargetState(previousD, t), previousD);
+    protected override DFAState GetExistingTargetState(DFAState previousD, int t) => _reached = AtItsPeriod(Alive(base.GetExistingTargetState(previousD, t), previousD), t);
 
-    protected override DFAState ComputeTargetState(DFA dfa, DFAState previousD, int t) => _reached = Alive(base.ComputeTargetState(dfa, previousD, t), previousD);
+    protected override DFAState ComputeTargetState(DFA dfa, DFAState previousD, int t) => _reached = AtItsPeriod(Alive(base.ComputeTargetState(dfa, previousD, t), previousD), t);
+
+    /// <summary>How many periods the prediction under way has read.</summary>
+    private int _periods;
+
+    /// <summary>The period after which no alternative is told from another by what follows. The first can be that of a header, and the word after it tells what it heads (<c>IDENTIFICATION DIVISION.
+    /// CLASS-ID.</c>); two alternatives that are both alive after the second match the same entries or sentences, and would be read on together to the end of their division.</summary>
+    private const int LastPeriod = 2;
+
+    /// <summary>The state a prediction without the context has come to with the token <paramref name="type"/> (null where the DFA has none yet), or, where that is its last period and has not told the alternatives apart, one that answers as at a
+    /// conflict of ANTLR's: the first of them whose predicates hold, a guess. It is no state of the shared DFA, since another decision's text may come to the same state with its first period.</summary>
+    private DFAState AtItsPeriod(DFAState? target, int type)
+    {
+        if (target is null || type != CobolLexer.DOT || ++_periods < LastPeriod || PredictionMode != PredictionMode.SLL || target.isAcceptState || ReferenceEquals(target, ERROR)) return target!;
+        var alternatives = new BitSet();
+        int last = 0;
+        foreach (var configuration in target.configSet.configs)
+        {
+            alternatives.Set(configuration.alt);
+            last = Math.Max(last, configuration.alt);
+        }
+        var stop = new DFAState(target.configSet) { isAcceptState = true, requiresFullContext = true, prediction = alternatives.NextSetBit(0) };
+        if (target.configSet.hasSemanticContext && GetPredsForAmbigAlts(alternatives, target.configSet, last) is { } predicates)
+            stop.predicates = GetPredicatePredictions(alternatives, predicates);
+        return stop;
+    }
 
     // ── the decisions that need no reading ahead ─────────────────────────────────────────────────────────────────────────────────────────────
 
