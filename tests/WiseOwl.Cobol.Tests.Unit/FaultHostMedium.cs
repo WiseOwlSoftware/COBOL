@@ -59,6 +59,9 @@ internal sealed class FaultHostMedium : IHostMedium
         /// <summary>After a refused sync the operating environment takes what it had for written, though the medium has not: only what was written since goes there with the next sync.</summary>
         internal Dictionary<string, List<(long At, long Length)>> WrittenSinceARefusedSync { get; } = new(HostFile.PhysicalFileComparer);
 
+        /// <summary>Every path that somebody has used, with its number in the order in which they were met.</summary>
+        internal Dictionary<string, int> Met { get; } = new(HostFile.PhysicalFileComparer);
+
         /// <summary>Where a removed file waits whose removal is not durable: a power loss brings back THAT file, with its identity.</summary>
         internal Dictionary<string, (string Waits, byte[] Bytes)> Removed { get; } = new(HostFile.PhysicalFileComparer);
 
@@ -287,6 +290,7 @@ internal sealed class FaultHostMedium : IHostMedium
     private void Track(string path)
     {
         if (OnDisk.Durable.ContainsKey(path)) return;
+        OnDisk.Met.Add(path, OnDisk.Met.Count);
         bool exists = File.Exists(path);
         OnDisk.Durable[path] = new Durable { Exists = exists, Bytes = exists ? CompilationInputs.ReadShared(path) : [] };
     }
@@ -393,9 +397,43 @@ internal sealed class FaultHostMedium : IHostMedium
         Track(path);
         if (access != FileAccess.Read) Operation(kind, path);
         else if (_dead) throw new Death();
+        if (On is not null && mode is FileMode.CreateNew && !InLockDirectory(path) && !File.Exists(path))
+        {
+            MakeBehindAllOthers(path);
+            mode = FileMode.Open;
+        }
         var stream = FaultFileStream.Open(this, path, mode, access, share, options);
         _streams.Add(stream);
         return stream;
+    }
+
+    /// <summary>Make the empty file at <paramref name="path"/>, with an identity behind those of all files beside it. A COMMIT takes the files in the order of their identities, and a host that gives the
+    /// number of a removed file to the next one, whoever makes that, would have a run go otherwise when it is repeated.</summary>
+    private static void MakeBehindAllOthers(string path)
+    {
+        string directory = Path.GetDirectoryName(path)!;
+        var order = Comparer<PhysicalFileIdentity?>.Create(PhysicalFileIdentity.Order);
+        var last = Directory.EnumerateFiles(directory).Select(static f => HostFile.IdentityAt(f)).Max(order);
+        var tooEarly = new List<string>();
+        try
+        {
+            while (tooEarly.Count < 20_000)
+            {
+                string made = Path.Combine(directory, $"made-{Guid.NewGuid():N}");
+                File.WriteAllBytes(made, []);
+                if (order.Compare(HostFile.IdentityAt(made), last) > 0)
+                {
+                    File.Move(made, path);
+                    return;
+                }
+                tooEarly.Add(made);   // it keeps its number until there is a later one
+            }
+            throw new InvalidOperationException($"the host gives no file beside '{path}' an identity behind {last}");
+        }
+        finally
+        {
+            foreach (string file in tooEarly) File.Delete(file);
+        }
     }
 
     public FileStream OpenConnectorStream(string hostPath, FileMode mode, FileAccess access, FileShare share, FileOptions options) =>
@@ -489,7 +527,7 @@ internal sealed class FaultHostMedium : IHostMedium
         if (RefusesListing) throw new UnauthorizedAccessException($"the test medium refuses the listing of {directory}");
         var names = HostMedium.Production.ListNames(directory, prefix);
         // Some names are random, and a run that is to repeat itself meets them in the order in which they were made.
-        return On is null || names.Count < 2 ? names : [.. names.OrderBy(n => File.GetCreationTimeUtc(Path.Combine(directory, n))).ThenBy(static n => n, StringComparer.Ordinal)];
+        return On is null || names.Count < 2 ? names : [.. names.OrderBy(n => OnDisk.Met.GetValueOrDefault(Path.Combine(directory, n), int.MaxValue)).ThenBy(static n => n, StringComparer.Ordinal)];
     }
 
     public RegionLockResult PublishHolder(string directory, string name, out SidecarLockFiles.LockFileHolder? holder)

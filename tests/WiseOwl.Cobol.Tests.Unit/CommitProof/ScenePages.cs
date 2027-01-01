@@ -16,6 +16,9 @@ internal sealed class ScenePages(FaultHostMedium.Machine machine)
 {
     private readonly Dictionary<PhysicalFileIdentity, MemoryPageMedium> _pages = [];
 
+    /// <summary>The memory of the scene's stores: in that of the process the stores of other tests, and what the machine has left, would say when a page goes to the medium.</summary>
+    private readonly StoreMemory _memory = new(StoreMemory.OfProcess.Limit, static () => false);
+
     /// <summary>The paths of a scene's files, in the order in which a COMMIT takes the locks of their logs, so that it is the same in every run.</summary>
     internal static string[] Names(string directory, int count) =>
         [.. Enumerable.Range(0, count).Select(i => Path.Combine(directory, $"f{i}.dat")).OrderBy(static f => LogLockPlace.Of(SidecarLockFiles.LockDirectoryOf(f)))];
@@ -37,8 +40,9 @@ internal sealed class ScenePages(FaultHostMedium.Machine machine)
             HostFile.IdentityAt(at) is { } file && Known(file) is { } pages && pages.Open("asks").Length > 0 ? new SteppingPageMedium(() => pages, at, machine, actor) : null;
         if (org is not FileOrg.Sequential)   // the pages are asked for when the file is there
             PageMediumObserver.Value = _ => new SteppingPageMedium(() => Of(registry.Transactions.Changes.OfFull(path)?.NewFilePath ?? path), path, machine, actor);
+        PageMediumObserver.Memory = _memory;
         try { open(); }
-        finally { PageMediumObserver.Value = null; }
+        finally { (PageMediumObserver.Value, PageMediumObserver.Memory) = (null, null); }
     }
 
     private MemoryPageMedium? Known(PhysicalFileIdentity file)
