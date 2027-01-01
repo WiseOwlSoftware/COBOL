@@ -41,9 +41,6 @@ internal sealed class SortStore(SortMemory memory)
 
     /// <summary>The records returned since the last <see cref="CobolSort.Rewind"/>: those the current GIVING file was offered.</summary>
     public long Returned;
-    /// <summary>The managed-slot values of the most recently RETURNed record (<see cref="StoredFrame.Carried"/>): null
-    /// when it holds none.</summary>
-    public object?[]? LastReturnedSlots;
     /// <summary>Which procedure of the executing SORT/MERGE statement is running: the state §2023:14.9.32.4 GR1
     /// ("within the range of an input procedure being executed by a SORT statement that references the
     /// file-name") and §2023:14.9.34.4 GR1 ("within the range of an output procedure being executed by a MERGE or

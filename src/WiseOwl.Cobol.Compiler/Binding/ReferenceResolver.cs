@@ -518,10 +518,10 @@ public sealed class ReferenceResolver
             if (final is not null) return Ends(final);
             objectProperty = (item = temp) is not null;
         }
-        if (item is null && Site is not null && ReturnCodeRegisterFor(reference, name) is { } returnCode)
+        if (item is null && Site is not null && RunUnitRegisterNamed(reference, name) is { } register)
         {
-            if (report) _data.Edition.Extension(ExtensionIds.ReturnCode, NonstandardExtensionRegister.ReturnCodeRegister);
-            return Ends(Resolved(new ReturnCodePlace(returnCode)));
+            if (report) _data.Edition.Extension(register.Extension, register.CobolName);
+            return Ends(Resolved(new RunUnitRegisterPlace(_data.State.Implicit.Register(register.Register, _data.TakeUid), register.Register)));
         }
         if (item is null)
         {
@@ -545,14 +545,17 @@ public sealed class ReferenceResolver
         return new Identified(null, item, indexExprs);
     }
 
-    /// <summary>The RETURN-CODE special register (the nonstandard extension <c>ExtensionIds.ReturnCode</c>) when <paramref name="reference"/> is that word and the
-    /// source element gives the word no meaning of its own, or null. RETURN-CODE is no reserved word: a data item, a paragraph, a file or anything else a program declares
+    /// <summary>The special register of the run unit (the nonstandard extensions RETURN-CODE and SORT-RETURN) that <paramref name="reference"/> writes where the
+    /// source element gives the word no meaning of its own, or null. Neither is a reserved word: a data item, a paragraph, a file or anything else a program declares
     /// under the name is the program's (<see cref="NameTables.Declarations.GivesMeaning"/>).</summary>
-    private DataItem? ReturnCodeRegisterFor(WrittenReference reference, string name) =>
-        name == ReturnCodeKey && reference.IsBareWord && !_data.Symbols.Declared.GivesMeaning(name, _data.ActiveScope, reference.Node)
-            ? _data.State.Implicit.ReturnCodeRegister(_data.TakeUid) : null;
-
-    private static readonly string ReturnCodeKey = WiseOwl.Cobol.Runtime.CobolNames.UpperFold(NonstandardExtensionRegister.ReturnCodeRegister);
+    private RunUnitRegisters.Entry? RunUnitRegisterNamed(WrittenReference reference, string name)
+    {
+        if (!reference.IsBareWord) return null;
+        foreach (var register in RunUnitRegisters.All)
+            if (name == register.CobolName)   // a name in basic capital letters is its own fold
+                return _data.Symbols.Declared.GivesMeaning(name, _data.ActiveScope, reference.Node) ? null : register;
+        return null;
+    }
 
     /// <summary>The place for an already-resolved <paramref name="item"/> using the subscripts of
     /// <paramref name="reference"/>, the condition-name-with-subscripts form (ISO §2023:8.4.2.3 Format 2): a level-88

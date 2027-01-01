@@ -1,0 +1,38 @@
+name: Keep the last runs' files
+
+# After each run that saves files, the files of all but the last few runs of each workflow are deleted
+# (scripts/ci_keep_last.py has the numbers and the reason). It runs main's own copy of the script, never a pull request's,
+# and no other run waits for it.
+on:
+  workflow_run:
+    workflows: [ "Build and Test", "Nightly", "Publish" ]
+    types: [ completed ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: keep-last
+  cancel-in-progress: false
+
+jobs:
+  keep-last:
+    name: Delete the files of older runs
+    # A pull request's own run and most pushes to main save nothing.
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.event != 'push')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ci_keep_last.py
+            scripts/standard_streams.py
+          sparse-checkout-cone-mode: false
+      - run: python3 scripts/ci_keep_last.py --delete
+        env:
+          GH_TOKEN: ${{ github.token }}

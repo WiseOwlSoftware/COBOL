@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:14.9.19.2](../../../standard/2023/clause-14-9-19/#14-9-19-2) / [§2023:14.9.37.2](../../../standard/2023/clause-14-9-37/#14-9-37-2) / [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) / [§2023:14.9.49.2](../../../standard/2023/clause-14-9-49/#14-9-49-2) / [§2023:14.9.26.2](../../../standard/2023/clause-14-9-26/#14-9-26-2) / [§2023:14.9.12.2](../../../standard/2023/clause-14-9-12/#14-9-12-2) / [§2023:14.9.8.2](../../../standard/2023/clause-14-9-8/#14-9-8-2) / [§2023:14.9.4.2](../../../standard/2023/clause-14-9-4/#14-9-4-2) / [§2023:14.9.2.2](../../../standard/2023/clause-14-9-2/#14-9-2-2) / [§2023:14.9.44.2](../../../standard/2023/clause-14-9-44/#14-9-44-2) / [§2023:14.9.22.2](../../../standard/2023/clause-14-9-22/#14-9-22-2) / [§2023:14.9.25.2](../../../standard/2023/clause-14-9-25/#14-9-25-2) / [§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2) / [§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4) / [§2023:14.9.51.2 Format 1](../../../standard/2023/clause-14-9-51/#14-9-51-2) / [§1985:VI.6.7.2](../../../standard/1985/section-vi-6/#vi-6-7-2) / [§2023:14.5.3.3](../../../standard/2023/clause-14-5/#14-5-3-3) / [§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1) / [§2023:14.9](../../../standard/2023/clause-14-9/#14-9) (the general format of each statement)
 - **At `--std 85`:** [§1985:I.1.5.2.5.2](../../../standard/1985/section-i/#i-1-5-2-5-2) / [§1985:IV.2.1](../../../standard/1985/section-iv/#iv-2-1) / [§1985:IV.4.3.8.1](../../../standard/1985/section-iv/#iv-4-3-8-1) / [§1985:VI.4.5.3 SR2](../../../standard/1985/section-vi-4/#vi-4-5-3-sr2) / [§1985:VI.6.10.2](../../../standard/1985/section-vi-6/#vi-6-10-2) / [§1985:VI.6.11.2](../../../standard/1985/section-vi-6/#vi-6-11-2) / [§1985:VI.6.16.2](../../../standard/1985/section-vi-6/#vi-6-16-2) / [§1985:VI.6.18.2](../../../standard/1985/section-vi-6/#vi-6-18-2) / [§1985:VI.6.19.2](../../../standard/1985/section-vi-6/#vi-6-19-2) / [§1985:VI.6.20.2](../../../standard/1985/section-vi-6/#vi-6-20-2) / [§1985:VI.6.22.2](../../../standard/1985/section-vi-6/#vi-6-22-2) / [§1985:VI.6.23.2](../../../standard/1985/section-vi-6/#vi-6-23-2) / [§1985:VI.6.26.2](../../../standard/1985/section-vi-6/#vi-6-26-2) / [§1985:VI.6.5.2](../../../standard/1985/section-vi-6/#vi-6-5-2) / [§1985:VI.6.6.2](../../../standard/1985/section-vi-6/#vi-6-6-2) / [§1985:VII.4.7.2](../../../standard/1985/section-vii/#vii-4-7-2)
 
-A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for example INSPECT … TALLYING … FOR FIRST or FOR TRAILING and INSPECT … REPLACING TRAILING ([§2023:14.9.22.2](../../../standard/2023/clause-14-9-22/#14-9-22-2) prints only CHARACTERS / ALL / LEADING in a tallying-phrase and CHARACTERS / ALL / LEADING / FIRST in a replacing-phrase), SEARCH or SEARCH ALL with a NOT AT END phrase ([§2023:14.9.37.2](../../../standard/2023/clause-14-9-37/#14-9-37-2) prints AT END alone), a KEY phrase or a second WHEN phrase on SEARCH ALL ([§2023:14.9.37.2 Format 2](../../../standard/2023/clause-14-9-37/#14-9-37-2) prints one WHEN and no KEY phrase), a SEARCH or SEARCH ALL that ends before any WHEN phrase ([§2023:14.9.37.2](../../../standard/2023/clause-14-9-37/#14-9-37-2) prints the WHEN phrase unbracketed), a second receiving item after MOVE, ADD or SUBTRACT CORRESPONDING ([§2023:14.9.25.2 Format 2](../../../standard/2023/clause-14-9-25/#14-9-25-2), [§2023:14.9.2.2](../../../standard/2023/clause-14-9-2/#14-9-2-2) and [§2023:14.9.44.2 Format 3](../../../standard/2023/clause-14-9-44/#14-9-44-2) print one), NEXT SENTENCE anywhere but the whole of an IF Format-2 THEN/ELSE phrase or a SEARCH WHEN phrase ([§2023:14.9.19.2](../../../standard/2023/clause-14-9-19/#14-9-19-2), [§2023:14.9.37.2](../../../standard/2023/clause-14-9-37/#14-9-37-2)), or the ENTRY statement (ISO/IEC 1989 defines none). Refused at every edition and every strictness: [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) makes a general format the definition of what may be written, and section 3.2 of the conformance statement holds none of these shapes. Rewrite the statement in a printed format — e.g. an INSPECT … REPLACING TRAILING becomes a reference-modified INSPECT … REPLACING ALL over the trailing span, and SEARCH … NOT AT END becomes a WHEN branch.
+A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for example INSPECT … TALLYING … FOR FIRST, or TRAILING in an INSPECT BACKWARD ([§2023:14.9.22.2](../../../standard/2023/clause-14-9-22/#14-9-22-2) prints only CHARACTERS / ALL / LEADING in a tallying-phrase and CHARACTERS / ALL / LEADING / FIRST in a replacing-phrase), SEARCH or SEARCH ALL with a NOT AT END phrase ([§2023:14.9.37.2](../../../standard/2023/clause-14-9-37/#14-9-37-2) prints AT END alone), a KEY phrase or a second WHEN phrase on SEARCH ALL ([§2023:14.9.37.2 Format 2](../../../standard/2023/clause-14-9-37/#14-9-37-2) prints one WHEN and no KEY phrase), a SEARCH or SEARCH ALL that ends before any WHEN phrase ([§2023:14.9.37.2](../../../standard/2023/clause-14-9-37/#14-9-37-2) prints the WHEN phrase unbracketed), a second receiving item after MOVE, ADD or SUBTRACT CORRESPONDING ([§2023:14.9.25.2 Format 2](../../../standard/2023/clause-14-9-25/#14-9-25-2), [§2023:14.9.2.2](../../../standard/2023/clause-14-9-2/#14-9-2-2) and [§2023:14.9.44.2 Format 3](../../../standard/2023/clause-14-9-44/#14-9-44-2) print one), NEXT SENTENCE anywhere but the whole of an IF Format-2 THEN/ELSE phrase or a SEARCH WHEN phrase ([§2023:14.9.19.2](../../../standard/2023/clause-14-9-19/#14-9-19-2), [§2023:14.9.37.2](../../../standard/2023/clause-14-9-37/#14-9-37-2)), or the ENTRY statement (ISO/IEC 1989 defines none). Refused at every edition and every strictness: [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) makes a general format the definition of what may be written, and section 3.2 of the conformance statement holds none of these shapes. Rewrite the statement in a printed format — e.g. FOR FIRST becomes FOR CHARACTERS BEFORE INITIAL, which counts the characters in front of the first one, and SEARCH … NOT AT END becomes a WHEN branch.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -27,7 +27,7 @@ A statement is written in a shape that none of its ISO general formats prints, s
 A statement is written in a shape that none of its general formats prints, so the standard gives it no meaning. Common
 cases:
 
-- INSPECT TALLYING with FOR FIRST or FOR TRAILING, and INSPECT REPLACING TRAILING. The tallying phrase offers only
+- INSPECT TALLYING with FOR FIRST, and TRAILING in an INSPECT BACKWARD. The tallying phrase offers only
   CHARACTERS, ALL and LEADING ([§1985:VI.6.18.2](../../../standard/1985/section-vi-6/#vi-6-18-2),
   [§2023:14.9.22.2](../../../standard/2023/clause-14-9-22/#14-9-22-2)).
 - SEARCH with a NOT AT END phrase; SEARCH ALL with a KEY phrase or a second WHEN phrase; a SEARCH with no WHEN phrase
@@ -39,45 +39,43 @@ cases:
 [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) requires a conforming program to use only the syntax the standard
 specifies. The message names the statement and the format it breaks.
 
-To fix it, rewrite the statement in a shape its format prints. To count trailing spaces, for example, reverse the field
-with FUNCTION REVERSE and count the leading spaces of the result.
+To fix it, rewrite the statement in a shape its format prints. To find the first space, for example, count the
+characters before it with FOR CHARACTERS BEFORE INITIAL SPACE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program counts trailing spaces with FOR TRAILING:
+This program looks for the first space with FOR FIRST:
 
 ```cobol edition=85 format=fixed expect=COBOL2269
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. INSPTRL.
+       PROGRAM-ID. INSPFST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  NAME-FIELD      PIC X(10) VALUE "SMITH".
-       01  SPACE-COUNT     PIC 99 VALUE 0.
+       01  NAME-LENGTH     PIC 99 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           INSPECT NAME-FIELD TALLYING SPACE-COUNT FOR TRAILING SPACES
-           DISPLAY SPACE-COUNT
+           INSPECT NAME-FIELD TALLYING NAME-LENGTH FOR FIRST SPACE
+           DISPLAY NAME-LENGTH
            STOP RUN.
 ```
 
-The corrected program reverses the field and counts its leading spaces. `SMITH` fills five of the ten positions, so
-five spaces trail it:
+The corrected program counts the characters before the first space. `SMITH` has five:
 
 ```cobol edition=85 format=fixed
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. INSPTRL.
+       PROGRAM-ID. INSPFST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  NAME-FIELD      PIC X(10) VALUE "SMITH".
-       01  WORK-FIELD      PIC X(10).
-       01  SPACE-COUNT     PIC 99 VALUE 0.
+       01  NAME-LENGTH     PIC 99 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           MOVE FUNCTION REVERSE (NAME-FIELD) TO WORK-FIELD
-           INSPECT WORK-FIELD TALLYING SPACE-COUNT FOR LEADING SPACES
-           DISPLAY SPACE-COUNT
+           INSPECT NAME-FIELD TALLYING NAME-LENGTH
+               FOR CHARACTERS BEFORE INITIAL SPACE
+           DISPLAY NAME-LENGTH
            STOP RUN.
 ```
 

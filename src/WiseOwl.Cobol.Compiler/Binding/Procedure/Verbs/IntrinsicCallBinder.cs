@@ -28,6 +28,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
     private readonly LocaleFunctionBinder _locale = new(ctx, arguments, tail);
     private readonly ExceptionFileBinder _exceptionFile = new(ctx, host, tail);
     private readonly ModuleNameBinder _moduleName = new(ctx, host, arguments, tail);
+    private readonly VendorFunctionBinder _vendor = new(ctx, host, arguments, tail);
 
     internal NumvalCBinder NumvalC => _numvalC;
 
@@ -45,6 +46,11 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
         // The A.4.9 LOCALE module: the four LOCALE functions (LocaleFunctionBinder), STANDARD-COMPARE, the
         // case functions' LOCALE phrase, and NUMVAL-C / TEST-NUMVAL-C's LOCALE keyword
         // (NumvalCBinder's r5 arm, §2023:15.94.3 AR1 imports every §2023:15.68.3 rule).
+        if (sig.Vendor is { } vendor)
+        {
+            ctx.Edition.Extension(vendor.ExtensionId, $"FUNCTION {vendor.Name}");
+            if (_vendor.Bind(vendor.Function, sig, argCtxs) is { } value) return value;
+        }
         if (BindByItsOwnFormat(sig, argCtxs) is { } own) return own is BoundIntrinsicCall phraseCall ? tail.TypedCall(phraseCall, screened: false) : own;
 
         var args = arguments.BindIntrinsicArgs(sig, argCtxs);

@@ -1175,7 +1175,6 @@
       "WiseOwl.Cobol.Tests.Unit.SocketTransportTests": 2.1,
       "WiseOwl.Cobol.Tests.Unit.SoleBooleanOperandDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.SortFileRunUnitScopeTests": 0.0,
-      "WiseOwl.Cobol.Tests.Unit.SortManagedSlotTests": 0.6,
       "WiseOwl.Cobol.Tests.Unit.SortMergeStatementEcTests": 0.1,
       "WiseOwl.Cobol.Tests.Unit.SortNumericKeyLaneTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.SortSlotRecordAdmissionTests": 0.1,

@@ -213,9 +213,15 @@ public sealed class ScreenStatementRuleTests
     }
 
     [Theory, MemberData(nameof(Editions))]
-    public void Accept_OfADataItemWithAPositionPhrase_IsRefused(int edition) =>
-        AssertOne(Program("ACCEPT WS-NAME AT LINE 1 COLUMN 1"), edition, "COBOL9815",
-            Clause(edition, "§2002:14.8.1.1 Format 3", "§2014:14.9.1.1 Format 3", "§2023:14.9.1.2 Format 3"));
+    public void Accept_OfADataItemWithAPositionPhrase_IsTheVendorsStatement(int edition)
+    {
+        var (diagnostics, statements) = Bind(Program("ACCEPT WS-NAME AT LINE 1 COLUMN 1"), edition);
+        Assert.Empty(diagnostics);
+        var accept = Assert.Single(statements.OfType<BoundPositionedAccept>());
+        Assert.Equal("WS-NAME", accept.Target.Item.CobolName);
+        Assert.Equal("1", Assert.IsType<BoundNumericLiteral>(accept.Placing.Line).Text);
+        Assert.Empty(statements.OfType<BoundAcceptScreen>());
+    }
 
     [Theory, MemberData(nameof(Editions))]
     public void Accept_LinePhraseWrittenTwice_IsRefused(int edition) =>
@@ -260,9 +266,15 @@ public sealed class ScreenStatementRuleTests
             Clause(edition, "§2002:14.8.10.2 SR3", "§2014:14.9.10.2 SR3", "§2023:14.9.11.3 SR3"));
 
     [Theory, MemberData(nameof(Editions))]
-    public void Display_OfADataItemWithAPositionPhrase_IsRefused(int edition) =>
-        AssertOne(Program("DISPLAY WS-NAME AT LINE 1 COLUMN 1"), edition, "COBOL9815",
-            Clause(edition, "§2002:14.8.10.1 Format 2", "§2014:14.9.10.1 Format 2", "§2023:14.9.11.2 Format 2"));
+    public void Display_OfADataItemWithAPositionPhrase_IsTheVendorsStatement(int edition)
+    {
+        var (diagnostics, statements) = Bind(Program("DISPLAY WS-NAME AT LINE 1 COLUMN 1"), edition);
+        Assert.Empty(diagnostics);
+        var operand = Assert.Single(Assert.Single(statements.OfType<BoundPositionedDisplay>()).Operands);
+        Assert.Equal("WS-NAME", Assert.IsType<BoundFieldOperand>(operand.Operand).Place.Item.CobolName);
+        Assert.Equal("1", Assert.IsType<BoundNumericLiteral>(operand.Placing.Column).Text);
+        Assert.Empty(statements.OfType<BoundDisplayScreen>());
+    }
 
     [Theory, MemberData(nameof(Editions))]
     public void Display_OfAScreenNameAndAnotherOperand_IsRefused(int edition) =>

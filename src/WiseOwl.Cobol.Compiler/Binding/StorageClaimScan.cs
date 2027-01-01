@@ -398,7 +398,7 @@ internal sealed class StorageClaimScan
                     break;
 
                 case Core.CallReturningPhraseContext ret:
-                    if (Head(ret.receivingIdentifier().dataReference()) is { } rh)
+                    if (ret.receivingIdentifier()?.dataReference() is { } returned && Head(returned) is { } rh)
                         Operands.Add(new Entry(new ByReferenceOperand(rh, Invoke: false, SlotsOnly: true)));
                     break;
 

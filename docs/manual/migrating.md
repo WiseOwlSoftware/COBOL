@@ -63,6 +63,8 @@ warnings are the list of what to change before you compile without the option. I
 | `DISPLAY IX`, `MOVE IX TO N` | The operand is the occurrence number the index holds, a signed integer of nine digits |
 | `OCCURS 5 DEPENDING ON N` | The table has as many elements as the item says, up to the number written |
 | `01 T PIC 9 OCCURS 5.` | The entry describes a table, as an entry of level 02 does |
+| `PIC 9(38)`, an item or literal of 32 to 38 digits, from COBOL-2002 | Every digit is kept and native arithmetic is exact. `ARITHMETIC IS STANDARD-DECIMAL` keeps 34 digits and `STANDARD` 32 (31 where the result is stored without ROUNDED), with the warning COBOL3150, and a function such as SQRT or MEAN gives 34 digits at most |
+| `05 P USAGE POINTER` in a group | The group holds the pointer: a MOVE of the group copies it, and a MOVE of LOW-VALUES to the group makes it NULL |
 | `EXIT` among other statements | EXIT does nothing and control goes on with the next statement; it does not leave the paragraph |
 | a statement after `GO TO` or `STOP RUN` | The statements after it are never executed |
 | an `IF` with no `END-IF` inside an inline `PERFORM` | The statement ends where the phrase or the statement that holds it ends |
@@ -124,7 +126,7 @@ GnuCOBOL's indexed files have a format of their own: write such a file out as a 
 | `ASSIGN TO DYNAMIC name`, `ASSIGN TO EXTERNAL name` | accepted extensions; the standard forms are `ASSIGN USING name` (COBOL 2002) and `ASSIGN TO name`. |
 | `ACCEPT OMITTED` | accepted extension: waits for the Enter key. |
 | `EJECT`, `SKIP1`, `SKIP2`, `SKIP3` and `TITLE` lines | accepted extensions; they [act on the listing](../user-guide/listing/#eject-skip-and-title-lines). |
-| `CBL` and `PROCESS` lines | accepted, and the options ignored with one warning that names them ([COBOL9842](../reference/diagnostics/cobol9842/)). |
+| `CBL`, `PROCESS` and `$SET` lines | accepted, `$SET SOURCEFORMAT` acts, and the other options are ignored with one warning that names them ([COBOL9842](../reference/diagnostics/cobol9842/)). |
 | Signed DISPLAY numbers | both conventions, chosen with `--sign-encoding`. |
 | Binary items | two's complement, most significant byte first, in 1 byte for 1 to 2 digits, 2 for 3 to 4, 4 for 5 to 9, 8 for 10 to 18 and 16 for 19 to 31 (Annex A.1 item 205). |
 | COPY libraries | supported; see the search order in [Source format and COPY libraries](../user-guide/source-format/). |
@@ -178,7 +180,28 @@ standard form. [Editions](../user-guide/editions/#nonstandard-extensions) lists 
 | `MOVE 4 TO RETURN-CODE`, `STOP RUN 4`, `STOP RUN RETURNING 4` | `STOP RUN WITH NORMAL STATUS 4`, or `WITH ERROR STATUS 4` | 2002 |
 | `LENGTH OF X` | `FUNCTION BYTE-LENGTH(X)` for bytes, `FUNCTION LENGTH(X)` for character positions | 2002; `LENGTH` in 85 |
 | `DISPLAY X UPON SYSERR`, `ACCEPT X FROM SYSIN` | the same with a mnemonic-name that SPECIAL-NAMES declares | 85 |
-| `ACCEPT X FROM ENVIRONMENT "HOME"`, `ACCEPT X FROM COMMAND-LINE` | none | |
+| `ACCEPT X FROM ENVIRONMENT "HOME"`, `ACCEPT X FROM COMMAND-LINE`, `SET ENVIRONMENT "HOME" TO X` | none | |
+| `DISPLAY "NAME" AT 0510`, `ACCEPT X LINE 5 COLUMN 10` | a screen item of the SCREEN SECTION | 2002 |
+| `PERFORM FOREVER` | `PERFORM UNTIL EXIT` | 2023 |
+| `CALL STATIC "P"`, `CALL "P" GIVING X` | `CALL "P"`, `CALL "P" RETURNING X` | 85; `RETURNING` in 2002 |
+| `IF A EQUALS B` | `IF A EQUAL TO B` | 85 |
+| `INSPECT X TALLYING N FOR TRAILING SPACES` | `INSPECT BACKWARD X TALLYING N FOR LEADING SPACES` | 2023 |
+| `SORT-RETURN` | the FILE STATUS items of the files | 85 |
+| `ORGANISATION IS INDEXED`, `INITIALISE X`, `SYNCHRONISED` | the same with a Z: `ORGANIZATION`, `INITIALIZE`, `SYNCHRONIZED` | 85 |
+| `FUNCTION CONCATENATE (A B)` | `FUNCTION CONCAT (A B)` | 2023 |
+| `FUNCTION SUBSTITUTE-CASE (A "x" "y")` | `FUNCTION SUBSTITUTE (A ANYCASE "x" "y")` | 2023 |
+| `FUNCTION STORED-CHAR-LENGTH (A)` | `FUNCTION LENGTH (FUNCTION TRIM (A TRAILING))`, which gives 1 for an item that is all spaces | 2014 |
+| `FUNCTION HEX-OF (A)`, `FUNCTION HEX-TO-CHAR (A)` | `FUNCTION CONVERT (A ANY ANUM HEX)`, `FUNCTION CONVERT (A HEX ANUM)` | 2023 |
+| `FUNCTION MODULE-ID` | `FUNCTION MODULE-NAME (CURRENT)`, in a contained program `(NESTED)` | 2023 |
+| `FUNCTION MODULE-DATE`, `FUNCTION MODULE-TIME` | `FUNCTION WHEN-COMPILED (1:8)`, `FUNCTION WHEN-COMPILED (9:6)` | 85 |
+| `PIC X COMP-X`, `PIC XX COMP-X` | `BINARY-CHAR UNSIGNED`, `BINARY-SHORT UNSIGNED`, with no PICTURE | 2002 |
+| `SIGNED-INT`, `UNSIGNED-INT`, `BINARY-INT` | `BINARY-LONG SIGNED`, `BINARY-LONG UNSIGNED`, `BINARY-LONG` | 2002 |
+| `PROCEDURE-POINTER` | `PROGRAM-POINTER` | 2002 |
+| `TALLY` as a special register | declare it: `01 TALLY PIC 9(5) BINARY VALUE 0.` | 85 |
+
+Write such a usage, or `SYNCHRONISED`, before the OCCURS clause of its entry. In `OCCURS 3 INDEXED BY IX COMP-X` the word is a
+second index-name, as the standard has it, and the compiler warns if nothing refers to that index
+([COBOL9853](../reference/diagnostics/cobol9853/)).
 
 ## Vendor words that have a standard form
 
@@ -188,14 +211,11 @@ standard forms are newer than COBOL 1985: compile such a program at the edition 
 | Source construct | Standard form | From edition |
 |---|---|---|
 | `COMP-6` | `PACKED-DECIMAL WITH NO SIGN` | 2023 |
-| `PIC X COMP-X`, `PIC XX COMP-X` | `BINARY-CHAR UNSIGNED`, `BINARY-SHORT UNSIGNED`, with no PICTURE | 2002 |
+| `PIC X(3) COMP-X`, and the other sizes that are not 1, 2, 4 or 8 bytes | `PIC X(3)`, and compute the value of the bytes | 85 |
 | `PIC G(3) DISPLAY-1` | `PIC N(3) USAGE NATIONAL` | 2002 |
 | `Z"abc"` | `"abc" & X"00"` | 2002 |
-| `FUNCTION CONCATENATE` | `FUNCTION CONCAT` | 2023 |
 | `WHEN-COMPILED` as a special register | `FUNCTION WHEN-COMPILED` | 85 |
-| `TALLY` as a special register | declare it: `01 TALLY PIC 9(5) COMP.` | 85 |
 | `EXHIBIT NAMED X`, `TRANSFORM X FROM "a" TO "b"` | `DISPLAY "X = " X`, `INSPECT X CONVERTING "a" TO "b"` | 85 |
-| `$SET` lines | delete them; the [command's options](../user-guide/command-line/#options) take the place of the settings | 85 |
 | `ACCEPT ... FROM COMMAND-LINE`, `ACCEPT ... FROM ENVIRONMENT` | none: a [.NET host](../dotnet-interop/) passes the values as arguments | |
 
 A `CALL` of a library routine that another compiler supplies, such as `CALL "SYSTEM"` or `CALL "CBL_DELETE_FILE"`, compiles, because the

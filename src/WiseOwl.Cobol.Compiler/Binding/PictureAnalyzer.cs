@@ -49,7 +49,7 @@ public static class PictureAnalyzer
     public static PicInfo Analyze(string picture, Usage usage, EditionContext edition, string where,
         SignSpec? sign = null, char currency = '$', bool blankWhenZero = false, bool explicitUsage = false,
         IReadOnlyList<EditingPhraseSpec>? editing = null, IReadOnlyDictionary<char, CurrencyDefinition>? currencies = null,
-        LocaleEditSpec? localeFormat2 = null, bool decimalPointIsComma = false, Usage? groupUsage = null)
+        LocaleEditSpec? localeFormat2 = null, bool decimalPointIsComma = false, Usage? groupUsage = null, bool nonstandardUsage = false)
     {
         var pic = AnalyzeCharacterString(picture, usage, edition, where, sign, currency, blankWhenZero, explicitUsage,
             explicitUsage ? null : groupUsage, editing, currencies, localeFormat2, decimalPointIsComma, out var clause);
@@ -59,7 +59,7 @@ public static class PictureAnalyzer
         var analysed = clause is null ? pic : (pic with { Clause = clause }).WithBlankWhenZeroSeparateSign(sign);
         // A national or boolean PICTURE, or a 2002 usage beside it, below its edition: the description is refused by its gate
         // and binds as a refused one, so no later rule reads a category the edition does not have.
-        return DataDescriptionGates.RefuseIfUnavailable(analysed, explicitUsage ? usage : null, edition);
+        return DataDescriptionGates.RefuseIfUnavailable(analysed, explicitUsage ? usage : null, edition, nonstandardUsage);
     }
 
     /// <summary>The body of <see cref="Analyze"/>; <paramref name="clause"/> is the PICTURE clause identity, set

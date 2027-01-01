@@ -235,14 +235,13 @@ public static class CobolNum
     /// <summary>The unsigned-wide lane of <see cref="RescaleStoreCap"/> (the <see cref="UInt128"/>
     /// carrier, a 16-byte unsigned COMP-5 item's full container value): the value rescaled to
     /// <paramref name="toScale"/> with <paramref name="mode"/>, keeping the low-order 38 digits as an
-    /// <see cref="Int128"/>, every digit a numeric-edited receiver (at most 31 digit positions) can show, so the
+    /// <see cref="Int128"/>, every digit a numeric-edited receiver (at most 38 digit positions) can show, so the
     /// edit's own high-order truncation then applies exactly as it does to the native lane (the no-phrase store's
     /// DOC-A.1-70 disposition, and a MOVE's §2023:14.6.8 truncation). The value is never routed through
     /// <see cref="Widen"/>: a store carries the item's full container range, as <see cref="FixedPointStore.StoreU"/> does.
     /// A narrowing rounds the whole value first (the discarded digits decide the rounding); a widening reduces it to
     /// its low-order 38 digits, which fit the <see cref="Int128"/>, and hands it to <see cref="RescaleStoreCap"/>'s
-    /// decimal high-order truncation. (Not <see cref="RescaleU"/>: its decade loop needs capacity × 10 ≤ 2^128, and
-    /// 10^39 is past it.) Distinctly named, never an overload (see <see cref="FixedPointStore.StoreUOrRaise"/>).</summary>
+    /// decimal high-order truncation. Distinctly named, never an overload (see <see cref="FixedPointStore.StoreUOrRaise"/>).</summary>
     /// <param name="value">The value, unscaled: the digits without the decimal point.</param>
     /// <param name="fromScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
     /// trailing P.</param>
@@ -333,12 +332,13 @@ public static class CobolNum
         if (toScale < fromScale) return Narrowed(value, fromScale - toScale, mode);
         int k = toScale - fromScale;
         if (WideningFitsU(value, k)) return value * Pow10U(k);
-        // The exact product exceeds UInt128: reduce modulo the receiver's capacity one decade at a time (each
-        // step's operand stays below capacity × 10 ≤ 2^128); modulus 2^128 arrives encoded as 0, where the
-        // unchecked multiply is the reduction.
+        // The exact product exceeds UInt128: reduce modulo the receiver's capacity one decade at a time. A decimal capacity gives up its high-order
+        // digit before the step, because ten times a 38-digit value is past 2^128; a binary one is at most 2^64, or 2^128, which arrives
+        // encoded as 0 and whose reduction is the unchecked multiply.
         if (capacityModulus == 0) return LowOrder128(value, k);
+        bool isDecimal = capacityModulus % 10 == 0;
         UInt128 r = value % capacityModulus;
-        for (int i = 0; i < k; i++) r = r * 10 % capacityModulus;
+        for (int i = 0; i < k; i++) r = isDecimal ? r % (capacityModulus / 10) * 10 : r * 10 % capacityModulus;
         return r;
     }
 

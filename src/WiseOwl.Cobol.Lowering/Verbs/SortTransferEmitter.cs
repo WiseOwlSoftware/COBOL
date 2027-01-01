@@ -113,17 +113,8 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
                 : b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input));
             EmitExpr Sent() => varying is not null ? Current()
                 : b.Call(RuntimeRefs.CobolSort.FillTo, null, Current(), b.Constant(Int, sdWidth), ShortRecordFillNational(input, Current()));
-            // A SD record that holds pointer or message-tag leaves: the file record carried each leaf as its
-            // 8-position token, so the transfer decodes the record into the SD record area (undefined during a USING transfer,
-            // the SD record being the sort's own) and releases the managed slots beside the image, as RELEASE does.
-            EmitExpr slots = b.Omitted(release, 5);
-            if (places.RecordArea(sdFile) is { } sdArea && ReleaseReturnEmitter.HoldsSlots(sdArea.Item))
-            {
-                record.Add(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, RecordAreaImage.ImageOf(b, b.Call(RuntimeRefs.CobolSort.FillTo, null, Current(), b.Constant(Int, sdWidth), ShortRecordFillNational(input, Current())))), $"USING record of '{input.DisplayName}' into SD record"));
-                slots = Tree.Places.GroupLeaves(sdArea);
-            }
             var readSize = b.Call(RuntimeRefs.CobolFile.RecordReadLength, null, Key(input));
-            record.Add(b.Do(b.Call(release, null, Key(sdFile), Sent(), readSize, b.Constant(Int, min), b.Constant(Int, max), slots)));
+            record.Add(b.Do(b.Call(release, null, Key(sdFile), Sent(), readSize, b.Constant(Int, min), b.Constant(Int, max))));
             return record.ToImmutable();
         }
         // The record the loop retrieves is the loop's own: the out variable its condition declares.

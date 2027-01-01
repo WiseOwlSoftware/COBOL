@@ -402,6 +402,32 @@ public sealed class RunUnit
         set => _exitStatus = value == 0 ? null : CobolNum.Position32(value);
     }
 
+    /// <summary>Whether the CALL just ended asked for a result, and the program it called has none but its RETURN-CODE, which the register holds
+    /// (<see cref="ProgramTable"/>). A site whose item can hold a number makes the MOVE and then calls <see cref="TakeReturnCode"/>.</summary>
+    [GeneratedCodeCallable]
+    public bool ResultIsReturnCode { get; private set; }
+
+    /// <summary>The register the activator had before the CALL.</summary>
+    private long _activatorReturnCode;
+
+    /// <summary>The receiving item of the CALL has taken the RETURN-CODE of the program called, so the register is the activator's again.</summary>
+    [GeneratedCodeCallable]
+    public void TakeReturnCode() => ReturnCode = _activatorReturnCode;
+
+    /// <summary>An activation has ended; <paramref name="asResult"/> says whether it asked for a result and has the RETURN-CODE of the program called for one, and <paramref name="activator"/> is the
+    /// activator's own.</summary>
+    internal void OfferReturnCode(bool asResult, long activator) => (ResultIsReturnCode, _activatorReturnCode) = (asResult, activator);
+
+    /// <summary>The special register SORT-RETURN (a nonstandard extension, docs/conformance §3.2): zero after a SORT or MERGE statement that did all its work and
+    /// <see cref="CobolSort.Unsuccessful"/> after one that did not (<see cref="CobolSort"/>). An input or output procedure that puts that value there ends the statement at its next
+    /// RELEASE or RETURN.</summary>
+    [GeneratedCodeCallable]
+    public long SortReturn
+    {
+        get;
+        set => field = CobolNum.Position32(value);
+    }
+
     // ── Process exit ────────────────────────────────────────────────────────────────────────
 
     /// <summary>The run units that have opened a file and not yet ended. A run unit ends at its own boundary

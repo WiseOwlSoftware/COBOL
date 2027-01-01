@@ -167,6 +167,21 @@ public sealed class DataItem
     /// §2023:13.18.49.4 GR1+GR3).</summary>
     public Usage? OwnUsage { get; set; }
 
+    /// <summary>The usage word this entry writes is one no edition defines (<c>UNSIGNED-INT</c>, <c>COMP-X</c>, <c>PROCEDURE-POINTER</c>): an extension of every
+    /// edition, not a construct of the edition that introduced the standard's word for the same usage.</summary>
+    public bool OwnUsageIsNonstandard { get; set; }
+
+    /// <summary><see cref="OwnUsageIsNonstandard"/> of the entry this item has its usage from: its own, else the nearest group's (§2023:13.18.60.4 GR1).</summary>
+    public bool UsageIsNonstandard
+    {
+        get
+        {
+            for (var entry = this; entry is not null; entry = entry.Parent)
+                if (entry.OwnUsage is not null) return entry.OwnUsageIsNonstandard;
+            return false;
+        }
+    }
+
     /// <summary>This entry's own USAGE clause carried the <c>WITH NO SIGN</c> phrase (ISO §2023:13.18.60.2,
     /// <c>PACKED-DECIMAL [ WITH NO SIGN ]</c>), or <see langword="false"/> when it did not, captured even on a
     /// group item, for the same reason <see cref="OwnUsage"/> is: the phrase is part of the USAGE clause, and
@@ -305,6 +320,13 @@ public sealed class DataItem
             return false;
         }
     }
+
+    /// <summary>A pointer in a group that is no strongly-typed one, which only a compatibility mode accepts (<c>RelaxedRules.PointerInGroup</c>, §2023:13.18.60.3 SR14):
+    /// its eight positions are characters of the group like any other's, so its image is two-way in every statement that takes the group whole. The images of two
+    /// pointers are one exactly when they reference one address (<c>PointerImage</c>), so a comparison of the characters compares the pointers.</summary>
+    public bool IsPointerOfPlainGroup =>
+        Parent is not null && Pic is { Usage: Usage.Pointer or Usage.ProgramPointer or Usage.FunctionPointer } && !IsUnderStrongTypeDeclaration
+        && !StrongTypeModel.IsStronglyTyped(this);
 
     /// <summary>True once any TYPE clause in the source unit (on a storage item or on a member of another type
     /// declaration) references this TYPE declaration: the antecedent of ISO §2023:8.4.2.2.1 SR4's exemption ("Any

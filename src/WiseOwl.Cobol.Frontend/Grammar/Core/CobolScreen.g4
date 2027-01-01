@@ -196,6 +196,48 @@ screenPositionLeg
     | (COLUMN | COL | COLUMNS | COLS) NUMBER? (sendingIdentifier | integerLiteral)
     ;
 
+// The vendors' ACCEPT and DISPLAY at a screen position (Micro Focus, GnuCOBOL), a nonstandard extension (§2023:4.2.10; docs/conformance §3.2):
+//
+//     DISPLAY { [(line, column)] {identifier | literal | ERASE} ... [AT llcc] [LINE n] [COLUMN n] [WITH option ...] } ...
+//     ACCEPT [(line, column)] identifier [AT llcc] [LINE n] [COLUMN n] [WITH option ...]
+//
+// ScreenStatementPredicates tells these from the standard's statements, and ScreenStatementOptions lists the options that are single words. The operands of a DISPLAY
+// end at the first position or option after them.
+positionedDisplay
+    : positionedDisplayItem+
+    ;
+
+positionedDisplayItem
+    : screenCell? ({ScreenStatements.eraseHere()}? ERASE | sendingOperand ({!ScreenStatements.phraseHere()}? sendingOperand)*) positionedPhrase*
+    ;
+
+positionedAccept
+    : screenCell? receivingIdentifier positionedPhrase*
+    ;
+
+screenCell
+    : (LPAREN | REF_LPAREN) screenCellNumber COMMA? screenCellNumber (RPAREN | REF_RPAREN)   // after the word DISPLAY the lexer makes it the parenthesis of a reference
+    ;
+
+screenCellNumber
+    : sendingIdentifier
+    | integerLiteral
+    ;
+
+positionedPhrase
+    : AT? screenPositionLeg
+    | {ScreenStatements.phraseHere()}? AT? POSITION NUMBER? screenCellNumber
+    | AT screenCellNumber
+    | WITH? NO ADVANCING
+    | WITH? (screenBlankClause | screenEraseClause | screenForegroundColorClause | screenBackgroundColorClause
+        | {ScreenStatements.eraseHere()}? ERASE | {ScreenStatements.optionHere()}? positionedOption)
+    ;
+
+positionedOption
+    : HIGHLIGHT | LOWLIGHT | BLINK | BELL | REVERSE_VIDEO | REVERSED | UNDERLINE_ | AUTO | SECURE | OFF | FULL_ | REQUIRED
+    | formatWord
+    ;
+
 // SET screen-name-1 ATTRIBUTE {| BELL | BLINK | HIGHLIGHT | LOWLIGHT | REVERSE-VIDEO | UNDERLINE |} {OFF|ON} …
 // (ISO §2023:14.9.39.2 Format 6, rendered from PDF page 760.)
 // The format has no `TO`: `SET SG ATTRIBUTE HIGHLIGHT TO ON` is not legal source, because the printed diagram puts

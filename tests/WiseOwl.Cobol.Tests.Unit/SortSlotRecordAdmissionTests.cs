@@ -10,9 +10,8 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// Which SD records the sort store carries with their managed slots (<c>SortMergePhraseBinder.SortRecordCarriesSlots</c>): a record of the
-/// one description of its SD, of a fixed or a varying size, from RELEASE or a USING file to RETURN or a GIVING file (a file record carries each
-/// slot leaf as its token).
+/// An SD record that holds a pointer is admitted (<c>SortMergePhraseBinder.SortRecordOf</c>), of a fixed or a varying size, from RELEASE or a
+/// USING file to RETURN or a GIVING file: the sort holds its image, in which each pointer is its token.
 /// </summary>
 public sealed class SortSlotRecordAdmissionTests
 {

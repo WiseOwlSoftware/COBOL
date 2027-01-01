@@ -49,6 +49,7 @@ A file control entry without the clause describes a record sequential file ([§2
 The conformance statement records these entries for this entry's rules:
 
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
+- **british-spelling** (nonstandard extension): British spellings: ORGANISATION, INITIALISE, INITIALISED, SYNCHRONISED, FOREGROUND-COLOUR, BACKGROUND-COLOUR
 - **DOC-A.1-114** (Annex A.1, implementor-defined): Line delimiter — specification of
 - **DOC-A.1-115** (Annex A.1, implementor-defined): Line sequential character set
 - **DOC-A.1-129** (Annex A.1, implementor-defined): OPEN statement — validation of fixed file attributes

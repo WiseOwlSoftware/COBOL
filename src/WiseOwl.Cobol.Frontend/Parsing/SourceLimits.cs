@@ -58,8 +58,8 @@ internal sealed class SourceLimits
             switch (token.Type)
             {
                 case CobolLexer.DOT: open = 0; break;
-                case CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN when ++open == Nesting: return NestedTooDeep(token);
-                case CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN when open > 0: open--; break;
+                case var type when TokenSpan.IsLeftParenthesis(type) && ++open == Nesting: return NestedTooDeep(token);
+                case var type when TokenSpan.IsRightParenthesis(type) && open > 0: open--; break;
             }
         }
         return null;

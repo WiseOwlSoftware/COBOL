@@ -58,6 +58,7 @@ must be from 0 to 7 ([§2023:13.18.23.4 GR1](../../../../standard/2023/clause-13
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **british-spelling** (nonstandard extension): British spellings: ORGANISATION, INITIALISE, INITIALISED, SYNCHRONISED, FOREGROUND-COLOUR, BACKGROUND-COLOUR
 - **DOC-A.1-83** (Annex A.1, implementor-defined): FOREGROUND-COLOR clause — the foreground color when the clause is not specified or the value is not in the range 0 to 7
 <!-- /generated:specifics -->
 

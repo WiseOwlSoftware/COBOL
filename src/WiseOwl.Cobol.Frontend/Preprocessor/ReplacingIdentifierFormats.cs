@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Intrinsics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -39,7 +40,7 @@ internal static class ReplacingIdentifierFormats
             if (w.IsWord("FUNCTION"))
             {
                 bool named = i + 1 < words.Count && words[i + 1].Kind == TextWordKind.CharacterString;
-                if (named && IntrinsicFunctionNames.IsNameAt(words[i + 1].Value, edition)) continue;
+                if (named && (IntrinsicFunctionNames.IsNameAt(words[i + 1].Value, edition) || VendorFunctions.Named(words[i + 1].Value) is not null)) continue;
                 int end = named ? words[i + 1].End : w.End;
                 return new(w.Start, true, $"the REPLACING operand holds '{w.Source[w.Start..end]}', which is no reference to an intrinsic function of {edition.StandardName}");
             }

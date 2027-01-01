@@ -264,6 +264,10 @@ variable-length records keep each record at its own size.
 EC-DATA-INCOMPATIBLE.
 
 **D-SKE**: a key whose length varies is refused at every edition.
+
+**SORT-RETURN** is a special register of IBM Enterprise COBOL, Micro Focus and GnuCOBOL, accepted at every edition (sort-return). After a SORT or a MERGE it holds 0, or 16
+when a USING or GIVING file failed; look at the file's FILE STATUS item for the reason. `MOVE 16 TO SORT-RETURN` in an input or output procedure ends
+the sort at the next RELEASE or RETURN. An item that the program names SORT-RETURN is its own.
 <!-- /hand:specifics -->
 
 ## Editions

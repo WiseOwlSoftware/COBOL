@@ -199,6 +199,43 @@ line.
 
 When the program ends, its last screen stays visible and the cursor stands below it.
 
+## DISPLAY and ACCEPT at a position
+
+Programs written for Micro Focus and GnuCOBOL often have no SCREEN SECTION. They say in each statement where the text goes. Wise Owl COBOL accepts these statements at
+every edition, as an extension, and runs them on the same screen, with the same keys and the same CRT status:
+
+```cobol title="ask.cob" edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER    PIC X(20).
+       01  QUANTITY    PIC 9(3) VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "ORDER" AT 0130 WITH BLANK SCREEN HIGHLIGHT.
+           DISPLAY "CUSTOMER:" LINE 3 COLUMN 1.
+           DISPLAY (4, 1) "QUANTITY:".
+           ACCEPT CUSTOMER LINE 3 COLUMN 11.
+           ACCEPT QUANTITY AT 0411 WITH UPDATE AUTO.
+           DISPLAY "THANK YOU" AT 0601 FOREGROUND-COLOR 2.
+           STOP RUN.
+```
+
+| Written | Meaning |
+|---|---|
+| `AT 0510`, `AT 005010`, `AT ITEM` | two digits, or three, for the line and as many for the column |
+| `LINE 5 COLUMN 10`, `(5, 10)` before the operand | the same; either phrase may stand alone, and the other is then 1 |
+| no position | DISPLAY goes on where the text before it ended |
+| `HIGHLIGHT`, `LOWLIGHT`, `REVERSE-VIDEO`, `BLINK`, `UNDERLINE`, `BELL`, `FOREGROUND-COLOR n`, `BACKGROUND-COLOR n` | the attributes of this operand |
+| `BLANK SCREEN`, `BLANK LINE`, `ERASE EOL`, `ERASE EOS` | clears before the operand is shown; `DISPLAY ERASE` clears from the cursor to the end of the screen |
+| `UPDATE` | an ACCEPT shows the item's value to change; without it the field is empty, and Enter alone gives spaces or 0 |
+| `AUTO`, `SECURE`, `FULL`, `REQUIRED` | as in a screen description |
+
+A DISPLAY with none of these writes a line, as always. With standard output redirected nothing of such a statement is written; the table in
+[Running without a terminal](#running-without-a-terminal) holds for them too. If a program should write to a file or a pipe, take the positions out of its DISPLAY statements. A position that is none, such as `AT 510`,
+is [COBOL9851](../../reference/diagnostics/cobol9851/). `TIMEOUT`, `UPPER`, `LOWER`, `SIZE`, `COLOR` and `PROMPT CHARACTER` are not supported.
+
 ## Colors and attributes
 
 HIGHLIGHT, LOWLIGHT, BLINK, UNDERLINE and REVERSE-VIDEO are sent to the terminal as its bold, faint, blinking, underlined

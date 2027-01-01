@@ -116,7 +116,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
 
     /// <summary>The CRT status item and the cursor locator as places of this unit: made when its first ACCEPT screen statement
     /// binds and held by its configuration, so every later statement refers to the same instance.</summary>
-    private ScreenSpecialNames SpecialNames()
+    internal ScreenSpecialNames SpecialNames()
     {
         var slice = ctx.Data.State.Configuration;
         return slice.Screen ??= new ScreenSpecialNames(PlaceOf(slice.ScreenClauses.CrtStatus), PlaceOf(slice.ScreenClauses.Cursor));

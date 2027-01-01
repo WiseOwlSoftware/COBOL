@@ -90,7 +90,7 @@ internal static class ListingLineKinds
         PhysicalLineKind.CcvsExcluded => ListingLineKind.CcvsExcluded,
         PhysicalLineKind.NotAnIndicator => ListingLineKind.NotAnIndicator,
         PhysicalLineKind.Blank => ListingLineKind.Blank,
-        PhysicalLineKind.CompilerOptions => ListingLineKind.CompilerOptions,
+        PhysicalLineKind.CompilerOptions or PhysicalLineKind.SetOptions => ListingLineKind.CompilerOptions,
         PhysicalLineKind.ListingControl => ListingLineKind.ListingControl,
         PhysicalLineKind.CommentEntryCandidate => throw new InvalidOperationException(
             "a comment-entry candidate reaches the model unsettled: SourceSectionBuilder.SettleCandidates decides it first"),

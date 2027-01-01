@@ -291,7 +291,11 @@ internal static partial class NumericLanes
         var lanes = new HashSet<NumericLane>();
         foreach (var a in l.Lanes)
             foreach (var b in r.Lanes)
+            {
                 lanes.UnionWith(Binary(Unknown(a, l), op, Unknown(b, r), ctx, finalQuotient).Lanes);
+                // An Int128 operand whose digit bound this walk does not state may have one within the SDIDI's 34 (Beside).
+                if (!l.Known && Beside(b, a, 0) != a || !r.Known && Beside(a, b, 0) != b) lanes.Add(NumericLane.Sdidi);
+            }
         return new(lanes, false, 0, 0, null);
     }
 
@@ -301,7 +305,7 @@ internal static partial class NumericLanes
     private static NodeLane Binary(NodeLane l, char op, NodeLane r, LaneContext ctx, bool finalQuotient)
     {
         var (a, b) = (l.Lanes.Single(), r.Lanes.Single());
-        var lane = Combine(a, b, ctx.FloatReceiver, decimalEngine: false);
+        var lane = Combine(Beside(b, a, l.Digits), Beside(a, b, r.Digits), ctx.FloatReceiver, decimalEngine: false);
         bool known = l.Known && r.Known;
         switch (lane)
         {

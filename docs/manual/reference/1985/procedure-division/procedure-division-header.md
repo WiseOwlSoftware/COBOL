@@ -83,6 +83,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
 - **D-VGB** (determination): a BY REFERENCE formal's FIXED table stored past the capacity of the argument's dynamic-capacity table creates the occurrences the callee stored into
+- **call-giving** (nonstandard extension): CALL … GIVING identifier; and a RETURNING or GIVING item for a program that has no RETURNING item of its own
 - **RETURNING-MISMATCH** (determination): a RETURNING result whose description does not conform, with EC-PROGRAM-ARG-MISMATCH checking off in either element
 - **DOC-A.1-116** (Annex A.1, implementor-defined): Linkage section — whether access to linkage items is guaranteed, and their initial value, when a non-COBOL runtime element activates the program
 - **DOC-A.1-13** (Annex A.1, implementor-defined): CALL statement — rules for program-name formation for a non-COBOL program

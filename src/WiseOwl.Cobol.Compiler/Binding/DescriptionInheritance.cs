@@ -414,7 +414,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // A usage the edition lacks is refused by its gate alone, at the group that wrote it, and one this implementation does not
         // provide by COBOL1564, there too; the leaf binds as the refused description the group's clause made
         // (the written spelling's DataDescriptionGates.UsageRefused arm).
-        if (UsageFamilies.IsPictureless(effective) && DataDescriptionGates.UsageRefused(effective, data.Edition))
+        if (UsageFamilies.IsPictureless(effective) && !item.UsageIsNonstandard && DataDescriptionGates.UsageRefused(effective, data.Edition))
         {
             var refused = pictureless ?? PicInfo.Recovery();
             item.Pic = DataDescriptionGates.OfUsage(effective) is { } gate ? PicInfo.RefusedByGate(refused, gate) : PicInfo.NotProvided(refused);
@@ -503,7 +503,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
             {
                 Usage = screened,
                 SignKind = PicInfo.SignKindFor(screened, pic.Signed, item.OwnSign),
-            }, null, data.Edition);
+            }, null, data.Edition, item.UsageIsNonstandard);
     }
 
     /// <summary>Apply an elementary item's effective SIGN clause to its analyzed PICTURE: the SIGN twin of
