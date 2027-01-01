@@ -12,7 +12,6 @@ internal sealed class ScheduleSearch(CommitScene scene, Budget budget, int most)
 
     private readonly List<Pending> _pending = [new(Schedule.Plain, default, 0)];
     private readonly Random _dice = new(1);
-    private int _running;
 
     /// <summary>The runs made.</summary>
     internal int Runs { get; private set; }
@@ -26,47 +25,36 @@ internal sealed class ScheduleSearch(CommitScene scene, Budget budget, int most)
     /// <summary>The runs in which something was wrong, by what it was.</summary>
     internal SortedDictionary<string, (int Count, string Example)> Wrong { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>How many runs are chosen before the next are looked for. It is the same for any number of threads, so the same runs are made every time.</summary>
+    private const int AtOnce = 24;
+
     /// <summary>Make the runs on <paramref name="threads"/> threads, in no order: with more than <c>most</c> of them, those that are made are spread over all.</summary>
     internal ScheduleSearch Run(int threads)
     {
-        Thread[] workers = [.. Enumerable.Range(0, threads).Select(_ => new Thread(Work) { IsBackground = true })];
-        foreach (var worker in workers) worker.Start();
-        foreach (var worker in workers) worker.Join();
+        while (_pending.Count > 0 && Runs < most)
+        {
+            Pending[] chosen = [.. Enumerable.Range(0, Math.Min(AtOnce, Math.Min(_pending.Count, most - Runs))).Select(_ => Choose())];
+            var results = new (RunResult? Result, string Failure)[chosen.Length];
+            Parallel.For(0, chosen.Length, new() { MaxDegreeOfParallelism = threads }, i =>
+            {
+                try { results[i].Result = CommitRun.Of(scene, chosen[i].Schedule); }
+                catch (Exception e) { results[i].Failure = e.ToString(); }
+            });
+            for (int i = 0; i < chosen.Length; i++)
+                if (results[i] is { Result: { } result }) Take(chosen[i], result);
+                else Note(results[i].Failure, chosen[i].Schedule, []);
+            Runs += chosen.Length;
+        }
         return this;
     }
 
-    private void Work()
+    private Pending Choose()
     {
-        while (true)
-        {
-            Pending next;
-            lock (_pending)
-            {
-                while (_pending.Count == 0 && _running > 0) Monitor.Wait(_pending);
-                if (_pending.Count == 0 || Runs >= most)
-                {
-                    Monitor.PulseAll(_pending);
-                    return;
-                }
-                int at = _dice.Next(_pending.Count);
-                next = _pending[at];
-                _pending[at] = _pending[^1];
-                _pending.RemoveAt(_pending.Count - 1);
-                _running++;
-                Runs++;
-            }
-            RunResult? result = null;
-            string? failure = null;
-            try { result = CommitRun.Of(scene, next.Schedule); }
-            catch (Exception e) { failure = e.ToString(); }
-            lock (_pending)
-            {
-                _running--;
-                if (result is null) Note(failure!, next.Schedule, []);
-                else Take(next, result);
-                Monitor.PulseAll(_pending);
-            }
-        }
+        int at = _dice.Next(_pending.Count);
+        var next = _pending[at];
+        _pending[at] = _pending[^1];
+        _pending.RemoveAt(_pending.Count - 1);
+        return next;
     }
 
     private void Take(Pending of, RunResult result)

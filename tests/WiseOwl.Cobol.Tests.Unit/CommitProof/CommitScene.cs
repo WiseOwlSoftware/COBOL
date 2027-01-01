@@ -78,6 +78,9 @@ internal sealed class CommitRun
     private readonly List<Commit> _commits = [];
     private readonly List<string> _wrong = [];
 
+    /// <summary>What the run units have read, and who and where.</summary>
+    private readonly List<(string Who, int File, List<string> Records)> _read = [];
+
     /// <summary>The records that are in every file before the first run unit begins.</summary>
     private readonly int[] _there;
 
@@ -168,11 +171,16 @@ internal sealed class CommitRun
     }
 
     /// <summary>A statement of a run unit that nothing has happened to was not successful.</summary>
-    private sealed class RefusedStatement(string message) : Exception(message);
+    private sealed class RefusedStatement(string statement, int file, string status) : Exception($"{statement} of file {file} answered {status}")
+    {
+        /// <summary>Who asks a log whose sync the host has refused to another run unit needs its lock, and does not wait for it: the OPEN answers '30', and the next one asks again
+        /// (<see cref="CommitAnswers.Ask"/>). Nothing else that happens to another one is a reason to refuse anything.</summary>
+        internal bool IsForARefusalOfAnother => status == "30" && statement.StartsWith("OPEN", StringComparison.Ordinal);
+    }
 
     private void Require(FileRegistry registry, int file, string statement, string status)
     {
-        if (status != "00") throw new RefusedStatement($"{statement} of file {file} answered {status}");
+        if (status != "00") throw new RefusedStatement(statement, file, status);
     }
 
     private void Add(Interleaving all, int unit)
@@ -200,21 +208,21 @@ internal sealed class CommitRun
             {
                 int began = all.Now;
                 if (!plan.IsOpenBefore) OpenThem();
-                foreach (var commit in commits) Do(all, registry, commit);
+                foreach (var commit in commits) Do(all, actor, registry, commit);
                 if (commits.Count == 0)
                     foreach (int file in plan.Opens) SeeThatNothingIsMissing(plan.Name, file, Contents(registry, file), began);
                 registry.CloseAll();
             }
             catch (RefusedStatement refused) when (!actor.IsDead)
             {
-                if (!all.HasFaults) _wrong.Add($"{plan.Name}: {refused.Message}");
+                if (!actor.HasBeenRefused && !(all.HasRefused && refused.IsForARefusalOfAnother)) _wrong.Add($"{plan.Name}: {refused.Message}");
                 registry.Transactions.Rollback();
                 registry.CloseAll();
             }
         });
     }
 
-    private void Do(Interleaving all, FileRegistry registry, Commit commit)
+    private void Do(Interleaving all, Interleaving.Actor actor, FileRegistry registry, Commit commit)
     {
         foreach (int file in commit.Files)
             foreach (int n in commit.Records) Change(registry, file, n);
@@ -223,7 +231,7 @@ internal sealed class CommitRun
         commit.Answer = refused is null || isDecided ? Answer.Committed : Answer.Unknown;
         commit.Answered = all.Now;
         if (refused is null) return;
-        if (!all.HasFaults) _wrong.Add($"COMMIT {commit.Name} was refused for {refused} ({registry.Status(refused)}), {(isDecided ? "decided" : "not decided")}");
+        if (!actor.HasBeenRefused) _wrong.Add($"COMMIT {commit.Name} was refused for {refused} ({registry.Status(refused)}), {(isDecided ? "decided" : "not decided")}");
         if (registry.Transactions.Rollback() is null && !isDecided) commit.Answer = Answer.RolledBack;
     }
 
@@ -270,6 +278,7 @@ internal sealed class CommitRun
 
     private void SeeThatNothingIsMissing(string who, int file, List<string> records, int began)
     {
+        _read.Add((who, file, records));
         foreach (var commit in _commits)
             if (commit.Answer is Answer.Committed && commit.Answered <= began && commit.Files.Contains(file) && !IsIn(commit, records))
                 _wrong.Add($"{who} opened file {file} after COMMIT {commit.Name} was answered, and did not find it: {string.Join(' ', records)}");
@@ -294,6 +303,8 @@ internal sealed class CommitRun
             if (commit.Files.Any(f => !IsIn(commit, found[f]) && commit.Records.Any(n => found[f].Contains(Rec(n, Changed))))) _wrong.Add($"a part of COMMIT {commit.Name} is in a file: {shown}");
             if (there != 0 && there != commit.Files.Length) _wrong.Add($"COMMIT {commit.Name} is in {there} of its {commit.Files.Length} files: {shown}");
             else if (commit.Answer is Answer.Committed && there == 0) _wrong.Add($"COMMIT {commit.Name} was answered and is in no file: {shown}");
+            else if (there == 0 && _read.Find(r => commit.Files.Contains(r.File) && commit.Records.Any(n => r.Records.Contains(Rec(n, Changed)))) is { Who: { } who } seen)
+                _wrong.Add($"{who} has read COMMIT {commit.Name} in file {seen.File}, and it is in no file: {shown}");
             else if (commit.Answer is Answer.RolledBack && there > 0) _wrong.Add($"COMMIT {commit.Name} was refused and rolled back, and is there: {shown}");
             if (_scene.Rewrites) continue;
             foreach (var later in _commits)

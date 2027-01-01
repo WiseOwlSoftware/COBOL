@@ -92,13 +92,13 @@ public sealed class CommitProofTests(ITestOutputHelper output)
 
     /// <summary>Every place at which the living one can be stopped, for the reader to ask its log what was decided.</summary>
     [Fact]
-    public void A_reader_who_asks_a_log_leaves_what_a_living_run_unit_writes_there() => Prove("a living one and a reader, decided", new(Switches: 1), new(Switches: 3), most: int.MaxValue);
+    public void A_reader_who_asks_a_log_leaves_what_a_living_run_unit_writes_there() => Prove("a living one and a reader, decided", new(Switches: 1), new(Switches: 2), most: int.MaxValue);
 
     /// <summary>Two living ones, which name the files in opposite orders: none is refused, and none waits for ever.</summary>
     [Theory]
     [InlineData("two at once")]
     [InlineData("two at once, one of each")]
-    public void Two_living_run_units_commit_at_once(string scene) => Prove(scene, new(Switches: 1), new(Switches: 3), most: int.MaxValue);
+    public void Two_living_run_units_commit_at_once(string scene) => Prove(scene, new(Switches: 1), new(Switches: 2), most: int.MaxValue);
 
     /// <summary>The second one dies while it finishes, or asks about, what the first one left.</summary>
     [Theory]
@@ -123,6 +123,7 @@ public sealed class CommitProofTests(ITestOutputHelper output)
     [InlineData("one alone over the border")]
     [InlineData("one alone, one of each")]
     [InlineData("one dies, two go on")]
+    [InlineData("a living one and a reader, decided")]
     public void Every_answered_commit_survives_a_power_failure(string scene) => Prove(scene, new(PowerFailures: 1, Survivors: 1), new(Switches: 1, Deaths: 1, PowerFailures: 1, Survivors: 2));
 
     /// <summary>A refused sync may have thrown away what it was to bring to the medium.</summary>

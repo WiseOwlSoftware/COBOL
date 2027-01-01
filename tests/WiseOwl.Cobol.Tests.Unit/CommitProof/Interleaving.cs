@@ -77,7 +77,10 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
     private readonly SemaphoreSlim _stopped = new(0);
     private readonly Dictionary<string, string> _aliases = [];
     private int _releases;
-    private bool _hasRefused;
+    private bool _hasLostPower;
+
+    /// <summary>The host has refused one of them something.</summary>
+    internal bool HasRefused { get; private set; }
     private int _done;
 
     /// <summary>The steps of all run units so far: the time of a run.</summary>
@@ -85,11 +88,6 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
 
     /// <summary>The steps, and whose they were.</summary>
     internal List<string> Trace { get; } = [];
-
-    internal bool HasLostPower { get; private set; }
-
-    /// <summary>The host has refused something, or the power has failed.</summary>
-    internal bool HasFaults => HasLostPower || _hasRefused;
 
     /// <summary>What went wrong with the run units themselves: a wait for ever, or an exception that is no answer of a statement.</summary>
     internal List<string> Failures { get; } = [];
@@ -163,6 +161,9 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
         internal string Asks { get; set; } = "";
 
         internal bool CanBeRefused { get; private set; }
+
+        /// <summary>The host has refused it something.</summary>
+        internal bool HasBeenRefused { get; set; }
 
         internal bool IsAlive => _state is State.Ready or State.Waiting;
 
@@ -246,7 +247,7 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
             foreach (string key in _doubtful) Remember(key);
             _go.Release();
             _all.AwaitTheStop(this);
-            if (!_all._hasRefused) return;
+            if (!_all.HasRefused) return;
             _doubtful = [.. _all.KeysOfTheFiles().Where(DoubtfulSyncs.Has)];
             foreach (string key in _doubtful) DoubtfulSyncs.Forget(key);
         }
@@ -325,7 +326,7 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
             if (current.CanBeRefused)
                 options.Add((new(Refusals: 1), () =>
                 {
-                    _hasRefused = true;
+                    HasRefused = current.HasBeenRefused = true;
                     Do(current, static a => a.Refuse(), " REFUSED");
                 }));
             foreach (var one in _actors)
@@ -333,7 +334,7 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
             options.Add((new(PowerFailures: 1), FailThePower));
             options[decisions.Of([.. options.Select(static o => o.Cost)])].Do();
         }
-        if (!HasLostPower && Failures.Count == 0 && decisions.Of(default, new(PowerFailures: 1)) == 1) FailThePower();
+        if (!_hasLostPower && Failures.Count == 0 && decisions.Of(default, new(PowerFailures: 1)) == 1) FailThePower();
         KillThemAll();
     }
 
@@ -377,7 +378,7 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
     /// <summary>The medium has nothing of what was not synced, or all of it; and from that it may differ in single parts, or from one part on.</summary>
     private void FailThePower()
     {
-        HasLostPower = true;
+        _hasLostPower = true;
         Trace.Add("THE POWER FAILS");
         KillThemAll();
         bool usually = decisions.Of(default, default) == 1;
