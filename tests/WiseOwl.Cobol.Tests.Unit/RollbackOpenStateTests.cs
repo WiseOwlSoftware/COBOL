@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>⛔ WHETHER A FILE IS OPEN IS PART OF WHAT A ROLLBACK RESTORES (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at
 /// the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements had previously been executed. This
-/// includes the setting of all file and record locks on those files"</i>; §2023:9.1.15; DESIGN-runtime-library.md 2.2.2.7), for the rows
+/// includes the setting of all file and record locks on those files"</i>; §2023:9.1.15; DESIGN-runtime-library.md 2.2.2.12), for the rows
 /// that take another run unit, a file removed outside the run unit or an element of an earlier edition, which no single program
 /// makes. What one program shows is the conformance suite's (<c>pb7903_*</c>).</summary>
 [Trait("Host", "ReFS")]

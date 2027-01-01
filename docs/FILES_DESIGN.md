@@ -285,11 +285,9 @@ the run unit, so a record conflict is always held inside it. A file-sharing conf
 of this run unit has the file open (Table 19's '61', `OpenByAnotherConnector`'s '62') and outside when the host
 refused (`FileConnector.Open`'s '61', `HostFile.IsHeldByAnother`'s '62') — unless the run unit itself holds the file
 against the request: a file lock or handle a CLOSE under commit control KEPT (it stands until the COMMIT or ROLLBACK,
-§2023:14.9.7.4 GR4), whose Table 19 column refuses it, or the run unit's own transaction on a sequential file
-(DESIGN-runtime-library.md 2.2.2.8). The host reports those too, so the attempt asks the registry
-(`SharingPolicy.RunUnitRefusesOpen` for an OPEN, `DeleteFileStatement.DeleteFileHeld` for a DELETE FILE), and a
-journal holding met by a WRITE, REWRITE or READ is inside when it is the run unit's own transaction
-(`FileJournal.Holdings.Conflict`). The rules that follow:
+§2023:14.9.7.4 GR4), whose Table 19 column refuses it, or the run unit's own transaction, which replaces or deletes the file
+(DESIGN-runtime-library.md 2.2.2.2). The host reports those too, so the attempt asks the registry
+(`SharingPolicy.RunUnitRefusesOpen` for an OPEN, `DeleteFileStatement.DeleteFileHeld` for a DELETE FILE). The rules that follow:
 - **GR3, FOREVER**, re-attempts while the holder is outside, waiting `RetryDiscipline.RetryInterval` (100 ms) before
   each re-attempt, until the operation completes. Against an inside holder it makes one re-check and stops, because
   that wait could never end. This is the deadlock item 109 names for a record, and the conflict's own status for a
@@ -2562,24 +2560,16 @@ documented 9x of the same class and criticality.
 What a statement owes other run units is paid where they are, and the statement of a file that is not shared asks only whether they are. The rule is
 the same for every organization and edition:
 
-- **One question, one call.** A statement asks the host at most: whether a transaction has begun since the connector last looked (the length of the entry mutex's lock file),
-  whether another run unit holds a record lock (one byte of the file's lock region, asked once by a READ, before the retrieval; a second time after it
-  only under ADVANCING ON LOCK, which tests the record it has read), and, where it transfers bytes under a file lock
-  that admits another writer, one hold of the mutex (one lock, one unlock), and one of the end of the file for an append. The keyed organizations hold the store mutex, a byte of the file itself. Each is a call on a handle that is open. Nothing is
-  made, renamed, removed, listed or opened by a statement; that happens once per OPEN and CLOSE.
-- **A change is made safe by the hold, and what others did is found by a count.** A run unit that begins a transaction raises the count before it does anything else,
-  so everyone who remembers the older count looks again. `DESIGN-runtime-library.md` 2.2.2.3 has the protocol, the race that
-  each part answers, and what an earlier runtime on the same file sees.
-- **A buffered record is not a transfer.** At COBOL-85 a WRITE that fills the input-output areas and a READ that is served from them ask the first question and take no hold.
-  The first record in empty areas takes one lock more, given back when they are sent, and no transaction takes the end of the file meanwhile
-  (`unit:UnsentRecordsTests`).
+- **One question, one call.** A statement asks the host at most: whether another run unit holds a record lock (one byte of the file's lock region, asked once by a READ,
+  before the retrieval; a second time after it only under ADVANCING ON LOCK, which tests the record it has read), and, where it transfers bytes of a file
+  that admits another writer, one hold of the end of the file. The keyed organizations hold the store mutex, a byte of the file itself. Each is a call on a handle that is open.
+- **A transaction of others is asked about where bytes are read, not at each record.** A fill of the input areas of a file that others may write asks whether the directory of its
+  log is there (`LogDirectory`); on Windows the folder's count of changes answers that without a look (`FolderNamesWatch`). Only while the directory is there is
+  the end of the log read, without a lock (`TransactionLog.IsQuiet`), and only when that shows an unfinished COMMIT is the log lock taken. `DESIGN-runtime-library.md` 2.2.2.6 has the rule.
+- **A buffered record is not a transfer.** At COBOL-85 a WRITE that fills the input-output areas and a READ that is served from them ask nothing.
   From COBOL-2002 a file that is shared in the mode it was opened in owes each record to the others at once (§2023:14.9.51.4 GR12), so its WRITE sends it and its
   READ fills the areas again.
-- **A refusal is made sure of once.** A process that may not write in the file's directory cannot hold the mutex. Its first statement makes sure, with pauses; every later one asks the host
-  once and goes on, and holds the mutex as soon as the host lets it (`unit:RecordsBesideTransactionsTests` counts the questions).
-- **The cost grows with the records and with nothing else.** `unit:EntryMutexTests.A_statement_on_a_file_nobody_shares_asks_for_no_name_no_listing_and_no_open`
-  holds this by structure, over every organization, through the host seam (`IHostMedium`) and the operating environment's own report of changed names.
-  `unit:EntryMutexTests.A_read_asks_once_whether_another_run_unit_holds_record_locks` holds the one question of a READ.
+- **The cost grows with the records and with nothing else.**
 
 ## C# mapping
 

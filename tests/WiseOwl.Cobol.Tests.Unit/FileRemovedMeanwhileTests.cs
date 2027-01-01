@@ -105,7 +105,7 @@ public sealed class FileRemovedMeanwhileTests
             if (reg.Status("F")[0] == (char)48) reg.Close("F");   // the COMMIT or ROLLBACK follows the CLOSE: CloseAll would end the run unit
             if (covered && creates)
             {
-                // A creation under commit control is journaled with no file at its start (2.2.2.14), so the ROLLBACK removes it.
+                // A creation under commit control is journaled with no file at its start (2.2.1.22), so the ROLLBACK removes it.
                 Assert.Null(reg.Transactions.Rollback());
                 Assert.False(File.Exists(f));
             }

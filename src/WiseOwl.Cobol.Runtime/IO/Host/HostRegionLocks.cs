@@ -87,12 +87,20 @@ internal static class HostRegionLocks
 
     /// <summary>The endpoint of <see cref="AppendByte"/> on <paramref name="file"/>'s own handle. Null where there is nothing to lock: a device or a pipe has no end that two writers
     /// could both find, and a host without byte locks puts each write at the end itself (<see cref="SharedAppendStream"/>, docs/conformance DOC-A.1-75).</summary>
-    internal static RegionLocks? OpenTheEnd(FileStream file, bool writable)
+    internal static RegionLocks? OpenTheEnd(FileStream file, bool writable) =>
+        HostOfTheEnd is { } host && file.SafeFileHandle.Type == FileHandleType.RegularFile ? host.Open(file.SafeFileHandle, file.Name, writable) : null;
+
+    /// <summary>Whether this host can keep other programs from adding at the end of a file while a COMMIT writes its records there (<see cref="AppendByte"/>).</summary>
+    internal static bool CanHoldTheEnd => HostOfTheEnd is not null;
+
+    private static IRegionLockHost? HostOfTheEnd
     {
-        var host = Forced.Value ?? HostOfThisProcess;
-        if (OperatingSystem.IsWindows() && ReferenceEquals(host, SidecarRegionLocks.Host)) host = HostOfThisProcess;   // forced: the lock files hold records there, and nothing but the byte holds the end
-        return !ReferenceEquals(host, SidecarRegionLocks.Host) && file.SafeFileHandle.Type == FileHandleType.RegularFile
-            ? host.Open(file.SafeFileHandle, file.Name, writable) : null;
+        get
+        {
+            var host = Forced.Value ?? HostOfThisProcess;
+            if (OperatingSystem.IsWindows() && ReferenceEquals(host, SidecarRegionLocks.Host)) host = HostOfThisProcess;   // forced: the lock files hold records there, and nothing but the byte holds the end
+            return ReferenceEquals(host, SidecarRegionLocks.Host) ? null : host;
+        }
     }
 
     /// <summary>Hold <see cref="AppendByte"/>, asked for by <paramref name="ask"/>, which does not wait, through <paramref name="end"/>, an endpoint of <see cref="OpenTheEnd"/>.

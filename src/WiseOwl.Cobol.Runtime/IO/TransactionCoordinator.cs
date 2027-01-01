@@ -342,6 +342,9 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         return IsUnfinished(full);
     }
 
+    /// <summary>Whether the last COMMIT is decided and not yet in every file, and the run unit has changed nothing since: a ROLLBACK has nothing to take back.</summary>
+    internal bool HasNothingButADecidedCommit => _unfinished is { Progress: CommitProgress.Owed } && ChangedFiles().Count == 0;
+
     private void ContinueTheUnfinished()
     {
         if (_unfinished is not { } commit) return;

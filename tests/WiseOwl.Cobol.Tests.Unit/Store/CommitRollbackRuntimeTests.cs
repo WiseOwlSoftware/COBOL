@@ -1393,12 +1393,12 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     }
 }
 
-/// <summary>The rows of 2.2.2.14: the verbs that replace or remove a keyed file, and its creation, ride the run unit's
+/// <summary>The rows of 2.2.1.22: the verbs that replace or remove a keyed file, and its creation, ride the run unit's
 /// journal.</summary>
 [Trait("Host", "ReFS")]
 public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHarness
 {
-    // ── The verbs that replace or remove a keyed file, and its creation, ride the run unit's journal (2.2.2.14) ──
+    // ── The verbs that replace or remove a keyed file, and its creation, ride the run unit's journal (2.2.1.22) ──
 
     /// <summary>The physical file's records as a fresh run unit reads them, or null when the file is not there.</summary>
     private static string?[]? StateOf(string host, FileOrg org) => File.Exists(host) ? Contents(host, org) : null;
@@ -1599,7 +1599,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A DEAD RUN UNIT'S CAPTURE IS SETTLED BY THE NEXT ENTRY (2.2.2.8, 2.2.2.14; §2023:9.1.18.5, <i>"When a run unit terminates
+    /// <summary>⛔ A DEAD RUN UNIT'S CAPTURE IS SETTLED BY THE NEXT ENTRY (2.2.2.8, 2.2.1.22; §2023:9.1.18.5, <i>"When a run unit terminates
     /// abnormally, all file changes made since the previous commit ... are rolled back"</i>): A changes record 7 and DELETEs the file,
     /// which gives every handle of A on it back, and dies (its journal's holder dropped as a death drops it). The next writable
     /// OPEN of another run unit restores the before file, and its store's dead-owner step rolls back A's record 7 in it; an
@@ -1646,7 +1646,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
     }
 
     /// <summary>⛔ A KEYED FILE CREATED SINCE THE LAST COMMIT IS ABSENT AGAIN AFTER THE ROLLBACK (§2023:14.9.36.4 GR3, the state at the start
-    /// of the run unit had no file; §2023:14.9.27.4 GR17, GR18; 2.2.2.14) — whether the connector is CLOSEd at the ROLLBACK or still OPEN
+    /// of the run unit had no file; §2023:14.9.27.4 GR17, GR18; 2.2.1.22) — whether the connector is CLOSEd at the ROLLBACK or still OPEN
     /// on it: the ROLLBACK closes the open one, which was not open at the start of the run unit (§2023:9.1.15), so a WRITE is '48' and a READ
     /// '47' (§2023:9.1.13.7 GR7, GR8), its next OPEN creates the file again (the next ROLLBACK removes it again, a COMMIT keeps it
     /// with that record), and a run unit that ends normally with nothing more leaves no file — never the empty file the rolled-back

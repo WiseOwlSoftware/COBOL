@@ -143,9 +143,10 @@ the settings and the call.
 - A relative file name in an ASSIGN clause is relative to the current directory of the process, not to the program's directory. Start
   the program in its data directory.
 - The program needs the right to read its own directory. It writes nothing there.
-- It needs the right to read or write each data file it uses. To create a file, and to use a file under APPLY COMMIT, whose journal is in a
-  directory beside it ([Where a file is found](../user-guide/files/#where-a-file-is-found)), it also needs the right to create files in the
-  file's directory. When access is refused, the I-O status of the OPEN is `37`.
+- It needs the right to read or write each data file it uses. To create a file, and to use a file under APPLY COMMIT, it also needs the right to create files in the
+  file's directory: a COMMIT keeps a hidden directory there ([Transactions](../user-guide/files/#transactions)). When access to the file is refused, the I-O status of the OPEN is `37`. When nothing can be
+  made beside it, COMMIT gives `30`, and so does an OPEN under APPLY COMMIT that creates or replaces the file.
+- Do not delete a directory whose name begins with `.wolk-`, and back up data files when no program uses them. After a program was killed, such a directory can hold committed records.
 - A large SORT writes temporary files to the temporary directory of the machine. `WISEOWL_COBOL_SORT_TMPDIR` names another one.
 - On Linux the umask of the process decides who can read a file the program creates.
 

@@ -8,7 +8,7 @@ using static WiseOwl.Cobol.Tests.Shared.FileHarness;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>The protocol between run units under APPLY COMMIT (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.15) on a relative and an indexed file: what a run unit that opens
+/// <summary>The protocol between run units under APPLY COMMIT (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.10) on a relative and an indexed file: what a run unit that opens
 /// a second file connector on its file may do to the transactions of the others, and to its own. Each run unit is a registry. The expected values are those of §2023:14.9.7.4 GR3
 /// (<i>"The execution of the COMMIT statement permanently applies any changes made to the files"</i>), §2023:9.1.18.5 (only the changes of a run unit that ended abnormally are rolled
 /// back) and §2023:9.1.16.</summary>
