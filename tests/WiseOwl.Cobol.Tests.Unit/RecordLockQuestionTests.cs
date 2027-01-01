@@ -10,12 +10,12 @@ using static WiseOwl.Cobol.Tests.Shared.FileHarness;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// A statement on a shared RELATIVE or INDEXED file asks the host once whether another run unit has its record locked: inside the store's
-/// mutex the answer stays true until the statement ends or waits (<see cref="FileConnector.FoundUnlocked"/>). §2023:9.1.16: <i>"While locked
-/// by a given file connector, a record is not accessible to another file connector in the same or a different run unit"</i>. A second
-/// <see cref="FileRegistry"/> is a second run unit here.
+/// A statement on a shared file asks the host once whether another run unit has its record locked. §2023:9.1.16: <i>"While locked by a
+/// given file connector, a record is not accessible to another file connector in the same or a different run unit"</i>. A READ that locks
+/// its record asks by taking the lock. In a relative or indexed file the answer stays true, inside the store's mutex, until the statement
+/// ends or waits (<see cref="FileConnector.FoundUnlocked"/>). A second <see cref="FileRegistry"/> is a second run unit here.
 /// </summary>
-public sealed class KeyedRecordLockQuestionTests
+public sealed class RecordLockQuestionTests
 {
     /// <summary>The host of this process; it notes what its endpoints are asked about the locks of records.</summary>
     private sealed class ListeningHost : IRegionLockHost
@@ -82,13 +82,42 @@ public sealed class KeyedRecordLockQuestionTests
     }
 
     /// <summary>LOCK MODE AUTOMATIC, single record locking: each READ gives back the lock of the READ before it and sets its own
-    /// (§2023:12.4.5.9.4 GR6), and taking the lock is the question. A REWRITE of a record that is not locked asks for that record, and no more.</summary>
+    /// (§2023:12.4.5.9.4 GR6), and taking the lock is the question.</summary>
+    [Theory]
+    [InlineData(FileOrg.Sequential)]
+    [InlineData(FileOrg.Relative)]
+    [InlineData(FileOrg.Indexed)]
+    public void AReadAsksTheHostAboutItsRecordsLockOnce(FileOrg org)
+    {
+        string host = Tmp($"asks-{org}");
+        try
+        {
+            Seed(host, org, ["AAAA", "BBBB", "CCCC"]);
+            var listening = new ListeningHost();
+            FileRegistry a;
+            using (HostRegionLocks.Forcing(listening)) a = OpenIO(host, org, FileLockMode.Automatic);
+            Assert.Equal("00", ReadNext(a, "F", out _));
+
+            foreach (var (n, payload) in new[] { (2, "BBBB"), (3, "CCCC") })
+            {
+                (listening.OfARecord, listening.OfAnyRecord) = (0, 0);
+                Assert.Equal("00", ReadNext(a, "F", out string image));
+                Assert.Equal(Rec(n, payload), image);
+                Assert.Equal((1, 0), (listening.OfARecord, listening.OfAnyRecord));
+            }
+            a.CloseAll();
+        }
+        finally { TryDelete(host); }
+    }
+
+    /// <summary>A random READ and a REWRITE of a relative or indexed file ask once too: the REWRITE changes the record in the same turn of the
+    /// store's mutex in which it asked.</summary>
     [Theory]
     [InlineData(FileOrg.Relative)]
     [InlineData(FileOrg.Indexed)]
-    public void AStatementAsksTheHostAboutARecordsLockOnce(FileOrg org)
+    public void AKeyedStatementAsksTheHostAboutItsRecordsLockOnce(FileOrg org)
     {
-        string host = Tmp($"asks-{org}");
+        string host = Tmp($"asks-keyed-{org}");
         try
         {
             Seed(host, org, ["AAAA", "BBBB", "CCCC", "DDDD"]);
@@ -96,11 +125,6 @@ public sealed class KeyedRecordLockQuestionTests
             FileRegistry a;
             using (HostRegionLocks.Forcing(listening)) a = OpenIO(host, org, FileLockMode.Automatic);
             Assert.Equal("00", ReadNext(a, "F", out _));
-
-            (listening.OfARecord, listening.OfAnyRecord) = (0, 0);
-            Assert.Equal("00", ReadNext(a, "F", out string second));
-            Assert.Equal(Rec(2, "BBBB"), second);
-            Assert.Equal((1, 0), (listening.OfARecord, listening.OfAnyRecord));
 
             (listening.OfARecord, listening.OfAnyRecord) = (0, 0);
             Assert.Equal("00", Read(a, "F", org, 4, out string fourth));
@@ -117,10 +141,12 @@ public sealed class KeyedRecordLockQuestionTests
     }
 
     /// <summary>The byte that says that a record is locked stays through a statement that changes one lock for another, and is given back at
-    /// the end of the statement that leaves none, whether that was successful or not.</summary>
+    /// the end of the statement that leaves none, whether that was successful or at the end of the file.</summary>
     [Theory]
+    [InlineData(FileOrg.Sequential, true)]
     [InlineData(FileOrg.Relative, true)]
     [InlineData(FileOrg.Indexed, true)]
+    [InlineData(FileOrg.Sequential, false)]
     [InlineData(FileOrg.Relative, false)]
     [InlineData(FileOrg.Indexed, false)]
     public void AStatementThatLeavesNoLockSaysSo(FileOrg org, bool successful)
@@ -128,16 +154,17 @@ public sealed class KeyedRecordLockQuestionTests
         string host = Tmp($"leaves-{org}");
         try
         {
-            Seed(host, org, ["AAAA", "BBBB"]);
+            Seed(host, org, successful ? ["AAAA", "BBBB", "CCCC"] : ["AAAA", "BBBB"]);
             var a = OpenIO(host, org);
             Assert.False(AnyRecordIsLocked(host));
-            Assert.Equal("00", Read(a, "F", org, 1, out _, phrase: FileRecordLock.WithLock));
-            Assert.True(AnyRecordIsLocked(host));
-            Assert.Equal("00", Read(a, "F", org, 2, out _, phrase: FileRecordLock.WithLock));
-            Assert.True(AnyRecordIsLocked(host));
+            for (int n = 1; n <= 2; n++)
+            {
+                Assert.Equal("00", ReadNext(a, "F", out _, phrase: FileRecordLock.WithLock));
+                Assert.True(AnyRecordIsLocked(host));
+            }
 
-            if (successful) Assert.Equal("00", Read(a, "F", org, 1, out _));
-            else Assert.Equal("23", Read(a, "F", org, 7, out _, phrase: FileRecordLock.WithLock));
+            if (successful) Assert.Equal("00", ReadNext(a, "F", out _));
+            else Assert.Equal("10", ReadNext(a, "F", out _, phrase: FileRecordLock.WithLock));
             Assert.False(AnyRecordIsLocked(host));
             a.CloseAll();
         }
@@ -145,8 +172,9 @@ public sealed class KeyedRecordLockQuestionTests
     }
 
     /// <summary>A connector that holds the most locks it may (§2023:12.4.5.9.4 GR7) meets a record another run unit has locked with '51'
-    /// (§2023:9.1.13.8 GR1), and a free one with '54' (GR4).</summary>
+    /// (§2023:9.1.13.8 GR1), and the same record with '54' (GR4) once it is free.</summary>
     [Theory]
+    [InlineData(FileOrg.Sequential)]
     [InlineData(FileOrg.Relative)]
     [InlineData(FileOrg.Indexed)]
     public void ALockedRecordIs51_AlsoForAConnectorThatMaySetNoMoreLocks(FileOrg org)
@@ -154,18 +182,23 @@ public sealed class KeyedRecordLockQuestionTests
         string host = Tmp($"limit-{org}");
         try
         {
-            Seed(host, org, [.. Enumerable.Repeat("AAAA", 17)]);
+            Seed(host, org, [.. Enumerable.Repeat("AAAA", 16)]);
             var a = OpenIO(host, org);
             var b = new FileRegistry();
             Register(b, "F", host, org, sharing: null);
             b.Sharing.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Manual, multiple: true);
             b.OpenStatic("F", FileOpenMode.IO);
-            for (int n = 1; n <= 15; n++) Assert.Equal("00", Read(b, "F", org, n, out _, phrase: FileRecordLock.WithLock));
-            Assert.Equal("00", Read(a, "F", org, 16, out _, phrase: FileRecordLock.WithLock));
+            for (int n = 1; n <= 15; n++)
+            {
+                Assert.Equal("00", ReadNext(b, "F", out _, phrase: FileRecordLock.WithLock));
+                Assert.Equal("00", ReadNext(a, "F", out _, ignoringLock: true));
+            }
+            Assert.Equal("00", ReadNext(a, "F", out _, phrase: FileRecordLock.WithLock));
 
-            Assert.Equal("51", Read(b, "F", org, 16, out string locked, phrase: FileRecordLock.WithLock));
+            Assert.Equal("51", ReadNext(b, "F", out string locked, phrase: FileRecordLock.WithLock));
             Assert.Equal("", locked);
-            Assert.Equal("54", Read(b, "F", org, 17, out string free, phrase: FileRecordLock.WithLock));
+            a.Unlock("F", records: true);
+            Assert.Equal("54", ReadNext(b, "F", out string free, phrase: FileRecordLock.WithLock));
             Assert.Equal("", free);
             a.CloseAll();
             b.CloseAll();
@@ -175,8 +208,9 @@ public sealed class KeyedRecordLockQuestionTests
 
     /// <summary>What a READ NEXT found before it waited for a lock (§2023:14.7.9.3) is forgotten: while it waits, the holder rewrites the
     /// record, or deletes it, or brings one ahead of it, and the READ gives the record that is next then (§2023:14.9.30.4 GR21), as it is
-    /// then, and has that one locked.</summary>
+    /// then, and has that one locked and no other.</summary>
     [Theory]
+    [InlineData(FileOrg.Sequential, "rewrite")]
     [InlineData(FileOrg.Relative, "rewrite")]
     [InlineData(FileOrg.Indexed, "rewrite")]
     [InlineData(FileOrg.Relative, "delete")]
@@ -191,7 +225,7 @@ public sealed class KeyedRecordLockQuestionTests
             Seed(host, org, [(3, "CCCC"), (5, "EEEE")]);
             var a = OpenIO(host, org);
             var b = OpenIO(host, org);
-            Assert.Equal("00", Read(a, "F", org, 3, out _, phrase: FileRecordLock.WithLock));
+            Assert.Equal("00", ReadNext(a, "F", out _, phrase: FileRecordLock.WithLock));
 
             int pauses = 0;
             RetryDiscipline.PauseObserver.Value = _ =>
@@ -215,16 +249,15 @@ public sealed class KeyedRecordLockQuestionTests
 
             Assert.Equal("00", status);
             Assert.Equal(1, pauses);
-            var (next, payload) = change switch { "rewrite" => (3, "cccc"), "delete" => (5, "EEEE"), _ => (2, "BBBB") };
-            Assert.Equal(Rec(next, payload), image);
+            Assert.Equal(change switch { "rewrite" => Rec(3, "cccc"), "delete" => Rec(5, "EEEE"), _ => Rec(2, "BBBB") }, image);
 
-            // B has the record it was given locked, and no other.
-            Assert.Equal("51", Read(a, "F", org, next, out _, phrase: FileRecordLock.WithLock));
-            int other = next == 5 ? 3 : 5;
-            Assert.Equal(change == "delete" ? "23" : "00", Read(a, "F", org, other, out _, phrase: FileRecordLock.WithLock));
-            if (change == "write") Assert.Equal("00", Read(a, "F", org, 3, out _, phrase: FileRecordLock.WithLock));
-            a.CloseAll();
-            b.CloseAll();
+            // The record B was given is now the first in the file.
+            var c = OpenIO(host, org);
+            Assert.Equal("51", ReadNext(c, "F", out _, phrase: FileRecordLock.WithLock));
+            Assert.Equal("00", ReadNext(c, "F", out string first, ignoringLock: true));
+            Assert.Equal(image, first);
+            Assert.Equal(change == "delete" ? "10" : "00", ReadNext(c, "F", out _, phrase: FileRecordLock.WithLock));
+            foreach (var reg in new[] { a, b, c }) reg.CloseAll();
         }
         finally { TryDelete(host); }
     }
