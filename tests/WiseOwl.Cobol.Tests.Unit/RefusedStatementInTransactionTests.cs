@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Store;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Tests.Unit.Store;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -147,8 +149,12 @@ public sealed class RefusedStatementInTransactionTests
                     return OpenAnother("H", FileOpenMode.Output);
                 case Refused.OutputWithoutADirectory: return OpenAnother(Path.Combine("none", "H"), FileOpenMode.Output);
                 case Refused.OutputThatTheMediumRefuses:
+                    // The note is the run unit's medium's to write; the new content of a relative or indexed file is its store's.
                     refuses = true;
-                    return OpenAnother("H", FileOpenMode.Output);
+                    IOException? Refusal() => refuses ? new IOException("the test medium refuses the store") : null;
+                    PageMediumObserver.Value = inner => new RefusingPageMedium(inner, write: _ => Refusal(), sync: Refusal, grow: Refusal);
+                    try { return OpenAnother("H", FileOpenMode.Output); }
+                    finally { PageMediumObserver.Value = null; }
                 case Refused.ReadOnly:
                     File.SetAttributes(Host("H"), FileAttributes.ReadOnly);
                     return OpenAnother("H", FileOpenMode.IO);

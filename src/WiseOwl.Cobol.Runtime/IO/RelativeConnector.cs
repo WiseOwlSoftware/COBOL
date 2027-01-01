@@ -101,15 +101,11 @@ internal sealed class RelativeConnector : KeyedConnector
     /// <inheritdoc/>
     private protected override KeyedStore AttachStore(bool create) =>
         _st = SharedStores is { } table
-            ? create ? table.AttachCreated(StorePath, HandleIdentity, new RelativeStore()) : table.Attach<RelativeStore>(StorePath, HandleIdentity)
+            ? create ? table.AttachCreated(HostPath, HandleIdentity, new RelativeStore()) : table.Attach<RelativeStore>(HostPath, HandleIdentity)
             : new RelativeStore();
 
     /// <inheritdoc/>
     private protected override KeyedStore NewStore() => new RelativeStore();
-
-    /// <inheritdoc/>
-    private protected override void AttachCreated(KeyedStore created) =>
-        _st = SharedStores is { } table ? table.AttachCreated(StorePath, HandleIdentity, (RelativeStore)created) : (RelativeStore)created;
 
     /// <inheritdoc/>
     private protected override void ForgetStore() => _st = new RelativeStore();
@@ -126,7 +122,7 @@ internal sealed class RelativeConnector : KeyedConnector
     private protected override RestoreRecord Restoring => RelativeStore.Restore;
 
     /// <inheritdoc/>
-    private protected override StoreOrders Orders => StoreOrders.RecordNumbers;
+    private protected override StoreOrders Orders => StoreOrders.RecordNumbers with { For = DeclaredAttributes };
 
     /// <inheritdoc/>  (a relative record's lock identity is its record number in decimal, <see cref="LastReadRecordId"/>)
     private protected override byte[]? IdentityOf(string recordId) =>

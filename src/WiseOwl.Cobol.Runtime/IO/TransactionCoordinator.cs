@@ -236,31 +236,6 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         hostPath.Length > 0 && Path.GetFullPath(hostPath) is var full
         && (HostFile.PhysicalFileComparer.Equals(full, physical) || (Changes.OfFull(full) is { } changes && HostFile.PhysicalFileComparer.Equals(changes.HostPath, physical)));
 
-    /// <summary>The keyed connectors under commit control that are open on the new content of the physical file at <paramref name="path"/>.</summary>
-    private IEnumerable<KeyedConnector> OnNewContentOf(string path) =>
-        registry.Connectors.Values.OfType<KeyedConnector>().Where(k => k.IsOnNewContent && OnPhysicalFile(k.HostPath, path));
-
-    /// <summary>Make the new content of the physical file at <paramref name="path"/> what a program that opens it finds, and give a handle on it that writes, open or kept by a CLOSE; null when
-    /// every one only reads: the CLOSE of the last that wrote did it.</summary>
-    private FileStream? PromoteNewContent(string path)
-    {
-        foreach (var k in OnNewContentOf(path))
-            if (k.PromoteNewContent() is { } handle) return handle;
-        foreach (var (_, kept) in _retired)
-            if (kept.NewContentHandle is { } handle && OnPhysicalFile(kept.HostPath, path))
-                return kept.PromoteNewContent() == StoreStatus.Ok ? handle : throw new IOException($"the medium refused the new content of '{path}'");
-        return null;
-    }
-
-    /// <summary>The COMMIT has brought the new content into the physical file: the connectors that are open go on in the file, and the new content is removed.</summary>
-    private void GoOnInTheFile(FileChanges changes)
-    {
-        changes.LetGo();
-        foreach (var k in OnNewContentOf(changes.HostPath).ToArray()) k.MoveIntoTheFile();
-        ReleaseKeptOn(changes.HostPath);
-        changes.RemoveNewContent(Medium);
-    }
-
     /// <summary>Give back what every CLOSE under commit control kept of the physical file at <paramref name="path"/>, which is to be removed.</summary>
     private void ReleaseKeptOn(string path)
     {
@@ -324,27 +299,34 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private List<ChangedFile> ChangedFiles()
     {
         var files = new List<ChangedFile>();
+        var holders = TransactionHolders();
+        var creations = new Dictionary<string, StoreCreation>(HostFile.PhysicalFileComparer);
         foreach (var changes in Changes.InOrder.ToArray())
         {
             if (IsUnfinished(changes.HostPath)) continue;
             string path = changes.HostPath;
+            if (changes.Changes is { Created: not null, Removed: null } && holders.Any(h => OnPhysicalFile(h.HostPath, path)))
+            {
+                creations[path] = new(Medium, changes, () =>
+                {
+                    CloseOpenedSince(path);
+                    ReleaseKeptOn(path);
+                });
+                continue;
+            }
             var part = new LoggedCommitPart(Medium, changes, () => CoveredOn(path).Select(s => s.HandleForCommit).FirstOrDefault(h => h is { CanRead: true, CanWrite: true }),
-                () => changes.Alone is { } held && !HostFile.LeadsTo(path, held.SafeFileHandle) ? throw GoneFromItsPath(path) : PromoteNewContent(path), () => ReleaseKeptOn(path));
+                () => ReleaseKeptOn(path));
             files.Add(new(CoveredNameOf(path) ?? "", (changes, 0), changes, part));
         }
-        foreach (var holder in TransactionHolders())
+        foreach (var holder in holders)
         {
             string path = Path.GetFullPath(holder.HostPath);
             if (IsUnfinished(path)) continue;
-            files.Add(new(holder.Name, holder.Identity, null, new StoreCommitPart(path, holder.Commit, holder.Prepare, holder.CommitDecided, holder.Rollback)));
+            files.Add(new(holder.Name, holder.Identity, null, new StoreCommitPart(path, holder.Commit, holder.Prepare, holder.CommitDecided, holder.Rollback, creations.GetValueOrDefault(path))));
         }
         if (_rollbackOwed.Count > 0) _rollbackOwed.IntersectWith(files.Select(f => f.Identity));
         return files;
     }
-
-    /// <summary>The refusal, before the decision, of a COMMIT of new content whose path does not lead to the file that the transaction holds any more: after such a COMMIT the connector goes on
-    /// in the file at the path, which would be another. (Changes in a store's own pages are committed in the file that has them, wherever it is named now: §2023:14.9.7.4 GR3.)</summary>
-    private static IOException GoneFromItsPath(string path) => new($"'{path}' does not name the file that the transaction holds");
 
     private bool IsUnfinished(string fullPath) =>
         _unfinished is { } commit && commit.Parts.Any(p => !p.IsFinished && HostFile.PhysicalFileComparer.Equals(p.HostPath, fullPath));
@@ -377,7 +359,6 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             if (!part.IsFinished) continue;
             if (Changes.Of(part.HostPath) is { } changes)
             {
-                if (changes.NewContentPath is not null) GoOnInTheFile(changes);
                 foreach (var s in CoveredOn(part.HostPath)) s.AfterCommit();
                 Changes.End(changes);
             }
@@ -512,7 +493,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         {
             if (file.Logged is not { } changes) continue;
             CloseOpenedSince(changes.HostPath);   // what the CLOSE writes, a print file's last line end, goes with the changes
-            if (changes.Changes.Created is not null || changes.NewContentPath is not null) ReleaseKeptOn(changes.HostPath);
+            if (changes.Changes.Created is not null) ReleaseKeptOn(changes.HostPath);
         }
         RunUnitCommit.RollBack([.. files.Select(f => f.Part)]);
         foreach (var file in files)
@@ -526,7 +507,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
                 continue;
             }
             _rollbackOwed.Remove(file.Identity);
-            if (file.Logged is not { } changes) continue;
+            if (Changes.Of(file.Part.HostPath) is not { } changes) continue;
             Changes.End(changes);
             foreach (var s in CoveredOn(changes.HostPath)) s.AfterRollback();
         }

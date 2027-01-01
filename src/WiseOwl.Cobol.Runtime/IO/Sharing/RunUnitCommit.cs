@@ -52,9 +52,8 @@ internal abstract class CommitPart(string hostPath)
 /// <param name="medium">The run unit's host medium.</param>
 /// <param name="changes">The changes.</param>
 /// <param name="handle">A handle of the run unit on the file that reads and writes; null when it has none. It stays its connector's.</param>
-/// <param name="promoteNewContent">Makes the new content of a relative or indexed file ready to be read by another program, and gives a handle of the run unit on it that writes, or null.</param>
 /// <param name="releaseHandles">Gives back every handle of the run unit on the file, which is to be removed.</param>
-internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Func<FileStream?> promoteNewContent, Action releaseHandles) : CommitPart(changes.HostPath)
+internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Action releaseHandles) : CommitPart(changes.HostPath)
 {
     /// <summary>What the COMMIT holds of the file, from <see cref="Enter"/> to <see cref="LetGo"/>.</summary>
     private LogKeeper? _keeper;
@@ -81,8 +80,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     /// <summary>The lock of the directory is held: take the log, and finish what somebody has left in it. <paramref name="again"/>: the COMMIT is decided and was refused, and this finishes it.</summary>
     internal void Enter(LogLocks locks, RunUnitLogs logs, bool again = false)
     {
-        var own = Changes.Removed is not null ? null : changes.NewContentPath is not null ? changes.HoldAlone(medium, FileMode.Open, FileAccess.ReadWrite)
-            : IsPlain && handle() is { CanRead: true, CanWrite: true } open ? open : null;
+        var own = Changes.Removed is null && IsPlain && handle() is { CanRead: true, CanWrite: true } open ? open : null;
         _identity = Changes.Removed is { } removed ? removed.Identity : own is not null ? HostFile.IdentityOf(own.SafeFileHandle) : HostFile.IdentityAt(HostPath);
         var log = logs.Of(HostPath, _identity, out _wasKept);
         _keeper = new(medium, HostPath, locks, log, own);
@@ -111,7 +109,6 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         else if (IsPlain && (Changes.HasRewrites ? changes.AdmitsAnotherWriter || !_wasKept : Changes.Replaced is { Length: > 0 }))
             keeper.File.Sync(log);   // what is there may be what others wrote; and after a power failure nobody may find the end of the file before the place of the mark, for what he adds is cut off then
         if (Changes.Created is not null) medium.SyncDirectory(Path.GetDirectoryName(HostPath)!);
-        if (changes.NewContentPath is { } newContent) NewContentCommit.Sync(medium, newContent, promoteNewContent());
         if (!log.HasHadSections) log.SyncNames();
     }
 
@@ -280,9 +277,30 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     {
         changes.LetGo();
         if (Changes.Created is { } created) CreatedFile.Remove(medium, HostPath, created.Identity);
-        changes.RemoveNewContent(medium);
         changes.RemoveTheNote();
         IsFinished = true;
+    }
+}
+
+/// <summary>The creation of a relative or indexed file by the transaction, which its store's part of a COMMIT or ROLLBACK is the whole of: the store says whether its content was committed
+/// (<see cref="PagedFile.HasNoRecords"/>), so the creation needs no log and no decision of its own.</summary>
+/// <param name="medium">The run unit's host medium.</param>
+/// <param name="changes">What the transaction did to the file: it created it.</param>
+/// <param name="releaseHandles">Gives back every handle of the run unit on the file, which is to be removed.</param>
+internal sealed class StoreCreation(IHostMedium medium, FileChanges changes, Action releaseHandles)
+{
+    /// <summary>The name of the file is on the medium before its content is committed.</summary>
+    internal void MakeDurable() => medium.SyncDirectory(Path.GetDirectoryName(changes.HostPath)!);
+
+    /// <summary>The file stays.</summary>
+    internal void IsCommitted() => changes.RemoveTheNote();
+
+    /// <summary>The store has been rolled back: the file goes, unless it is somebody's now.</summary>
+    internal void TakeBack()
+    {
+        releaseHandles();
+        if (changes.Changes.Created is { } created) CreatedFile.Remove(medium, changes.HostPath, created.Identity);
+        changes.RemoveTheNote();
     }
 }
 
@@ -292,7 +310,9 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
 /// <param name="prepare">Prepares the transaction for a COMMIT over several files.</param>
 /// <param name="commit">Commits the prepared transaction, durably.</param>
 /// <param name="rollBack">Takes the transaction back.</param>
-internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commitAlone, Func<PreparedCommit, StoreStatus> prepare, Func<StoreStatus> commit, Func<StoreStatus> rollBack)
+/// <param name="creation">The creation of the file, when the transaction created it; it is committed and taken back with the store.</param>
+internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commitAlone, Func<PreparedCommit, StoreStatus> prepare, Func<StoreStatus> commit, Func<StoreStatus> rollBack,
+    StoreCreation? creation = null)
     : CommitPart(hostPath)
 {
     internal override CommitParticipant Participant => CommitParticipant.At(isStore: true, HostPath);
@@ -303,19 +323,26 @@ internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commi
     /// <summary>The COMMIT has no other file: the store decides.</summary>
     internal void CommitAlone()
     {
+        creation?.MakeDurable();
         var outcome = commitAlone();
         MustBeRolledBack = outcome is CommitOutcome.Unacknowledged;
         if (outcome is not CommitOutcome.Committed) Require(StoreStatus.PermanentError);
+        creation?.IsCommitted();
         IsFinished = true;
     }
 
     /// <inheritdoc/>
-    internal override void Prepare(TransactionId id, FirstParticipant first) => Require(prepare(new(id, first)));
+    internal override void Prepare(TransactionId id, FirstParticipant first)
+    {
+        creation?.MakeDurable();
+        Require(prepare(new(id, first)));
+    }
 
     /// <inheritdoc/>
     internal override void Finish()
     {
         Require(commit());
+        creation?.IsCommitted();
         IsFinished = true;
     }
 
@@ -323,6 +350,7 @@ internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commi
     internal override void RollBack()
     {
         Require(rollBack());
+        creation?.TakeBack();
         IsFinished = true;
     }
 
@@ -363,7 +391,7 @@ internal sealed class RunUnitCommit
         if (_logged.Count == 0 && !_isAlone)
         {
             string beside = parts.Select(static p => p.HostPath).Order(HostFile.PhysicalFileComparer).First();
-            _logged.Add(new(medium, new(medium, beside, 0), static () => null, static () => null, static () => { }));
+            _logged.Add(new(medium, new(medium, beside, 0), static () => null, static () => { }));
         }
         _logged.Sort((a, b) => HostFile.PhysicalFileComparer.Compare(a.HostPath, b.HostPath));
     }

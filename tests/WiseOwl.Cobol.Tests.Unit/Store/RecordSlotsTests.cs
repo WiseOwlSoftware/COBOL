@@ -18,7 +18,7 @@ public sealed class RecordSlotsTests
 
     private static PagedFile Created(MemoryPageMedium.Handle handle, int longest = Longest, int cachePages = 4096)
     {
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, Kind(longest), coherent: false, Orders, out var store, out _, new(cachePages)));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, Kind(longest), coherent: false, Orders, out var store, new(cachePages)));
         return store!;
     }
 
@@ -84,7 +84,7 @@ public sealed class RecordSlotsTests
         var random = new Random(seed);
         MemoryPageMedium slotMedium = new(), treeMedium = new();
         var slots = Created(slotMedium.Open("S"), longest);
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(treeMedium.Open("T"), StoreKind.Of(StoreKit.Relative), coherent: false, Orders, out var tree, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(treeMedium.Open("T"), StoreKind.Of(StoreKit.Relative), coherent: false, Orders, out var tree));
         var model = new SortedDictionary<long, byte[]>();
         int statements = longest > 1000 ? 1500 : 6000;
         for (int i = 0; i < statements; i++)

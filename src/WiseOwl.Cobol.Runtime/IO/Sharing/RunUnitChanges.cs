@@ -59,7 +59,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     /// <summary>Create the physical file at <paramref name="hostPath"/> with <paramref name="create"/>, which refuses a file that is there. The note of the creation is made before there is a file: a
     /// host that refuses it leaves none (§2023:14.9.27.4 GR25), and the death of the run unit has it removed, but for a death between the file and what the note then says of it, which leaves
     /// the file, empty.</summary>
-    internal FileStream Create(string hostPath, LoggedOrganization organization, Func<FileStream> create)
+    internal FileStream Create(string hostPath, Func<FileStream> create)
     {
         bool isNew = Of(hostPath) is null;
         var changes = Begin(hostPath, identity: null);
@@ -70,7 +70,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
             var identity = HostFile.IdentityOf(file.SafeFileHandle);
             changes.Log.Created(identity);
             // What the transaction had to do to a file that is not there any more is not to be done to this one.
-            if (!isNew) changes.Log.Replaced(new(organization, Length: 0, NewContentName: null));
+            if (!isNew) changes.Log.Replaced(new(Length: 0));
             try { note.TellTheCreated(identity); }
             catch
             {

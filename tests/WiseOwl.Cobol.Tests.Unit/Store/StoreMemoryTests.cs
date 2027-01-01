@@ -252,7 +252,7 @@ public sealed class StoreMemoryTests
     {
         var random = new Random(seed);
         var handle = new MemoryPageMedium().Open("A");
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, out _, memory));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, memory));
         var model = new SortedDictionary<int, string>();
         for (int i = 0; i < 6_000; i++)
         {

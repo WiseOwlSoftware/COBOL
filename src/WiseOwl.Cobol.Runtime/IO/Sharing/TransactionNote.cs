@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>
-/// The note of an open transaction that has done something beside its changes which its death must undo: an OPEN created the physical file, empty, or a paged store with new content waits beside a
-/// relative or indexed file. It lies beside the file, is named by the transaction, and says which file was created. Its run unit holds it exclusively, so one that can be had is of a transaction that
+/// The note of an open transaction that has done something beside its changes which its death must undo: an OPEN created the physical file, or a plain file
+/// gets new content. It lies beside the file, is named by the transaction, and says which file was created. Its run unit holds it exclusively, so one that can be had is of a transaction that
 /// is over: committed when a log there says so (<see cref="TransactionLog.HasDecided"/>), and otherwise not.
 /// <para>After the COMMIT the note of a creation stays until the log is removed: one that came back alone after a power failure would have a file taken away that is rightly empty.</para>
 /// </summary>
@@ -53,7 +53,7 @@ internal sealed class TransactionNote : IDisposable
     // ── Those of others ───────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>End what the notes beside the physical file at <paramref name="hostPath"/> tell of transactions that are over: a created file goes unless <paramref name="isDecided"/> says that the
-    /// transaction was committed, and the new content of a relative or indexed file goes. The lock of the directory is held, and nothing is left to do in its logs. Returns whether there was a
+    /// transaction was committed. The lock of the directory is held, and nothing is left to do in its logs. Returns whether there was a
     /// note.</summary>
     internal static bool EndTheDead(IHostMedium medium, string hostPath, Predicate<TransactionId> isDecided)
     {
@@ -77,8 +77,6 @@ internal sealed class TransactionNote : IDisposable
         }
         foreach (string name in medium.ListNames(directory, ReplacementNote.Prefix))
             if (!living.Contains(name[ReplacementNote.Prefix.Length..])) medium.RetireName(Path.Combine(directory, name));
-        foreach (string name in medium.ListNames(directory, TransactionLogFormat.NewContentPrefix))
-            if (!living.Contains(name[TransactionLogFormat.NewContentPrefix.Length..])) FileChanges.RemoveNewContent(medium, Path.Combine(directory, name));
         foreach (string name in medium.ListNames(directory, TransactionLogFormat.SpillPrefix))
         {
             if (medium.TakeHeldFile(Path.Combine(directory, name), out var held) is not HostFile.LockFileState.Dead || held is null) continue;

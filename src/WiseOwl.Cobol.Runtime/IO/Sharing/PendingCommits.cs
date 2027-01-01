@@ -73,7 +73,7 @@ internal static class PendingCommits
         name == LogLock.FileName || SidecarLockFiles.IsRetired(name) || Array.Exists(Prefixes, p => name.StartsWith(p, StringComparison.Ordinal));
 
     private static readonly string[] Prefixes =
-        [TransactionLogFormat.LogPrefix, TransactionLogFormat.NotePrefix, TransactionLogFormat.NewContentPrefix, ReplacementNote.Prefix, TransactionLogFormat.SpillPrefix];
+        [TransactionLogFormat.LogPrefix, TransactionLogFormat.NotePrefix, ReplacementNote.Prefix, TransactionLogFormat.SpillPrefix];
 
     private static PendingCommit EnterTheDirectory(IHostMedium medium, string hostPath, string directory)
     {

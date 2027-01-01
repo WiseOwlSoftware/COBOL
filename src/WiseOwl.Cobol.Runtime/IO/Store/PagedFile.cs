@@ -40,6 +40,9 @@ internal sealed class PagedFile
 
     private readonly StatementLog _log;
     private BTree? _transactions, _undo, _holdings;
+
+    /// <summary>The order of <see cref="_holdings"/>.</summary>
+    private IKeyOrder? _holdingsOrder;
     private readonly DroppedTrees _dropped;
 
     /// <summary>The pages a checkpoint may write now, the ones the last checkpoint gave up, and the ones given up since it.</summary>
@@ -181,6 +184,21 @@ internal sealed class PagedFile
         if (orders.Alternates.Count <= Orders.Alternates.Count) return;
         Orders = Orders with { Alternates = [.. Orders.Alternates, .. orders.Alternates.Skip(Orders.Alternates.Count)] };
         Current.Learn(Orders);
+        if (_ordersOfNew is null) New?.Learn(Orders);
+    }
+
+    /// <summary>Whether the store in the file behind <paramref name="medium"/> has a content, the current one or one that a transaction is going to give it, whose attributes <paramref name="attributes"/> do not
+    /// contradict. The meta says what the current one was when it was written; who changes that meanwhile says so in the log.</summary>
+    internal static bool HasContentOf(IPageMedium medium, FixedFileAttributes attributes, bool areKeysValidated) =>
+        Open(medium, writable: false, coherent: false, StoreOrders.Unknown, out var store) == StoreStatus.Ok
+        && new[] { store!.Current, store.New }.Any(content => content is not null && !content.Kind.RequireAttributes().Conflicts(attributes, areKeysValidated));
+
+    /// <summary>Whether the store in the file behind <paramref name="medium"/> has never had a record that everybody could see, and no transaction has committed a content: then only a transaction that did
+    /// not end can have created the file. A file with no store in it has none; one that cannot be read may have.</summary>
+    internal static bool HasNoRecords(IPageMedium medium)
+    {
+        if (TryAskWhetherNeverMade(medium, out bool never) && never) return true;
+        return Open(medium, writable: false, coherent: false, StoreOrders.Unknown, out var store) == StoreStatus.Ok && store!.Current is { Number: StoreContent.First, IsUntouched: true };
     }
 
     // ── Creation (§2023:14.9.27.4 GR18) ──────────────────────────────────────────────────────────────────────────
@@ -190,15 +208,13 @@ internal sealed class PagedFile
     /// promised (<see cref="MetaSlots.WasNeverMade"/>).</para>
     /// <para>Over another file the new store's meta goes beside the previous store's, numbered above it, and is durable before anything the previous store needs is written over. A
     /// death before leaves the previous file, a death after it the new one. A refusal before is §2023:14.9.27.4 GR25's unsuccessful OPEN, <i>"the file is not affected"</i>: the page
-    /// gets its previous bytes back and the file its previous length.</para>
-    /// <para><paramref name="replaced"/> says whether the file is another one than before, whatever the status.</para></summary>
-    public static StoreStatus Create(IPageMedium medium, StoreKind kind, bool coherent, StoreOrders orders, out PagedFile? store, out bool replaced,
+    /// gets its previous bytes back and the file its previous length.</para></summary>
+    public static StoreStatus Create(IPageMedium medium, StoreKind kind, bool coherent, StoreOrders orders, out PagedFile? store,
         StoreMemory? memory = null)
     {
         if (!kind.Fits)
             throw new ArgumentException("the key descriptors exceed the meta page; the OPEN refuses the declaration first", nameof(kind));
         store = null;
-        replaced = false;
         var io = new PageIo(medium, memory ?? StoreMemory.OfProcess);
         var made = new PagedFile(io, writable: true, coherent, orders);
         if (!io.TryReadMetas(out var before)) return StoreStatus.PermanentError;
@@ -217,7 +233,7 @@ internal sealed class PagedFile
             if (before.Length > 0 && !io.TrySetLength(0)) return StoreStatus.PermanentError;
             if (!io.TryAllocate(bytes) || !io.TryWriteRun(0, [meta.Encode(MetaPage.SlotA), new byte[PageHeader.PageSize]]))
             {
-                replaced = !io.TrySetLength(before.Length);
+                io.TrySetLength(before.Length);
                 return StoreStatus.PermanentError;
             }
         }
@@ -227,19 +243,17 @@ internal sealed class PagedFile
             if (!io.TryAllocate(bytes)) return StoreStatus.PermanentError;
             if (!io.TryWrite(slot, meta.Encode(slot)) || !io.TrySync())
             {
-                // Whether the page arrived or not, the previous bytes go back. Refused too, the file is another one only if the page is there.
-                replaced = !io.TryWrite(slot, before.Page(slot).ToArray()) && !(io.TryReadMetas(out var after) && after.Page(slot).SequenceEqual(before.Page(slot)))
-                    || before.Length < bytes && !io.TrySetLength(before.Length);
+                // Whether the page arrived or not, the previous bytes go back.
+                io.TryWrite(slot, before.Page(slot).ToArray());
+                if (before.Length < bytes) io.TrySetLength(before.Length);
                 io.TrySync();
                 return StoreStatus.PermanentError;
             }
-            replaced = true;
             // The meta of the previous store is below the new one's number; its pages go with the length.
             if (!io.TrySetLength(bytes)) return StoreStatus.PermanentError;
             // For the run units that share the file, which look at it at every statement. Refused, they look at the metas too, and the next OPEN writes it.
             made._log.WriteHeader();
         }
-        replaced = true;
         made.StandOn(meta, slot);
         (made._changed, made._nameOwed) = (true, before.WasNeverMade);
         store = made;
@@ -259,14 +273,8 @@ internal sealed class PagedFile
     {
         Meta = meta;
         (ReleaseMint, TransactionMint, ContentMint) = (meta.ReleaseMint, Math.Max(1, meta.TransactionMint), meta.ContentMint);
-        void Plant(ref BTree? tree, IKeyOrder order, PagePointer root)
-        {
-            if (tree is null) tree = new BTree(this, order, root);
-            else tree.Adopt(root);
-        }
-        Plant(ref _transactions, KeyOrders.Ordinal, meta.TransactionsRoot);
-        Plant(ref _undo, new UndoKeyOrder(Orders.Holdings), meta.UndoRoot);
-        Plant(ref _holdings, Orders.Holdings, meta.HoldingsRoot);
+        if (_transactions is null) _transactions = new BTree(this, KeyOrders.Ordinal, meta.TransactionsRoot);
+        else _transactions.Adopt(meta.TransactionsRoot);
         StoreContent Planted(StoreContent? now, ContentState state)
         {
             if (now?.Number != state.Number) return new StoreContent(this, state, OrdersOf(state));
@@ -275,12 +283,26 @@ internal sealed class PagedFile
         }
         Current = Planted(ContentIn(meta.Content), meta.Current);
         New = begun is null ? null : Planted(New, begun);
+        PlantHoldings(meta.UndoRoot, meta.HoldingsRoot);
         _dirty = _slotEdits = _extentsTaken = 0;
         _spare.Clear();
         _takenAhead.Clear();
         if (meta.Slots is not { } slots) return;
         uint pages = meta.Kind.Slots?.PagesPerExtent ?? 0;
         _spare.AddRange(slots.SpareExtents.Select(first => new PageRun(first, pages)));
+    }
+
+    /// <summary>The trees of what transactions hold begin at these roots, in the order that the keys of the current content say.</summary>
+    private void PlantHoldings(PagePointer undo, PagePointer holdings)
+    {
+        var order = (Current.Orders ?? Orders).Holdings;
+        if (_undo is null || _holdings is null || !ReferenceEquals(order, _holdingsOrder))
+            (_undo, _holdings, _holdingsOrder) = (new BTree(this, new UndoKeyOrder(order), undo), new BTree(this, order, holdings), order);
+        else
+        {
+            _undo.Adopt(undo);
+            _holdings.Adopt(holdings);
+        }
     }
 
     /// <summary>What is in memory of the content with <paramref name="number"/>; null for nothing.</summary>
@@ -290,9 +312,10 @@ internal sealed class PagedFile
     /// dropped for one that the program describes.</summary>
     private StoreOrders? OrdersOf(ContentState state)
     {
-        if (Orders.TransactionsAlone) return null;
         if (_ordersOfNew is { } own && own.Content == state.Number) return own.Orders;
-        return Orders.For is { } attributes && state.Kind.RequireAttributes().Conflicts(attributes) ? null : Orders;
+        if (Orders.AreOf(state.Kind)) return Orders;
+        // Record numbers have one order, whatever else the program says of the file.
+        return state.Kind.Slots is not null && !Orders.AreUnknown ? StoreOrders.RecordNumbers : null;
     }
 
     /// <summary>A store that has the trees <paramref name="meta"/> names and no log: a file of a format that has none, read as it is.</summary>
@@ -417,7 +440,11 @@ internal sealed class PagedFile
             if (kind != LogKind.Statement) continue;
             var edits = new StatementEdits.Reader(payload);
             while (edits.Next())
-                if (edits.Change == ContentChange.None && edits.Tree == TreeId.Slots) ContentOf(edits.Content)?.Slots?.Apply(_log.Position.Next - 1, edits.Key, edits.IsDelete, edits.Value);
+            {
+                if (edits.Change != ContentChange.None || edits.Tree != TreeId.Slots || ContentOf(edits.Content) is not { } content) continue;
+                if (content.Slots is { } of) of.Apply(_log.Position.Next - 1, edits.Key, edits.IsDelete, edits.Value);
+                else if (!content.PassOver()) return false;
+            }
             if (edits.IsUnknown) return false;
         }
         if (_log.Position != log.Start || _log.Held != log.Held) return false;
@@ -622,6 +649,8 @@ internal sealed class PagedFile
                 if (Orders.TransactionsAlone && edits.Tree != TreeId.Transactions) continue;
                 var tree = TreeOfTransactions(edits.Tree);
                 var value = edits.Value;
+                // What transactions hold is in the order of the current content's keys.
+                if (tree is not null && edits.Tree != TreeId.Transactions && Current.Orders is null && Current.PassOver()) continue;
                 if (tree is null)
                 {
                     if (ContentOf(edits.Content) is not { } content) return false;
@@ -673,7 +702,7 @@ internal sealed class PagedFile
                 _dropped.Take(_transactions!, 0);
                 _dropped.Take(_undo!, 0);
                 _dropped.Take(_holdings!, 0);
-                (_undo, _holdings) = (new BTree(this, new UndoKeyOrder(Orders.Holdings), PagePointer.None), new BTree(this, Orders.Holdings, PagePointer.None));
+                PlantHoldings(PagePointer.None, PagePointer.None);
             }
         }
         (New, _ordersOfNew) = (null, null);
@@ -942,7 +971,9 @@ internal sealed class PagedFile
     /// its user would keep everybody from making one. While another's is on its way a CLOSE keeps its promise by a sync of the log.</para></summary>
     private StoreStatus BeginCheckpoint(bool wait)
     {
-        if (IsLost || !KnowsAll) return StoreStatus.PermanentError;
+        if (IsLost) return StoreStatus.PermanentError;
+        // What nobody here can write into the trees stays in the log, which the sync makes as durable.
+        if (!KnowsAll) return wait ? Sync() : StoreStatus.Ok;
         bool turn = Coherent && Turn is not null;
         if (turn)
             switch (Turn!.Take())

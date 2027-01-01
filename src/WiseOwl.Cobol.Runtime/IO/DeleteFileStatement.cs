@@ -145,10 +145,8 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
             changes = transaction.Begin(path, identity);
             givenBack?.SuspendFileLock();   // a column published through a handle on the file is another handle on it
             changes.HoldAlone(registry.Medium);
-            string? newContent = changes.NewContentPath;
             changes.Log.Removed(identity);
             givenBack?.Removed();
-            if (newContent is not null) FileChanges.RemoveNewContent(registry.Medium, newContent);
             return FileStatusCode.Success;
         }
         catch (UnauthorizedAccessException) { return FileStatusCode.PermissionDenied; }   // '37' GR16

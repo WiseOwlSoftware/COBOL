@@ -33,11 +33,17 @@ internal sealed class ChangeBuffer(IHostMedium medium, string hostPath) : ITrans
     /// <summary>An OPEN created the file, empty, with <paramref name="identity"/>.</summary>
     internal void Created(PhysicalFileIdentity? identity) => Changes.NoteCreated(new(identity));
 
+    /// <summary>The file that the transaction created is gone again.</summary>
+    internal void NotCreated() => Changes.NoteNotCreated();
+
     /// <summary>The content is replaced: what the transaction did to it before is void.</summary>
     internal void Replaced(LoggedReplacement replacement) => Changes.NoteReplaced(replacement);
 
     /// <summary>The file with <paramref name="identity"/> is removed.</summary>
     internal void Removed(PhysicalFileIdentity? identity) => Changes.NoteRemoved(new(identity));
+
+    /// <summary>The file is not removed after all: an OPEN of the transaction gives its store new content.</summary>
+    internal void NotRemoved() => Changes.NoteNotRemoved();
 
     /// <summary>How the records of the file lie in it.</summary>
     internal void Form(RecordForm form) => Changes.NoteForm(form);

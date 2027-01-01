@@ -104,7 +104,7 @@ internal closed class KeyedStore
         {
             if (_coherent && !live.Coherent && live.FinishCheckpoint() != StoreStatus.Ok) return StoreStatus.PermanentError;   // one begun when nobody took turns
             live.Coherent = _coherent;
-            live.Learn(orders);
+            if (orders.AreOf(live.Current.Kind)) live.Learn(orders);
             var entered = live.Enter();
             return entered == StoreStatus.Ok && writable && !live.Writable ? live.BecomeWriter() : entered;
         }
@@ -146,20 +146,12 @@ internal closed class KeyedStore
         if (coherent) _handles.LetOthersIn();
         File?.BecomeReader();
         File = null;
-        var status = PagedFile.Create(_medium, StoreKind.ToCreate(attributes), coherent, orders, out var created, out bool replaced, _memory);
+        var status = PagedFile.Create(_medium, StoreKind.ToCreate(attributes), coherent, orders, out var created, _memory);
         created?.ReserveCache(_areaPages);
         File = created;
         if (File is not null) File.Turn = _turn;
-        FileReplaced = replaced;
         return status;
     }
-
-    /// <summary>Whether the last <see cref="Create"/> left the physical file other than the previous one, successful or not
-    /// (<see cref="PagedFile.Create"/>'s <c>replaced</c>): false only for a creation refused and undone, which leaves the
-    /// previous file as it was (§2023:14.9.27.4 GR25); true for one that landed, one refused after the
-    /// truncation, and one whose undo the medium refused too, the previous store is gone in all three, so what was kept
-    /// over it ends with it (<c>KeyedConnector.Recreate</c>).</summary>
-    public bool FileReplaced { get; private set; }
 
     /// <summary>Detach a connector's handle. The last detach leaves the store with no file; with readers left only, they read on in the trees as they are. The views of the statement
     /// log go first: they keep the open file they were made through, and its locks with it. The caller holds the store mutex.</summary>
@@ -230,8 +222,19 @@ internal closed class KeyedStore
         return status;
     }
 
-    /// <summary>Whether the file's content is not what <paramref name="attributes"/> describe: an OPEN OUTPUT is going to replace it by one that is.</summary>
-    internal bool DescribesAnother(FixedFileAttributes attributes) => File is { } file && file.Current.Kind.RequireAttributes().Conflicts(attributes);
+    /// <summary>Whether a connector with the description <paramref name="declared"/> is refused (§2023:14.9.27.4 GR10), <paramref name="areKeysValidated"/> with its keys: the content it would see
+    /// (<see cref="Seen"/>) has other attributes, or another program's transaction is giving the file a content that has other ones than now. Nobody can use the file beside that one: a record of the one content is
+    /// none of the other. The caller holds the store mutex and has entered.</summary>
+    internal bool Refuses(FixedFileAttributes declared, bool areKeysValidated, bool covered)
+    {
+        if (File is not { } file) return false;
+        var seen = Seen(covered);
+        return seen!.Kind.RequireAttributes().Conflicts(declared, areKeysValidated)
+            || !ReferenceEquals(seen, file.New) && file.New is { } begun && begun.Kind.Conflicts(file.Current.Kind);
+    }
+
+    /// <summary>Whether <paramref name="orders"/> are those of the file's content. They are not when an OPEN OUTPUT is going to replace it by another kind.</summary>
+    internal bool Describes(StoreOrders orders) => File is not { } file || orders.AreOf(file.Current.Kind);
 
     /// <summary>OPEN OUTPUT under commit control of a file that holds a store (§2023:14.9.27.4 GR18: <i>"After the creation of the file, the file contains no records"</i>): one record of the log, however many
     /// records the file has. The run unit's transaction, which begins here when there is none, has an empty content from now on. Everybody else goes on with the file as it is until the COMMIT, which makes
@@ -242,17 +245,22 @@ internal closed class KeyedStore
     internal StoreStatus ReplaceContent(FixedFileAttributes attributes, StoreOrders orders, RegionLocks drawer)
     {
         var file = File ?? throw new InvalidOperationException("a keyed store with no file has no content to replace");
-        bool another = DescribesAnother(attributes);
-        var status = TransactionIds(file, out var ids);
+        var kind = StoreKind.ToCreate(attributes);
+        var status = file.Enter();
+        if (status != StoreStatus.Ok) return status;
+        bool another = file.Current.Kind.Conflicts(kind);
+        status = TransactionIds(file, out var ids);
         if (status != StoreStatus.Ok) return status;
         if (ids.Any(id => id != Transaction && !(another && MayRollBack(drawer, id)))) return StoreStatus.UnfinishedTransaction;
+        // Of its own only what it did through a connector with the old description, which has the file until the COMMIT (Table 19): that one's ROLLBACK needs the old orders, and here are the new ones.
+        if (another && Transaction != 0 && _replaces == 0) return StoreStatus.UnfinishedTransaction;
         ulong drawn = 0;
         if (Transaction == 0 && (drawn = Draw(file, drawer)) == 0) return StoreStatus.PermanentError;
         ulong id = drawn != 0 ? drawn : Transaction;
         var edits = NewStatement(file);
         edits.DrawnTransaction = drawn;
         if (file.New is { } before) edits.Drop(before.Number);
-        uint number = file.Begin(edits, StoreKind.ToCreate(attributes), orders).Number;
+        uint number = file.Begin(edits, kind, orders).Number;
         (TransactionEntry.Open with { NewContent = number }).PutInto(edits, id);
         status = file.Execute(edits, out bool done);
         if (!done)
@@ -262,8 +270,7 @@ internal closed class KeyedStore
         }
         if (drawn != 0) (Transaction, _liveness) = (drawn, drawer);
         _replaces = number;
-        // Who opens the file asks the meta which attributes it has, and looks further when the meta tells of a content with others (KeyedStore.Describes).
-        return status == StoreStatus.Ok && another ? file.MakeCheckpoint() : status;
+        return StoreStatus.Ok;   // a refusal of the checkpoint behind the statement is told by the next one: this one is done
     }
 
     /// <summary>Do the change <paramref name="edits"/>, one statement of the store however many trees it is of (an INDEXED record is
@@ -570,17 +577,21 @@ internal closed class KeyedStore
     /// files that was decided (§2023:9.1.18.3: the changes <i>"will remain in that state even in the event of subsequent abnormal
     /// termination"</i>); then commit it. Where the
     /// log that says so cannot be read, nobody here can know, and the transaction stays as it is: '30', and standard error
-    /// says why (<see cref="Sharing.CommitAnswers.Ask"/>). The caller's entry ran.</summary>
-    internal StoreStatus SettleDeadOwner(ulong id, RestoreRecord restoring, IHostMedium host)
+    /// says why (<see cref="Sharing.CommitAnswers.Ask"/>). The caller's entry ran.
+    /// <para>Without <paramref name="restoring"/>, which a connector has whose description is not the one of the file, no record can be put back: the transaction stays as it is for somebody who can, and only a decided
+    /// one that gives the file a content with other attributes is carried out, for that takes the old content away as a whole.</para></summary>
+    internal StoreStatus SettleDeadOwner(ulong id, RestoreRecord? restoring, IHostMedium host)
     {
         var file = File ?? throw new InvalidOperationException("a keyed store with no file settles nothing");
         var status = TransactionEntry.Of(file, id, out var entry);
         if (status != StoreStatus.Ok) return status;
-        if (entry?.Prepared is not { } commit) return RollBack(id, restoring);
-        return commit.IsDecided ? CommitPrepared(file, id) : Sharing.CommitAnswers.Ask(host, commit.First, commit.Id) switch
+        var decision = entry?.Prepared is not { } commit ? CommitDecision.NotCommitted
+            : commit.IsDecided ? CommitDecision.Committed : Sharing.CommitAnswers.Ask(host, commit.First, commit.Id);
+        if (restoring is null && !(decision is CommitDecision.Committed && file.New is { } begun && begun.Number == entry!.NewContent && begun.Kind.Conflicts(file.Current.Kind))) return StoreStatus.Ok;
+        return decision switch
         {
             CommitDecision.Committed => CommitPrepared(file, id),
-            CommitDecision.NotCommitted => RollBack(id, restoring),
+            CommitDecision.NotCommitted => RollBack(id, restoring!),
             _ => StoreStatus.PermanentError,
         };
     }
@@ -592,7 +603,7 @@ internal closed class KeyedStore
     /// every transaction of another run unit whose liveness byte is free is
     /// settled (<see cref="SettleDeadOwner"/>) before the entering statement proceeds; one whose byte is held is left exactly as it stands.
     /// So is a COMMIT of this run unit that was decided and not carried out (<see cref="CommitOwed"/>): it is tried again first.</summary>
-    internal StoreStatus RollBackDeadOwners(RegionLocks prober, RestoreRecord restoring, IHostMedium host)
+    internal StoreStatus RollBackDeadOwners(RegionLocks prober, RestoreRecord? restoring, IHostMedium host)
     {
         if (File is not { Writable: true } file || file.Tree(TreeId.Transactions).IsEmpty) return StoreStatus.Ok;
         if (CommitOwed && CommitDecided(file.Orders) != StoreStatus.Ok) return StoreStatus.PermanentError;

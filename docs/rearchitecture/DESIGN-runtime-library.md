@@ -1068,7 +1068,7 @@ META (page 0 and page 1 = the two COMMITTED slots, written alternately; page 2 =
            units), collation-length(1), collation(ASCII fingerprint); an ALTERNATE key's descriptor is then
            followed by its root(12), the POINTER to its tree (the prime key's tree is root[0] at 84, so the prime key's
            descriptor carries none)
-   ..  the per-key descriptors are bounded by the page: 3 927 bytes hold at least 50 keys of 64-byte descriptors; a
+   ..  the per-key descriptors are bounded by the page: 3 692 bytes hold at least 48 keys of 64-byte descriptors; a
        declaration past the page's capacity is refused at the OPEN with '39' (DOC-A.1-129 names the limit)
 
 INTERNAL (I)   body: a leftmost child POINTER(12) at 32, then entries × { key length(2), key bytes, child POINTER(12) } ascending
@@ -2098,8 +2098,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   kept state**: it releases ALL the record locks the connector holds on the file by `KeptFile.LockOwner` (the name the
   lock table holds them under, handed to the connector at every OPEN with its physical-file state, `FileConnector.AssociatePhysical`),
   the unpublished ones among them, and then the handle, the file lock and the attachment. The registry's COMMIT, ROLLBACK and
-  run-unit end, a retired state's end, and the connector's own endings (`KeyedConnector.ReleaseKept`: the OPEN OUTPUT that creates
-  the file anew) all come to it, so no lock stays in the table for a connector with nothing left to release it. A re-OPEN that takes a handle of its own moves them to its
+  run-unit end, a retired state's end, and the connector's own endings (`KeyedConnector.ReleaseKept`) all come to it, so no lock stays in the table for a connector with nothing left to release it. A re-OPEN that takes a handle of its own moves them to its
   endpoint inside the attach's mutex hold (`RecordLockTable.Rehome`, beside `KeyedStore.HoldLivenessThrough`) before the kept
   handle goes, a re-OPEN that fails moves them back (`AbandonOpen`), and one whose kept handle was given back early (the
   share-mode window) takes them off the host with its own handle (`RecordLockTable.Unpublish`), leaves them in this run unit's
@@ -2124,20 +2123,9 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   `TransactionCoordinator.Reclaim` hands the kept state to the connector of the
   same name, organization and physical file under commit control (`KeyedConnector.InheritKept`) at its OPEN, so its own run unit's kept handle never
   refuses it '61' (§2023:9.1.13.9 GR1 owes '61' only against a file open by another file connector; the kept file lock is against other run units).
-  **An OPEN OUTPUT over a file its connector's CLOSE kept ends the kept state only when the creation has LANDED** (§2023:14.9.27.4 GR18 creates the file, GR25: *"If the execution of the OPEN statement is unsuccessful, the file is not affected"*):
-  `KeyedConnector.Recreate` makes the new, empty store in a store of its own (`NewStore`, off the table) through the OPEN's own handle,
-  beside the kept attachment, and `PagedFile.Create` undoes a refused creation (every page it wrote goes back), so a refusal - the
-  share-mode window, a refused write or sync - leaves the transaction, the record locks, the file lock and the handle as the CLOSE
-  left them (the OPEN's `AbandonOpen` runs as for any unsuccessful re-OPEN). A landed creation gives the kept state back
-  (`ReleaseKept`) and registers the created store (`StoreTable.AttachCreated`). `PagedFile.Create` REPORTS whether the file is
-  still the previous one (`replaced`, read as `KeyedStore.FileReplaced`), whatever its status, and the kept state ends exactly when
-  it is not: the creation landed; the final sync was refused after the truncation (nothing left to undo); or the medium refused
-  the UNDO as well - the commit slot then holds the empty meta at N, so R6 adopts the empty store at every
-  later OPEN, and a kept transaction would stand over a store the file does not hold and its COMMIT would promote it beside
-  that slot and answer success. In those two refusals the OPEN answers '30' (§2023:9.1.13.6 GR1) and the kept state ends with the
-  previous file. The undo goes on past a refused page, so the commit slot is the previous file's again wherever the medium lets it
-  be (2.2.1.16's row). The same decision
-  stands where the kept file is not there at the re-OPEN (an absent OPTIONAL file on INPUT or I-O, removed outside the run unit): the
+  **An OPEN OUTPUT over a file its connector's CLOSE kept goes on with what the CLOSE kept**, as every other re-OPEN does: the new content is a part of the
+  same transaction in the same store (2.2.1.21), so its record locks, its file lock and its handle stand until the COMMIT (§2023:14.9.7.4 GR3, GR4), and an unsuccessful one leaves them
+  as the CLOSE left them (§2023:14.9.27.4 GR25). Where the kept file is not there at the re-OPEN (an absent OPTIONAL file on INPUT or I-O, removed outside the run unit) the
   kept state belonged to that file and RETIRES (below), the OPEN attaching to none of it.
   **And where the path names ANOTHER physical file or none**: the kept file was removed or renamed away
   outside the run unit and another made at its path, which Linux permits whatever the kept handle's share mode. The `KeptFile`
@@ -2754,6 +2742,23 @@ slot, a change is one record of the log.
 - **Version 6** (`FormatSixRecords`). The first OPEN that may write walks the old tree in order and writes each extent once, whole, on
   pages the old state does not need; the new meta is written when all of it is durable. An OPEN INPUT reads the old tree as it is, for
   relative files as for indexed ones, so a file on a medium that cannot be written stays readable.
+
+**2.2.1.21 New content inside the store.** (`KeyedConnector.Replace.cs`, `KeyedStore.ReplaceContent`, `Store/StoreContent.cs`, `Store/ContentPage.cs`.) An OPEN OUTPUT under commit
+control gives a file that stands a new content, and the old one has to come back with a ROLLBACK (§2023:14.9.27.4 GR18, §2023:14.9.36.4 GR3). Both are in the one file.
+
+- **Two contents.** A content is a number, the attributes, the record trees and, for a relative file, the slots. `PagedFile.Current` is the one everybody works in, `PagedFile.New` the one that a
+  transaction is going to give the file. One record of the log begins it, and its number is in the transaction's entry. The COMMIT's record makes it the current one and drops the other; a
+  ROLLBACK, or the step that settles a dead owner, drops the new one. What is dropped goes back to the free pages behind a checkpoint. So the COMMIT is one sync, however large either content is.
+- **Who sees what.** The connectors under commit control see the new content, everybody else the current one. The run units that Table 19 admits beside an OPEN OUTPUT go on in the file as it was,
+  and a record that one of them writes meanwhile goes into both contents, with its key in the tree `TreeId.Since` of the new one: it is in the file after the COMMIT and after the ROLLBACK. A REWRITE or DELETE
+  of such a record is done in both as well. A number or key that either content has is taken for everybody.
+- **Other attributes.** A new content with other attributes than the current one refuses every other OPEN with '39' until the transaction ends, for a record of one content could not be put into the other. A program
+  that does not know the collating sequences of a content passes over its edits; the content is then behind (`StoreContent.IsBehind`), and the log keeps them until somebody who knows the
+  sequences has made a checkpoint. The order of record numbers needs no description, so slots are never passed over.
+- **A file that is not there** is made with an empty store first and noted as made by the transaction. Its store's part of the COMMIT or ROLLBACK is the whole of it (`StoreCreation`): the directory is synced before
+  the COMMIT, and a ROLLBACK removes the file unless it is another program's now or has a record of one (`PagedFile.HasNoRecords`). The death of the run unit does the same at the next entry.
+- **After a DELETE FILE** in the same transaction the OPEN OUTPUT takes the removal back and replaces the content.
+- **A file that holds no relative or indexed store** is '39' (DOC-A.1-129). An OPEN OUTPUT without commit control makes the file anew (`PagedFile.Create`).
 
 #### 2.2.2 The sequential organization under APPLY COMMIT — the transaction journal
 
@@ -3380,44 +3385,22 @@ adds one directory listing and nothing else, and its WRITE nothing under a postu
 `SHARING WITH ALL OTHER`, one hold of the entry mutex and one question for its count, 2.2.2.3's uncovered change); a rollback of a transaction with m rewritten records and a appended ones writes
 m records, one truncation when a > 0 and one sync, never a byte of another connector's record.
 
-**2.2.2.14 The keyed organizations' two CAPTURE verbs, and their creation, ride the same journal (`KeyedConnector.JournalCapture`/`JournalCreation`, `DeleteFileStatement.DeleteCovered`/`CommitKeyed`/`RollbackKeyed`,
-`KeyedStore.AdoptRestored`).** 2.2.2.2's (c) and (d) are not sequential verbs: an OPEN OUTPUT of an EXISTING
-relative or indexed file (§2023:14.9.27.4 GR18: *"After the creation of the file, the file contains no records"*) and a DELETE FILE
-of one (§2023:14.9.10 format 2) replace or remove the whole physical file, and 2.2.1.10's transaction cannot undo either, because
-its before-images live IN the file the verb replaces, and §2023:14.9.36.4 GR3 restores the file *"to the state they were in at the
-execution of the last COMMIT statement"* (the creation's `Recreate` ends the kept state when it lands, above, so the store
-alone has nothing left to roll back); and a DELETE FILE after the CLOSE must not read its own kept handle as another
+**2.2.2.14 The DELETE FILE of a relative or indexed file, and its creation, have the sequential file's notes (`DeleteFileStatement.DeleteCovered`, `RunUnitChanges.Create`).** An OPEN OUTPUT of such a file
+needs none: its new content is in the store (2.2.1.21). A DELETE FILE
+(§2023:14.9.10 format 2) removes the whole physical file, and 2.2.1.10's transaction cannot undo that, because
+its before-images live IN the file the verb removes, and §2023:14.9.36.4 GR3 restores the file *"to the state they were in at the
+execution of the last COMMIT statement"*; and a DELETE FILE after the CLOSE must not read its own kept handle as another
 holder's, where the NOTE under §2023:14.9.10.4 GR15 says *"Such files can still be deleted, however if they are, then in the event of a
 rollback they will be restored to the state they were in at the last commit or, if none, the start of the run unit"* and GR15's
 own conflict is a file *"locked by another file connector"*, which the connector's own kept handle is not. **The NOTE settles
 what the DELETE FILE does** (refuse, roll back and delete, or delete and keep the transaction): the delete
-proceeds and the transaction stands, so a ROLLBACK restores the file and a COMMIT keeps it deleted. **The shape:** both verbs CAPTURE exactly as R4 orders it for a sequential file: under the entry mutex the journal is
-begun (START `P`, `FileJournal.OfKeyedFile` set in the owner's memory), the physical file's bytes are copied — through
-the OPEN OUTPUT's own read-write handle (`KeyedConnector.JournalCapture`), or, for a DELETE FILE, through a short-lived read
-handle once the kept one is given back (`DeleteFileStatement.DeleteCovered`, the sequential file's code) — into `txn-<id>.before`
-and synced, the lock directory synced, the `K` record (`O` or `D`, the length) appended and synced, and only then the keyed
-creation (`Attach`, `Recreate`) runs or the file is removed. The kept state ends with the creation (its handle, its
-liveness byte, its locks), but its transaction does not: the before file holds the file AS IT STOOD, the run unit's
-uncommitted changes and their UNDO pages included. **ROLLBACK** (`TransactionCoordinator.RollbackKeyed`, under the entry mutex)
-restores the before file (2.2.2.7 step 1) through a writable handle the run unit already holds on the file (a host with
-mandatory share modes refuses any other beside it, so a covered re-OPEN takes a read-write handle while a replaced journal
-stands, `KeyedConnector.HandleAccess`), else one opened for the purpose; then, BEFORE the journal's `D R` (the
-`Rollback(data, restored)` hook), every store of the run unit on the file adopts the restored file (`KeyedStore.AdoptRestored`:
-its in-memory transaction forgotten, the file adopted again through a writable handle) and runs 2.2.1.10's DEAD-OWNER step
-on it, which rolls back the captured transaction: its liveness byte went with the handle the verb gave back, so its owner
-reads as dead, exactly as a dead run unit's does (a death before the `D R` leaves the journal open, and the next settle and
-the next writable OPEN's dead-owner step do the same); a file no store of the run unit holds is adopted through a store made
-for that alone. **COMMIT** (`TransactionCoordinator.CommitKeyed`) first promotes the run unit's keyed transaction in the file as it
-stands now — a transaction that lived in a file the capture removed ended with the removal (`KeyedStore.ForgetTransaction`,
-run when the DELETE FILE's removal lands, `KeptHandleGiveBack.Removed`), and a store left with no writable file is REFUSED, never
-forgotten (a store without its handle is not a removed file) — and only then decides the journal (2.2.2.6), so a death between the two leaves the journal
-open and the next entry restores the last COMMIT; the decision `D C` makes the replacement permanent, the captured
-transaction going with the before file. The keyed transaction and the journal are ONE holder of `TransactionCoordinator.TransactionHolders`
-(the journal's), in the journal's place in the order of the open files. **A CREATION** (2.2.2.2 (e): an OPEN OUTPUT of an
-absent relative or indexed file, an OPEN I-O or EXTEND of an absent OPTIONAL one) begins the journal with START `A` before the
-handle creates the file (`KeyedConnector.JournalCreation`, R1), so its ROLLBACK removes the file. Every covered
+proceeds and the transaction stands, so a ROLLBACK restores the file and a COMMIT keeps it deleted. **The shape:** the transaction's log
+notes the removal (`FileChanges`, `Removed`), the file stays at its path, held by the transaction alone, and the COMMIT removes it: the store part of the same transaction ends with it. A ROLLBACK forgets the removal and rolls the
+store's part back. An OPEN OUTPUT after it takes the removal back (2.2.1.21). **A CREATION** (2.2.2.2 (e): an OPEN OUTPUT of an
+absent relative or indexed file, an OPEN I-O or EXTEND of an absent OPTIONAL one) is noted before the
+handle creates the file (`RunUnitChanges.Create`), so its ROLLBACK removes the file (`StoreCreation`, 2.2.1.21). Every covered
 connector that opened it was opened since the last COMMIT and is closed first (2.2.2.7), and every handle of the run unit on it is
-given back (`TransactionCoordinator.KeyedJournalData.Release`, the sequential twin's `SequentialJournalData.Release`), the Table 19
+given back (`StoreCreation.TakeBack`), the Table 19
 column with it, which on Windows is a handle on the file that would refuse the removal (witness
 `unit:SequentialCommitControlTests`' `A_file_under_all_other_a_rollback_removed_is_closed_and_an_open_output_creates_it_again`). The
 file is created again by an OPEN and by nothing else: a file another run unit makes at the path meanwhile is that run unit's
@@ -3426,12 +3409,8 @@ of the run unit that no APPLY COMMIT clause names and that is open on the file i
 close it: it leaves the file (`KeyedConnector.LeaveTheRemovedFile`: the store left, the handle given back, the Table 19 column
 suspended) and stays open on no file, holding the absent OPTIONAL file's placeholder store: a READ or START answers as for an
 absent OPTIONAL file ('10', '23'), a REWRITE or DELETE finds no record, and a WRITE is '30'.
-**An unsuccessful OPEN** that began the journal and did not affect the file — refused before its handle
-created the file, a capture refused before its `K`, a creation refused and undone (`KeyedStore.FileReplaced` false) —
-WITHDRAWS it (`FileJournal.Withdraw`: `D R` and the retirement; §2023:14.9.27.4 GR25, *"the file is not affected"*), so the
-kept transaction stands as the CLOSE left it; one that did affect it leaves the journal for item 8's ROLLBACK (both organizations,
-one rule: `FileConnector.WithdrawWhatTheOpenBegan`, over `_begunByOpen` and `_openChangedFile`; the sequential connector sets
-the first in `BeginCoveredOpen` and the second where its handle creates the file or truncates it). **An OPEN that creates the
+**An unsuccessful OPEN** that made the file removes it and its note again (`KeyedConnector.OpenEnded`; §2023:14.9.27.4 GR25, *"the file is not affected"*), and the
+kept transaction stands as the CLOSE left it. **An OPEN that creates the
 file**: OUTPUT of an absent file and I-O or EXTEND of an
 absent OPTIONAL one (§2023:14.9.27.4 GR17, GR18) take the handle `FileMode.CreateNew` when the one presence probe said Absent (not when
 it said Unauthorized: the file may be there and OUTPUT replaces it) — `SequentialConnector.OpenCore` / `HeldWriteStream` /

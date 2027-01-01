@@ -119,7 +119,7 @@ internal sealed partial class SequentialConnector
     private FileStream TakeHeld(FileMode mode, FileAccess access, FileShare share)
     {
         _held = mode is FileMode.CreateNew
-            ? RunUnitChanges.Create(HostPath, LoggedOrganization.Plain, Open)
+            ? RunUnitChanges.Create(HostPath, Open)
             : Open();
         _heldShare = share;
         return _held;

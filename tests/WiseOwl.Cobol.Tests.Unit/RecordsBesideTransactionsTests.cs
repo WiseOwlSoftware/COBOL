@@ -5,6 +5,7 @@ using System.Security.Principal;
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -334,6 +335,53 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
             medium.Kill();
         }
     }
+
+    /// <summary>The run unit is killed in the write that makes the place for its records, and the file ends in the middle of that place's last record. A program that knows the file by another name fills the
+    /// record up with zeros and adds its own. Whoever finishes the COMMIT dies in it, anywhere, and the next one finishes it: every record is there once and whole (§2023:9.1.18.3).</summary>
+    [Fact]
+    public void A_place_that_was_made_in_part_and_filled_up_gets_all_its_records() => OnAFile("", f =>
+    {
+        // The last of the five records goes over the end of the block, and so does the end of their place.
+        string[] before = [.. Enumerable.Range(0, 815).Select(static i => $"B{i:D4}")], ours = [.. Enumerable.Range(1, 5).Select(static i => $"A{i:D4}")];
+        string g = f + ".other";
+        int inTheWrite = 0;
+        bool isOver = false;
+        for (int at = 0; !isOver; at++)
+        {
+            File.WriteAllText(f, string.Concat(before), Encoding.Latin1);
+            if (at == 0) HardLink.Create(g, f);
+            var other = Writer(g, Form.Fixed, covered: false, new FaultHostMedium());
+            Extend(other);
+            var medium = at == 0 ? new FaultHostMedium() : new FaultHostMedium(FaultHostMedium.Fault.DieInPart, inTheWrite);
+            using (medium.OwnColumnLocks())
+            {
+                var files = Writer(f, Form.Fixed, covered: true, medium);
+                try
+                {
+                    Extend(files, ours);
+                    Assert.Null(files.Transactions.Commit());
+                    inTheWrite = medium.Log.IndexOf("write f.dat") + 1;
+                    files.CloseAll();
+                }
+                catch (FaultHostMedium.Death) { }
+            }
+            medium.Kill();
+            if (at > 0) Assert.Equal(4096, new FileInfo(f).Length);
+            Assert.Equal("00", Add(other, "W0001"));
+            other.CloseAll();
+            if (at == 0) continue;
+            var second = new FaultHostMedium(FaultHostMedium.Fault.Die, at);
+            try
+            {
+                Assert.Equal(PendingCommit.None, PendingCommits.Enter(second, f));
+                isOver = true;
+            }
+            catch (FaultHostMedium.Death) { }
+            second.Kill();
+            Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium(), f));
+            Assert.Equal([.. before, .. ours, "W0001"], Records(f, Form.Fixed));
+        }
+    });
 
     /// <summary>A program outside every transaction died in a write, and nobody knows the rest of its record. In a file of records of one length it is filled up: the record that is added behind it is
     /// one of its own (§2023:14.9.51.4 GR19), and is read as it was written.</summary>

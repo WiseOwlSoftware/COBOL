@@ -105,7 +105,7 @@ public sealed class ReplacedContentTests : IDisposable
 
     private static string[] New(bool othersAdd) => othersAdd ? ["O001", "NEW1", "new2"] : ["NEW1", "new2"];
 
-    private void AssertHolds(RecordFormKind kind, int records, bool? isCommitted, bool hasLostPower, bool anotherCame, string at)
+    private void AssertHolds(RecordFormKind kind, int records, bool? isCommitted, bool hasLostPower, bool anotherCame, string at, bool canComeBetween = false)
     {
         var now = Now(kind);
         string all = string.Join(' ', now.Count > 20 ? [.. now[..3], "...", .. now[^8..]] : now);
@@ -114,7 +114,8 @@ public sealed class ReplacedContentTests : IDisposable
         {
             Assert.True(isCommitted is not false, $"{at}: the refused COMMIT is in the file: {all}");
             // One that comes between the cut and the new records finds an empty file.
-            Assert.True(now.SequenceEqual([.. New(_hasAnotherAdded), .. added]) || now.SequenceEqual([.. added, .. New(_hasAnotherAdded)]), $"{at}: {all}");
+            Assert.True(now.SequenceEqual([.. New(_hasAnotherAdded), .. added]) || now.SequenceEqual([.. added, .. New(_hasAnotherAdded)])
+                || (canComeBetween && now.Count(static r => r == "O002") == 1 && now.Where(static r => r != "O002").SequenceEqual(New(_hasAnotherAdded))), $"{at}: {all}");
             return;
         }
         Assert.True(isCommitted is not true, $"{at}: the COMMIT is not in the file: {all}");
@@ -210,10 +211,39 @@ public sealed class ReplacedContentTests : IDisposable
                         bool another = canAdd && !Now(kind).Contains("?");
                         if (another) AnotherAdds(kind, "O002");
                         Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium { On = medium.On }, DataFile));
-                        AssertHolds(kind, records, isCommitted: null, fault is not Fault.Die || second is not Fault.Die, another, at);
+                        // A power failure in the entry step can leave a part of the records that it was bringing, and the other program adds behind that part (in an undefined order, §2023:14.9.51.4 GR19).
+                        AssertHolds(kind, records, isCommitted: null, fault is not Fault.Die || second is not Fault.Die, another, at, canComeBetween: another && second is not Fault.Die);
                         Assert.False(Directory.Exists(Beside), at);
                         if (isDone) break;
                     }
+    }
+
+    /// <summary>A record that another program added behind the old content, after the run unit died in its COMMIT, is to stand behind the new content. The program that sees to that loses the power anywhere, and
+    /// the next one to add a record is one that knows the file by another name: that record is never in a place that the cut of the old content takes.</summary>
+    [Fact]
+    public void A_record_added_after_a_power_failure_is_not_cut_with_the_old_content()
+    {
+        bool isOver = false;
+        for (int at = 1; !isOver; at++)
+        {
+            File.WriteAllBytes(DataFile, OneFileRunUnit.Bytes(RecordFormKind.Fixed, Old(3)));
+            var medium = new FaultHostMedium { LosesPower = true, On = new(), BeforeOperation = static o => { if (o == "write DATA") throw new FaultHostMedium.Death(); } };
+            Assert.Throws<FaultHostMedium.Death>(() => Replace(medium, RecordFormKind.Fixed, 3, othersAdd: false));
+            medium.Kill();
+            new FaultHostMedium { LosesPower = true, On = medium.On }.AnotherAppends(DataFile, OneFileRunUnit.Bytes(RecordFormKind.Fixed, "O001"));
+            var next = new FaultHostMedium(Fault.Power, at) { On = medium.On };
+            try
+            {
+                Assert.Equal(PendingCommit.None, PendingCommits.Enter(next, DataFile));
+                isOver = !next.Fired;
+            }
+            catch (FaultHostMedium.Death) { }
+            next.Kill();
+            AnotherAdds(RecordFormKind.Fixed, "O002");
+            Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium { On = medium.On }, DataFile));
+            var now = Now(RecordFormKind.Fixed);
+            Assert.True(now.Count(static r => r == "O002") == 1 && now.Where(static r => r[0] != 'O').SequenceEqual(New(othersAdd: false)), $"the power failed at {at}: {string.Join(' ', now)}");
+        }
     }
 
     /// <summary>The medium refuses one operation, or from one on for good, in the middle of a write too; then the run unit dies, and another program adds a record before anybody finishes.</summary>
