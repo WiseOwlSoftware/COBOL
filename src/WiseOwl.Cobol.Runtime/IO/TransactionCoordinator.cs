@@ -461,7 +461,11 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         }
         ReleaseCommitLocks();
         foreach (var (name, c) in registry.Connectors)
-            if (c.CommitControlled) c.NoteCommitted(registry.IsClosedWithLock(name));
+        {
+            if (!c.CommitControlled || !c.HasRunSinceTheCommit) continue;
+            c.NoteCommitted(registry.IsClosedWithLock(name));
+            c.HasRunSinceTheCommit = IsOwedOf(c);   // what it holds is then still to be released
+        }
         Changes.NextTransaction();
         registry.SettleOwing();
         isDecided = true;
@@ -594,7 +598,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             if (!c.CommitControlled || c.Committed is not { } committed) continue;
             registry.SetClosedWithLock(name, committed.ClosedWithLock);
             if (c.ClosedSinceTheCommit is { } open && !unrestored.Contains(Path.GetFullPath(open.HostPath))) owed.Add((name, c, open));
-            else c.RestoreWriteAnchor();
+            else if (c.HasRunSinceTheCommit) c.RestoreWriteAnchor();
         }
         if (owed.Count == 0) return;
         List<Exception>? failures = null;
@@ -640,10 +644,10 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     internal void ReleaseAllKept(ref List<Exception>? failures, List<(string Name, FileConnector Connector, CommittedOpen Open)>? keep = null,
         bool atRunUnitEnd = false)
     {
-        foreach (var (name, c) in registry.Connectors.ToArray())
+        foreach (var (name, c) in registry.Connectors)
         {
             if (keep is not null && c.KeptIsTheCommitsOwn && keep.Exists(k => ReferenceEquals(k.Connector, c))) continue;
-            if (!atRunUnitEnd && (IsUnfinishedAt(c.HostPath) || (c is KeyedConnector { TransactionStore: { } store } && IsOwed(store)))) continue;
+            if (!atRunUnitEnd && (!c.HasRunSinceTheCommit || IsOwedOf(c))) continue;
             try
             {
                 if (c is KeyedConnector or SequentialConnector && c.CommitControlled) ReleaseKeptOf(name, c);
@@ -670,6 +674,9 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             catch (Exception failure) { (failures ??= []).Add(failure); }
         }
     }
+
+    /// <summary>Whether the physical file of <paramref name="c"/> still waits for the end of a COMMIT or ROLLBACK, which needs what the connector holds.</summary>
+    private bool IsOwedOf(FileConnector c) => IsUnfinishedAt(c.HostPath) || (c is KeyedConnector { TransactionStore: { } store } && IsOwed(store));
 
     /// <summary>Whether a COMMIT over the physical file at <paramref name="hostPath"/> did not end: what the run unit holds of the file stays until it does.</summary>
     private bool IsUnfinishedAt(string hostPath) => _unfinished is not null && hostPath.Length > 0 && IsUnfinished(Path.GetFullPath(hostPath));

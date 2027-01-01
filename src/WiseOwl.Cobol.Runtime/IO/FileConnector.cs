@@ -141,6 +141,7 @@ internal abstract class FileConnector
             StatusUpdates++;
             IoConditionName = null;   // a fresh operation: §2023:9.1.13.1's correspondence answers unless one is named
             EverAccessed = true;
+            HasRunSinceTheCommit = true;
             // §2023:9.1.13.7 GR3: the '43' DELETE/REWRITE gate holds only when the IMMEDIATELY-previous operation on
             // this connector was a successful READ. Every status assignment is an operation's outcome
             // (§2023:9.1.13.1's closed statement set, CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK, WRITE), so
@@ -1247,6 +1248,10 @@ internal abstract class FileConnector
     internal void NoteCommitted(bool closedWithLock) => Committed = new CommittedState(closedWithLock, Modes.IsOpen
         ? new CommittedOpen(OpenNumber, HostPath, Modes.Mode, HostSharing, OptionalAbsent, LastReadUnsuccessful, SaveOrganizationState())
         : null);
+
+    /// <summary>An input-output statement has been executed for the connector since the last COMMIT, so its state may be another than <see cref="Committed"/>, and it may hold locks. Recorded with the I-O
+    /// status, which every such statement sets; a COMMIT has nothing to do for a connector without one, and its cost does not grow with the files that are only open.</summary>
+    internal bool HasRunSinceTheCommit { get; set; }
 
     /// <summary>The connector is no longer under commit control: no ROLLBACK restores it.</summary>
     internal void ForgetCommitted() => Committed = null;
