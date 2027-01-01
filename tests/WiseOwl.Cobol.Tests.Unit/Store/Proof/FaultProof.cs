@@ -32,6 +32,7 @@ internal enum FaultKind
 /// <list type="bullet">
 /// <item>after a death: every statement that was answered is there, and the one that was not is there whole or not at all;</item>
 /// <item>after a power failure: the file is as after some statement, and not before the last sync that was answered;</item>
+/// <item>after a death in the recovery: the file is what the recovery had made of it without that death;</item>
 /// <item>after a refusal: the statement that was told '30' (or '24', '34') is there whole or not at all, and everything before it is there;</item>
 /// <item>under commit control, all of this is said of the last COMMIT, and what a COMMIT has answered no power failure takes back.</item>
 /// </list>
@@ -109,9 +110,11 @@ internal sealed class FaultProof
 
     private static string Describe(Scenario s) => $"  {(s.Shape.Indexed ? $"indexed file, {s.Shape.Keys.Length} keys" : "relative file")}, records of {s.Shape.Minimum} to {s.Shape.Maximum} bytes, {s.Connectors[0]}\n";
 
-    private ProofMedium NewMedium()
+    private ProofMedium NewMedium() => NewMedium(_pages);
+
+    private ProofMedium NewMedium(MemoryPageMedium pages)
     {
-        var handle = _pages.Open($"life {Faults}.{FaultsInRecovery}");
+        var handle = pages.Open($"life {Faults}.{FaultsInRecovery}");
         handle.Maps = _scenario.Seed % 2 == 0;
         return new ProofMedium(handle, () => { _syncs++; return !_lying; });
     }
@@ -208,12 +211,24 @@ internal sealed class FaultProof
     /// <summary>Whether an answer says that the host refused something.</summary>
     private static bool Refused(Step step, Answer got) => step.Verb is Verb.Commit or Verb.Rollback ? got.Status.Length > 0 : got.Status[0] == '3' || got.Status == "24";
 
-    /// <summary>The next run unit opens the file, and it is one of the states it can be.</summary>
+    /// <summary>What a run unit that dies no more finds in the file as it is now, on a copy of it.</summary>
+    private (string[][]? ByKey, string? Refused) FoundInACopy()
+    {
+        _medium = NewMedium(MemoryPageMedium.Holding(_pages.Contents()));
+        var found = Contents(FileOpenMode.IO);
+        Bury();
+        return found;
+    }
+
+    /// <summary>The next run unit opens the file, and it is one of the states it can be. Whether the last statement is there is decided when its run unit is dead: a death in the recovery
+    /// after it changes nothing of that.</summary>
     private string? Recover(bool powerFailure)
     {
+        string[][]? decided = null;
         while (_random.Next(2) == 0)
         {
             Bury();
+            if (decided is null && FoundInACopy() is var (found, refusedFirst) && (decided = found) is null) return refusedFirst;
             _medium = NewMedium();
             _medium.Arm(FaultKind.Death, _random);
             _engine.Run(new Step(Verb.Open, _audit, FileOpenMode.IO));
@@ -225,6 +240,8 @@ internal sealed class FaultProof
         }
         _medium?.Heal();
         if (Contents(FileOpenMode.IO) is var (contents, refused) && refused is not null) return refused;
+        if (decided is not null && !decided.Zip(contents!).All(static each => each.First.AsSpan().SequenceEqual(each.Second)))
+            return $"a death in the recovery changed what the recovery finds: {decided[0].Length} records by the prime key before it, {contents![0].Length} after, or others";
         int possible = powerFailure ? _states.Count : 2;
         if (Unknown(contents!, possible) is { } wrong) return wrong;
 

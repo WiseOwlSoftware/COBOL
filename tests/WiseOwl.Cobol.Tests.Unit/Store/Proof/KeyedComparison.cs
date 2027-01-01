@@ -68,11 +68,11 @@ internal static class KeyedComparison
     /// <summary>Execute <paramref name="steps"/> of <paramref name="scenario"/>, then read the file. Null when both sides agree.
     /// The file is a real one; unless <paramref name="synced"/>, a sync is not passed on, for what it promises shows only after a power failure. <paramref name="engineShape"/> gives the runtime
     /// another file than the reference, for the test of the comparison itself.</summary>
-    public static Difference? Run(Scenario scenario, IReadOnlyList<Step> steps, bool synced = false, bool strict = false,
+    public static Difference? Run(Scenario scenario, IReadOnlyList<Step> steps, bool synced = false,
         ReferenceShape? engineShape = null)
     {
         string host = FileHarness.Tmp($"proof-{scenario.Seed}");
-        var reference = new ReferenceSide(scenario, strict);
+        var reference = new ReferenceSide(scenario);
         var engine = new EngineSide(scenario with { Shape = engineShape ?? scenario.Shape }, host, synced ? null : (_, inner) => new UnsyncedMedium(inner));
         try
         {
@@ -95,13 +95,13 @@ internal static class KeyedComparison
     }
 
     /// <summary>The scenario of <paramref name="seed"/>, compared; a difference comes back with the fewest steps found that show one of its kind.</summary>
-    public static Difference? Compare(int seed, ScenarioKind kind, int steps, bool synced = false, bool strict = false)
+    public static Difference? Compare(int seed, ScenarioKind kind, int steps, bool synced = false)
     {
-        var scenario = ScenarioGenerator.Make(seed, kind, steps, strict);
-        return Run(scenario, scenario.Steps, synced, strict) is { } found ? Shrink(found, strict) : null;
+        var scenario = ScenarioGenerator.Make(seed, kind, steps);
+        return Run(scenario, scenario.Steps, synced) is { } found ? Shrink(found) : null;
     }
 
-    private static Difference Shrink(Difference found, bool strict)
+    private static Difference Shrink(Difference found)
     {
         var best = found;
         List<Step> steps = [.. found.Scenario.Steps.Take(found.At + 1)];
@@ -111,7 +111,7 @@ internal static class KeyedComparison
             for (int from = steps.Count - size; from >= 0; from -= size)
             {
                 List<Step> fewer = [.. steps.Take(from), .. steps.Skip(from + size)];
-                if (Run(found.Scenario, fewer, strict: strict) is not { } still || still.Kind != found.Kind) continue;
+                if (Run(found.Scenario, fewer) is not { } still || still.Kind != found.Kind) continue;
                 (best, steps, shorter) = (still, fewer, true);
             }
             if (size == 1 && !shorter) return best with { Scenario = best.Scenario with { Steps = steps } };
@@ -119,7 +119,7 @@ internal static class KeyedComparison
     }
 
     /// <summary>The report of a difference: what is needed to see it again and to judge it by the clause.</summary>
-    public static string Describe(Difference d, ScenarioKind kind, bool strict = false)
+    public static string Describe(Difference d, ScenarioKind kind)
     {
         var text = new StringBuilder();
         var shape = d.Scenario.Shape;
@@ -129,7 +129,7 @@ internal static class KeyedComparison
             text.AppendLine($"  key at {string.Join(" and ", k.Parts.Select(p => $"{p.Offset}+{p.Length}"))}{(k.Duplicates ? " with duplicates" : "")}"
                 + $"{(k.Suppress is { } s ? $" suppress when '{s}'" : "")}{(k.Order is { } o ? o[0] == 127 ? ", reversed sequence" : ", a = A" : "")}");
         for (int i = 0; i < d.Scenario.Connectors.Length - 1; i++) text.AppendLine($"  C{i} of run unit {d.Scenario.RunUnits[i]}: {d.Scenario.Connectors[i]}");
-        var reference = new ReferenceSide(d.Scenario, strict);
+        var reference = new ReferenceSide(d.Scenario);
         foreach (var step in d.Scenario.Steps.Concat(Audit(d.Scenario, reference)).Where(reference.Judges).Take(d.At))
             text.AppendLine($"    {step.Show(shape)} -> {reference.Run(step)}");
         text.AppendLine($"  > {d.Step.Show(shape)} -> reference {d.Reference}, engine {d.Engine}");

@@ -54,12 +54,10 @@ internal sealed class ReferenceSide
 {
     private readonly Scenario _scenario;
     private readonly Dictionary<ReferenceConnector, object> _atCommit = [];
-    private readonly bool _strict;
     private (bool Present, List<ReferenceRecord> Records)? _before;
 
-    public ReferenceSide(Scenario scenario, bool strict = false)
+    public ReferenceSide(Scenario scenario)
     {
-        _strict = strict;
         _scenario = scenario;
         File = new ReferenceFile(scenario.Shape);
         Connect();
@@ -90,9 +88,7 @@ internal sealed class ReferenceSide
     public IReadOnlyList<ReferenceRecord> Committed => _before?.Records ?? File.Records;
 
     /// <summary>Whether the statement comes at a time the reference can judge: it does not model what a run unit under commit control holds against others while its
-    /// transaction is open, so a connector that is not under commit control works between the transactions only. One situation is left out unless the
-    /// comparison is strict, because the runtime answers it otherwise: an OPEN OUTPUT under commit control while another run unit is open on the file. It is refused with '61', and then
-    /// the runtime refuses the COMMIT or the ROLLBACK as well.</summary>
+    /// transaction is open, so a connector that is not under commit control works between the transactions only.</summary>
     public bool Judges(Step step)
     {
         var c = Connectors[step.Connector];
@@ -101,8 +97,7 @@ internal sealed class ReferenceSide
         if (step.Verb is Verb.Rollback && Covered(step).Any(each => each.WouldFindItsFile(_atCommit[each]))) return false;
         // nor whether '51' or '54' is the answer for a record that another connector has locked when this one has no lock left to give
         if (step.Reads && c.AtLockLimit && Connectors.Any(each => each != c && each.HoldsLocks)) return false;
-        return _strict || !(step is { Verb: Verb.Open, Mode: FileOpenMode.Output } && c.Declared.CommitControlled
-            && Connectors.Where((_, i) => _scenario.RunUnits[i] != _scenario.RunUnits[step.Connector]).Any(o => o.Mode is not null));
+        return true;
     }
 
     /// <summary>Whether the connector is to do nothing before the open transaction of another run unit has ended.</summary>
