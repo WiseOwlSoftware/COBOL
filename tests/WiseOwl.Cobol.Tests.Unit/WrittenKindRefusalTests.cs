@@ -452,7 +452,7 @@ public sealed class WrittenKindRefusalTests
         + "PAGE-COUNTER or an integer literal (§1985:IV.2.1).")]
     public void AnExpectedList_OffersOnlyWhatThePositionTakesAtTheEdition(string name, int edition, string source, string expected)
     {
-        var errors = Compile(source, edition).Where(e => e.Code == "COBOL5506").ToList();
+        var errors = CompileErrors(source, EditionInfo.Of(edition, Acceptance.Strict)).Where(e => e.Code == "COBOL5506").ToList();
         Assert.True(errors.Count == 1, $"[{name}] expected one COBOL5506, got:\n{string.Join("\n", errors)}");
         Assert.Contains(expected, errors[0].ToString(), StringComparison.Ordinal);
     }
@@ -464,7 +464,9 @@ public sealed class WrittenKindRefusalTests
         return errors;
     }
 
-    private static IReadOnlyList<Diagnostic> CompileErrors(string source, int edition)
+    private static IReadOnlyList<Diagnostic> CompileErrors(string source, int edition) => CompileErrors(source, EditionInfo.Of(edition));
+
+    private static IReadOnlyList<Diagnostic> CompileErrors(string source, EditionInfo edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB3428_");
         try
@@ -472,7 +474,7 @@ public sealed class WrittenKindRefusalTests
             string src = Path.Combine(dir, "pb3428u.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "pb3428u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
+                src, edition, Path.Combine(dir, "pb3428u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             return r.Success ? [] : r.Diagnostics.Errors();
         }
         finally { ScratchDirectory.Remove(dir); }

@@ -37,7 +37,7 @@ internal static class RelaxedTextReading
                     case CobolLexer.CALL: ReadValuesByReference(i); break;
                     case CobolLexer.ALTERNATE: ReadAlternateKey(i); break;
                     case CobolLexer.IDENTIFICATION when Is(i + 1, CobolLexer.DIVISION): PassToProgramId(i + 2); break;
-                    case CobolLexer.PROGRAM_ID: ReadProgramName(Is(i + 1, CobolLexer.DOT) ? i + 2 : i + 1, isHeader: true); break;
+                    case CobolLexer.PROGRAM_ID when i == 0 || Is(i - 1, CobolLexer.DOT): ReadProgramName(Is(i + 1, CobolLexer.DOT) ? i + 2 : i + 1, isHeader: true); break;
                     case CobolLexer.PROGRAM when Is(i - 1, CobolLexer.END): ReadProgramName(i + 1, isHeader: false); break;
                     case CobolLexer.I_O_CONTROL: _inIoControl = true; break;
                     case CobolLexer.DIVISION: _inIoControl = false; break;
@@ -250,15 +250,19 @@ internal static class RelaxedTextReading
         }
 
         /// <summary>Whether the END-PERFORM at <paramref name="end"/> ends an inline PERFORM that holds no statement: no statement begins between the
-        /// two, and what follows PERFORM begins the inline format, END-PERFORM itself, a loop phrase, or a count of times.
+        /// two, and what follows PERFORM begins the inline format, END-PERFORM itself, a loop phrase, or a count of times. A VARYING phrase with no
+        /// UNTIL is a fault of its own.
         /// <c>PERFORM P UNTIL ... END-PERFORM</c>, which names a procedure, is another fault and stays refused.</summary>
         private bool EndsAnEmptyPerform(int end)
         {
+            bool varies = false, tests = false;
             for (int i = end - 1; i >= 0; i--)
             {
+                varies |= tokens[i].Type == CobolLexer.VARYING;
+                tests |= tokens[i].Type == CobolLexer.UNTIL;
                 if (tokens[i].Type is CobolLexer.PERFORM or CobolParserCore.PERFORM_INLINE)
-                    return tokens[i + 1].Type is CobolLexer.END_PERFORM or CobolLexer.UNTIL or CobolLexer.VARYING or CobolLexer.WITH or CobolLexer.TEST
-                        || i + 2 < end && tokens[i + 2].Type == CobolLexer.TIMES;
+                    return (tests || !varies) && (tokens[i + 1].Type is CobolLexer.END_PERFORM or CobolLexer.UNTIL or CobolLexer.VARYING or CobolLexer.WITH or CobolLexer.TEST
+                        || i + 2 < end && tokens[i + 2].Type == CobolLexer.TIMES);
                 if (tokens[i].Type == CobolLexer.DOT || ParserGrammarFacts.StatementOpeners.Contains(tokens[i].Type)) return false;
             }
             return false;
