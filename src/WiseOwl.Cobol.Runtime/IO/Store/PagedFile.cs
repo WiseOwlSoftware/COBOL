@@ -284,7 +284,8 @@ internal sealed class PagedFile : ILogPages
         else _transactions.Adopt(meta.TransactionsRoot);
         StoreContent Planted(StoreContent? now, ContentState state)
         {
-            if (now?.Number != state.Number) return new StoreContent(this, state, OrdersOf(state));
+            // A relative file that was read in the older format has its records in a tree, and in slots since another OPEN gave it the form of today.
+            if (now?.Number != state.Number || now.Kind.Slots != state.Kind.Slots) return new StoreContent(this, state, OrdersOf(state));
             now.Adopt(state);
             return now;
         }
@@ -377,9 +378,17 @@ internal sealed class PagedFile : ILogPages
         return status;
     }
 
-    /// <summary>The store has a handle to write through from here on.</summary>
+    /// <summary>The store has a handle to write through from here on. A file of the older format, which a connector that only reads has open, gets the form of today, as at an OPEN of its own, and this store
+    /// goes on in it.</summary>
     internal StoreStatus BecomeWriter()
     {
+        if (_log.IsNowhere)
+        {
+            if (!Pages.TryReadMetas(out var slots)) return StoreStatus.PermanentError;
+            var status = slots.Newest is null ? FormatSix.Convert(Pages, slots, Orders) : StoreStatus.Ok;
+            if (status == StoreStatus.Ok) status = StartFromNewer(out _);
+            if (status != StoreStatus.Ok) return status;
+        }
         Writable = true;
         return _log.IsNowhere || _log.MendHeader() ? StoreStatus.Ok : StoreStatus.PermanentError;
     }
