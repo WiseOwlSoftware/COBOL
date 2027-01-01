@@ -1104,8 +1104,8 @@ internal sealed class IndexedStore : KeyedStore
     }
 
     /// <summary>A ROLLBACK's part of an indexed file. A before-image is written back under its prime key with its old ordinal vector, and the
-    /// alternate trees' composite entries follow from that vector, the record's current entries removed (found from
-    /// its current frame) and the image's put in, so the duplicate order of §2023:14.9.35.4 GR24 is the one at the last
+    /// alternate trees' composite entries follow from that vector: of the record's current entries (found from
+    /// its current frame) and the image's, those that differ are removed and put in, so the duplicate order of §2023:14.9.35.4 GR24 is the one at the last
     /// COMMIT (the release mint only ever grows). <paramref name="entriesOf"/> is the connector's: a frame's alternate
     /// entries (its key values and ordinals, suppression applied) given the number of release ordinals the file's frames
     /// carry (its meta page's key table, which the file being restored states), null for a frame it cannot decode ('30').</summary>
@@ -1114,19 +1114,23 @@ internal sealed class IndexedStore : KeyedStore
         int slots = content.Kind.RequireAttributes().Keys.Count, trees = content.Alternates;
         var status = content.Tree(TreeId.Prime).TryGet(identity, out var current);
         if (status != StoreStatus.Ok) return status;
+        if ((current is null ? [] : entriesOf(slots, current)) is not { } now || (image is null ? [] : entriesOf(slots, image)) is not { } before) return StoreStatus.PermanentError;
         edits.In(content.Number);
-        if (current is not null)
-        {
-            if (entriesOf(slots, current) is not { } entries) return StoreStatus.PermanentError;
-            foreach (var (key, entry) in entries)
-                if (key < trees) edits.Delete(TreeId.Alternate(key), entry);
-            edits.Delete(TreeId.Prime, identity);   // the record comes back under the spelling its before-image was kept by
-        }
+        // An entry has the value and the record's ordinal under it, so one that both have is the same: the key was not changed, and its tree is not.
+        foreach (var (key, entry) in now)
+            if (key < trees && !Has(before, key, entry)) edits.Delete(TreeId.Alternate(key), entry);
+        if (current is not null) edits.Delete(TreeId.Prime, identity);   // the record comes back under the spelling its before-image was kept by
         if (image is null) return StoreStatus.Ok;
-        if (entriesOf(slots, image) is not { } restored) return StoreStatus.PermanentError;
         edits.Put(TreeId.Prime, identity, image);
-        foreach (var (key, entry) in restored)
-            if (key < trees) edits.Put(TreeId.Alternate(key), entry, identity);
+        foreach (var (key, entry) in before)
+            if (key < trees && !Has(now, key, entry)) edits.Put(TreeId.Alternate(key), entry, identity);
         return StoreStatus.Ok;
     };
+
+    private static bool Has(IReadOnlyList<(int Key, byte[] Entry)> entries, int key, byte[] entry)
+    {
+        foreach (var of in entries)
+            if (of.Key == key && of.Entry.AsSpan().SequenceEqual(entry)) return true;
+        return false;
+    }
 }

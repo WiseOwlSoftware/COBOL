@@ -953,14 +953,22 @@ another.
    the statement is complete.
 2. **A record reaches the log in one of two forms** with the same bytes. MAPPED: a store into a shared mapping of the segment, which is allocated on the medium first. WRITTEN: one write. The written form is used
    where the file system is not known to be local (a network drive, 9p, FUSE), and on Windows for a file that others may have open, because `FlushViewOfFile` does not write pages that another process stored. `WISEOWL_COBOL_STORE_LOG` chooses it everywhere.
-3. **A checkpoint** (`Checkpoint`, `PendingCheckpoint`) gives every changed node a free page, writes the nodes, the slots whose images are due and the lists, writes `B`, and asks for the sync on a
-   thread of its own, outside the store mutex. The statements go on. The first statement that finds the answer writes the meta into the slot that does not hold the current one, and `E`.
-   Nodes, pointers and lists change in memory only when the meta is written. It is due when 2,048 pages are changed (or a quarter of a smaller memory, 2.2.1.13), when the log since the last one
+3. **A checkpoint** (`Checkpoint`, `PendingCheckpoint`) gives every changed node a free page, writes the nodes and the lists, writes `B`, writes the slots whose images are due, and asks for the sync outside the store mutex.
+   The statements go on. The first statement that finds the answer writes the meta into the slot that does not hold the current one, and `E`.
+   In a file held alone the nodes and the lists are written behind `B` by the thread that waits for the sync (`CheckpointPages`). Until they are written a statement that needs one of them gets it from memory, and
+   no array of theirs is used for another page; an edit copies a node, so their bytes do not change. A page the host refuses there puts nothing in doubt, for no sync was asked for: the next statement writes them all
+   again, and answers '30' with nothing done when it is refused too. In a file others may have open the pages are written before `B` in the same hold of the mutex, because whoever meets `B` takes no free page.
+   It is due when 2,048 pages are changed (or a quarter of a smaller memory, 2.2.1.13), when the log since the last one
    has a quarter of the file's size, at least 4 MiB and at most 16 MiB, and for slots at 32,768 changed records or 8 MiB of their images.
 4. **A statement waits for a checkpoint under way** only when 4,096 pages are changed, when the changed pages of all stores are more than the memory and it has 256 of them, or when the log is full at twice its cap.
    Where the file cannot grow, a statement makes up to two checkpoints to get back what was given up, before it is refused (rule 9).
 5. **Three sets of pages.** FREE may be written. WAIT was given up by the newest checkpoint and is still needed by the meta before it. GIVEN was given up since. A checkpoint makes WAIT free and GIVEN waiting. It is the next
    checkpoint's sync that proves this one's meta, so a page is free one checkpoint after it was given up, and so is a segment of the log. One sync for each checkpoint is enough.
+   `PageSpace` holds these sets, the spare extents (2.2.1.20) and the count of the pages, and a page is in one state and no more: every way into a state first takes the page out of the one it has. A recovery
+   needs that. A power failure can take the newest meta and leave the log behind it, and the log then puts pages in use of which the older meta says that they wait. A run of pages that the log puts in use
+   behind the counted ones is remembered until the count has passed its end.
+   A checkpoint that statements run beside makes room ahead for the pages they can change until it ends: three times the nodes changed now and 64 more, at most the 4,096 of point 4 and, in a small file, half as many as it has pages. So the
+   file of a program that changes the same few records again and again has little more than its log.
 6. **The file's length says what it grew to.** Growing is in no record: whoever grows the file asks for its length under the mutex, and at an OPEN the pages behind the meta's count that are no segment are free.
 7. **After a refused sync the store is given up** by its run unit: every later statement answers '30' until the file is opened again, because a host may forget what it did not write and then say "done".
    Whoever finds a `C` without `F`, or a `B` without its meta, is IN DOUBT: before its own next sync it writes the meta it stands on and the log since the last `F` again, the same bytes.
@@ -1109,15 +1117,19 @@ eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE
 - *A cache grows with need.* It takes pages as it reads them, up to 1,024 (4 MiB). Beyond that it grows only when a page is read again that left the cache recently, for only then does more memory save reads: a pass over a large file
   leaves it as small as it was. Under memory pressure (`GCMemoryInfo.HighMemoryLoadThresholdBytes`) nothing grows beyond the 1,024. At the limit 64 pages at a time come from the store whose oldest page was used longest ago, which is the least
   recently used page of all stores. Each open store keeps 16 pages and the connectors' areas, whatever the limit.
-- *The pages with slots of a relative file* (2.2.1.20) are pages of the same cache. While a cache may not grow, a page with slots that is read for the first time is not kept: the READ takes the one slot from
-  the medium and the page is remembered, and a second use soon brings it in. So a random pass over a file larger than the memory costs one short read a record and displaces nothing. A page moves to the front of the
+- *The pages with slots of a relative file* (2.2.1.20) are pages of the same cache. A READ at random takes the one slot from the medium. An extent that more than eight such READs came to, or as many
+  as have its bytes together, is read whole with one call when the cache has room for it under the process's limit without pushing anything out (`PageIo.TryReadSlot`). Fewer do not pay: to fill new pages for an
+  extent costs more time than the few calls it saves. While a cache may not grow, only a page that left it recently and is asked for again is kept. So a random pass over a file larger than the memory costs one short read a record and displaces nothing. A page moves to the front of the
   order of use only when an eighth of the cache has been used since it did, which saves a hit three writes to memory.
 - *Changed nodes* make a checkpoint due at 2,048 (8 MiB), or at a quarter of a smaller memory. The number grows neither with the cache nor with the file: a checkpoint's length is what a statement and the OPEN after a failure wait for, and
   a share of the file (a sixteenth, and a sixth for the wait) made files of 1,000,000 records half as large again and no statement faster. A statement waits at 4,096, or at three quarters of a smaller memory, or when the changed nodes of all
   stores are more than the memory and its store has 256 (1 MiB).
 - *What a checkpoint does before its sync.* Windows holds up every call that makes a file longer or maps it until the sync on its way has ended, and a random load spent most of its time so. Before the sync a checkpoint therefore takes the room
-  for every node the statements can change until one of them waits for it, and makes and maps the log's next segments. On Windows it then writes its pages out on eight threads through a view of the file (`PageWriteOut`), for
-  `FlushFileBuffers` writes pages that lie here and there nearly one after the other; that sync follows all the same, and it alone promises. This is for a file held alone on a local NTFS or ReFS disk.
+  for every node the statements can change until one of them waits for it, and makes and maps the log's next segments. Then its pages are written out on eight threads (`PageWriteOut`), for a sync hands pages that lie here
+  and there to the device nearly one after the other: on Linux with `sync_file_range`, which takes 4,000 pages on ext4 from 21 to 11 ms, and on Windows through a view of the file, for a file held alone on a local NTFS or ReFS disk.
+  The sync follows all the same, and it alone promises.
+- *What a checkpoint works with is kept for the next one*: the list of its pages, the sets of free pages it copies, the list of what was written. Each has thousands of entries, which makes it an object of the collector's large heap,
+  and a few of those bring on a full collection: 47 of them, of 30 ms each, in a load of 1,000,000 records.
 - *The arrays of the pages belong to the memory.* A cache that gives a page up, a node that is split and a store that is closed leave their arrays there, and the next page of any store takes one. They are pinned for the life of the process, so the collector
   neither moves nor keeps them twice. One that is thrown away leaves a gap until the next full collection, so none is: only the root of a tree is held beyond an operation (`BTreeNode.Hold`), and a cursor keeps its key and no page, and finds its
   place again when a page of its path has left the cache.
@@ -1127,7 +1139,7 @@ eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE
 with 256 MiB, half of the time 134 and 237 to 325. What is beside the limit is mostly that generation, which comes and goes.
 
 **2.2.1.14 Where the engine lives.** `src/WiseOwl.Cobol.Runtime/IO/Store/`, which uses the host adapter `IO/Host/` and no type of `IO/`: `PagedFile` (the statement, the checkpoint, OPEN and recovery), `StatementLog` with `LogRecord` and `SharedLogView` (the log in both forms), `Checkpoint` and `CheckpointTurn`,
-`MetaPage` and `MetaSlots`, `PageSet` (the sets of pages), `BTree`, `BTreeNode`, `BTreeCursor`, `KeyOrders` and `OverflowChain` (the trees), `PageIo`, `PageCache` and `StoreMemory` (2.2.1.13), `SlotLayout`, `RecordSlots`, `ChangedSlots` and `SlotWrites` (2.2.1.20), `StoreContent`, `ContentPage` and
+`MetaPage` and `MetaSlots`, `PageSet` and `PageSpace` (the sets of pages, and which one a page is in), `BTree`, `BTreeNode`, `BTreeCursor`, `KeyOrders` and `OverflowChain` (the trees), `PageIo`, `PageCache` and `StoreMemory` (2.2.1.13), `SlotLayout`, `RecordSlots`, `ChangedSlots` and `SlotWrites` (2.2.1.20), `StoreContent`, `ContentPage` and
 `DroppedTrees` (2.2.1.21), `Transactions` and `DecidedTransactions` (2.2.1.10), `FormatSix` (the conversion). The organizations are `RelativeConnector` and `IndexedConnector` over `KeyedStore`, and their life is written once in `KeyedConnector`. `RunUnitPageMedium` is the medium of a run unit, `PageMediumObserver` the tests' way into it.
 
 **2.2.1.15 Who writes what.**
@@ -1226,9 +1238,16 @@ slot, a change is one record of the log.
   therefore has two places in the log: `SlotState.From`, from where a recovery takes the edits of slots alone, and `LogState.Start`, from
   where it takes all. An OPEN after a CLOSE reads what is between them: at most what makes one checkpoint due, 32,768 slots or 8 MiB of
   log, whatever the size of the file.
-- **An extent that is emptied** is given up like the pages of a tree.
+  This is also why a busy file with few records keeps a log of about three and a half times what makes a checkpoint due: the log of two intervals, because slots are written one checkpoint after their records are
+  proven, the segment in use and the one made ready. Less log would mean more checkpoints, and so more syncs for the same statements.
+- **An extent that is emptied** is given up like the pages of a tree when a meta can lead to it: one on the medium, or the one of a checkpoint on its way, whichever run unit makes it. Its birth says so, a
+  number below the log's place where the newest checkpoint began (`PagedFile.GiveUp`). An extent made since then is in no meta and no slot of it was ever written, so it is spare at once and the next record that
+  needs an extent gets it. A program that fills and empties a file again and again therefore stays in the same few extents, and a window of records that moves through the numbers has the room of the window.
+- **Spare extents and the checkpoint of another run unit.** What one store has as spare can be free for another, whose checkpoint may write pages there. So a store that meets the record of such a
+  checkpoint counts its own spare ones as free, and takes none of them until it stands on the new meta.
 - **Version 6** (`FormatSixRecords`). The first OPEN that may write walks the old tree in order and writes each extent once, whole, on
-  pages the old state does not need; the new meta is written when all of it is durable. An OPEN INPUT reads the old tree as it is, for
+  pages the old state does not need; the new meta is written when all of it is durable. That OPEN can be one of a run unit that has the file open to read already, through the same connector or another one
+  (`PagedFile.BecomeWriter`): the store it has goes on in the new form, as the stores of other run units do at their next statement. An OPEN INPUT reads the old tree as it is, for
   relative files as for indexed ones, so a file on a medium that cannot be written stays readable.
 
 **2.2.1.21 New content inside the store.** (`KeyedConnector.Replace.cs`, `KeyedStore.ReplaceContent`, `Store/StoreContent.cs`, `Store/ContentPage.cs`.) An OPEN OUTPUT under commit

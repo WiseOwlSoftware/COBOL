@@ -97,8 +97,10 @@ internal sealed class BTreeNode
     {
         if (IsLeaf)
         {
+            // Whoever puts such a value in says so (WriteValue), so only a yes can be out of date.
+            bool mayHave = LeadsToChains;
             LeadsToChains = false;
-            for (int i = 0; !LeadsToChains && i < Count; i++) LeadsToChains = !Slot(i).IsInline;
+            for (int i = 0; mayHave && !LeadsToChains && i < Count; i++) LeadsToChains = !Slot(i).IsInline;
         }
         else
             for (int i = 0; !LeadsToChains && _nodes is not null && i < ChildCount; i++) LeadsToChains = _nodes[i] is { LeadsToChains: true };
@@ -249,6 +251,7 @@ internal sealed class BTreeNode
         if (isInline) value.CopyTo(_page.AsSpan(at));
         else
         {
+            LeadsToChains = true;
             PagePointer.None.Write(_page.AsSpan(at));
             BinaryPrimitives.WriteUInt32LittleEndian(_page.AsSpan(at + PagePointer.Bytes), (uint)value.Length);
         }

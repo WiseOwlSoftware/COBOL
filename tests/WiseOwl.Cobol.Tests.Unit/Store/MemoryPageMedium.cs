@@ -208,6 +208,9 @@ internal sealed class MemoryPageMedium
     /// <summary>The writes made through a view that was not flushed since.</summary>
     private readonly HashSet<long> _unflushed = [];
 
+    /// <summary>The processes that had views are gone. What they stored and did not flush is the host's, and the next sync of the file, whoever asks for it, covers it as it covers a write.</summary>
+    public void ViewsAreGone() => _unflushed.Clear();
+
     private void FlushViews(long offset, int length)
     {
         uint first = (uint)(offset / PageHeader.PageSize), end = (uint)((offset + length + PageHeader.PageSize - 1) / PageHeader.PageSize);
@@ -279,6 +282,9 @@ internal sealed class MemoryPageMedium
         /// <summary>The reads this handle performed.</summary>
         public int ReadsPerformed { get; private set; }
 
+        /// <summary>The bytes those reads asked for.</summary>
+        public long BytesRead { get; private set; }
+
         /// <summary>Fire <paramref name="fault"/> at this handle's <paramref name="nth"/> READ from now (1 = the next): the
         /// loop that refuses every read of a path (a refused read is '30', never a verdict on the page).</summary>
         public void FaultAtRead(int nth, Fault fault) => (_readCountdown, _readFault) = (nth, fault);
@@ -305,6 +311,7 @@ internal sealed class MemoryPageMedium
             bool dieAfter = Fire(ref _readCountdown, _readFault);
             medium.Snapshot(page).CopyTo(destination);
             ReadsPerformed++;
+            BytesRead += PageHeader.PageSize;
             if (dieAfter) Die();
         }
 
@@ -330,6 +337,7 @@ internal sealed class MemoryPageMedium
             bool dieAfter = Fire(ref _readCountdown, _readFault);
             medium.ReadBytes(offset, destination);
             ReadsPerformed++;
+            BytesRead += destination.Length;
             if (dieAfter) Die();
         }
 

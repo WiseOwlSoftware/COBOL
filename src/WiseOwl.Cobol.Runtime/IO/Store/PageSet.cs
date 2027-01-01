@@ -22,10 +22,26 @@ internal sealed class PageSet
     /// <summary>How many runs it takes to say which.</summary>
     public int Runs => _runs.Count;
 
+    /// <summary>The run that has <paramref name="index"/> runs below it.</summary>
+    public PageRun this[int index] => _runs[_runs.Count - 1 - index];
+
     /// <summary>The runs, the lowest first.</summary>
     public IEnumerable<PageRun> Ascending
     {
         get { for (int i = _runs.Count - 1; i >= 0; i--) yield return _runs[i]; }
+    }
+
+    /// <summary>Whether a page of <paramref name="run"/> is in the set.</summary>
+    public bool Has(PageRun run)
+    {
+        int low = 0, high = _runs.Count;   // the first run that begins before the end of this one: no run behind it in the list reaches further
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            if (_runs[middle].First < run.End) high = middle;
+            else low = middle + 1;
+        }
+        return low < _runs.Count && _runs[low].End > run.First;
     }
 
     /// <summary>Take the lowest page out.</summary>
@@ -126,9 +142,12 @@ internal sealed class PageSet
     }
 
     /// <summary>A set of the same pages.</summary>
-    public PageSet Copy()
+    public PageSet Copy() => CopyTo(new PageSet());
+
+    /// <summary><paramref name="copy"/>, which is this set from now on.</summary>
+    public PageSet CopyTo(PageSet copy)
     {
-        var copy = new PageSet();
+        copy._runs.Clear();
         copy._runs.AddRange(_runs);
         copy.Count = Count;
         return copy;

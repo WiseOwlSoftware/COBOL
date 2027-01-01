@@ -112,7 +112,7 @@ internal abstract partial class KeyedConnector
         if (!_madeTheFile) return;
         _madeTheFile = false;
         if (Modes.IsOpen || Changes is not { Changes.Created: { } created } changes) return;
-        try { CreatedFile.Remove(Medium, HostPath, created.Identity); }
+        try { CreatedFile.Remove(Medium, changes.HostPath, created.Identity); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the OPEN has its status; the note tells the next program
         changes.Log.NotCreated();
         EndWithoutChanges(changes);

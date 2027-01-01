@@ -45,6 +45,9 @@ internal sealed class PageCache
 
     /// <summary>The pages that left the cache since the last <see cref="Recycle"/>, and the arrays nobody has.</summary>
     private readonly List<CachedPage> _left = [];
+
+    /// <summary>Of those, the pages a checkpoint is still writing: their arrays are free when it has.</summary>
+    private readonly List<CachedPage> _leftUnwritten = [];
     private readonly Stack<byte[]> _arrays = [];
 
     /// <summary>The arrays that nodes left while they were edited since the last <see cref="Recycle"/>, and one that is longer than a page.</summary>
@@ -174,16 +177,25 @@ internal sealed class PageCache
         _gone.Add(page);
     }
 
-    /// <summary>Whether it pays to have <paramref name="page"/> here, of which a statement needs a small part: there is room for it, or it was asked for not long ago. A page asked for once would put
-    /// another one out and be gone itself before it is wanted again, and a whole page takes the host several times as long as a slot. A no is remembered, so the next time is not the first.</summary>
-    public bool IsWorthAPlace(uint page)
+    /// <summary>Whether <paramref name="page"/>, of which a statement needs a small part, was asked for not long ago, so that it pays to put another out for it. A page asked for once would be gone itself
+    /// before it is wanted again, and a whole page takes the host several times as long as a slot. A no is remembered, so the next time is not the first.</summary>
+    public bool IsReturning(uint page)
     {
         lock (_gate)
         {
-            if (_byPage.Count + _changed < Math.Max(Capacity, StartPages) || _gone.Contains(page) || _goneBefore.Contains(page)) return true;
+            if (_gone.Contains(page) || _goneBefore.Contains(page)) return true;
             RememberGone(page);
             return false;
         }
+    }
+
+    /// <summary>Whether <paramref name="pages"/> pages more find room without putting another out: what is free here, or what the memory has that no store uses.</summary>
+    public bool HasRoomFor(int pages)
+    {
+        if (_byPage.Count + _changed + pages <= Capacity) return true;
+        if (_waits > 0 || !_memory.HasUnused(StoreMemory.Step)) return false;
+        Grow();
+        return _byPage.Count + _changed + pages <= Capacity;
     }
 
     /// <summary>When the page that would leave next was used last; before every other when the cache has room it does not use, never when it has nothing to give.</summary>
@@ -219,7 +231,7 @@ internal sealed class PageCache
         }
         if (Share is { } share) _memory.Leave(share);
         Share = null;
-        Recycle();
+        Recycle();   // whoever closes the store has waited for the medium
         while (_arrays.TryPop(out byte[]? array)) _memory.GiveArray(array);
     }
 
@@ -266,15 +278,26 @@ internal sealed class PageCache
     /// <summary>A node that is being edited goes on in another array than <paramref name="array"/>. The operation under way can still read it.</summary>
     public void GiveArray(byte[] array) => _leftArrays.Add(array);
 
-    /// <summary>An operation on the store begins, so nothing reads the pages that left the cache in those before it: their arrays are free, but for the ones of nodes that are held.</summary>
-    public void Recycle()
+    /// <summary>An operation on the store begins, so nothing reads the pages that left the cache in those before it: their arrays are free, but for the ones of nodes that are held, and of
+    /// pages that <paramref name="beingWritten"/> holds.</summary>
+    public void Recycle(CheckpointPages? beingWritten = null)
     {
+        if (_leftUnwritten.Count > 0 && beingWritten is not { AreWritten: false }) LetGoOfWritten();
         if (_left.Count == 0 && _leftArrays.Count == 0) return;
         foreach (var entry in _left)
-            if (entry.GiveArray() is { } array) Keep(array);
+            if (beingWritten is not null && beingWritten.Holds(entry.Page)) _leftUnwritten.Add(entry);
+            else if (entry.GiveArray() is { } array) Keep(array);
         _left.Clear();
         foreach (byte[] array in _leftArrays) Keep(array);
         _leftArrays.Clear();
+    }
+
+    /// <summary>A checkpoint has written its pages: those that left the cache meanwhile are as the others that did. Its end says so as well, for the statements can have run while it wrote and waited from then on,
+    /// and the next one they find is another.</summary>
+    public void LetGoOfWritten()
+    {
+        _left.AddRange(_leftUnwritten);
+        _leftUnwritten.Clear();
     }
 
     /// <summary>Nobody reads <paramref name="array"/> any more.</summary>
@@ -313,6 +336,7 @@ internal sealed class PageCache
             _newest = _oldest = null;
         }
         _left.Clear();
+        _leftUnwritten.Clear();
     }
 }
 

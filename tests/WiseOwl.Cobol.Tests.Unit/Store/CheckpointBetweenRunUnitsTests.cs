@@ -101,7 +101,7 @@ public sealed class CheckpointBetweenRunUnitsTests
         }
     }
 
-    private sealed class Unit(MemoryPageMedium medium, Locks locks, string name)
+    private sealed class Unit(MemoryPageMedium medium, Locks locks, string name, Func<bool>? isFull = null)
     {
         private Locks.Endpoint? _regions;
 
@@ -116,10 +116,11 @@ public sealed class CheckpointBetweenRunUnitsTests
         {
             Handle ??= medium.Open(name);
             _regions ??= locks.Open();
-            Assert.True(PagedFile.TryAskWhetherNeverMade(Handle, out bool never));
+            IPageMedium pages = isFull is null ? Handle : new RefusingPageMedium(Handle, grow: () => isFull() ? new IOException("simulated full medium") : null);
+            Assert.True(PagedFile.TryAskWhetherNeverMade(pages, out bool never));
             var status = never
-                ? PagedFile.Create(Handle, StoreKind.Of(StoreKit.Relative), coherent: true, StoreKit.Orders, out var store, new(6))
-                : PagedFile.Open(Handle, writable: true, coherent: true, StoreKit.Orders, out store, new(6));
+                ? PagedFile.Create(pages, StoreKind.Of(StoreKit.Relative), coherent: true, StoreKit.Orders, out var store, new(6))
+                : PagedFile.Open(pages, writable: true, coherent: true, StoreKit.Orders, out store, new(6));
             if (status != StoreStatus.Ok) return status;
             Store = store;
             Store!.Turn = new CheckpointTurn();
@@ -275,6 +276,51 @@ public sealed class CheckpointBetweenRunUnitsTests
         Assert.Equal(id, StoreKit.ReadAll(b.Store!)!.Count);
         Assert.Equal(StoreStatus.Ok, b.Store!.MakeCheckpoint());
         Assert.True(b.Store.Meta.Generation > generation);
+    }
+
+    /// <summary>A run unit sleeps while it has the turn to make a checkpoint, and the medium is full, so the log of the others comes to its end. They are refused then and lose nothing. When it wakes, or is dead,
+    /// they go on.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_others_fill_the_log_while_one_sleeps_over_its_checkpoint(bool wakes)
+    {
+        var medium = new MemoryPageMedium();
+        var locks = new Locks();
+        bool full = false;
+        Unit a = new(medium, locks, "A", () => full), b = new(medium, locks, "B", () => full);
+        Assert.Equal(StoreStatus.Ok, a.Open());
+        Assert.Equal(StoreStatus.Ok, b.Open());
+        Assert.Equal(StoreStatus.Ok, StoreKit.Put(a.Store!, 1_000, "large", blobPages: 60));
+        Assert.Equal(StoreStatus.Ok, a.Store!.MakeCheckpoint());
+        Assert.Equal(StoreStatus.Ok, StoreKit.Delete(a.Store, 1_000));
+        for (int i = 0; i < 2; i++) Assert.Equal(StoreStatus.Ok, a.Store.MakeCheckpoint());
+        int id = 0;
+        while (!a.Store.OwesSync) Assert.Equal(StoreStatus.Ok, StoreKit.Put(a.Store, id++, "of A"));
+        full = true;
+
+        int syncs = 0;
+        while (b.Store!.Enter() == StoreStatus.Ok && b.Store.Sync() == StoreStatus.Ok) Assert.True(++syncs < 50_000, "the log is never full");
+        Assert.False(b.Store.IsLost);
+        Assert.Equal(StoreStatus.PermanentError, b.Store.MakeCheckpoint());
+        Assert.False(b.Store.IsLost);
+        Assert.Equal(id, StoreKit.ReadAll(b.Store)!.Count);
+
+        if (wakes)
+        {
+            a.Store.SyncOwed();
+            Assert.Equal(StoreStatus.Ok, a.Store.EndOwedCheckpoint());
+        }
+        else a.Leave();
+        full = false;
+        Assert.Equal(StoreStatus.Ok, b.Store.Enter());
+        for (int i = 0; i < 400; i++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(b.Store, id++, "of B"));
+        Assert.Equal(StoreStatus.Ok, b.Store.MakeCheckpoint());
+        b.Store.Account();
+        medium.PowerLoss();
+        var last = new Unit(medium, new Locks(), "after");
+        Assert.Equal(StoreStatus.Ok, last.Open());
+        Assert.Equal(id, StoreKit.ReadAll(last.Store!)!.Count);
     }
 
     /// <summary>What the host can refuse of a checkpoint.</summary>

@@ -74,6 +74,9 @@ internal sealed class StoreMemory
     /// <summary>The stores have changed nodes that no page on the medium has, and more of them than there is room for: a checkpoint is the one way to have less.</summary>
     public bool IsOver => Used > Limit;
 
+    /// <summary>Whether <paramref name="pages"/> pages are free that no store has.</summary>
+    public bool HasUnused(int pages) => Used + pages <= Limit;
+
     /// <summary>The time, for "used longest ago": how many pages were put into a cache so far.</summary>
     public long Now => Volatile.Read(ref _now);
 

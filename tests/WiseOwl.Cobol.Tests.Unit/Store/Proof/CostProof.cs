@@ -125,10 +125,12 @@ internal static class CostProof
     /// <param name="mapped">Whether the log can have views.</param>
     /// <param name="sharing">With whom the file is shared; nobody else is there.</param>
     /// <param name="bytes">The length of a record.</param>
+    /// <param name="alternate">Whether the file has an alternate key, which a REWRITE leaves as it was.</param>
     /// <param name="commits">Whether the connector is under commit control, with a COMMIT after every hundredth change.</param>
-    public static (Dictionary<string, Cost> Phases, long FilePages) Measure(int records, bool mapped, FileSharing sharing, int bytes = 100, bool commits = false)
+    public static (Dictionary<string, Cost> Phases, long FilePages) Measure(int records, bool mapped, FileSharing sharing, int bytes = 100, bool commits = false,
+        bool alternate = false)
     {
-        var shape = new ReferenceShape(bytes, bytes, [new([(0, KeyBytes)])]);
+        var shape = new ReferenceShape(bytes, bytes, alternate ? [new([(0, KeyBytes)]), new([(1, KeyBytes - 1)])] : [new([(0, KeyBytes)])]);
         var declared = new Declaration(FileAccessMode.Dynamic, sharing, FileLockMode.Automatic, Multiple: commits, Optional: false, RelativeKeyDigits: 0, commits);
         string host = FileHarness.Tmp("proof-cost");
         var media = new List<CountingMedium>();

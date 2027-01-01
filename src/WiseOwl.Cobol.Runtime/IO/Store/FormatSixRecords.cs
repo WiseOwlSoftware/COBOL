@@ -121,7 +121,7 @@ internal sealed class FormatSixRecords(PageIo io, BTree records, PagedFile made,
             if (_next < first) free.Add([new PageRun((uint)_next, (uint)(first - _next))]);
             _next = _end;
         }
-        var checkpoint = new Checkpoint(generation, free);
+        var checkpoint = new Checkpoint(generation, free, new());
         (Extents, LongFrames) = (made.Tree(TreeId.Prime).Stage(checkpoint), made.Tree(TreeId.LongFrames).Stage(checkpoint));
         if (!checkpoint.Write(io)) return false;
         checkpoint.Settle(io);

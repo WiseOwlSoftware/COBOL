@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Store;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Tests.Unit.Store;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -115,5 +117,66 @@ public sealed class LinkedFileCreationTests
             }
         }
         finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>A connector whose OPEN found an optional file absent is associated with no file (§2023:14.9.27.4 GR4), so it refuses nobody: another connector makes the file, by the same path or through
+    /// another path to its directory, and has the answer of a file that was absent.</summary>
+    [Theory]
+    [InlineData(FileOrg.Sequential, false)]
+    [InlineData(FileOrg.Sequential, true)]
+    [InlineData(FileOrg.Relative, false)]
+    [InlineData(FileOrg.Relative, true)]
+    [InlineData(FileOrg.Indexed, false)]
+    [InlineData(FileOrg.Indexed, true)]
+    public void A_connector_without_a_file_keeps_nobody_from_making_it_by_another_path(FileOrg org, bool isAnotherPath)
+    {
+        string dir = ScratchDirectory.Create("twopaths-"), own = Path.Combine(dir, "own"), other = Path.Combine(dir, "other");
+        try
+        {
+            Directory.CreateDirectory(own);
+            Directory.CreateSymbolicLink(other, own);
+            var reg = new FileRegistry();
+            FileHarness.Register(reg, "F", Path.Combine(own, "F.dat"), org, sharing: null, optional: true);
+            FileHarness.Register(reg, "G", Path.Combine(isAnotherPath ? other : own, "F.dat"), org, sharing: null, optional: true);
+            Assert.Equal("05", Open(reg, FileOpenMode.Input));
+            reg.OpenStatic("G", FileOpenMode.IO);
+            Assert.Equal("05", reg.Status("G"));
+            reg.CloseAll();
+        }
+        finally
+        {
+            Directory.Delete(other);
+            ScratchDirectory.Remove(dir);
+        }
+    }
+
+    /// <summary>A file that an OPEN OUTPUT of a transaction makes through the link and that is not to stay goes, whether the OPEN itself is unsuccessful (§2023:14.9.27.4 GR25) or a ROLLBACK takes it back
+    /// (§2023:14.9.36.4 GR3). The link stays.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, true)]
+    [InlineData(FileOrg.Relative, false)]
+    [InlineData(FileOrg.Indexed, true)]
+    [InlineData(FileOrg.Indexed, false)]
+    public void WhatATransactionMadeThroughTheLinkGoes_AndTheLinkStays(FileOrg org, bool isRefused)
+    {
+        var (dir, link, target) = Dangling(chain: false);
+        try
+        {
+            var reg = new FileRegistry();
+            FileHarness.Register(reg, "F", link, org, sharing: FileSharing.AllOther, access: FileHarness.AccessFor(FileOpenMode.Output));
+            reg.Transactions.RegisterCommitControl("F");
+            if (isRefused) PageMediumObserver.Value = static inner => new RefusingPageMedium(inner, write: static _ => new IOException("the medium refuses it"));
+            Assert.Equal(isRefused ? "30" : "00", Open(reg, FileOpenMode.Output));
+            PageMediumObserver.Value = null;
+            if (!isRefused) Assert.Null(reg.Transactions.Rollback());
+            Assert.NotNull(new FileInfo(link).LinkTarget);
+            Assert.False(File.Exists(target));
+            reg.CloseAll();
+        }
+        finally
+        {
+            PageMediumObserver.Value = null;
+            ScratchDirectory.Remove(dir);
+        }
     }
 }
