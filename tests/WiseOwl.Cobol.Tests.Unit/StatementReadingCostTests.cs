@@ -51,6 +51,29 @@ public sealed class StatementReadingCostTests
         Assert.True(many.Consumed < 10 * many.Tokens, $"{many.Tokens} tokens were read as {many.Consumed}");
     }
 
+    /// <summary>An entry is read as far as the entry after it, and not to the end of the data division: a name after an index-name, a key or a usage is that clause's operand or a word no clause has, and
+    /// nothing after the entry tells the two apart.</summary>
+    [Theory]
+    [InlineData("01 G. 05 E OCCURS 3 INDEXED BY I J PIC 99.")]
+    [InlineData("01 G. 05 E PIC 99 OCCURS 3 INDEXED BY I J.")]
+    [InlineData("01 G. 05 E PIC 99 OCCURS 3 INDEXED I, J.")]
+    [InlineData("01 G. 05 E OCCURS 3 ASCENDING KEY K L. 10 K PIC 9. 10 L PIC 9.")]
+    [InlineData("01 G. 05 E PIC 9 OCCURS DYNAMIC CAPACITY IN C FROM 1.")]
+    [InlineData("01 G USAGE OBJECT REFERENCE.")]
+    [InlineData("01 G USAGE OBJECT REFERENCE M.")]
+    [InlineData("01 G USAGE POINTER TO M.")]
+    [InlineData("01 G USAGE FUNCTION-POINTER M.")]
+    [InlineData("01 G USAGE PROGRAM-POINTER TO M.")]
+    [InlineData("01 G PIC X. 88 E VALUE KA KB.")]
+    [InlineData("01 G PIC X. 88 VALUE \"X\" INVALID WHEN A = 1.")]
+    public void EachEntry_IsReadOnce_NotOncePerEntryBeforeIt(string entry)
+    {
+        static string Data(string entries) => "DATA DIVISION. WORKING-STORAGE SECTION. " + entries;
+        var (few, many) = (Parse("CONTINUE", Data(string.Concat(Enumerable.Repeat(entry + " ", 50)))), Parse("CONTINUE", Data(string.Concat(Enumerable.Repeat(entry + " ", 400)))));
+        Assert.Empty(many.Messages);
+        Assert.True(many.Consumed < 10 * few.Consumed, $"50 entries read {few.Consumed} tokens and 400 read {many.Consumed}");
+    }
+
     [Fact]
     public void TheOperatorPastTheLimit_IsRefused_WhateverFollowsIt()
     {
