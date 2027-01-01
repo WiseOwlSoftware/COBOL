@@ -354,6 +354,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         RecordWriter w;
         try
         {
+            if (stream is SharedAppendStream shared) shared.LastRecord = new(Medium, HostPath, () => FormInTheFile, HostFile.IdentityOf(shared.Host.SafeFileHandle));
             w = new RecordWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
                 alone: !CommitControlled && !HostFile.AdmitsAnotherWriter(HostShare), join: _lineSequential && !CommitControlled ? JoinTo(HostFile.FileOf(stream)) : null);
         }

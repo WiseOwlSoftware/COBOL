@@ -234,4 +234,119 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
         medium.Kill();
         return (u.Named, medium.Operations);
     }
+
+    // ── A last record that is not whole ──────────────────────────────────────────────────────
+
+    public enum Form { Fixed, Line, Varying }
+
+    private const int RecordLength = 5;
+
+    private static FileRegistry Writer(string f, Form form, bool covered, FaultHostMedium medium, bool isShared = true)
+    {
+        var files = new FileRegistry { Medium = medium };
+        files.Registration.Register("F", f, recordWidth: RecordLength, lineSequential: form is Form.Line, optional: false, varyMin: form is Form.Varying ? 1 : -1, varyMax: form is Form.Varying ? RecordLength : -1);
+        if (isShared) files.Sharing.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Automatic, multiple: true);
+        if (covered) files.Transactions.RegisterCommitControl("F");
+        return files;
+    }
+
+    private static void Extend(FileRegistry files, params string[] records)
+    {
+        files.OpenStatic("F", FileOpenMode.Extend);
+        Assert.Equal("00", files.Status("F"));
+        foreach (string record in records) Assert.Equal("00", Add(files, record));
+    }
+
+    private static string Add(FileRegistry files, string record) =>
+        files.WriteShared("F", TransferRecord.Undivided(record), record.Length, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+
+    private static List<string> Records(string f, Form form)
+    {
+        var files = Writer(f, form, covered: false, new FaultHostMedium(), isShared: false);
+        files.OpenStatic("F", FileOpenMode.Input);
+        Assert.Equal("00", files.Status("F"));
+        var found = new List<string>();
+        while (files.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: true, FileRetryKind.None, 0, out string record) == "00")
+            found.Add(record[..files.LastReadLength("F")].TrimEnd());
+        Assert.Equal("10", files.Status("F"));
+        files.CloseAll();
+        return found;
+    }
+
+    /// <summary>A COMMIT that was decided is permanent (§2023:9.1.18.3), and its run unit died anywhere in it, in the middle of a write too. The next record of a program that has had the file open
+    /// all the time follows the last record of the file (§2023:14.9.51.4 GR19): whoever reads the file finds every record once and whole.</summary>
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Varying)]
+    public void A_record_is_added_behind_a_commit_whose_run_unit_died_in_a_write(Form form)
+    {
+        // The second record of the COMMIT goes over the end of a block of the file: an operating system takes each block of a write whole or not at all.
+        int bytes = RecordLength + form switch { Form.Line => Environment.NewLine.Length, Form.Varying => sizeof(int), _ => 0 };
+        string[] before = [.. Enumerable.Range(0, 4096 / bytes - 1).Select(static i => $"B{i:D4}")];
+        int decided = 0;
+        List<string> log = [];
+        OnAFile("", f =>
+        {
+            Prepare(f);
+            Die(f, 0);
+        });
+        Assert.InRange(decided, 1, log.Count - 1);
+        for (int n = decided + 1; n <= log.Count; n++)
+            foreach (bool isInTheWrite in new[] { false, true })
+                OnAFile("", f =>
+                {
+                    Prepare(f);
+                    var writer = Writer(f, form, covered: false, new FaultHostMedium());
+                    Extend(writer);
+                    Die(f, n, isInTheWrite);
+                    Assert.Equal("00", Add(writer, "W0001"));
+                    Assert.Equal("00", Add(writer, "W0002"));
+                    writer.CloseAll();
+                    var found = Records(f, form);
+                    Assert.Equal(before, found[..before.Length]);
+                    string added = string.Join(' ', found[before.Length..]);
+                    Assert.True(added is "A0001 A0002 W0001 W0002" or "W0001 W0002 A0001 A0002", $"dead {(isInTheWrite ? "in" : "before")} {n} of {log.Count} ({log[n - 1]}): {added}");
+                    AssertNoLitter(f);
+                });
+
+        void Prepare(string f)
+        {
+            var files = Writer(f, form, covered: false, new FaultHostMedium());
+            Extend(files, before);
+            files.CloseAll();
+        }
+
+        void Die(string f, int at, bool isInTheWrite = false)
+        {
+            var medium = at == 0 ? new FaultHostMedium() : new FaultHostMedium(isInTheWrite ? FaultHostMedium.Fault.DieInPart : FaultHostMedium.Fault.Die, at);
+            using var columns = medium.OwnColumnLocks();
+            var files = Writer(f, form, covered: true, medium);
+            try
+            {
+                Extend(files, "A0001", "A0002");
+                Assert.Null(files.Transactions.Commit());
+                if (at == 0) decided = medium.Log.FindIndex(static o => o.StartsWith("sync log-", StringComparison.Ordinal)) + 1;
+                files.CloseAll();
+                if (at == 0) log = medium.Log;
+            }
+            catch (FaultHostMedium.Death) { }
+            medium.Kill();
+        }
+    }
+
+    /// <summary>A program outside every transaction died in a write, and nobody knows the rest of its record. In a file of records of one length it is filled up: the record that is added behind it is
+    /// one of its own (§2023:14.9.51.4 GR19), and is read as it was written.</summary>
+    [Fact]
+    public void A_part_of_a_record_of_one_length_is_filled_up() => OnAFile("B0001", f =>
+    {
+        var writer = Writer(f, Form.Fixed, covered: false, new FaultHostMedium());
+        Extend(writer, "W0001");
+        writer.Close("F");
+        writer.OpenStatic("F", FileOpenMode.Extend);
+        using (var file = new FileStream(f, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete)) file.Write("X"u8);
+        Assert.Equal("00", Add(writer, "W0002"));
+        writer.CloseAll();
+        Assert.Equal("B0001W0001X\0\0\0\0W0002", Content(f));
+    });
 }

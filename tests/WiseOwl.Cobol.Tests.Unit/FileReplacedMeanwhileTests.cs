@@ -115,13 +115,13 @@ public sealed class FileReplacedMeanwhileTests
             isDone = true;
             isReplaced = Replaces(f, other);
         }
-        // A keyed file that the transaction gives new content is held by the transaction, with no column: its log begins between the look at the path and the handle.
+        // A keyed file that the transaction gives new content is held by the transaction, with no column: its note is made between the look at the path and the handle.
         bool hasNoColumn = covered && mode is FileOpenMode.Output && org is not FileOrg.Sequential;
         var log = new ColumnRequestLog();
         if (point is Point.BeforeTheLock) log.Before = _ => Change();
         else log.After = _ => Change();
         using var scope = log.Install();
-        var medium = new FaultHostMedium { BeforeOperation = op => { if (hasNoColumn && op.Contains(" log-", StringComparison.Ordinal)) Change(); } };
+        var medium = new FaultHostMedium { BeforeOperation = op => { if (hasNoColumn && op.Contains(" made-", StringComparison.Ordinal)) Change(); } };
         var reg = Declared(f, org, covered, sharing, into: new FileRegistry { Medium = medium });
         Assert.Equal("00", Open(reg, mode));
         Assert.True(isDone);

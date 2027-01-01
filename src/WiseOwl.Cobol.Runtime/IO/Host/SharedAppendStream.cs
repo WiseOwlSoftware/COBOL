@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Runtime.IO.Sharing;
+
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
@@ -54,6 +56,12 @@ internal sealed class SharedAppendStream : Stream
 
     private volatile bool _isEnding;
 
+    /// <summary>What to do about a last record that another writer left; null for a file whose records nobody told of.</summary>
+    internal LastRecord? LastRecord { get; set; }
+
+    /// <summary>Where this stream's last write ended; -1 before the first.</summary>
+    private long _writtenTo = -1;
+
     /// <summary>The whole point. Reposition at the current end, then write: another connector's record may
     /// have arrived since this stream's last write, and §2023:14.9.51.4 GR19 puts this record after it. What the host took of a write it
     /// refused is cut off again: the WRITE was unsuccessful, and no reader may find a part of its record.</summary>
@@ -67,12 +75,46 @@ internal sealed class SharedAppendStream : Stream
             CutBackTo(at, buffer.AsSpan(offset, count), end.IsHeld);
             throw;
         }
+        _writtenTo = at + count;
     }
 
     /// <summary>Hold the end of the file until the answer is disposed: a caller that asks a question about it, and writes what the answer decides, does both under one hold. Holds of
     /// this stream nest, on any of its threads. Another program's lock on the whole file is waited out for a bounded time where the host does not append by itself. Throws
-    /// <see cref="IOException"/> where nothing keeps another writer from the end (the class remarks).</summary>
+    /// <see cref="IOException"/> where nothing keeps another writer from the end (the class remarks).
+    /// <para>The last record is whole then, as far as anybody can make it so (<see cref="LastRecord"/>): the question and the write are about the end of the file that records are added at.</para></summary>
     internal EndHeld HoldTheEnd()
+    {
+        for (bool hasEntered = false; ; hasEntered = true)
+        {
+            var held = HoldTheEndAsItIs();
+            if (LastRecord is not { } last || !held.IsHeld || IsEnding || _holds > 1 || _inner.Length is var length && length == _writtenTo) return held;
+            bool isWhole = false;
+            try
+            {
+                if (hasEntered || !last.MayBeOfAnUnfinishedCommit())
+                {
+                    if (last.LackingBehind(length) is > 0 and var lacking) FillUp(length, lacking);
+                    isWhole = true;
+                    return held;
+                }
+            }
+            finally
+            {
+                if (!isWhole) held.Dispose();
+            }
+            last.Finish();   // which needs the end itself
+        }
+    }
+
+    private void FillUp(long length, int lacking)
+    {
+        _inner.Seek(0, SeekOrigin.End);
+        _inner.Write(new byte[lacking]);
+        _inner.Flush();
+        _writtenTo = length + lacking;
+    }
+
+    private EndHeld HoldTheEndAsItIs()
     {
         if (_end is not null && HostRegionLocks.HoldTheEnd(_end, _askForTheEnd, _isPatient, _isEndingNow) == RegionLockResult.Ok) return new EndHeld(this);
         if (IsOnADevice || AppendsByItself || IsEnding) return default;
@@ -172,7 +214,11 @@ internal sealed class SharedAppendStream : Stream
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
-        if (disposing) _inner.Dispose();
+        if (disposing)
+        {
+            _inner.Dispose();
+            LastRecord?.Dispose();
+        }
         base.Dispose(disposing);
     }
 }
