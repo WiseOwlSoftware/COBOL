@@ -18,11 +18,13 @@ public sealed class FaultProofTests
     [InlineData(nameof(ScenarioKind.Alone), nameof(FaultKind.RefusedWrite))]
     [InlineData(nameof(ScenarioKind.Alone), nameof(FaultKind.RefusedSync))]
     [InlineData(nameof(ScenarioKind.Alone), nameof(FaultKind.FullMedium))]
+    [InlineData(nameof(ScenarioKind.Alone), nameof(FaultKind.PowerFailureWhenFull))]
     [InlineData(nameof(ScenarioKind.Transactions), nameof(FaultKind.Death))]
     [InlineData(nameof(ScenarioKind.Transactions), nameof(FaultKind.PowerFailure))]
     [InlineData(nameof(ScenarioKind.Transactions), nameof(FaultKind.RefusedWrite))]
     [InlineData(nameof(ScenarioKind.Transactions), nameof(FaultKind.RefusedSync))]
     [InlineData(nameof(ScenarioKind.Transactions), nameof(FaultKind.FullMedium))]
+    [InlineData(nameof(ScenarioKind.Transactions), nameof(FaultKind.PowerFailureWhenFull))]
     public void After_every_fault_the_file_is_a_state_it_can_be(string scenarios, string fault)
     {
         int met = 0;
