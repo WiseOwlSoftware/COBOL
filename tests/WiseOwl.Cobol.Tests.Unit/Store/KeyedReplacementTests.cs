@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
@@ -251,7 +252,7 @@ public sealed class KeyedReplacementTests : CommitRollbackRuntimeHarness
         if (othersWrite)
         {
             var other = Other(host, org);
-            Assert.Equal("23", Read(other, org, 2, out _, name: "B"));
+            Assert.Equal("51", Read(other, org, 2, out _, name: "B"));
             Assert.Equal("00", Write(other, org, 8, "B008", "B"));
             other.CloseAll();
         }
@@ -282,6 +283,116 @@ public sealed class KeyedReplacementTests : CommitRollbackRuntimeHarness
         Assert.Null(commits ? own.Transactions.Commit() : own.Transactions.Rollback());
         own.CloseAll();
         Assert.Equal(commits ? Records((2, "N002")) : Seeded(), Settled(host, org));
+    });
+
+    // ── A file that the transaction created ──
+
+    public static TheoryData<FileOrg, string, bool> Creations()
+    {
+        var all = new TheoryData<FileOrg, string, bool>();
+        foreach (var org in KeyedOrgs)
+            foreach (string ending in new[] { "commit", "rollback", "death" })
+                foreach (bool isOneRunUnit in new[] { false, true })
+                    if (!(isOneRunUnit && ending == "death")) all.Add(org, ending, isOneRunUnit);
+        return all;
+    }
+
+    private static string? ReadNext(FileRegistry registry, string name, bool ignoringLock = false)
+    {
+        string status = registry.ReadShared(name, previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock, FileRetryKind.None, 0, out string record);
+        return status == "00" ? record : status;
+    }
+
+    /// <summary>A file that the transaction creates has one content, whose records it holds as it holds one that it adds to any file: '51' for the READ of any other connector, of the run unit or of
+    /// another, until the COMMIT (§2023:14.9.30.4 GR9, DOC-A.1-152), and there with IGNORING LOCK. What the other writes meanwhile stays, whatever becomes of the transaction.</summary>
+    [Theory]
+    [MemberData(nameof(Creations))]
+    public void The_records_of_a_file_that_the_transaction_creates_are_held(FileOrg org, string ending, bool isOneRunUnit) => On(org, seeded: false, host =>
+    {
+        var own = Replacing(host, org);
+        FileRegistry other;
+        if (isOneRunUnit) Declare(other = own, host, org, commit: false, name: "B");
+        else Declare(other = new(), host, org, commit: false, name: "B");
+        Assert.Equal("00", Write(own, org, 2, "N002"));
+        Assert.Equal("00", Write(own, org, 3, "N003"));
+        if (isOneRunUnit)
+        {
+            own.Close("F");   // Table 19 has no other OPEN beside this run unit's own OUTPUT
+            own.OpenStatic("F", FileOpenMode.IO);
+        }
+        other.OpenStatic("B", FileOpenMode.IO);
+        Assert.Equal("00", other.Status("B"));
+        Assert.Equal("51", ReadNext(other, "B"));
+        Assert.Equal(Rec(2, "N002"), ReadNext(other, "B", ignoringLock: true));
+        Assert.Equal("51", Read(other, org, 2, out _, name: "B"));
+        Assert.Equal("00", Read(other, org, 3, out string held, ignoringLock: true, name: "B"));
+        Assert.Equal(Rec(3, "N003"), held);
+        Assert.Equal("23", Read(other, org, 4, out _, name: "B"));
+        Assert.Equal("51", Rewrite(other, org, 2, "B002", "B"));
+        Assert.Equal("51", Delete(other, org, 3, "B"));
+        Assert.Equal("22", Write(other, org, 2, "B002", "B"));
+        Assert.Equal("00", Write(other, org, 8, "B008", "B"));
+        Assert.Equal("00", Write(other, org, 9, "B009", "B"));
+        Assert.Equal("00", Rewrite(other, org, 8, "C008", "B"));
+        Assert.Equal("00", Delete(other, org, 9, "B"));
+        Assert.Equal("00", Read(other, org, 8, out string theirs, name: "B"));
+        Assert.Equal(Rec(8, "C008"), theirs);
+        if (ending == "commit") Assert.Null(own.Transactions.Commit());
+        else if (ending == "rollback") Assert.Null(own.Transactions.Rollback());
+        else Die(own);
+        var expected = ending == "commit" ? Records((2, "N002"), (3, "N003"), (8, "C008")) : Records((8, "C008"));
+        for (int n = 1; n <= 9; n++)
+        {
+            string status = Read(other, org, n, out string record, name: "B");
+            Assert.Equal(expected[n] is null ? "23" : "00", status);
+            if (expected[n] is { } there) Assert.Equal(there, record);
+        }
+        other.CloseAll();
+        own.CloseAll();
+        Assert.Equal(expected, Settled(host, org));
+    });
+
+    /// <summary>A second OPEN OUTPUT in the transaction that created the file: still nobody has anything else to see.</summary>
+    [Theory]
+    [MemberData(nameof(Orgs))]
+    public void The_records_of_a_created_file_that_is_opened_output_again_are_held(FileOrg org) => On(org, seeded: false, host =>
+    {
+        var own = Replacing(host, org);
+        Assert.Equal("00", Write(own, org, 2, "N002"));
+        own.Close("F");
+        own.OpenStatic("F", FileOpenMode.Output);
+        Assert.Equal("00", Write(own, org, 3, "N003"));
+        var other = Other(host, org);
+        Assert.Equal("23", Read(other, org, 2, out _, name: "B"));
+        Assert.Equal("51", Read(other, org, 3, out _, name: "B"));
+        Assert.Null(own.Transactions.Commit());
+        Assert.Equal("00", Read(other, org, 3, out _, name: "B"));
+        other.CloseAll();
+        own.CloseAll();
+    });
+
+    /// <summary>A READ with a RETRY phrase (§2023:14.9.30.4 GR9) waits for a record of a created file, and has it when the COMMIT comes meanwhile.</summary>
+    [Theory]
+    [MemberData(nameof(Orgs))]
+    public void A_read_that_waits_for_a_record_of_a_created_file_has_it_after_the_commit(FileOrg org) => On(org, seeded: false, host =>
+    {
+        var own = Replacing(host, org);
+        Assert.Equal("00", Write(own, org, 2, "N002"));
+        var other = Other(host, org);
+        int pauses = 0;
+        RetryDiscipline.PauseObserver.Value = _ =>
+        {
+            if (++pauses == 2) Assert.Null(own.Transactions.Commit());
+        };
+        try
+        {
+            Position(other, org, 2, "B");
+            Assert.Equal("00", other.ReadKeyedShared("B", keyIndex: -1, TransferRecord.Undivided(Rec(2, "    ")), FileRecordLock.None, ignoringLock: false, FileRetryKind.Times, 5, out string record));
+            Assert.Equal((Rec(2, "N002"), 2), (record, pauses));
+        }
+        finally { RetryDiscipline.PauseObserver.Value = null; }
+        other.CloseAll();
+        own.CloseAll();
     });
 
     // ── Other fixed attributes ──
@@ -370,6 +481,40 @@ public sealed class KeyedReplacementTests : CommitRollbackRuntimeHarness
         own.CloseAll();
         other.CloseAll();
     });
+
+    /// <summary>A run unit was killed and left changes of an indexed file in the log, whose keys the program that makes the file anew with others does not know. Its transaction goes on for as long as it likes all
+    /// the same: the store makes its checkpoints, so the log does not grow with what is written. The ROLLBACK gives back the file with what the killed one did, for it has the changes still.</summary>
+    [Theory]
+    [InlineData("commit")]
+    [InlineData("rollback")]
+    public void New_content_over_what_a_killed_run_unit_left_has_its_checkpoints(string ending) => On(FileOrg.Indexed, seeded: true, host => On(FileOrg.Indexed, seeded: false, left =>
+    {
+        var killed = Other(host, FileOrg.Indexed);
+        Assert.Equal("00", Write(killed, FileOrg.Indexed, 8, "B008", "B"));
+        File.WriteAllBytes(left, CompilationInputs.ReadShared(host));
+        killed.CloseAll();
+        const int Width = 20_000;
+        var own = new FileRegistry();
+        own.Registration.RegisterIndexed("L", left, recordWidth: Width, optional: false, accessMode: FileAccessMode.Dynamic, primeKey: [new(4, 4)], varyMin: -1, varyMax: -1);
+        own.Transactions.RegisterCommitControl("L");
+        own.OpenStatic("L", FileOpenMode.Output);
+        Assert.Equal("00", own.Status("L"));
+        var store = ((KeyedConnector)own.Connectors["L"]).TransactionStore!;
+        ulong atFirst = store.File!.Meta.Generation;
+        for (int n = 1; n <= 1_000; n++)   // 20 MB, and a log of 4 MiB makes a checkpoint due
+            Assert.Equal("00", own.WriteShared("L", TransferRecord.Undivided($"L   {n:0000}".PadRight(Width)), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        Assert.True(store.File.Meta.Generation > atFirst, "no checkpoint was made");
+        Assert.Null(ending == "commit" ? own.Transactions.Commit() : own.Transactions.Rollback());
+        own.CloseAll();
+        if (ending == "rollback")
+        {
+            Assert.Equal(Records((1, "A001"), (2, "A002"), (3, "A003"), (4, "A004"), (5, "A005"), (8, "B008")), Settled(left, FileOrg.Indexed));
+            return;
+        }
+        var after = new FileRegistry();
+        Declare(after, left, FileOrg.Indexed, commit: false);
+        Assert.Equal("39", StatusOfOpen(after, "F", FileOpenMode.Input));
+    }));
 
     /// <summary>What the removal of a created file asks (<see cref="PagedFile.HasNoRecords"/>), of the file as a killed run unit leaves it: a record that only the statement log has is a record, one of the
     /// transaction's new content is none.</summary>

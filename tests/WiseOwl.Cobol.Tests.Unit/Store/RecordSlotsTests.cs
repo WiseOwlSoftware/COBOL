@@ -216,6 +216,105 @@ public sealed class RecordSlotsTests
         Assert.Equal([1, 2, 3], Get(store, 600)!);
     }
 
+    /// <summary>Two run units share a file and change it in turn, and each keeps pages with slots in memory, many or hardly any. Every READ of either, at random or in order, answers what the last statement
+    /// left, whoever made it, through the checkpoints of both and while extents lose their last record and others get their pages.</summary>
+    [Theory]
+    [InlineData(1, 4096)]
+    [InlineData(2, 4096)]
+    [InlineData(3, 24)]
+    [InlineData(4, 24)]
+    public void Pages_in_memory_never_answer_for_the_past(int seed, int cachePages)
+    {
+        var random = new Random(seed);
+        var medium = new MemoryPageMedium();
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), Kind(), coherent: true, Orders, out var made, new(cachePages)));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(medium.Open("B"), writable: true, coherent: true, Orders, out var other, new(cachePages)));
+        PagedFile[] stores = [made!, other!];
+        var model = new SortedDictionary<long, byte[]>();
+        int perExtent = Kind().Slots!.Value.SlotsPerExtent;
+        for (int i = 0; i < 8000; i++)
+        {
+            var store = stores[random.Next(2)];
+            long extent = random.Next(12), number = extent * perExtent + random.Next(1, 40);
+            switch (random.Next(40))
+            {
+                case < 12:
+                    Assert.Equal(StoreStatus.Ok, Change(store, (number, model[number] = Frame(random))));
+                    break;
+                case 12:
+                    var gone = model.Keys.Where(n => (n - 1) / perExtent == extent).ToArray();
+                    foreach (long n in gone) model.Remove(n);
+                    Assert.Equal(StoreStatus.Ok, Change(store, [.. gone.Select(static n => (n, (byte[]?)null))]));
+                    break;
+                case 13 when random.Next(3) == 0:
+                    Assert.Equal(StoreStatus.Ok, store.Enter());
+                    Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+                    break;
+                case 14:
+                    Assert.Equal(StoreStatus.Ok, store.Enter());
+                    Assert.Equal(Show(model), Show(All(store)));
+                    break;
+                default:
+                    Assert.Equal(StoreStatus.Ok, store.Enter());
+                    Assert.Equal(model.GetValueOrDefault(number), Get(store, number));
+                    break;
+            }
+        }
+        foreach (var store in stores) Assert.Equal(StoreStatus.Ok, store.Close());
+        Assert.Equal(Show(model), Show(All(Opened(medium.Open("C")))));
+    }
+
+    /// <summary>A record whose page is in memory is read without the host, also when a checkpoint of this run unit has written it or its neighbour since.</summary>
+    [Fact]
+    public void A_record_in_memory_is_read_without_the_host()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        for (int n = 1; n <= 3000; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, BitConverter.GetBytes(n))));
+        for (int i = 0; i < 2; i++) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        var handle = medium.Open("B");
+        store = Opened(handle);
+        Assert.Equal(0, Waiting(store));   // every READ asks for a slot
+        for (int n = 1; n <= 3000; n++) Assert.Equal(BitConverter.GetBytes(n), Get(store, n));
+        int before = handle.ReadsPerformed;
+        for (int n = 1; n <= 3000; n++) Assert.Equal(BitConverter.GetBytes(n), Get(store, n));
+        Assert.Equal(0, handle.ReadsPerformed - before);
+
+        for (int n = 7; n <= 3000; n += 10) Assert.Equal(StoreStatus.Ok, Change(store, (n, BitConverter.GetBytes(-n))));
+        for (int i = 0; i < 2; i++) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(0, Waiting(store));
+        before = handle.ReadsPerformed;
+        for (int n = 1; n <= 3000; n++) Assert.Equal(BitConverter.GetBytes(n % 10 == 7 ? -n : n), Get(store, n));
+        Assert.Equal(0, handle.ReadsPerformed - before);
+    }
+
+    /// <summary>READs at random over a file that is larger than the memory: no READ costs more than one call of the host, and the pages with slots stay within the memory with all the others.</summary>
+    [Fact]
+    public void A_file_larger_than_the_memory_costs_one_read_a_record()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        int records = 60 * Kind().Slots!.Value.SlotsPerExtent;
+        for (int n = 1; n <= records; n += 500) Assert.Equal(StoreStatus.Ok, Change(store, [.. Enumerable.Range(n, Math.Min(500, records - n + 1)).Select(static r => ((long)r, (byte[]?)BitConverter.GetBytes(r)))]));
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        var handle = medium.Open("B");
+        var memory = new StoreMemory(200, static () => false);
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable: false, coherent: false, Orders, out var read, memory));
+        store = read!;
+        var random = new Random(5);
+        for (int i = 0; i < 20_000; i++)
+        {
+            int n = random.Next(1, records + 1), before = handle.ReadsPerformed;
+            Assert.Equal(StoreStatus.Ok, Slots(store).Holds(n, out _));   // the way through the table of the extents
+            int found = handle.ReadsPerformed;
+            Assert.Equal(BitConverter.GetBytes(n), Get(store, n));
+            Assert.InRange(handle.ReadsPerformed - found, 0, 1);
+            Assert.InRange(memory.Used, 0, memory.Limit);
+            Assert.InRange(found - before, 0, 2);
+        }
+    }
+
     /// <summary>A damaged slot is '30', whichever bit it is, for the READ of that record alone; the others stand.</summary>
     [Fact]
     public void A_damaged_slot_is_never_a_record()

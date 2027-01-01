@@ -228,15 +228,16 @@ public sealed class PendingCheckpointTests
         Assert.Equal(content, StoreKit.Show(Opened(medium.Open("B"))));
     }
 
-    /// <summary>A host that does not answer does not let the changes in memory grow without end: at four caches of them the statement waits.</summary>
+    /// <summary>A host that does not answer does not let the changes in memory grow without end: a statement waits when they and the sixteen pages that a store keeps are all of the memory.</summary>
     [Fact]
-    public async Task A_statement_waits_when_the_changes_are_four_caches_and_the_host_has_not_answered()
+    public async Task A_statement_waits_when_the_changes_fill_the_memory_and_the_host_has_not_answered()
     {
+        const int memory = 400, full = memory - 16;
         var medium = new MemoryPageMedium();
         var handle = medium.Open("A");
-        var store = Created(handle);
+        var store = Created(handle, memory);
         handle.HoldSyncs = true;
-        int n = UntilPending(store), most = 0, last = n + 5_000;
+        int n = UntilPending(store), most = 0, last = n + 60_000;
         var loading = Task.Run(() =>
         {
             for (int i = n; i < last; i++)
@@ -247,12 +248,12 @@ public sealed class PendingCheckpointTests
             return last;
         });
         // It goes on by itself to the statement that passes the limit, whose record is in the log by then: that one waits, and nothing is written to the medium while it is answered.
-        SpinWait.SpinUntil(() => store.Dirty > 4 * SmallCache || loading.IsCompleted);
+        SpinWait.SpinUntil(() => store.Dirty > full || loading.IsCompleted);
         Assert.False(loading.IsCompleted);
         handle.HoldSyncs = false;
         handle.Answer();
         Assert.Equal(last, await loading);
-        Assert.InRange(most, 4 * SmallCache, 4 * SmallCache + 4);
+        Assert.InRange(most, full, full + 4);
         Assert.Equal(StoreStatus.Ok, store.Close());
         Assert.Equal(last, StoreKit.ReadAll(store)!.Count);
     }

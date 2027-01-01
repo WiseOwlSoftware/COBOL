@@ -2467,7 +2467,9 @@ sizes every connector's.
 eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE_CACHE` says. A cache takes pages as it reads them, up to 1,024 (4 MiB). Beyond that it grows only when a page is read again
 that left the cache recently, for only then does more memory save reads: a pass over a large file leaves it as small as it was. Under memory pressure (`GCMemoryInfo.HighMemoryLoadThresholdBytes`)
 nothing grows beyond the 1,024. At the limit 64 pages at a time come from the store whose oldest page was used longest ago, which is the least recently used page of all stores. Changed nodes, which no page on the medium has,
-count as pages. The number of them that makes a checkpoint due is a constant (2,048), or half of a smaller memory: it does not grow with the cache, because a checkpoint's length is what a statement and the OPEN after a failure wait for.
+count as pages. The pages with slots of a relative file (2.2.1.20) are pages of the same cache. While a cache may not grow, a page with slots that is read for the first time is not kept: the READ takes the one slot from
+the medium and the page is remembered, and a second use soon brings it in. So a random pass over a file larger than the memory costs one short read a record and displaces nothing. A page moves to the front of the
+order of use only when an eighth of the cache has been used since it did, which saves a hit three writes to memory. The number of changed nodes that makes a checkpoint due is a constant (2,048), or half of a smaller memory: it does not grow with the cache, because a checkpoint's length is what a statement and the OPEN after a failure wait for.
 
 **2.2.1.14 Where the engine lives.** The page layer and the ledger over `IPageMedium`:
 `src/WiseOwl.Cobol.Runtime/IO/Store/` — `PagedFile`, `MetaPage`, `PageHeader`, `PagePointer`,
@@ -2732,6 +2734,9 @@ slot, a change is one record of the log.
 - **A frame longer than its slot's room** is the value of the record's number in a tree of its own (`TreeId.LongFrames`), and its slot
   says `Elsewhere`. So no WRITE is refused for the table of a record's variable components: nothing says at the OPEN how many there can
   be, for the file's attributes have the record's size alone, and another program, or a WRITE FILE, can have more of them.
+- **Slots in memory.** A page with slots that a READ has brought in answers the next READ without the host. It stays true without a stamp, because only a checkpoint writes slots: this store's own one puts
+  into the pages what it wrote (`PageIo.Settle`), and a store that meets the checkpoint of another run unit in the log begins anew from that and forgets them (`PageIo.ForgetSlots`). A changed record is found in the table of
+  changed slots before any page is asked. The second READ NEXT in a row reads the whole extent at once.
 - **When a slot is written.** A statement puts the slot's bytes, the bit and the long frame into ONE record of the log, and changes the
   table of changed slots and the trees in memory. A slot is written by a checkpoint, before its one sync, and only from a record that the
   meta the checkpoint stands on has proven. So a slot that a power failure tears always has its record in a log that is durable. A meta
@@ -2752,13 +2757,25 @@ control gives a file that stands a new content, and the old one has to come back
 - **Who sees what.** The connectors under commit control see the new content, everybody else the current one. The run units that Table 19 admits beside an OPEN OUTPUT go on in the file as it was,
   and a record that one of them writes meanwhile goes into both contents, with its key in the tree `TreeId.Since` of the new one: it is in the file after the COMMIT and after the ROLLBACK. A REWRITE or DELETE
   of such a record is done in both as well. A number or key that either content has is taken for everybody.
+- **A file that the transaction created** has no content before the new one, which is marked so (`StoreContent.IsOnlyOne`): everybody sees it. The transaction holds its records there like the ones it adds to any file, '51'
+  for another connector (DOC-A.1-152), but has no entry for each of them: a record there that is not in `TreeId.Since` is the transaction's (`KeyedStore.GiverOf`). An empty file that was there before is no created one,
+  and the others see that it has no record.
 - **Other attributes.** A new content with other attributes than the current one refuses every other OPEN with '39' until the transaction ends, for a record of one content could not be put into the other. A program
   that does not know the collating sequences of a content passes over its edits; the content is then behind (`StoreContent.IsBehind`), and the log keeps them until somebody who knows the
   sequences has made a checkpoint. The order of record numbers needs no description, so slots are never passed over.
+  A run unit that was killed can have left such edits, and nobody else may come: the transaction of an OPEN OUTPUT that finds them (`PagedFile.IsLeftBehindFor`) then does not begin a content in that store, whose log
+  would grow until the OPEN OUTPUT's transaction ends, but puts another file in its place, as it does for a file that holds no store. Where the file is open elsewhere, that run unit makes the checkpoints.
 - **A file that is not there** is made with an empty store first and noted as made by the transaction. Its store's part of the COMMIT or ROLLBACK is the whole of it (`StoreCreation`): the directory is synced before
-  the COMMIT, and a ROLLBACK removes the file unless it is another program's now or has a record of one (`PagedFile.HasNoRecords`). The death of the run unit does the same at the next entry.
+  the COMMIT, and a ROLLBACK removes the file unless it is another program's now or has a record of one (`PagedFile.HasNoRecords`). The death of the run unit does the same at the next entry, unless the store
+  has the transaction prepared for a COMMIT over several files and the log that decides does not say that it was refused (`DecidedTransactions.AreAwaited`): then the OPEN commits it.
 - **After a DELETE FILE** in the same transaction the OPEN OUTPUT takes the removal back and replaces the content.
-- **A file that holds no relative or indexed store** is '39' (DOC-A.1-129). An OPEN OUTPUT without commit control makes the file anew (`PagedFile.Create`).
+- **A file that holds no relative or indexed store**, or a damaged one, has no room for a new content. An OPEN OUTPUT without commit control makes the file anew (`PagedFile.Create`). Under commit
+  control the transaction does what a DELETE FILE and a creation do (`KeyedConnector.PutsAnotherFileInPlace`): it notes the old file as removed, which stays where it is, held against everybody, and
+  makes a new one, `new-<transaction>` in the file's lock directory (`LoggedChanges.NewFile`). `FileConnector.StoredAt` is the one place that says where the file is for a connector of the
+  transaction. Nobody else sees the new file, so its store's own COMMIT decides nothing: it comes first, then the lock directory is synced, and the record of the file's log decides, for both
+  files and for all others of the COMMIT. What is left is one step that can be done again, by the owner or by whoever opens the file next (`LogKeeper.BringTheNewFile`): the new file gets the path, in the place
+  of the old one, and keeps its open handles. The log forgets it when both directories are synced. A file that another program put there meanwhile stays, and the new one is kept for the user with a message.
+  A ROLLBACK removes the new file, a DELETE FILE too, and that of a dead transaction goes with its note (`TransactionNote.EndTheDead`), after the logs are finished.
 
 #### 2.2.2 The sequential organization under APPLY COMMIT — the transaction journal
 

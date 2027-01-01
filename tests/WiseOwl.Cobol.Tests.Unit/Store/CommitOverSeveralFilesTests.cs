@@ -19,12 +19,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 public sealed class CommitOverSeveralFilesTests
 {
     /// <summary>What the transaction does with a file: record 2 is rewritten and record 3 added (<see cref="Scene.HasCommitted"/> says when record 1 is); or the file is created, gets new content,
-    /// or gets a record and is deleted.</summary>
-    private enum Change { RewriteAndAdd, Create, Replace, Delete }
+    /// or gets a record and is deleted; or a plain file gets a relative or indexed one in its place.</summary>
+    private enum Change { RewriteAndAdd, Create, Replace, Delete, PutInPlace }
 
     private sealed record SceneFile(string Name, FileOrg Org, Change Change = Change.RewriteAndAdd)
     {
         internal bool IsStore => Org is not FileOrg.Sequential;
+
+        internal SceneFile AtFirst => Change is Change.PutInPlace ? this with { Org = FileOrg.Sequential } : this;
 
         internal bool IsOpen => Change is Change.RewriteAndAdd;
     }
@@ -50,6 +52,9 @@ public sealed class CommitOverSeveralFilesTests
         ["no plain file, again"] = new(true, R, I),
         ["two plain files, again"] = new(true, P, Q),
         ["created, replaced, deleted"] = new(false, P with { Change = Change.Create }, I, Q with { Change = Change.Replace }, new("D", FileOrg.Sequential, Change.Delete)),
+        ["created stores"] = new(false, R with { Change = Change.Create }, I with { Change = Change.Create }),
+        ["another in its place"] = new(false, I with { Change = Change.PutInPlace }),
+        ["others in their places"] = new(false, P, R with { Change = Change.PutInPlace }, I, new("J", FileOrg.Indexed, Change.PutInPlace)),
     };
 
     /// <summary>What an operation is on that is not on a store: the plain files, and what a transaction has beside any file.</summary>
@@ -70,9 +75,9 @@ public sealed class CommitOverSeveralFilesTests
             PageMediumObserver.AtPath = path =>
                 Array.FindIndex(scene.Files, f => f.IsStore && path == Path.GetFullPath(Path.Combine(_directory, f.Name + ".dat"))) is >= 0 and var file ? (Current ?? throw new InvalidOperationException()).PagesOf(file) : null;
             int[] there = [.. Enumerable.Range(0, scene.Files.Length).Where(i => scene.Files[i].Change is not Change.Create)];
-            var seed = new RunUnit(this, covered: false, new FaultHostMedium(), FileOpenMode.Output, there);
+            var seed = new RunUnit(this, covered: false, new FaultHostMedium(), FileOpenMode.Output, there, areAsAtFirst: true);
             foreach (int file in there)
-                for (int n = 1; n <= 2; n++) Assert.Equal("00", Write(seed.Reg, scene.Files[file].Name, scene.Files[file].Org, n, "AAAA"));
+                for (int n = 1; n <= 2; n++) Assert.Equal("00", Write(seed.Reg, scene.Files[file].Name, scene.Files[file].AtFirst.Org, n, "AAAA"));
             seed.Reg.CloseAll();
         }
 
@@ -106,6 +111,11 @@ public sealed class CommitOverSeveralFilesTests
             {
                 int file = (first + i) % count;
                 var next = new RunUnit(this, covered: false, new FaultHostMedium(), FileOpenMode.IO, [file]);
+                bool isOther = next.Reg.Status(Scene.Files[file].Name) == "39";
+                found[file] = isOther ? "" : next.Contents(file);
+                next.Reg.CloseAll();
+                if (!isOther) continue;
+                next = new RunUnit(this, covered: false, new FaultHostMedium(), FileOpenMode.IO, [file], areAsAtFirst: true);
                 found[file] = next.Contents(file);
                 next.Reg.CloseAll();
             }
@@ -128,6 +138,7 @@ public sealed class CommitOverSeveralFilesTests
     {
         private readonly List<DyingPageMedium> _pages = [];
         private readonly World _world;
+        private readonly SceneFile[] _files;
 
         internal FileRegistry Reg { get; }
 
@@ -141,9 +152,10 @@ public sealed class CommitOverSeveralFilesTests
 
         /// <summary>It opens some files, and dies at operation <paramref name="diesAt"/> of that: no medium takes anything from there on. (It is refused there and not stopped, because a stopped OPEN
         /// leaves handles that a real death closes.)</summary>
-        internal RunUnit(World world, bool covered, FaultHostMedium medium, FileOpenMode mode, int[] opens, int diesAt = int.MaxValue)
+        internal RunUnit(World world, bool covered, FaultHostMedium medium, FileOpenMode mode, int[] opens, int diesAt = int.MaxValue, bool areAsAtFirst = false)
         {
             (_world, world.Current) = (world, this);
+            _files = areAsAtFirst ? [.. world.Scene.Files.Select(static f => f.AtFirst)] : world.Scene.Files;
             AtOperation = (_, op) =>
             {
                 if (Operations++ < diesAt) return;
@@ -162,7 +174,7 @@ public sealed class CommitOverSeveralFilesTests
             AtOperation = null;
         }
 
-        private SceneFile[] Files => _world.Scene.Files;
+        private SceneFile[] Files => _files;
 
         private void OpenFile(int file, FileOpenMode mode)
         {
@@ -170,7 +182,7 @@ public sealed class CommitOverSeveralFilesTests
             try { Reg.OpenStatic(Files[file].Name, mode); }
             finally { PageMediumObserver.Value = null; }
             string status = Reg.Status(Files[file].Name);
-            Assert.True(IsDead || status == "00" || (status == "35" && !File.Exists(_world.PathOf(file))), $"{mode} of {Files[file].Name}: {status}");
+            Assert.True(IsDead || status == "00" || (status == "35" && !File.Exists(_world.PathOf(file))) || (status == "39" && Files[file].Change is Change.PutInPlace), $"{mode} of {Files[file].Name}: {status}");
         }
 
         internal IPageMedium PagesOf(int file)
@@ -325,6 +337,12 @@ public sealed class CommitOverSeveralFilesTests
     [InlineData("two plain files, again", true, true)]
     [InlineData("created, replaced, deleted", false, false)]
     [InlineData("created, replaced, deleted", true, true)]
+    [InlineData("created stores", false, false)]
+    [InlineData("created stores", true, true)]
+    [InlineData("another in its place", false, false)]
+    [InlineData("another in its place", true, true)]
+    [InlineData("others in their places", false, false)]
+    [InlineData("others in their places", true, true)]
     public void A_second_death_changes_nothing_of_what_was_decided(string name, bool losesPower, bool losesPowerAgain)
     {
         var scene = Scenes[name];
@@ -368,6 +386,12 @@ public sealed class CommitOverSeveralFilesTests
     [InlineData("two plain files, again", true, true)]
     [InlineData("created, replaced, deleted", false, false)]
     [InlineData("created, replaced, deleted", true, true)]
+    [InlineData("created stores", false, false)]
+    [InlineData("created stores", true, true)]
+    [InlineData("another in its place", false, false)]
+    [InlineData("another in its place", true, true)]
+    [InlineData("others in their places", false, false)]
+    [InlineData("others in their places", true, true)]
     public void A_commit_that_was_answered_survives_a_death_in_the_next_open_and_in_the_one_after(string name, bool losesPower, bool losesPowerAgain)
     {
         var scene = Scenes[name];
@@ -471,7 +495,7 @@ public sealed class CommitOverSeveralFilesTests
     /// <summary>The syncs of one COMMIT (the table of the design, with what a file's first COMMIT needs). Each plain file has one, of its log, and that of the first is the decision; where there is
     /// no plain file, the log beside the first store has the decision. A log that is new needs its file synced, and two directories. A store has two for the preparation and two for its own COMMIT
     /// behind the decision. New content has its file synced before the COMMIT, at the mark and at the cut, with the log between them; it, a creation and a deletion are brought to the file at once,
-    /// which is one sync of the file and one of its log.</summary>
+    /// which is one sync of the file and one of its log. A file that takes the place of another has its own COMMIT before the decision, and behind it the two directories between which it moves.</summary>
     [Theory]
     [InlineData("two plain files, again", 2, 0, 0, 0)]
     [InlineData("one of each, again", 1, 0, 0, 4)]
@@ -479,6 +503,7 @@ public sealed class CommitOverSeveralFilesTests
     [InlineData("no plain file, again", 1, 0, 0, 4)]
     [InlineData("no plain file", 1, 0, 2, 4)]
     [InlineData("created, replaced, deleted", 3 + 1 + 3, 2 + 2 + 2, (3 * 2) + 2, 2)]
+    [InlineData("another in its place", 1, 0, 2 + 2, 1)]
     public void A_commit_waits_for_no_more_syncs_than_this(string name, int ofLogs, int ofFiles, int ofDirectories, int ofStores)
     {
         var ops = OperationsOfTheCommit(Scenes[name]);

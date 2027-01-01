@@ -203,13 +203,17 @@ internal closed class KeyedStore
     private uint _replaces;
 
     /// <summary>The content that the statements of a connector see: the one the run unit's transaction is going to give the file, when the connector is under commit control
-    /// (<paramref name="covered"/>); in every other case the current one. Null while the file holds no store.</summary>
+    /// (<paramref name="covered"/>), or the one that any transaction gives a file that it created, whose records it holds like the ones it adds to any file (<see cref="HolderOf"/>); in every other case the
+    /// current one. Null while the file holds no store.</summary>
     private protected StoreContent? Seen(bool covered) =>
-        File is not { } file ? null : covered && _replaces != 0 && file.New is { } begun && begun.Number == _replaces ? begun : file.Current;
+        File is not { } file ? null : file.New is { } begun && (begun.IsOnlyOne || Gives(begun, covered)) ? begun : file.Current;
+
+    /// <summary>Whether a statement of a connector is one of the transaction that gives the file the content <paramref name="begun"/>.</summary>
+    private bool Gives(StoreContent begun, bool covered) => covered && _replaces != 0 && begun.Number == _replaces;
 
     /// <summary>The other content that a statement of a connector has to ask and, for an insertion, to change: while a transaction replaces the content, what another program writes goes into both, because it stays when
     /// the old content goes. Null for the replacing transaction itself, which works in its own alone, and when no content is being replaced.</summary>
-    private protected StoreContent? Beside(bool covered) => File?.New is { } begun && !ReferenceEquals(Seen(covered), begun) ? begun : null;
+    private protected StoreContent? Beside(bool covered) => File is { New: { } begun } file && !Gives(begun, covered) ? begun.IsOnlyOne ? file.Current : begun : null;
 
     /// <summary><see cref="Beside"/> for a REWRITE or DELETE of the record <paramref name="identity"/>: null too when the record there is not one that other programs wrote since the content was begun. The
     /// transaction's own, which has the same key by chance, is left alone.</summary>
@@ -217,7 +221,7 @@ internal closed class KeyedStore
     {
         beside = Beside(covered);
         if (beside is null) return StoreStatus.Ok;
-        var status = beside.Tree(TreeId.Since).Holds(identity, out bool since);
+        var status = File!.New!.Tree(TreeId.Since).Holds(identity, out bool since);
         if (!since) beside = null;
         return status;
     }
@@ -230,7 +234,7 @@ internal closed class KeyedStore
         if (File is not { } file) return false;
         var seen = Seen(covered);
         return seen!.Kind.RequireAttributes().Conflicts(declared, areKeysValidated)
-            || !ReferenceEquals(seen, file.New) && file.New is { } begun && begun.Kind.Conflicts(file.Current.Kind);
+            || file.New is { } begun && !Gives(begun, covered) && begun.Kind.Conflicts(file.Current.Kind);
     }
 
     /// <summary>Whether <paramref name="orders"/> are those of the file's content. They are not when an OPEN OUTPUT is going to replace it by another kind.</summary>
@@ -241,8 +245,9 @@ internal closed class KeyedStore
     /// the new content, with what others have written since, the file's; a ROLLBACK or the death of the run unit drops it. A second one in the same transaction drops the first one's. What the
     /// transaction writes needs no before-image and holds nothing.
     /// <para><see cref="StoreStatus.UnfinishedTransaction"/> when another transaction is open in the file: its owner has the file open, or keeps it from a CLOSE (Table 19). Dead owners were settled at the
-    /// OPEN, but for those of a content this program does not describe; they go with it, or stay as they are after a ROLLBACK.</para></summary>
-    internal StoreStatus ReplaceContent(FixedFileAttributes attributes, StoreOrders orders, RegionLocks drawer)
+    /// OPEN, but for those of a content this program does not describe; they go with it, or stay as they are after a ROLLBACK.</para>
+    /// <para><paramref name="isCreated"/>: the transaction created the file, so there is no content before this one (<see cref="StoreContent.IsOnlyOne"/>).</para></summary>
+    internal StoreStatus ReplaceContent(FixedFileAttributes attributes, StoreOrders orders, RegionLocks drawer, bool isCreated)
     {
         var file = File ?? throw new InvalidOperationException("a keyed store with no file has no content to replace");
         var kind = StoreKind.ToCreate(attributes);
@@ -260,7 +265,7 @@ internal closed class KeyedStore
         var edits = NewStatement(file);
         edits.DrawnTransaction = drawn;
         if (file.New is { } before) edits.Drop(before.Number);
-        uint number = file.Begin(edits, kind, orders).Number;
+        uint number = file.Begin(edits, kind, orders, isCreated).Number;
         (TransactionEntry.Open with { NewContent = number }).PutInto(edits, id);
         status = file.Execute(edits, out bool done);
         if (!done)
@@ -318,7 +323,7 @@ internal closed class KeyedStore
             return StoreStatus.PermanentError;
         // In the content it gives the file the transaction holds only what others wrote there: its own records are nobody else's before the COMMIT, and a ROLLBACK drops them with the content.
         bool holds = true;
-        var status = ReferenceEquals(seen, file.New) ? seen.Tree(TreeId.Since).Holds(work.Identity, out holds) : StoreStatus.Ok;
+        var status = Gives(seen, covered: true) ? seen.Tree(TreeId.Since).Holds(work.Identity, out holds) : StoreStatus.Ok;
         if (holds && status == StoreStatus.Ok) status = Hold(file, edits, owner, seen, work);
         return beside is not null && status == StoreStatus.Ok ? Hold(file, edits, owner, beside, work) : status;
     }
@@ -449,8 +454,37 @@ internal closed class KeyedStore
         owner = 0;
         if (File is not { } file) return StoreStatus.Ok;
         var status = HolderIn(file, Seen(covered)!, key, out owner);
-        return status == StoreStatus.Ok && owner == 0 && Beside(covered) is { } beside ? HolderIn(file, beside, key, out owner) : status;
+        if (status != StoreStatus.Ok || owner != 0 || Beside(covered) is not { } beside) return status;
+        status = HolderIn(file, beside, key, out owner);
+        return status == StoreStatus.Ok && owner == 0 && file.New is { IsOnlyOne: true } begun && TransactionKeys.IsRecord(key) ? GiverOf(file, begun, TransactionKeys.IdentityOf(key), out owner) : status;
     }
+
+    /// <summary>The transaction that gives the file the content <paramref name="begun"/>, when record <paramref name="identity"/> is one of its own there. It has no entry for each of them: they are what other
+    /// programs did not write (<see cref="TreeId.Since"/>).</summary>
+    private StoreStatus GiverOf(PagedFile file, StoreContent begun, byte[] identity, out ulong owner)
+    {
+        owner = 0;
+        bool there;
+        var status = begun.Slots is { } slots ? slots.Holds((long)BinaryPrimitives.ReadUInt64BigEndian(identity), out there) : begun.Tree(TreeId.Prime).Holds(identity, out there);
+        if (status != StoreStatus.Ok || !there) return status;
+        status = begun.Tree(TreeId.Since).Holds(identity, out bool since);
+        if (status != StoreStatus.Ok || since) return status;
+        if (_giver.Content != begun.Number)
+        {
+            if ((status = TransactionIds(file, out var ids)) != StoreStatus.Ok) return status;
+            foreach (ulong id in ids)
+            {
+                if ((status = TransactionEntry.Of(file, id, out var entry)) != StoreStatus.Ok) return status;
+                if (entry?.NewContent == begun.Number) _giver = (begun.Number, id);
+            }
+            if (_giver.Content != begun.Number) return StoreStatus.PermanentError;
+        }
+        owner = _giver.Transaction;
+        return StoreStatus.Ok;
+    }
+
+    /// <summary>The transaction that gives the file a content, as it was asked last: a store gives no number twice.</summary>
+    private (uint Content, ulong Transaction) _giver;
 
     private static StoreStatus HolderIn(PagedFile file, StoreContent content, byte[] key, out ulong owner)
     {
@@ -460,7 +494,7 @@ internal closed class KeyedStore
     }
 
     /// <summary>Whether a transaction, whoever's, holds anything in the file.</summary>
-    internal bool HoldingsMayExist => File is { } file && !file.Tree(TreeId.Holdings).IsEmpty;
+    internal bool HoldingsMayExist => File is { } file && (file.New is { IsOnlyOne: true } || !file.Tree(TreeId.Holdings).IsEmpty);
 
     /// <summary>Whether the owner of transaction <paramref name="id"/> is alive: its
     /// liveness byte asked through <paramref name="prober"/> now, and the host's three answers read in this one place, free
@@ -792,7 +826,7 @@ internal sealed class RelativeStore : KeyedStore
         if (status == StoreStatus.Ok && beside is not null)
         {
             status = Edit(beside, edits, rrn, value);
-            if (value is null || !exists) MarkSince(edits, beside, Key(rrn), value is not null);
+            if (value is null || !exists) MarkSince(edits, file.New!, Key(rrn), value is not null);
         }
         else if (value is null && ReferenceEquals(seen, file.New)) MarkSince(edits, seen, Key(rrn), false);
         return status == StoreStatus.Ok ? Complete(file, edits, ordinals: 0, work, beside, out done) : status;
@@ -992,7 +1026,7 @@ internal sealed class IndexedStore : KeyedStore
         if (beside is not null)
         {
             Put(beside);
-            MarkSince(edits, beside, prime, true);
+            MarkSince(edits, file.New!, prime, true);
         }
         return Complete(file, edits, ordinals: 1, work, beside, out done);
     }

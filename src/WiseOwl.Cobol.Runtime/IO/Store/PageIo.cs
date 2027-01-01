@@ -170,8 +170,14 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
 
     private int MostChanged => Math.Min(2048, memory.Limit / 2);
 
-    /// <summary>With more changed nodes than this a statement waits for the checkpoint that is on its way.</summary>
-    public int ChangedForWaiting => Math.Min(16384, 4 * memory.Limit);
+    /// <summary>With more changed nodes than this a statement waits for the checkpoint that is on its way: twice what makes one due. A checkpoint writes the changed nodes to free pages, and the pages
+    /// they were on are free after the next one, so the file has room for three times as many beside its trees. That, and not a large memory, sets the
+    /// number. Where the changed nodes of all stores are more than the memory the statement waits sooner, but not before it has <see cref="WorthAWait"/>: when many files are open at a small limit the pages each
+    /// store keeps are more than it, and every statement would wait for the medium.</summary>
+    public int ChangedForWaiting => memory.IsOver ? WorthAWait : Math.Max(WorthAWait, 2 * MostChanged);
+
+    /// <summary>A store may have 1 MiB of changed nodes, whatever the others have.</summary>
+    private const int WorthAWait = 256;
 
     /// <inheritdoc cref="PageCache.HoldChanged"/>
     public void HoldChanged(int nodes) => _cache.HoldChanged(nodes);
@@ -261,8 +267,8 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         _cache.Put(number, copy);
     }
 
-    /// <inheritdoc cref="PageCache.TakeArray"/>
-    public byte[] TakeArray() => _cache.TakeArray();
+    /// <summary>The cache, for its arrays (<see cref="PageCache.TakeArray"/>).</summary>
+    public PageCache Arrays => _cache;
 
     /// <inheritdoc cref="PageCache.Recycle"/>
     public void Recycle() => _cache.Recycle();
@@ -305,8 +311,90 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
     /// <summary>The cached page <paramref name="pointer"/> stamps: held under its own <c>self</c> and generation (verified
     /// when it entered), or null.</summary>
     private CachedPage? Cached(PagePointer pointer) =>
-        _cache.Get(pointer.Page) is { } cached && PageHeader.Decode(cached.Bytes) is var head
+        _cache.Get(pointer.Page) is { HoldsSlots: false } cached && PageHeader.Decode(cached.Bytes) is var head
             && head.Self == pointer.Page && head.Generation == pointer.Generation ? cached : null;
+
+    // ── The pages with slots ───────────────────────────────────────────────────────────────────────
+
+    /// <summary>Where pages are read that are neighbours, and where a slot is put together that lies on more than one.</summary>
+    private byte[]? _run, _slot;
+
+    /// <summary>The <paramref name="length"/> bytes from byte <paramref name="at"/> of <paramref name="extent"/> on, from the cache where it has their pages. What it has not is read with one call: with
+    /// <paramref name="whole"/> all of the extent, otherwise the pages of these bytes where it pays to keep them (<see cref="PageCache.IsWorthAPlace"/>), and these bytes alone where it does not. They can be
+    /// read until the next operation on the store. False when the medium refused.</summary>
+    public bool TryReadSlot(PageRun extent, int at, int length, bool whole, out ReadOnlySpan<byte> bytes)
+    {
+        bytes = default;
+        uint page = extent.First + (uint)(at / PageHeader.PageSize), last = extent.First + (uint)((at + length - 1) / PageHeader.PageSize);
+        int within = at % PageHeader.PageSize;
+        var on = SlotsOn(page);
+        if (on is not null && page == last)
+        {
+            bytes = on.AsSpan(within, length);
+            return true;
+        }
+        if (_slot is null || _slot.Length < length) _slot = new byte[length];
+        if (!whole && ((on is null && !_cache.IsWorthAPlace(page)) | (page != last && SlotsOn(last) is null && !_cache.IsWorthAPlace(last))))
+        {
+            try { medium.ReadAt((long)extent.First * PageHeader.PageSize + at, _slot.AsSpan(0, length)); }
+            catch (Exception e) when (IsRefusal(e)) { return false; }
+            _reads++;
+            bytes = _slot.AsSpan(0, length);
+            return true;
+        }
+        on ??= ReadSlots(extent, page, last, whole);
+        if (on is null) return false;
+        for (int done = 0; ; within = 0)
+        {
+            int part = Math.Min(length - done, PageHeader.PageSize - within);
+            on.AsSpan(within, part).CopyTo(_slot.AsSpan(done));
+            done += part;
+            if (page == last) break;
+            page++;
+            on = SlotsOn(page) ?? ReadSlots(extent, page, last, whole);
+            if (on is null) return false;
+        }
+        bytes = _slot.AsSpan(0, length);
+        return true;
+    }
+
+    /// <summary>Read <paramref name="page"/>, and with it the pages up to <paramref name="last"/> or the <paramref name="whole"/> extent; its bytes, null when the medium refused.</summary>
+    private byte[]? ReadSlots(PageRun extent, uint page, uint last, bool whole)
+    {
+        if (whole) return ReadSlots(extent, page);
+        if (page < last) return ReadSlots(new PageRun(page, last - page + 1), page);
+        byte[] bytes = _cache.TakeArray();
+        if (!TryReadRaw(page, bytes)) return null;
+        _cache.Put(page, bytes, holdsSlots: true);
+        return bytes;
+    }
+
+    private byte[]? SlotsOn(uint page) => _cache.Get(page) is { HoldsSlots: true } cached ? cached.Bytes : null;
+
+    /// <summary>Read the pages of <paramref name="run"/> with one call and keep them; the bytes of <paramref name="wanted"/>, null when the medium refused.</summary>
+    private byte[]? ReadSlots(PageRun run, uint wanted)
+    {
+        _run ??= new byte[SlotLayout.LargestExtent];
+        var read = _run.AsSpan(0, (int)run.Pages * PageHeader.PageSize);
+        try { medium.ReadAt((long)run.First * PageHeader.PageSize, read); }
+        catch (Exception e) when (IsRefusal(e)) { return null; }
+        _reads++;
+        byte[]? found = null;
+        for (uint page = run.First; page < run.End; page++, read = read[PageHeader.PageSize..])
+        {
+            byte[] bytes = _cache.TakeArray();
+            read[..PageHeader.PageSize].CopyTo(bytes);
+            _cache.Put(page, bytes, holdsSlots: true);
+            if (page == wanted) found = bytes;
+        }
+        return found;
+    }
+
+    /// <summary>The medium has <paramref name="slots"/> now: so have the pages that are here.</summary>
+    public void Settle(SlotWrites slots) => slots.CopyTo(SlotsOn);
+
+    /// <inheritdoc cref="PageCache.ForgetSlots"/>
+    public void ForgetSlots() => _cache.ForgetSlots();
 
     /// <summary>Forget every cached page: the cold-cache seam of the performance witnesses.</summary>
     public void DropCache() => _cache.Clear();

@@ -267,7 +267,7 @@ internal sealed class BTree
     private BTreeNode NewNode(bool leaf)
     {
         _file.CountDirty(1);
-        return new BTreeNode(leaf);
+        return new BTreeNode(leaf, _file.Pages.Arrays);
     }
 
     // ── The edit's shape: copy the path, fix every level, set the root ──────────────────────────────────────────
@@ -312,7 +312,7 @@ internal sealed class BTree
         if (node.Dirty) return node;
         _file.GiveUp(node.Page);
         _file.CountDirty(1);
-        return node.Clone(_file.Pages.TakeArray());
+        return node.Clone(_file.Pages.Arrays);
     }
 
     /// <summary>The node <paramref name="node"/>, whose entries the edit moves into another: only read, and gone.</summary>

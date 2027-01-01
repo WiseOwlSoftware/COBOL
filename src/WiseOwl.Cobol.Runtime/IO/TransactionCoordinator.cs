@@ -314,8 +314,15 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
                 });
                 continue;
             }
+            // What is in a new file is no transaction of its own: it is there with the file, or not at all.
+            Func<CommitOutcome>? commitNewFile = null;
+            if (changes.NewFilePath is not null && holders.FindIndex(h => OnPhysicalFile(h.HostPath, path)) is >= 0 and var at)
+            {
+                commitNewFile = holders[at].Commit;
+                holders.RemoveAt(at);
+            }
             var part = new LoggedCommitPart(Medium, changes, () => CoveredOn(path).Select(s => s.HandleForCommit).FirstOrDefault(h => h is { CanRead: true, CanWrite: true }),
-                () => ReleaseKeptOn(path));
+                () => ReleaseKeptOn(path), commitNewFile);
             files.Add(new(CoveredNameOf(path) ?? "", (changes, 0), changes, part));
         }
         foreach (var holder in holders)
@@ -357,6 +364,12 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         foreach (var part in commit.Parts)
         {
             if (!part.IsFinished) continue;
+            if (part.IsLeftAlone && Changes.Of(part.HostPath) is { NewFilePath: not null })
+                foreach (var k in registry.Connectors.Values.OfType<KeyedConnector>().Where(k => k.Modes.IsOpen && OnPhysicalFile(k.HostPath, part.HostPath)).ToArray())
+                {
+                    k.LeaveTheRemovedFile();   // the path leads to a file of another program
+                    k.SetStatus(FileStatusCode.PermanentError);
+                }
             if (Changes.Of(part.HostPath) is { } changes)
             {
                 foreach (var s in CoveredOn(part.HostPath)) s.AfterCommit();
@@ -433,7 +446,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         var progress = commit.Run();
         string? failed = commit.Failed is { } first ? files.First(f => ReferenceEquals(f.Part, first)).Name : null;
         foreach (var file in files)
-            if (file.Part is StoreCommitPart { MustBeRolledBack: true }) _rollbackOwed.Add(file.Identity);
+            if (file.Part.MustBeRolledBack) _rollbackOwed.Add(file.Identity);
         Conclude(commit);
         isDecided = progress is CommitProgress.Owed or CommitProgress.Committed;
         if (!isDecided) return failed;
@@ -493,7 +506,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         {
             if (file.Logged is not { } changes) continue;
             CloseOpenedSince(changes.HostPath);   // what the CLOSE writes, a print file's last line end, goes with the changes
-            if (changes.Changes.Created is not null) ReleaseKeptOn(changes.HostPath);
+            if (changes.Changes.Created is not null || changes.NewFilePath is not null) ReleaseKeptOn(changes.HostPath);
         }
         RunUnitCommit.RollBack([.. files.Select(f => f.Part)]);
         foreach (var file in files)

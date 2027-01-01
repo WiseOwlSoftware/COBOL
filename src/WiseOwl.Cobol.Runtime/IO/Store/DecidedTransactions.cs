@@ -19,16 +19,29 @@ internal static class DecidedTransactions
         StoreHandle handle;
         try { handle = StoreHandle.Take(path, FileMode.Open, FileAccess.ReadWrite, FileLockPosture.ForSettling); }
         catch (FileNotFoundException) { return true; }   // the file was removed, and its transactions with it
-        try { return HostRegionLocks.InStoreMutex(handle.Regions, () => Note(handle, isDecided)); }
+        try { return HostRegionLocks.InStoreMutex(handle.Regions, () => Note(path, handle, isDecided)); }
         finally { handle.Close(); }
     }
 
-    private static bool Note(StoreHandle handle, Predicate<TransactionId> isDecided)
+    /// <summary>Whether the store in <paramref name="pages"/> has a transaction that is prepared and was not refused by the log that decides (<see cref="Sharing.CommitAnswers.Ask"/>): what it did is the file's, and whoever
+    /// opens the file commits it.</summary>
+    internal static bool AreAwaited(IHostMedium medium, IPageMedium pages)
+    {
+        if (PagedFile.Open(pages, writable: false, coherent: false, StoreOrders.OfTransactions, out var store) != StoreStatus.Ok || KeyedStore.TransactionIds(store!, out var ids) != StoreStatus.Ok) return true;
+        foreach (ulong id in ids)
+        {
+            if (TransactionEntry.Of(store!, id, out var entry) != StoreStatus.Ok) return true;
+            if (entry?.Prepared is { } commit && (commit.IsDecided || CommitAnswers.Ask(medium, commit.First, commit.Id) is not CommitDecision.NotCommitted)) return true;
+        }
+        return false;
+    }
+
+    private static bool Note(string path, StoreHandle handle, Predicate<TransactionId> isDecided)
     {
         var file = new RunUnitPageMedium();
         file.Attach(handle.Handle, writable: true);
         file.LetOthersIn();
-        var medium = PageMediumObserver.AtPath?.Invoke(handle.Path) ?? file;
+        var medium = PageMediumObserver.AtPath?.Invoke(path) ?? file;
         if (!PagedFile.TryAskWhetherNeverMade(medium, out bool never)) return false;
         if (never) return true;
         if (PagedFile.Open(medium, writable: true, coherent: true, StoreOrders.OfTransactions, out var store) != StoreStatus.Ok) return false;

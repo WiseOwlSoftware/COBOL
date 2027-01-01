@@ -36,6 +36,9 @@ internal sealed class BTreeNode
     /// node than a page holds, which the split that follows takes out again.</summary>
     private byte[] _page;
 
+    /// <summary>Where a node that edits change gets its arrays, and where it leaves the ones it has no use for; null for a node read from a page, which nobody changes.</summary>
+    private readonly PageCache? _arrays;
+
     /// <summary>Where each entry starts in <see cref="_page"/>, and at <see cref="Count"/> where the entries end.</summary>
     private int[] _starts;
 
@@ -46,17 +49,20 @@ internal sealed class BTreeNode
     private byte[]?[]? _pending;
 
     /// <summary>A node with no entry, which the edit owns.</summary>
-    public BTreeNode(bool leaf)
+    public BTreeNode(bool leaf, PageCache arrays)
     {
         IsLeaf = leaf;
-        _page = new byte[PageHeader.PageSize];
+        _arrays = arrays;
+        _page = arrays.TakeArray();
+        _page.AsSpan().Clear();
         _starts = new int[8];
         _starts[0] = FirstEntry;
     }
 
-    private BTreeNode(bool leaf, byte[] page, int[] starts, int count)
+    private BTreeNode(bool leaf, byte[] page, int[] starts, int count, PageCache? arrays)
     {
         IsLeaf = leaf;
+        _arrays = arrays;
         _page = page;
         _starts = starts;
         Count = count;
@@ -168,7 +174,7 @@ internal sealed class BTreeNode
         if (header.Kind is not (PageKind.Leaf or PageKind.Internal)) return null;
         bool leaf = header.Kind == PageKind.Leaf;
         var starts = new int[header.Entries + 1];
-        var node = new BTreeNode(leaf, page, starts, header.Entries) 
+        var node = new BTreeNode(leaf, page, starts, header.Entries, arrays: null) 
         {
             Marks = header.Marks, Page = pointer, RunGoesTo = leaf && header.Next <= header.Entries ? (int)header.Next : 0, LeadsToChains = (header.Flags & ChainsFlag) != 0,
         };
@@ -194,13 +200,14 @@ internal sealed class BTreeNode
 
     // ── Changes, each to a node the edit owns ───────────────────────────────────────────────────────────────────
 
-    /// <summary>A copy the edit may change, in <paramref name="page"/>.</summary>
-    public BTreeNode Clone(byte[] page)
+    /// <summary>A copy the edit may change, in an array of <paramref name="arrays"/>.</summary>
+    public BTreeNode Clone(PageCache arrays)
     {
+        byte[] page = arrays.TakeArray();
         _page.CopyTo(page, 0);
         var starts = new int[Count + 3];   // room for the entry the copy is made for, and for a split of the child below it
         Array.Copy(_starts, starts, Count + 1);
-        return new BTreeNode(IsLeaf, page, starts, Count)
+        return new BTreeNode(IsLeaf, page, starts, Count, arrays)
         {
             Marks = Marks, RunGoesTo = RunGoesTo, LeadsToChains = LeadsToChains, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
         };
@@ -299,7 +306,7 @@ internal sealed class BTreeNode
     private void Resize(int index, int removed, int added, int length)
     {
         int end = End, start = _starts[index], after = start + (removed == 0 ? 0 : EntryBytes(index)), delta = start + length - after;
-        if (end + delta > _page.Length) Array.Resize(ref _page, Math.Max(end + delta, 2 * PageHeader.PageSize));
+        if (end + delta > _page.Length) Widen(end, end + delta);
         _page.AsSpan(after, end - after).CopyTo(_page.AsSpan(after + delta));
         if (delta < 0) _page.AsSpan(end + delta, -delta).Clear();
         if (Count + added - removed >= _starts.Length) Array.Resize(ref _starts, 2 * _starts.Length);
@@ -309,6 +316,26 @@ internal sealed class BTreeNode
         if (added == removed) return;
         if (IsLeaf) Shift(ref _pending, index, removed, added, Count);
         else Shift(ref _nodes, index + 1, removed, added, ChildCount);
+    }
+
+    /// <summary>An edit puts <paramref name="needed"/> bytes into the node, more than a page holds: go on in a wide array, until the split.</summary>
+    private void Widen(int end, int needed)
+    {
+        byte[] wide = _arrays!.TakeWide(needed);
+        _page.AsSpan(0, end).CopyTo(wide);
+        wide.AsSpan(end).Clear();
+        _arrays.GiveArray(_page);
+        _page = wide;
+    }
+
+    /// <summary>The first <paramref name="end"/> bytes are the node, and a page holds them: go on in an array of that size.</summary>
+    private void Narrow(int end)
+    {
+        byte[] page = _arrays!.TakeArray();
+        _page.AsSpan(0, end).CopyTo(page);
+        page.AsSpan(end).Clear();
+        _arrays.GiveArray(_page);
+        _page = page;
     }
 
     /// <summary>Move what <paramref name="beside"/> holds at and after <paramref name="index"/> with the entries; <paramref name="count"/> is
@@ -328,11 +355,14 @@ internal sealed class BTreeNode
     {
         separator = Key(kept).ToArray();
         int first = IsLeaf ? kept : kept + 1, from = IsLeaf ? _starts[first] : PointerAt(first), count = Count - first;
-        var page = new byte[Math.Max(PageHeader.PageSize, PageHeader.Bytes + End - from)];
+        int end = PageHeader.Bytes + End - from;
+        byte[] page = end <= PageHeader.PageSize ? _arrays!.TakeArray() : new byte[end];
+        page.AsSpan(0, PageHeader.Bytes).Clear();
         _page.AsSpan(from, End - from).CopyTo(page.AsSpan(PageHeader.Bytes));
+        page.AsSpan(end).Clear();
         var starts = new int[count + 3];
         for (int i = 0; i <= count; i++) starts[i] = _starts[first + i] - from + PageHeader.Bytes;
-        var right = new BTreeNode(IsLeaf, page, starts, count) { RunGoesTo = Math.Max(0, RunGoesTo - kept), LeadsToChains = LeadsToChains };
+        var right = new BTreeNode(IsLeaf, page, starts, count, _arrays) { RunGoesTo = Math.Max(0, RunGoesTo - kept), LeadsToChains = LeadsToChains };
         if (RunGoesTo > kept) RunGoesTo = 0;
         if (_pending is not null) right._pending = Part(_pending, first, count, starts.Length);
         if (_nodes is not null) right._nodes = Part(_nodes, first, count + 1, starts.Length);
@@ -350,8 +380,8 @@ internal sealed class BTreeNode
     private void Truncate(int kept)
     {
         int end = _starts[kept];
-        if (_page.Length > PageHeader.PageSize && end <= PageHeader.PageSize) Array.Resize(ref _page, PageHeader.PageSize);
-        _page.AsSpan(end).Clear();
+        if (_page.Length > PageHeader.PageSize && end <= PageHeader.PageSize) Narrow(end);
+        else _page.AsSpan(end).Clear();
         if (_pending is not null) Array.Clear(_pending, kept, _pending.Length - kept);
         if (_nodes is not null) Array.Clear(_nodes, kept + 1, _nodes.Length - kept - 1);
         Count = kept;
@@ -362,7 +392,7 @@ internal sealed class BTreeNode
     public void Absorb(ReadOnlySpan<byte> separator, BTreeNode right)
     {
         int end = End, own = Count + (IsLeaf ? 0 : 1), body = end + (IsLeaf ? 0 : 2 + separator.Length), total = body + right.Bytes;
-        if (total > _page.Length) Array.Resize(ref _page, Math.Max(total, 2 * PageHeader.PageSize));
+        if (total > _page.Length) Widen(end, total);
         if (!IsLeaf)
         {
             BinaryPrimitives.WriteUInt16LittleEndian(_page.AsSpan(end), (ushort)separator.Length);
@@ -388,7 +418,7 @@ internal sealed class BTreeNode
     public byte[] PageToWrite()
     {
         if (End > PageHeader.PageSize) throw new InvalidOperationException($"a page body holds {PageHeader.BodyBytes} bytes, not {Bytes}");
-        if (_page.Length > PageHeader.PageSize) Array.Resize(ref _page, PageHeader.PageSize);
+        if (_page.Length > PageHeader.PageSize) Narrow(End);
         return _page;
     }
 

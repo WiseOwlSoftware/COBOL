@@ -106,6 +106,7 @@ internal sealed class LogKeeper : IDisposable
     /// found; where none is, it was done to a file that is gone, and the user is told where it is kept.</summary>
     private PendingCommit ForgetTheFile(LogSection last)
     {
+        if (last is { Changes: { Removed: not null, NewFile: not null }, IsNotCommitted: false }) Finish(isFirst: false);
         if (last is not { Changes.Removed: not null, IsNotCommitted: false } && HostFile.AnotherNameOf(_hostPath, Log.Identity!.Value) is { } name)
         {
             using var there = new LogKeeper(_medium, name, _locks, Log);
@@ -124,7 +125,11 @@ internal sealed class LogKeeper : IDisposable
         var section = Log.Last!;
         var changes = section.Changes;
         var result = ApplyResult.Done;
-        if (changes.Removed is { } removed) RemoveTheFile(removed.Identity);
+        if (changes is { Removed: { } replaced, NewFile: { } newFile })
+        {
+            if (!BringTheNewFile(newFile, replaced.Identity)) result = ApplyResult.LeftAlone;
+        }
+        else if (changes.Removed is { } removed) RemoveTheFile(removed.Identity);
         else if (changes.Form is not null)
             using (File.HoldTheEnd())
             {
@@ -135,10 +140,33 @@ internal sealed class LogKeeper : IDisposable
         if (result is ApplyResult.LeftAlone)
         {
             HasLeftAlone = true;
-            if (_borrowed is null) LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
+            if (_borrowed is null) LostRecords.ReportOrphan(_hostPath, changes.NewFile is { } left ? KeepTheNewFile(left) : Log.KeepACopy());
         }
         Log.Append(TransactionLogFormat.Unit.Applied);
         return result;
+    }
+
+    /// <summary>Give the new file the path of the one it replaces, in one step that can be done again: it is there already, or the old one is, or none. False for a file that is neither: another program
+    /// made it, and it stays.</summary>
+    private bool BringTheNewFile(LoggedNewFile newFile, PhysicalFileIdentity? old)
+    {
+        var there = HostFile.IdentityAt(_hostPath);
+        if (there is not null && there == newFile.Identity) return true;
+        string waits = PathOf(newFile);
+        if (!System.IO.File.Exists(waits) || (there is not null && old is not null && there != old)) return false;
+        _medium.MoveFile(waits, _hostPath);
+        return true;
+    }
+
+    private string PathOf(LoggedNewFile newFile) => Path.Combine(Path.GetDirectoryName(Log.Path)!, newFile.Name);
+
+    /// <summary>The new file could not take its place: give it a name that nobody removes, for the user, and say where it is. Without it there is the log.</summary>
+    private string KeepTheNewFile(LoggedNewFile newFile)
+    {
+        string waits = PathOf(newFile), kept = Path.Combine(Path.GetDirectoryName(Log.Path)!, TransactionLogFormat.OrphanPrefix + Guid.NewGuid().ToString("N"));
+        if (!System.IO.File.Exists(waits)) return Log.KeepACopy();
+        _medium.MoveFile(waits, kept);
+        return kept;
     }
 
     private void RemoveTheFile(PhysicalFileIdentity? identity)
@@ -155,6 +183,7 @@ internal sealed class LogKeeper : IDisposable
         var unsettled = Unsettled();
         bool isRemoved = Log.Last is { Changes.Removed: not null, IsNotCommitted: false };
         if (isRemoved) _medium.SyncDirectory(_directory);
+        if (isRemoved && Log.Last!.Changes.NewFile is not null) _medium.SyncDirectory(Path.GetDirectoryName(Log.Path)!);   // behind the other: it must not forget the file before that one has it
         if (isRemoved || !IsOfTheFile) NoteTheCheckpoint(0, unsettled);
         else if (HasRecords || hasTheFileChanged)
             using (File.HoldTheEnd())

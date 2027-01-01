@@ -9,6 +9,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <para>A cached page is still read through its stamped pointer: a hit counts only when the cached page's
 /// <c>self</c> and <c>generation</c> are the pointer's, so a page reused since it was cached, by this run unit or another, is read from the medium
 /// again. The checksum is not recomputed on a hit: the bytes were verified when they entered.</para>
+/// <para>The pages with the slots of a relative file are here too, and count as the others do. They have no stamp, so they are told from the pages with one (<see cref="CachedPage.HoldsSlots"/>), and
+/// <see cref="RecordSlots"/> says how long one is right.</para>
 /// <para>A cached tree page keeps its decoded node. A tree walk asks for the node, not the bytes
 /// (<see cref="PagedFile.ReadNode"/>): the first read of a page decodes it once into <see cref="CachedPage.Node"/>, and every
 /// later read through the same stamp is served that node, with no page buffer and no key array allocated. The node is the
@@ -22,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// operation of this store can be reading them.</para>
 /// <para><b>Arrays are used again.</b> A page's array lives as long as the cache holds the page, long enough to be moved by a garbage collection and moved again, and a store that is larger than the
 /// cache needs one at every miss and at every first change of a node. An array has one owner, its cached page. When that page leaves the cache the array waits (<see cref="_left"/>), because the
-/// operation under way can still read it; <see cref="Recycle"/>, at the start of the next operation, takes it from the node that was on it and hands it out again (<see cref="TakeArray"/>). So
+/// operation under way can still read it; <see cref="Recycle"/>, at the start of the next operation, takes it from the node that was on it and hands it out again (<see cref="TakeArray"/>); what this cache does not need soon goes to the memory, for any store (<see cref="StoreMemory.GiveArray"/>). So
 /// a node has its bytes or none, and never those of another page. What outlives an operation is not on an array that comes back: a node a cursor stands on and the root of a tree are held
 /// (<see cref="BTreeNode.Hold"/>), and the path of a tree's last search is walked again when one of its nodes is gone.</para></summary>
 internal sealed class PageCache
@@ -43,6 +45,10 @@ internal sealed class PageCache
     /// <summary>The pages that left the cache since the last <see cref="Recycle"/>, and the arrays nobody has.</summary>
     private readonly List<CachedPage> _left = [];
     private readonly Stack<byte[]> _arrays = [];
+
+    /// <summary>The arrays that nodes left while they were edited since the last <see cref="Recycle"/>, and one that is longer than a page.</summary>
+    private readonly List<byte[]> _leftArrays = [];
+    private byte[]? _wide;
 
     /// <summary>The most and the least recently used page.</summary>
     private CachedPage? _newest, _oldest;
@@ -84,13 +90,16 @@ internal sealed class PageCache
     /// <summary>What the cache cannot do without: the changed nodes, and its floor.</summary>
     private int Needed => Math.Min(_byPage.Count, _floor) + _changed;
 
-    /// <summary>The cached page <paramref name="page"/>, made the most recently used; null when not cached.</summary>
+    /// <summary>The cached page <paramref name="page"/>, among the most recently used from now on; null when not cached.</summary>
     public CachedPage? Get(uint page)
     {
         lock (_gate)
         {
             if (!_byPage.TryGetValue(page, out var entry)) return null;
-            entry.UsedAt = _memory.Now;
+            // Near enough to the newest: to move it there reads and writes the entries beside it, which the processor has not at hand.
+            long now = _memory.Now;
+            if (now - entry.UsedAt <= Capacity / 8) return entry;
+            entry.UsedAt = now;
             if (!ReferenceEquals(entry, _newest))
             {
                 Unlink(entry);
@@ -102,9 +111,9 @@ internal sealed class PageCache
 
     /// <summary>Hold <paramref name="bytes"/> (owned by the cache from now on) as page <paramref name="page"/>, with no
     /// decoded node yet; the entry.</summary>
-    public CachedPage Put(uint page, byte[] bytes)
+    public CachedPage Put(uint page, byte[] bytes, bool holdsSlots = false)
     {
-        var entry = new CachedPage(page, bytes) { UsedAt = _memory.Tick() };
+        var entry = new CachedPage(page, bytes) { UsedAt = _memory.Tick(), HoldsSlots = holdsSlots };
         lock (_gate)
         {
             if (_byPage.TryGetValue(page, out var replaced)) Leave(replaced, mine: true);
@@ -150,12 +159,29 @@ internal sealed class PageCache
             var oldest = _oldest!;
             Leave(oldest, mine);
             _byPage.Remove(oldest.Page);
-            if (_gone.Count > _memory.Limit / 2)
-            {
-                (_gone, _goneBefore) = (_goneBefore, _gone);
-                _gone.Clear();
-            }
-            _gone.Add(oldest.Page);
+            RememberGone(oldest.Page);
+        }
+    }
+
+    private void RememberGone(uint page)
+    {
+        if (_gone.Count > _memory.Limit / 2)
+        {
+            (_gone, _goneBefore) = (_goneBefore, _gone);
+            _gone.Clear();
+        }
+        _gone.Add(page);
+    }
+
+    /// <summary>Whether it pays to have <paramref name="page"/> here, of which a statement needs a small part: there is room for it, or it was asked for not long ago. A page asked for once would put
+    /// another one out and be gone itself before it is wanted again, and a whole page takes the host several times as long as a slot. A no is remembered, so the next time is not the first.</summary>
+    public bool IsWorthAPlace(uint page)
+    {
+        lock (_gate)
+        {
+            if (_byPage.Count + _changed < Math.Max(Capacity, StartPages) || _gone.Contains(page) || _goneBefore.Contains(page)) return true;
+            RememberGone(page);
+            return false;
         }
     }
 
@@ -183,11 +209,17 @@ internal sealed class PageCache
     /// <summary>The store is closed: its pages go, and the others can have the room.</summary>
     public void Close()
     {
-        Clear();
-        _arrays.Clear();
-        lock (_gate) Capacity = 0;
+        lock (_gate)
+        {
+            _left.AddRange(_byPage.Values);
+            _byPage.Clear();
+            _newest = _oldest = null;
+            Capacity = 0;
+        }
         if (Share is { } share) _memory.Leave(share);
         Share = null;
+        Recycle();
+        while (_arrays.TryPop(out byte[]? array)) _memory.GiveArray(array);
     }
 
     /// <summary>Forget <paramref name="page"/>, which no tree leads to any more: it would take the place of one that is read.</summary>
@@ -197,6 +229,22 @@ internal sealed class PageCache
             if (_byPage.Remove(page, out var entry)) Leave(entry, mine: true);
     }
 
+    /// <summary>Forget the pages with slots, all of them.</summary>
+    public void ForgetSlots()
+    {
+        lock (_gate)
+            for (var entry = _newest; entry is not null;)
+            {
+                var older = entry.Older;
+                if (entry.HoldsSlots)
+                {
+                    _byPage.Remove(entry.Page);
+                    Leave(entry, mine: true);
+                }
+                entry = older;
+            }
+    }
+
     private void Leave(CachedPage entry, bool mine)
     {
         Unlink(entry);
@@ -204,21 +252,39 @@ internal sealed class PageCache
     }
 
     /// <summary>An array for a whole page, whatever is in it.</summary>
-    public byte[] TakeArray() => _arrays.TryPop(out byte[]? array) ? array : new byte[PageHeader.PageSize];
+    public byte[] TakeArray() => _arrays.TryPop(out byte[]? array) ? array : _memory.TakeArray();
+
+    /// <summary>An array for a node that an edit made longer than a page, of <paramref name="length"/> bytes or more, whatever is in it.</summary>
+    public byte[] TakeWide(int length)
+    {
+        byte[]? wide = _wide;
+        _wide = null;
+        return wide is not null && wide.Length >= length ? wide : new byte[Math.Max(length, 2 * PageHeader.PageSize)];
+    }
+
+    /// <summary>A node that is being edited goes on in another array than <paramref name="array"/>. The operation under way can still read it.</summary>
+    public void GiveArray(byte[] array) => _leftArrays.Add(array);
 
     /// <summary>An operation on the store begins, so nothing reads the pages that left the cache in those before it: their arrays are free, but for the ones of nodes that are held.</summary>
     public void Recycle()
     {
-        if (_left.Count == 0) return;
+        if (_left.Count == 0 && _leftArrays.Count == 0) return;
         foreach (var entry in _left)
-            if ((_arrays.Count < StoreMemory.Step || _byPage.Count + _changed + _arrays.Count < Capacity) && entry.GiveArray() is { } array)
-            {
-#if DEBUG
-                Array.Fill(array, (byte)0xDB);   // a late reader finds no record
-#endif
-                _arrays.Push(array);
-            }
+            if (entry.GiveArray() is { } array) Keep(array);
         _left.Clear();
+        foreach (byte[] array in _leftArrays) Keep(array);
+        _leftArrays.Clear();
+    }
+
+    /// <summary>Nobody reads <paramref name="array"/> any more.</summary>
+    private void Keep(byte[] array)
+    {
+#if DEBUG
+        Array.Fill(array, (byte)0xDB);   // a late reader finds no record
+#endif
+        if (array.Length != PageHeader.PageSize) _wide = array;
+        else if (_arrays.Count < StoreMemory.Step) _arrays.Push(array);
+        else _memory.GiveArray(array);
     }
 
     private void LinkNewest(CachedPage entry)
@@ -268,6 +334,9 @@ internal sealed class CachedPage(uint page, byte[] bytes)
         Bytes = null!;
         return array;
     }
+
+    /// <summary>Whether it is a page of an extent of slots, which has no stamp of its own.</summary>
+    public bool HoldsSlots { get; init; }
 
     /// <summary>When the page was used last (<see cref="StoreMemory.Now"/>).</summary>
     public long UsedAt { get; set; }
