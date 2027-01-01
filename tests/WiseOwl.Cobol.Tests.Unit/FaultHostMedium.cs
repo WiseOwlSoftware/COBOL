@@ -37,13 +37,34 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>The power fails later, by <see cref="FailPower"/>: whoever comes then finds the machine started anew.</summary>
     internal bool LosesPower { get; init; }
 
-    private bool IsToLosePower => LosesPower || _fault is Fault.Power or Fault.PowerKeepingData or Fault.PowerKeepingSome;
+    private bool IsToLosePower => LosesPower || On is not null || _fault is Fault.Power or Fault.PowerKeepingData or Fault.PowerKeepingSome;
 
-    /// <summary>The machine that several run units are on: a loss of power starts it anew.</summary>
+    /// <summary>The machine that several run units are on: a loss of power starts it anew, and takes what none of them has made durable.</summary>
     internal sealed class Machine
     {
         internal Guid Boot { get; set; } = Guid.NewGuid();
+
+        internal Disk Disk { get; } = new();
     }
+
+    /// <summary>What the medium holds of the files that somebody has touched, and what only the operating environment's cache has.</summary>
+    internal sealed class Disk
+    {
+        internal Dictionary<string, Durable> Durable { get; } = new(HostFile.PhysicalFileComparer);
+
+        /// <summary>What was written to each file since its last sync: the bytes at an offset, or null for a length.</summary>
+        internal Dictionary<string, List<(long At, byte[]? Bytes)>> Unsynced { get; } = new(HostFile.PhysicalFileComparer);
+
+        /// <summary>After a refused sync the operating environment takes what it had for written, though the medium has not: only what was written since goes there with the next sync.</summary>
+        internal Dictionary<string, List<(long At, long Length)>> WrittenSinceARefusedSync { get; } = new(HostFile.PhysicalFileComparer);
+
+        /// <summary>Where a removed file waits whose removal is not durable: a power loss brings back THAT file, with its identity.</summary>
+        internal Dictionary<string, string> Removed { get; } = new(HostFile.PhysicalFileComparer);
+    }
+
+    private readonly Disk _own = new();
+
+    private Disk OnDisk => On?.Disk ?? _own;
 
     /// <summary>The machine; null for one of its own, whose next run unit is on the production medium or on a medium that loses no power.</summary>
     internal Machine? On { get; init; }
@@ -70,10 +91,9 @@ internal sealed class FaultHostMedium : IHostMedium
     private bool _dead;
     private readonly List<FileStream> _streams = [];
     private readonly List<SidecarLockFiles.LockFileHolder> _holders = [];
-    private readonly Dictionary<string, Durable> _durable = new(HostFile.PhysicalFileComparer);
 
     /// <summary>What the medium holds of one file whatever becomes of the operating environment's cache.</summary>
-    private sealed class Durable
+    internal sealed class Durable
     {
         internal bool Exists;
         internal byte[] Bytes = [];
@@ -205,22 +225,24 @@ internal sealed class FaultHostMedium : IHostMedium
     private void LosePower(bool keepData, Random? dice = null)
     {
         if (On is { } machine) machine.Boot = Guid.NewGuid();
-        foreach (var (path, durable) in _durable.OrderBy(d => d.Key, StringComparer.Ordinal))
+        foreach (var (path, durable) in OnDisk.Durable.OrderBy(d => d.Key, StringComparer.Ordinal))
         {
             if (keepData && !InLockDirectory(path)) continue;
             if (dice is not null)
             {
-                if (_unsynced.TryGetValue(path, out var since)) durable.Bytes = WithSomeOf(durable.Bytes, since, dice);
+                if (OnDisk.Unsynced.TryGetValue(path, out var since)) durable.Bytes = WithSomeOf(durable.Bytes, since, dice);
                 if (File.Exists(path) != durable.Exists && dice.Next(2) == 0) durable.Exists = !durable.Exists;
             }
             if (durable.Exists)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                if (_removed.Remove(path, out string? waits)) File.Move(waits, path, overwrite: true);
+                if (OnDisk.Removed.Remove(path, out string? waits)) File.Move(waits, path, overwrite: true);
                 File.WriteAllBytes(path, durable.Bytes);
             }
             else if (File.Exists(path)) File.Delete(path);
         }
+        OnDisk.Unsynced.Clear();
+        OnDisk.WrittenSinceARefusedSync.Clear();
     }
 
     private static bool InLockDirectory(string path) =>
@@ -229,34 +251,31 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Begin tracking <paramref name="path"/>: what is on the disk now is what the medium holds of it.</summary>
     private void Track(string path)
     {
-        if (_durable.ContainsKey(path)) return;
+        if (OnDisk.Durable.ContainsKey(path)) return;
         bool exists = File.Exists(path);
-        _durable[path] = new Durable { Exists = exists, Bytes = exists ? CompilationInputs.ReadShared(path) : [] };
+        OnDisk.Durable[path] = new Durable { Exists = exists, Bytes = exists ? CompilationInputs.ReadShared(path) : [] };
     }
 
     /// <summary>A sync of <paramref name="path"/>: its <paramref name="bytes"/> now are what the medium holds.</summary>
     internal void Synced(string path, byte[] bytes)
     {
         Track(path);
-        if (_writtenSinceARefusedSync.TryGetValue(path, out var written))
+        if (OnDisk.WrittenSinceARefusedSync.TryGetValue(path, out var written))
         {
-            byte[] kept = _durable[path].Bytes;
+            byte[] kept = OnDisk.Durable[path].Bytes;
             Array.Resize(ref kept, bytes.Length);
             foreach (var (at, length) in written)
                 if (at < bytes.Length) bytes.AsSpan((int)at, (int)Math.Min(length, bytes.Length - at)).CopyTo(kept.AsSpan((int)at));
             bytes = kept;
         }
-        _durable[path].Bytes = bytes;
-        _unsynced.Remove(path);
+        OnDisk.Durable[path].Bytes = bytes;
+        OnDisk.Unsynced.Remove(path);
     }
-
-    /// <summary>What was written to each file since its last sync: the bytes at an offset, or null for a length.</summary>
-    private readonly Dictionary<string, List<(long At, byte[]? Bytes)>> _unsynced = new(HostFile.PhysicalFileComparer);
 
     private void Wrote(string path, long at, byte[]? bytes)
     {
-        if (_fault is not Fault.PowerKeepingSome) return;
-        if (!_unsynced.TryGetValue(path, out var since)) _unsynced[path] = since = [];
+        if (On is null && _fault is not Fault.PowerKeepingSome) return;
+        if (!OnDisk.Unsynced.TryGetValue(path, out var since)) OnDisk.Unsynced[path] = since = [];
         since.Add((at, bytes));
     }
 
@@ -283,17 +302,13 @@ internal sealed class FaultHostMedium : IHostMedium
         return kept;
     }
 
-    /// <summary>A refused sync, as Linux has it: what had been written and not synced is forgotten, and the next sync answers with success for what was written after the refusal alone. The
-    /// places written since, for each file with such a sync.</summary>
-    private readonly Dictionary<string, List<(long At, long Length)>> _writtenSinceARefusedSync = new(HostFile.PhysicalFileComparer);
-
-    private void SyncRefused(string path) => _writtenSinceARefusedSync[path] = [];
+    private void SyncRefused(string path) => OnDisk.WrittenSinceARefusedSync[path] = [];
 
     private void Written(string path, long at, ReadOnlySpan<byte> bytes)
     {
         long length = bytes.Length;
-        if (_fault is Fault.PowerKeepingSome) Wrote(path, at, bytes.ToArray());
-        if (_writtenSinceARefusedSync.TryGetValue(path, out var written)) written.Add((at, length));
+        if (On is not null || _fault is Fault.PowerKeepingSome) Wrote(path, at, bytes.ToArray());
+        if (OnDisk.WrittenSinceARefusedSync.TryGetValue(path, out var written)) written.Add((at, length));
     }
 
     /// <summary>Another program appends to the file at <paramref name="path"/>. It is no operation of this run unit, and nobody makes it durable.</summary>
@@ -358,18 +373,15 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>One thread, so that an operation's number is the same in every run.</summary>
     public bool AllowsSeveralThreads => false;
 
-    /// <summary>Where a removed file waits whose removal is not durable: a power loss brings back THAT file, with its identity.</summary>
-    private readonly Dictionary<string, string> _removed = new(HostFile.PhysicalFileComparer);
-
     public void DeleteFile(string hostPath)
     {
         Track(hostPath);
         Operation("delete", hostPath);
-        if (IsToLosePower && _durable[hostPath].Exists && !_removed.ContainsKey(hostPath) && File.Exists(hostPath))
+        if (IsToLosePower && OnDisk.Durable[hostPath].Exists && !OnDisk.Removed.ContainsKey(hostPath) && File.Exists(hostPath))
         {
             string waits = Path.Combine(Path.GetTempPath(), $"wo-removed-{Guid.NewGuid():N}");
             File.Move(hostPath, waits);
-            _removed[hostPath] = waits;
+            OnDisk.Removed[hostPath] = waits;
         }
         else File.Delete(hostPath);
     }
@@ -377,11 +389,11 @@ internal sealed class FaultHostMedium : IHostMedium
     public void SyncDirectory(string directory)
     {
         Operation("syncdir", directory);
-        foreach (var (path, durable) in _durable)
+        foreach (var (path, durable) in OnDisk.Durable)
             if (HostFile.PhysicalFileComparer.Equals(Path.GetDirectoryName(path), directory))
             {
                 durable.Exists = File.Exists(path);
-                if (_removed.Remove(path, out string? waits)) File.Delete(waits);
+                if (OnDisk.Removed.Remove(path, out string? waits)) File.Delete(waits);
             }
     }
 

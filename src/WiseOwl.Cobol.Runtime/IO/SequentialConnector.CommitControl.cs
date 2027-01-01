@@ -141,9 +141,10 @@ internal sealed partial class SequentialConnector
     private FileViewStream ViewOf(FileStream file, bool ownsFile = false) =>
         new(file, HostPath, CommitControlled ? RunUnitChanges : null, Medium, HostFile.AdmitsAnotherWriter(HostShare), ownsFile || !CommitControlled) { Form = FormInTheFile };
 
-    /// <summary>How the records lie in the file, for whoever finishes a COMMIT of this run unit without knowing its file description.</summary>
+    /// <summary>How the records lie in the file, for whoever finishes a COMMIT of this run unit without knowing its file description, and for the questions about the end of the file. A report file has no
+    /// record description (<see cref="_recordDescribed"/>): it is print lines, whatever its RECORD clause says.</summary>
     private RecordForm FormInTheFile =>
-        _lineSequential || IsRecordSequentialPrintFile || (!Area.IsVarying && FixedRecordLength == 0) ? new(RecordFormKind.Lines, 0)
+        _lineSequential || !_recordDescribed || IsRecordSequentialPrintFile || (!Area.IsVarying && FixedRecordLength == 0) ? new(RecordFormKind.Lines, 0)
         : Area.IsVarying ? new(RecordFormKind.Framed, 0) : new(RecordFormKind.Fixed, FixedRecordLength);
 
     /// <summary>The covered writer's view over the kept handle. <paramref name="mode"/> is the presence probe's: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe and

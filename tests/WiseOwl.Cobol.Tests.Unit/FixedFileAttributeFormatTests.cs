@@ -89,7 +89,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
 
         // The whole of what a LATER RUN can know is these bytes, in each of the paged store's three meta pages
         // (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4): at offset 32 the magic + format
-        // version 6, 'R'elative, 'F'ixed, min 10, max 10, no keys. Nothing in this process holds them.
+        // version 7, 'R'elative, 'F'ixed, min 10, max 10, no keys. Nothing in this process holds them.
         byte[] file = File.ReadAllBytes(host);
         Assert.Equal(0, file.Length % PageSize);
         for (int page = 0; page < 2; page++)
