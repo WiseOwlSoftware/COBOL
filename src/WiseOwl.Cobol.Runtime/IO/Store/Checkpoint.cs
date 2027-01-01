@@ -5,18 +5,20 @@ using System.Buffers.Binary;
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>A checkpoint while it is made: the pages it will write, each given the lowest free page there is, and the nodes that get them. Nothing of the store changes
-/// before the checkpoint's meta is written (<see cref="Settle"/>), so one the host refused leaves every node as it was and every page free.</summary>
+/// before <see cref="Settle"/>, so one that is given up before it leaves every node as it was and every page free.</summary>
 /// <param name="generation">The checkpoint's number, the stamp of its pages.</param>
 /// <param name="free">The free pages, the checkpoint's own copy.</param>
-internal sealed class Checkpoint(ulong generation, PageSet free)
+/// <param name="pages">Where the pages are kept, empty.</param>
+internal sealed class Checkpoint(ulong generation, PageSet free, CheckpointPages pages)
 {
-    private readonly List<(uint Page, byte[] Bytes, BTreeNode? Node, bool Cached)> _pages = [];
-
     /// <summary>The number of the checkpoint, the stamp of its pages.</summary>
     public ulong Generation => generation;
 
     /// <summary>The pages that are still free.</summary>
     public PageSet Free => free;
+
+    /// <summary>The pages it writes.</summary>
+    public CheckpointPages Pages => pages;
 
     /// <summary>Give <paramref name="node"/> a page. Its children have theirs.</summary>
     public PagePointer Add(BTreeNode node) =>
@@ -30,30 +32,21 @@ internal sealed class Checkpoint(ulong generation, PageSet free)
     {
         uint self = free.TakeLowest();
         new PageHeader(kind, flags, entries, generation, self, next, marks).Encode(page);
-        PageHeader.Seal(page);
-        _pages.Add((self, page, node, cached));
+        pages.Add(new CheckpointPages.Entry(self, page, node, cached));
         return new PagePointer(self, generation);
     }
 
-    /// <summary>Write the pages, neighbours together; false when the medium refused.</summary>
+    /// <summary>Write the pages and wait for no sync; false when the medium refused.</summary>
     public bool Write(PageIo io)
     {
-        _pages.Sort(static (x, y) => x.Page.CompareTo(y.Page));
-        var run = new List<byte[]>();
-        for (int i = 0; i < _pages.Count; i++)
-        {
-            run.Add(_pages[i].Bytes);
-            if (i + 1 < _pages.Count && _pages[i + 1].Page == _pages[i].Page + 1) continue;
-            if (!io.TryWriteRun(_pages[i].Page + 1 - (uint)run.Count, run)) return false;
-            run.Clear();
-        }
-        return true;
+        pages.Close();
+        return io.TryWrite(pages);
     }
 
-    /// <summary>The checkpoint's meta is written: the nodes are their pages from now on.</summary>
+    /// <summary>The nodes are their pages from now on, whether the medium has them or they are on their way to it.</summary>
     public void Settle(PageIo io)
     {
-        foreach (var (page, bytes, node, cached) in _pages)
+        foreach (var (page, bytes, node, cached) in pages.All)
         {
             node?.Settle(new PagePointer(page, generation));
             if (cached) io.Keep(page, bytes, node);
@@ -80,16 +73,16 @@ internal static class FreeList
     {
         var taken = new List<uint>(pages);
         for (int i = 0; i < pages; i++) taken.Add(checkpoint.Free.TakeLowest());
-        var runs = setOf().Ascending.ToArray();
+        var runs = setOf();
         checkpoint.Free.Add(taken);   // the lowest pages there are, so the pages below get them
         var next = PagePointer.None;
         for (int i = pages - 1; i >= 0; i--)
         {
-            var share = runs.AsSpan(Math.Min(runs.Length, i * RunsPerPage)..Math.Min(runs.Length, (i + 1) * RunsPerPage));
+            int first = Math.Min(runs.Runs, i * RunsPerPage), share = Math.Min(runs.Runs, (i + 1) * RunsPerPage) - first;
             var page = new byte[PageHeader.PageSize];
             BinaryPrimitives.WriteUInt64LittleEndian(page.AsSpan(PageHeader.Bytes), next.Generation);
-            for (int r = 0; r < share.Length; r++) WriteRun(page.AsSpan(FirstRun + r * RunBytes), share[r]);
-            next = checkpoint.Add(page, PageKind.Free, 0, (ushort)share.Length, next.Page);
+            for (int r = 0; r < share; r++) WriteRun(page.AsSpan(FirstRun + r * RunBytes), runs[first + r]);
+            next = checkpoint.Add(page, PageKind.Free, 0, (ushort)share, next.Page);
             chain.Add(next);
         }
         return next;
