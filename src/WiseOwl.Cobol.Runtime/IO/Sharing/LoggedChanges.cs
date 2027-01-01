@@ -12,7 +12,16 @@ internal interface ITransactionLogBytes
 }
 
 /// <summary>The file a transaction created, or removes. The identity is null where the host does not tell it.</summary>
-internal sealed record LoggedFile(PhysicalFileIdentity? Identity);
+internal sealed record LoggedFile(PhysicalFileIdentity? Identity)
+{
+    /// <summary>The symbolic link by which a DELETE FILE came to the file: the link is removed, and the file stays. Null when the file itself is removed.</summary>
+    internal LoggedLink? Link { get; init; }
+}
+
+/// <summary>A symbolic link that a transaction removes.</summary>
+/// <param name="Path">Its absolute path, whose directories are no links.</param>
+/// <param name="Identity">The identity of the link itself; null where the host does not tell it.</param>
+internal sealed record LoggedLink(string Path, PhysicalFileIdentity? Identity);
 
 /// <summary>The file that takes the place of the one the transaction removes: a relative or indexed one, complete, which waits for the COMMIT in the log's directory.</summary>
 /// <param name="Name">Its name there (<see cref="TransactionLogFormat.NewFileName"/>).</param>
@@ -76,8 +85,11 @@ internal sealed class LoggedChanges(ITransactionLogBytes bytes)
     /// <summary>How often the content was replaced or removed: a record that was added to one content is none of the next.</summary>
     internal int Contents { get; private set; }
 
-    /// <summary>The file is removed; null while it is not.</summary>
+    /// <summary>The file, or the symbolic link that leads to it, is removed; null while it is not.</summary>
     internal LoggedFile? Removed { get; private set; }
+
+    /// <summary>The COMMIT leaves another file or none at the path of the file. One that the transaction created itself does not stay when a link to it is removed: the last COMMIT left none.</summary>
+    internal bool IsFileGone => NewFile is not null || (Removed is { } removed && (removed.Link is null || Created is not null));
 
     /// <summary>What takes the place of the removed file; null when nothing does.</summary>
     internal LoggedNewFile? NewFile { get; private set; }

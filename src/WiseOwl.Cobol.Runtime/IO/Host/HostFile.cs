@@ -119,8 +119,6 @@ internal static class HostFile
     /// present" (§2023:9.1.13.6 GR5) is the true statement about it. That is also the answer <c>File.Exists</c>
     /// gives. DELETE FILE on a directory therefore answers §2023:14.9.10.4 GR14's '05', the successful completion for
     /// a file that is not there, and not a '37' ("insufficient authority"), which would be wrong.</para>
-    /// <para>A symbolic link whose target does not exist (<see cref="MissingTarget"/>) names no present file either; an OPEN that creates the
-    /// file creates the target (<see cref="CreatedAt"/>).</para>
     /// <para>A path the host will not accept as a file name at all, too long for it
     /// (<see cref="PathTooLongException"/>), or malformed (<see cref="ArgumentException"/>,
     /// <see cref="NotSupportedException"/>), likewise names no present file. That is a statement about the
@@ -136,8 +134,7 @@ internal static class HostFile
         try
         {
             var attributes = File.GetAttributes(hostPath);
-            return attributes.HasFlag(FileAttributes.Directory) || attributes.HasFlag(FileAttributes.ReparsePoint) && MissingTarget(hostPath) is not null
-                ? FilePresence.Absent : FilePresence.Present;
+            return attributes.HasFlag(FileAttributes.Directory) ? FilePresence.Absent : FilePresence.Present;
         }
         catch (FileNotFoundException) { return FilePresence.Absent; }              // §2023:9.1.13.6 GR5
         catch (DirectoryNotFoundException) { return FilePresence.Absent; }         // §2023:9.1.13.6 GR5
@@ -146,17 +143,6 @@ internal static class HostFile
         catch (ArgumentException) { return FilePresence.Absent; }                  // not a file name the host takes
         catch (NotSupportedException) { return FilePresence.Absent; }
     }
-
-    /// <summary>The path of the file the symbolic link <paramref name="hostPath"/> names, at the end of its links, when there is none; null when the
-    /// path is no link, or names a file or a directory. A loop of links is the host's <see cref="IOException"/>.</summary>
-    private static string? MissingTarget(string hostPath) =>
-        new FileInfo(hostPath) is { LinkTarget: not null } link && link.ResolveLinkTarget(returnFinalTarget: true) is { } target && !Path.Exists(target.FullName)
-            ? target.FullName : null;
-
-    /// <summary>The path a handle opened with <paramref name="mode"/> is taken at. A creation that refuses a FILE already there
-    /// (<see cref="FileMode.CreateNew"/>) is made at the end of the links: the host takes the link itself for that file, though it names none.</summary>
-    internal static string CreatedAt(string hostPath, FileMode mode) =>
-        mode == FileMode.CreateNew ? MissingTarget(hostPath) ?? hostPath : hostPath;
 
     /// <summary>Whether the operating environment permits write operations on the present physical file at
     /// <paramref name="hostPath"/>: the question §2023:14.9.27.4 GR16 and §2023:9.1.13.6 GR6a price at '37'.
@@ -488,7 +474,7 @@ internal static class HostFile
     /// one place to size (§2023:12.4.5.14.3 GR1); the areas are always the reader's.</para></summary>
     public static FileStream OpenConnectorStream(string hostPath, FileMode mode, FileAccess access,
         FileShare share, FileOptions options = FileOptions.None) =>
-        HostStream.Open(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1, options);
+        HostStream.Open(hostPath, mode, access, share, bufferSize: 1, options);
 
     /// <summary>A RELATIVE or INDEXED connector's own long-lived handle: its §2023:9.1.15 file lock, the handle the keyed
     /// store engine's pages travel through (<c>Store.RunUnitPageMedium</c>), and the handle its
@@ -505,7 +491,7 @@ internal static class HostFile
     /// only reads has no sync beside it, and a store that is shared waits for its syncs.</para>
     /// <para>With <paramref name="isToMove"/> the file gets another path while the handle is on it, which Windows permits when every handle says so; elsewhere a path is nothing to a handle.</para></summary>
     public static FileStream OpenConnectorStore(string hostPath, FileMode mode, FileAccess access, FileShare share, bool isToMove = false) =>
-        HostStream.Open(CreatedAt(hostPath, mode), mode, access, isToMove && OperatingSystem.IsWindows() ? share | FileShare.Delete : share, bufferSize: 1,
+        HostStream.Open(hostPath, mode, access, isToMove && OperatingSystem.IsWindows() ? share | FileShare.Delete : share, bufferSize: 1,
             OperatingSystem.IsWindows() && access != FileAccess.Read && share == FileShare.None ? FileOptions.Asynchronous : FileOptions.None);
 
     /// <summary>The handle a Table 19 COLUMN is published through where the host's locks belong to a handle and the
@@ -534,7 +520,7 @@ internal static class HostFile
     /// <see cref="FileOptions.SequentialScan"/> because every one of these is a single
     /// forward pass over the whole file.</summary>
     public static FileStream OpenAuxiliary(string hostPath, FileMode mode, FileAccess access) =>
-        HostStream.Open(CreatedAt(hostPath, mode), mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);
+        HostStream.Open(hostPath, mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);
 
     /// <summary>The sixth role: a transient file in the file's lock directory. It is not a physical file: no file connector names it and nothing a program reads
     /// is in it. Its share mode admits every other reader, writer and deleter, because other run units read it while its owner writes to it, and
@@ -682,7 +668,7 @@ internal static class HostFile
     /// literal here: a writer whose record locks are published to other run units through this
     /// handle reads as well as writes (<c>SequentialConnector.HostAccess</c>).</para></summary>
     public static Stream OpenConnectorWriteStream(string hostPath, FileMode mode, FileAccess access, FileShare share) =>
-        WriteStreamOf(mode, share, (hostMode, options) => HostStream.Open(CreatedAt(hostPath, hostMode), hostMode, access,
+        WriteStreamOf(mode, share, (hostMode, options) => HostStream.Open(hostPath, hostMode, access,
             share, bufferSize: 1, options));
 
     /// <summary>The one decision of <see cref="OpenConnectorWriteStream"/> (the repositioning <see cref="SharedAppendStream"/>

@@ -56,7 +56,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal FileChanges? Of(string hostPath) =>
         _files.Count == 0 || hostPath.Length == 0 ? null : OfFull(Path.GetFullPath(hostPath));
 
-    /// <summary><see cref="Of"/> for an absolute path. Another path leads to the same file when it is the same name in the same directory, which a link or a junction gives several paths, or a hard link.
+    /// <summary><see cref="Of"/> for an absolute path. Another path leads to the same file when it is the same name in the same directory, which a mount can give several paths, or a hard link.
     /// The transaction's file that is removed is that of its name only: another hard link names what the removal leaves.</summary>
     internal FileChanges? OfFull(string fullPath)
     {
@@ -73,6 +73,10 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
 
     private FileChanges? OfIdentity(PhysicalFileIdentity? identity) =>
         identity is { } file && _byIdentity.TryGetValue(file, out var changes) && changes.Changes.Removed is null && HostFile.IdentityAt(changes.HostPath) == file ? changes : null;
+
+    /// <summary>Whether the transaction removes the name of a file that is at <paramref name="hostPath"/> too (a hard link), and holds the file alone until then.</summary>
+    internal bool HoldsByAnotherName(string hostPath) =>
+        _byIdentity.Count > 0 && HostFile.IdentityAt(hostPath) is { } file && _byIdentity.TryGetValue(file, out var changes) && changes.ExcludesOthers;
 
     /// <summary>The changes to the physical file at <paramref name="hostPath"/>, begun when there are none. A file that the transaction already changes by another name is that file.</summary>
     /// <param name="hostPath">The physical file's path as the connector has it.</param>
@@ -101,17 +105,14 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal FileStream Create(string hostPath, Func<FileStream> create)
     {
         bool isNew = Of(hostPath) is null;
-        string full = Path.GetFullPath(hostPath);
-        string made = HostFile.CreatedAt(full, FileMode.CreateNew);   // through a link that leads to no file, its target: that is what a ROLLBACK removes again
-        var changes = Begin(made, identity: null);
-        if (_files.TryAdd(full, changes)) changes.Names.Add(full);
+        var changes = Begin(hostPath, identity: null);
         try
         {
             var note = changes.HoldTheNote(Id);
             var file = create();
             var identity = HostFile.IdentityOf(file.SafeFileHandle);
             changes.Log.Created(identity);
-            if (identity is { } own) _byIdentity[own] = changes;   // from here on a link that named no file leads to this one
+            if (identity is { } own) _byIdentity[own] = changes;
             _whereTo.Clear();
             // What the transaction had to do to a file that is not there any more is not to be done to this one.
             if (!isNew) changes.Log.Replaced(new(Length: 0));

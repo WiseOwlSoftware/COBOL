@@ -1487,7 +1487,7 @@ the file again tells it and removes that log.
 
 *New content (OPEN OUTPUT).* The records that others added since the OPEN join the transaction's. A random mark goes behind the
 old content and is synced, then `m`. The file is cut to 0 and synced, then filled as above. The mark tells a later run unit
-whether the cut was made. *DELETE FILE* removes the file at the COMMIT, when the one at the path still has the log's identity.
+whether the cut was made. *DELETE FILE* removes the file at the COMMIT, when the one at the path still has the log's identity, or the symbolic link by which the statement came to it (2.2.2.12).
 
 **2.2.2.6 The entry step: the next one finishes** (`PendingCommits.Enter`, called by `FileConnector.EnterPhysicalFile`). Every
 OPEN and DELETE FILE of a file that has a directory `D(F)`, and every fill of a file that others may write, looks at the log
@@ -1595,7 +1595,7 @@ NTFS and ReFS journal a name and the next flush of any file of the volume carrie
 **2.2.2.10 The locks.** The LOG LOCK is a byte of `turn`, which a run unit waits for at most one minute. The APPEND BYTE is a byte
 of the data file past its contents: whoever adds at the end, in a transaction or not, holds it from the measure of the end to his
 last byte. It is waited for at most one minute too (`HostRegionLocks.HoldTheEnd`), then the statement has '30'. Every run unit that commits to a file holds a shared byte of the log, which says that the log is in use. The order is
-the log locks of all files, then the append byte of each. No path decides it, because a junction or a link gives a file several:
+the log locks of all files, then the append byte of each. No path decides it, because a hard link or a mount gives a file several:
 the log locks go by the identity of the file's directory and the name of `D(F)` (`LogLockPlace`), the append bytes by the identity
 of the file. A COMMIT in which two parts have one identity would wait for itself, and is refused at once. The log of a file whose section asks another file's log takes that lock second. Where that is against the order it
 waits a tenth of a second, and the question stays open until the next time (`LogLockTimeoutException`). Whoever takes `turn`
@@ -1645,10 +1645,18 @@ print file's line ends, form feeds and LINAGE margins are added bytes.
   since and opens what was closed since, in the order of the OPENs, an OUTPUT file as EXTEND (`OpenStatement.MakeAgain`). A reader
   keeps its position. These steps run outside the program and leave no I-O status, except that of an OPEN that could not be made
   again. An abnormal termination opens nothing. `RollbackOpenStateTests` holds it.
-- The transaction finds its changes of a file by any path that leads there (`RunUnitChanges.OfFull`): the same name in the same
-  directory, whatever link or junction the path goes through, or another link to the file. So every connector of the run unit sees
-  them, also of a file that the transaction has created (`RunUnitChanges.Create`). One that is created through a link to no file is
-  noted under the link's target, so a ROLLBACK removes the file and leaves the link. A removal is a removal of one name: under another
+- **A connector has its file by one path.** Each OPEN and each DELETE FILE follows every symbolic link and every link to a directory, junctions included, of the path that the ASSIGN clause names
+  (`FileConnector.Follow`, `HostLinks.Follow`), before the run unit's tables, the entry step or a name beside the file is asked. `HostPath` is the path reached, and `D(F)`, the locks, the notes and the
+  place that a new file takes are all formed from it, so a program that comes by a link and one that comes by the file's own path meet in one log, and an OPEN OUTPUT leaves the link. A link that leads
+  to another file than at the last OPEN is followed anew; one that leads to no file is the place where a creation makes it; links in a circle are '30'. When the entry step has carried out a COMMIT
+  that removed the link, the OPEN begins again with what the name leads to then. A path without links costs one question to the host for each of its names: 35 to 45 microseconds for nine names on
+  Windows, 5 to 14 on Linux, of an OPEN and CLOSE that take 230 to 700 and 60 to 400. Witness: `LinkedFileTests`, `LinkedFileCreationTests`.
+- **A DELETE FILE removes the name.** When that is a symbolic link (`FileConnector.Link`), the link goes and the file it leads to stays. Under commit control the change stands in the log of the file, where
+  whoever comes by any name finds it, and says which link is to be removed, by its path and its own identity (`LoggedLink`). What the transaction had changed in the file before is dropped as in any
+  DELETE FILE, so the file keeps what the last COMMIT left. An OPEN of the transaction that creates the file again gives it new content, and the link stays. Until the COMMIT the
+  transaction holds the file against every connector that comes by another name, its own ones too ('61', '62'), and no RETRY waits for that (`SharingPolicy.IsHeldAlone`).
+- The transaction finds its changes of a file by any path that is left (`RunUnitChanges.OfFull`): the same name in the same directory, which a mount or a second drive letter gives several paths, or a
+  hard link. So every connector of the run unit sees them, also of a file that the transaction has created (`RunUnitChanges.Create`). A removal is a removal of one name: under another
   hard link the file is there after the COMMIT as before, and the transaction does not take it for the removed one.
 - A DELETE FILE gives both back for its attempt (`FileConnector.GiveBackForRemoval`, `KeptHandleGiveBack`) and takes them again
   unless it succeeds.
@@ -1661,15 +1669,15 @@ print file's line ends, form feeds and LINAGE margins are added bytes.
   lead to one file (`FileConnector.IsOfOneFile`, by identity), and an OUTPUT asks this before it takes a record out.
   `FileRemovedMeanwhileTests` and `FileReplacedMeanwhileTests` run each case.
 
-**2.2.2.13 The accepted limits.** Each is a case that the model finds, or has its reason here. "By another name" is a hard link, a symbolic link to the file, or
-any second path that does not lead to the same `D(F)`. A link to a directory on the way to the file does lead to it. The manual's rule for the user is: let all programs open a shared file by
+**2.2.2.13 The accepted limits.** Each is a case that the model finds, or has its reason here. "By another name" is a hard link, or
+any second path that does not lead to the same `D(F)`. A symbolic link and a link to a directory lead to it (2.2.2.12). The manual's rule for the user is: let all programs open a shared file by
 the same name.
 
 | It needs | What can happen | Who can meet it |
 |---|---|---|
 | a kill between the creation in an OPEN and its note, or a power failure before the COMMIT, which the note does not wait for | an empty file stays | a program that creates a file |
-| a program by a symbolic link whose target has another name or is in another directory, and a program by the target's own path | each has a log, a log lock and notes of its own (`LockDirectoryOf` does not follow the link). Their COMMITs do not exclude each other, and neither finishes what the other left: after a kill or a power failure in the COMMIT of an OPEN OUTPUT the file can be empty until the next OPEN by the first path | symbolic links |
 | a kill in the microseconds of a COMMIT, and a program by another name | its records stand before those of the COMMIT, which the next one by the first name puts there; one empty line too many; a record that it rewrote to exactly the old value gets the transaction's value; zero or tag bytes as a record, when the one write that makes the space was cut at a block's border | hard links |
+| a refused step of a ROLLBACK, the write of a store or the removal of the file | a file that the transaction created stays, empty. The ROLLBACK reports the refusal | a program that creates a file |
 | a refused write or a full disk, and another fault | a record twice, after a tool cut the file in that moment | a tool |
 | a power failure, and a program by another name before the first OPEN | its record is taken for ours when it is equal or differs in zeros only; a half line stays as a line of its own | hard links |
 | a refusal, a kill and a power failure, one after the other | a record in the space that was being given back is missing or damaged | any program |

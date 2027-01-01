@@ -123,7 +123,7 @@ on a file and its last CLOSE. To write many records fast, COMMIT after every few
 
 ### What to avoid
 
-- **Give a shared file one name.** Let all programs that use a file under APPLY COMMIT open it by the same path, not one of them through a hard link or a symbolic link to the file. A program that uses another name
+- **Give a shared file one name.** Let all programs that use a file under APPLY COMMIT open it by the same path, not one of them through a hard link to the file. (A symbolic link leads to the one file and is safe.) A program that uses another name
   does not see that a COMMIT is unfinished. After a kill in the middle of a COMMIT it can find incomplete records, and after a power failure its own added record can be lost when it
   equals one of the COMMIT. Do not open a file by two names while a program replaces it with OPEN OUTPUT: a reader by the other name goes on in the middle of the new content.
 - **Do not edit the file with another tool** while programs use it, or before the next program has opened it after a power failure.
@@ -166,8 +166,10 @@ A file written with `WRITE ... ADVANCING` holds line ends beside its records. A 
 describes records of one fixed length, which the size of the file contradicts: the OPEN is `39`. Write `ADVANCING` in both programs, or make the
 file line sequential.
 
-A name that is a symbolic link stands for the file the link names. While that file does not exist, OPEN INPUT, I-O and EXTEND give `35`, or `05` when the
-file is OPTIONAL, and OPEN OUTPUT creates it where the link points.
+A name that is a symbolic link stands for the file the link names, and so does a path through a link to a directory. Every OPEN follows the links as they are then. Programs that come by a link and
+programs that come by the file's own path share its locks and its transactions. While the file does not exist, OPEN INPUT, I-O and EXTEND give `35`, or `05` when the
+file is OPTIONAL, and OPEN OUTPUT creates it where the link points. OPEN OUTPUT of a file that exists gives that file new content and leaves the link. DELETE FILE removes the link and leaves the file
+it names. Under APPLY COMMIT that file then has what the last COMMIT left: what the program changed in it since is dropped. Links that lead in a circle give `30`.
 
 ## Closing files
 

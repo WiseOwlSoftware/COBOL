@@ -114,7 +114,7 @@ public sealed class RunUnitCommitTests
                 case Change.Rewrite: log.Rewritten(4, 2, "bbbb"u8, "BBBB"u8); break;
                 case Change.AppendAndRewrite: Record(log, Change.Rewrite, path); Record(log, Change.Append, path); break;
                 case Change.Create: log.Appended("dddd"u8); break;
-                case Change.Delete: log.Removed(HostFile.IdentityAt(path)); break;
+                case Change.Delete: log.Removed(new(HostFile.IdentityAt(path))); break;
                 case Change.Replace or Change.ReplaceByNothing:
                     log.Replaced(new(new FileInfo(path).Length));
                     if (change is Change.Replace) { log.Appended("NEW1"u8); log.Appended("new2"u8); }

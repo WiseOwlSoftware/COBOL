@@ -140,7 +140,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
         // association has just moved to another one, so the OPEN about to run is an ordinary OPEN of that file: it adopts neither
         // the old file's handle nor its store - while the old file's transaction, record locks and file lock stay the COMMIT's and
         // the ROLLBACK's, as a replaced connector's do (TransactionCoordinator.Retire).
-        if (c is KeyedConnector { KeptIsOfAnotherPath: true }) registry.Transactions.Retire(name, c);
+        registry.Transactions.RetireWhatIsOfAnotherPath(name, c);
         return true;
     }
 
@@ -227,7 +227,9 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
 
         string? AssociateAgain()
         {
-            var refused = Admit(c, sharing, posture);
+            var refused = c.Follow();
+            registry.Transactions.RetireWhatIsOfAnotherPath(name, c);
+            refused ??= Admit(c, sharing, posture);
             isRefusedHere = refused is not null;
             return refused;
         }
@@ -240,6 +242,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
         var st = registry.Physical.For(c.HostPath, HostFile.IdentityAt(c.StoredAt));
         // ≤2014 CLOSE WITH LOCK: the file connector is locked from 2002, the physical file at 85.
         if (CloseStatement.LockPreventsOpen(registry, name, c, st)) return FileStatusCode.FileLocked;
+        if (registry.Sharing.IsHeldForARemovedLink(c)) return FileStatusCode.FileSharingConflict;
         if ((SharingPolicy.Refusal(name, c, sharing, mode, st) ?? registry.Sharing.RefusalByAKeptLock(name, c, sharing, mode)) is { } refusal) return refusal;
         // §2023:9.1.15 / §2023:12.4.5.9.4 participation, derived from the one rule that says when record locks are set
         // (RecordLocksSetUnder, the question LocksEffective asks at every I-O statement), at the one moment it is
@@ -270,7 +273,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
     public static void MakeAgain(FileRegistry registry, string name, FileConnector c, CommittedOpen open)
     {
         c.AssociateAsCommitted(open);
-        if (c is KeyedConnector { KeptIsOfAnotherPath: true }) registry.Transactions.Retire(name, c);
+        registry.Transactions.RetireWhatIsOfAnotherPath(name, c);
         if (!open.NotPresent && HostFile.Probe(open.HostPath) is FilePresence.Absent)
         {
             c.SetStatus(FileStatusCode.FileNotFound);

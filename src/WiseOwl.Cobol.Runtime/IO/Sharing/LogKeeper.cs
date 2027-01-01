@@ -95,7 +95,11 @@ internal sealed class LogKeeper : IDisposable
             }
             Log.Append(TransactionLogFormat.Unit.Applied);
         }
-        if (IsDoneByLooking(last) ? Finish(last, isFirst: false) is ApplyResult.Busy : HasRecords && PowerFailureRedo.Run(_medium, _hostPath, Log, File) is ApplyResult.Busy) return PendingCommit.Held;
+        bool isDoneByLooking = IsDoneByLooking(last);
+        if (isDoneByLooking && Finish(last, isFirst: false) is ApplyResult.Busy) return PendingCommit.Held;
+        // The file whose link was removed has the records of the COMMITs before that.
+        if ((!isDoneByLooking || last.Changes is { Removed.Link: not null, IsFileGone: false }) && HasRecords && PowerFailureRedo.Run(_medium, _hostPath, Log, File) is ApplyResult.Busy)
+            return PendingCommit.Held;
         Checkpoint();
         return PendingCommit.None;
     }
@@ -108,7 +112,7 @@ internal sealed class LogKeeper : IDisposable
     /// found; where none is, it was done to a file that is gone, and the user is told where it is kept.</summary>
     private PendingCommit ForgetTheFile(LogSection last, TransactionLog? decider)
     {
-        if (last is { Changes: { Removed: not null, NewFile: not null }, IsNotCommitted: false }) Finish(last, isFirst: false);
+        if (last is { Changes: { Removed: not null, NewFile: not null } or { Removed.Link: not null }, IsNotCommitted: false }) Finish(last, isFirst: false);
         if (last is not { Changes.Removed: not null, IsNotCommitted: false } && HostFile.AnotherNameOf(_hostPath, Log.Identity!.Value) is { } name)
         {
             using var there = new LogKeeper(_medium, name, _locks, Log);
@@ -137,7 +141,7 @@ internal sealed class LogKeeper : IDisposable
         {
             if (!BringTheNewFile(newFile, replaced.Identity)) result = ApplyResult.LeftAlone;
         }
-        else if (changes.Removed is { } removed) RemoveTheFile(removed.Identity);
+        else if (changes.Removed is { } removed) Remove(removed, changes.IsFileGone);
         else if (changes.Form is not null)
             using (File.HoldTheEnd())
             {
@@ -183,9 +187,11 @@ internal sealed class LogKeeper : IDisposable
         if (!Log.Has(section)) throw new IOException($"'{Log.Path}' does not have the COMMIT any more that is to be carried out: another program has changed it");
     }
 
-    private void RemoveTheFile(PhysicalFileIdentity? identity)
+    /// <summary>Remove the file, or the symbolic link by which the DELETE FILE came to it. What another program has put at the path since stays.</summary>
+    private void Remove(LoggedFile removed, bool isFileGone)
     {
-        if (HostFile.IdentityAt(_hostPath) is { } there && (identity is null || there == identity)) _medium.DeleteFile(_hostPath);
+        if (removed.Link is { } link && HostLinks.IsThere(link.Path, link.Identity)) _medium.DeleteFile(link.Path);
+        if (isFileGone && HostFile.IdentityAt(_hostPath) is { } there && (removed.Identity is null || there == removed.Identity)) _medium.DeleteFile(_hostPath);
     }
 
     // ── Forgetting ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -195,9 +201,11 @@ internal sealed class LogKeeper : IDisposable
     internal bool Checkpoint(bool hasTheFileChanged = false)
     {
         var unsettled = Unsettled();
-        bool isRemoved = Log.Last is { Changes.Removed: not null, IsNotCommitted: false };
+        var done = Log.Last is { IsNotCommitted: false } last ? last.Changes : null;
+        bool isRemoved = done is { IsFileGone: true };
         if (isRemoved) _medium.SyncDirectory(_directory);
-        if (isRemoved && Log.Last!.Changes.NewFile is not null) _medium.SyncDirectory(Path.GetDirectoryName(Log.Path)!);   // behind the other: it must not forget the file before that one has it
+        if (done?.Removed?.Link is { } link) _medium.SyncDirectory(Path.GetDirectoryName(link.Path)!);
+        if (done?.NewFile is not null) _medium.SyncDirectory(Path.GetDirectoryName(Log.Path)!);   // behind the other: it must not forget the file before that one has it
         if (isRemoved || !IsOfTheFile) NoteTheCheckpoint(0, unsettled);
         else if (HasRecords || hasTheFileChanged)
             using (File.HoldTheEnd())
