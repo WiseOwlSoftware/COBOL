@@ -279,6 +279,9 @@ internal sealed class MemoryPageMedium
         /// <summary>The reads this handle performed.</summary>
         public int ReadsPerformed { get; private set; }
 
+        /// <summary>The bytes those reads asked for.</summary>
+        public long BytesRead { get; private set; }
+
         /// <summary>Fire <paramref name="fault"/> at this handle's <paramref name="nth"/> READ from now (1 = the next): the
         /// loop that refuses every read of a path (a refused read is '30', never a verdict on the page).</summary>
         public void FaultAtRead(int nth, Fault fault) => (_readCountdown, _readFault) = (nth, fault);
@@ -305,6 +308,7 @@ internal sealed class MemoryPageMedium
             bool dieAfter = Fire(ref _readCountdown, _readFault);
             medium.Snapshot(page).CopyTo(destination);
             ReadsPerformed++;
+            BytesRead += PageHeader.PageSize;
             if (dieAfter) Die();
         }
 
@@ -330,6 +334,7 @@ internal sealed class MemoryPageMedium
             bool dieAfter = Fire(ref _readCountdown, _readFault);
             medium.ReadBytes(offset, destination);
             ReadsPerformed++;
+            BytesRead += destination.Length;
             if (dieAfter) Die();
         }
 

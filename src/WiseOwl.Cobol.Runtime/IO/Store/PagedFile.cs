@@ -639,7 +639,7 @@ internal sealed class PagedFile : ILogPages
             {
                 edits.SetHead(ReleaseMint + (ulong)edits.Ordinals, Math.Max(TransactionMint, edits.DrawnTransaction + 1), Current.Number);
                 if (!Foresee(edits.Payload, out int pages)) return false;
-                log = _log.Reserve(edits.Payload.Length, takesFree: checkpoints > 0 || !CanGetBack(1));
+                log = _log.Reserve(edits.Payload.Length, takesFree: !_log.Fits(edits.Payload.Length) && (checkpoints > 0 || !CanGetBack(1)));
                 // Beside the pages of the trees, those the log can need to go on for the statement and for two checkpoints.
                 more = pages + edits.Payload.Length / PageHeader.PageSize + 4;
                 if (leaves) more *= 2;

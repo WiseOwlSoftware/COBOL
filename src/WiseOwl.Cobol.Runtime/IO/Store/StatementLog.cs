@@ -389,13 +389,18 @@ internal sealed class StatementLog
 
     // ── Writing ─────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>Whether a record with <paramref name="payload"/> bytes of payload fits where the log stands.</summary>
+    public bool Fits(int payload) => Needed(payload) <= _segments[_at.Segment].Bytes - _at.Offset;
+
+    private static long Needed(int payload) => LogRecord.Room(LogRecord.Length(payload, random: true)) + (long)TailBytes;
+
     /// <summary>Make sure a record with <paramref name="payload"/> bytes of payload fits at the position, going on in another segment when it does not: a spare one,
     /// or a new one at the end of the file. Where that cannot get longer, free pages of the store do if the caller says so (<paramref name="takesFree"/>); a checkpoint gives segments back and is better.
     /// Nothing of the record is written.</summary>
     public LogRoom Reserve(int payload, bool takesFree)
     {
-        long needed = LogRecord.Room(LogRecord.Length(payload, random: true)) + (long)TailBytes;
-        if (needed <= _segments[_at.Segment].Bytes - _at.Offset)
+        long needed = Needed(payload);
+        if (Fits(payload))
         {
             ChooseForm();
             return LogRoom.Ready;

@@ -174,13 +174,13 @@ internal sealed class PageCache
         _gone.Add(page);
     }
 
-    /// <summary>Whether it pays to have <paramref name="page"/> here, of which a statement needs a small part: there is room for it, or it was asked for not long ago. A page asked for once would put
-    /// another one out and be gone itself before it is wanted again, and a whole page takes the host several times as long as a slot. A no is remembered, so the next time is not the first.</summary>
-    public bool IsWorthAPlace(uint page)
+    /// <summary>Whether <paramref name="page"/>, of which a statement needs a small part, was asked for not long ago, so that it pays to put another out for it. A page asked for once would be gone itself
+    /// before it is wanted again, and a whole page takes the host several times as long as a slot. A no is remembered, so the next time is not the first.</summary>
+    public bool IsReturning(uint page)
     {
         lock (_gate)
         {
-            if (_byPage.Count + _changed < Math.Max(Capacity, StartPages) || _gone.Contains(page) || _goneBefore.Contains(page)) return true;
+            if (_gone.Contains(page) || _goneBefore.Contains(page)) return true;
             RememberGone(page);
             return false;
         }
