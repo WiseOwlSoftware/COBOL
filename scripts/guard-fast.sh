@@ -73,6 +73,11 @@ el "=== Building ($GUARD_COMPILER CLI) ==="
 dotnet build "$GUARD_CLI_PROJECT" -v quiet || exit 1
 guard_select_compiler
 CLI="$GUARD_CLI_DLL"
+# What a relative or indexed file holds, as text: guard-verdict.sh#guard_written_into compares that and not its bytes.
+dotnet build tests/WiseOwl.Cobol.Tests.KeyedFileText -v quiet -c Debug || exit 1
+GUARD_KEYED_FILE_TEXT="$(dotnet msbuild tests/WiseOwl.Cobol.Tests.KeyedFileText -getProperty:TargetPath -p:Configuration=Debug | tr -d '\r' | tr '\\' '/')" || exit 1
+export GUARD_KEYED_FILE_TEXT
+[ -f "$GUARD_KEYED_FILE_TEXT" ] || { echo "guard-fast: no $GUARD_KEYED_FILE_TEXT after its build" >&2; exit 1; }
 
 # ⛔ THE IDENTITY WATCHDOG, AFTER THE BUILD AND BEFORE ANY MEASUREMENT. A gate that cannot say
 # which compiler it drove is not a gate; a gate that drives the wrong one is worse, because it is green.

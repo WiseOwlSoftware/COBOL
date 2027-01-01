@@ -228,12 +228,11 @@ public sealed class TransactionControlTests
         Assert.Equal(With(Seeded(), 7, "A007"), r.Contents());   // the WRITE stands: there was nothing to roll back
     }
 
-    // ── A refused COMMIT at every operation: 2.2.1.10's three regions, as the program sees them ────────────────────
+    // ── A refused COMMIT at every operation: as the program sees it ────────────────────
 
-    /// <summary>The COMMIT refused at every page operation it makes. Before the slot write's sync (2.2.1.10's first two
-    /// regions) it answers the refused file, '30' in its I-O status and in the FILE STATUS item, and saves NOTHING, so
-    /// item 8's ROLLBACK restores the items as at the activation and the file as at its start; refused after it, the
-    /// COMMIT stands and answers success. The case is run with a FILE STATUS item and without one
+    /// <summary>The COMMIT refused at every operation it makes. It answers the refused file, '30' in its I-O status and in the FILE STATUS item, and saves NOTHING, so
+    /// item 8's ROLLBACK restores the items as at the activation. Refused at its record or before, the ROLLBACK also restores the file as at its start. Refused at its sync, the record is in
+    /// the file and nothing takes it back: the ROLLBACK is refused too, '30', and the file has the COMMIT's records. The case is run with a FILE STATUS item and without one
     /// (<see cref="TransactionControl.HasStatusItem"/> false: DOC-A.1-103's "nothing covers this status").</summary>
     [Theory]
     [MemberData(nameof(OrgsWithAndWithoutStatus))]
@@ -250,9 +249,11 @@ public sealed class TransactionControlTests
             Assert.Null(m.Txn.Commit());
             ops = m.Log["F"].Skip(before).ToList();
         }
-        int slot = ops.FindIndex(op => op is "W0" or "W1"), sync2 = ops.FindIndex(Math.Max(slot, 0), op => op == "S");
-        Assert.True(slot >= 0 && sync2 > slot, string.Join(' ', ops));
-        for (int k = 0; k < ops.Count; k++)
+        Assert.Single(ops, "S");
+        // Its log record, the word that a sync begins, the sync, and the word that it went well: refused, the last one takes nothing back. A record is a read of its page and a write.
+        int sync = ops.IndexOf("S");
+        Assert.True(ops[(sync - 4)..].Where(static op => op[0] == 'W').Count() == 3, string.Join(' ', ops));
+        for (int k = 0; k <= sync; k++)
         {
             using var r = new Run(org);
             r.Declare("F");
@@ -265,22 +266,15 @@ public sealed class TransactionControlTests
             r.Refuse = (_, n, _) => n == at ? Refusal : null;
             string? refused = r.Txn.Commit();
             r.Refuse = null;
-            if (k > sync2)
-            {
-                Assert.Null(refused);
-                clause.Item = "LATER";
-                Assert.Null(r.Txn.Rollback());
-                Assert.Equal("AT-COMMIT", clause.Item);     // GR5: the COMMIT saved the items
-                Assert.Equal(Changed(), r.Contents());
-                continue;
-            }
             Assert.Equal("F", refused);
             Assert.Equal("30", r.Reg.Status("F"));
             Assert.Equal(statusItem, r.Txn.HasStatusItem("F"));
             Assert.Equal(statusItem ? "30" : null, clause.StatusItems.GetValueOrDefault("F"));
-            Item8(r, "F");                                   // §2023:14.6.13.1.3 GR8
+            bool recorded = k >= sync - 2;
+            if (recorded) Assert.Equal("F", r.Txn.Rollback());
+            else Item8(r, "F");                              // §2023:14.6.13.1.3 GR8
             Assert.Equal("INITIAL", clause.Item);            // the refused COMMIT saved nothing
-            Assert.Equal(Seeded(), r.Contents());
+            Assert.Equal(recorded ? Changed() : Seeded(), r.Contents());
         }
     }
 
@@ -318,13 +312,11 @@ public sealed class TransactionControlTests
         public void CloseFiles() { }
     }
 
-    /// <summary>A COMMIT over two files is refused at the SECOND (files commit one at a time, in the order of the run
-    /// unit's open stores: the per-file decision of kb/Work PB3454, docs/CONFORMANCE.md A.4.3): the
-    /// first file stays committed, the second is at the previous COMMIT once item 8's ROLLBACK has run, and the items,
-    /// which the refused COMMIT never saved, are restored.</summary>
+    /// <summary>A COMMIT over two files that is refused at the second commits neither (kb/Work PB3454, docs/conformance A.4.3 (b)): both are at the previous COMMIT once item 8's ROLLBACK has
+    /// run, and the items, which the refused COMMIT never saved, are restored. The refusal is told through the refused file alone.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void A_two_file_commit_refused_at_the_second_file_leaves_the_first_committed(FileOrg org)
+    public void A_two_file_commit_refused_at_the_second_file_commits_neither(FileOrg org)
     {
         using var r = new Run(org);
         r.Declare("F");
@@ -344,7 +336,7 @@ public sealed class TransactionControlTests
         Assert.Equal("30", clause.StatusItems["G"]);
         Item8(r, "G");
         Assert.Equal("INITIAL", clause.Item);
-        Assert.Equal(Changed(), r.Contents("F"));
+        Assert.Equal(Seeded(), r.Contents("F"));
         Assert.Equal(Seeded(), r.Contents("G"));
     }
 

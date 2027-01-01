@@ -22,10 +22,9 @@ internal static class OverflowChain
     /// <summary>The pages a value of <paramref name="bytes"/> bytes occupies.</summary>
     public static int PagesFor(long bytes) => (int)((bytes + PayloadBytes - 1) / PayloadBytes);
 
-    /// <summary>Write <paramref name="payload"/> as a chain through <paramref name="sink"/>, last page first, so every page
-    /// is written once and knows its successor's page and generation; the head POINTER, or
-    /// <see cref="PagePointer.None"/> once the medium has refused a write.</summary>
-    public static PagePointer Write(IPageSink sink, ReadOnlySpan<byte> payload)
+    /// <summary>Hand <paramref name="payload"/> to <paramref name="checkpoint"/> as a chain, last page first, so every page
+    /// knows its successor's page and generation; the head POINTER.</summary>
+    public static PagePointer Write(Checkpoint checkpoint, ReadOnlySpan<byte> payload)
     {
         if (payload.IsEmpty) throw new ArgumentException("an empty value is stored inline", nameof(payload));
         int pages = PagesFor(payload.Length);
@@ -37,8 +36,7 @@ internal static class OverflowChain
             var page = new byte[PageHeader.PageSize];
             BinaryPrimitives.WriteUInt64LittleEndian(page.AsSpan(PageHeader.Bytes), next.Generation);
             payload.Slice(at, share).CopyTo(page.AsSpan(PageHeader.Bytes + NextGenerationBytes));
-            next = sink.Write(PageKind.Overflow, page, next.IsNone ? LastFlag : (byte)0, (ushort)share, next.Page, default);
-            if (next.IsNone) return PagePointer.None;
+            next = checkpoint.Add(page, PageKind.Overflow, next.IsNone ? LastFlag : (byte)0, (ushort)share, next.Page);
         }
         return next;
     }

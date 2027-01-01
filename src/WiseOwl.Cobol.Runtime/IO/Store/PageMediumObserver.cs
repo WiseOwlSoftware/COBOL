@@ -20,6 +20,34 @@ internal static class PageMediumObserver
         set => Wrapper.Value = value;
     }
 
+    private static readonly AsyncLocal<StoreMemory?> Small = new();
+
+    /// <summary>The memory of the stores a test opens in the calling flow, instead of <see cref="StoreMemory.OfProcess"/>: a small one has a checkpoint due after a few changes.</summary>
+    public static StoreMemory? Memory
+    {
+        get => Small.Value;
+        set => Small.Value = value;
+    }
+
+    private static readonly AsyncLocal<int?> SettlementBytes = new();
+
+    /// <summary>The most edits one record of the log has for the end of a transaction, where a test asks for fewer than <see cref="KeyedStore"/> gives it, so that a short transaction takes several.</summary>
+    public static int? LargestSettlement
+    {
+        get => SettlementBytes.Value;
+        set => SettlementBytes.Value = value;
+    }
+
+    private static readonly AsyncLocal<Func<string, IPageMedium?>?> Pages = new();
+
+    /// <summary>Gives the pages of the file at an absolute path in the calling flow, for a client that opens a file no connector of the run unit has (<see cref="DecidedTransactions"/>); null, as the
+    /// answer or here: the file's own.</summary>
+    public static Func<string, IPageMedium?>? AtPath
+    {
+        get => Pages.Value;
+        set => Pages.Value = value;
+    }
+
     /// <summary>The medium a client of the engine hands its <see cref="PagedFile"/>: <paramref name="medium"/> itself, or the
     /// calling flow's wrapper of it. The one place a client reads the seam.</summary>
     public static IPageMedium Observe(IPageMedium medium) => Wrapper.Value?.Invoke(medium) ?? medium;

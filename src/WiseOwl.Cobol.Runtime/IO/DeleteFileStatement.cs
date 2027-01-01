@@ -8,8 +8,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// One DELETE file of one file connector (ISO §2023:14.9.10 Format 2, COBOL-2023), one body for all three organizations: the
 /// open connector, the fixed file attributes, the sharing conflict with every other holder of the physical file under
-/// the statement's RETRY phrase, and the removal, which under commit control captures the file first
-/// (<see cref="DeleteCovered"/>). <see cref="FileRegistry.DeleteFile(string, FileRetryKind, long, bool)"/> makes one.
+/// the statement's RETRY phrase, and the removal. <see cref="FileRegistry.DeleteFile(string, FileRetryKind, long, bool)"/> makes one.
 /// </summary>
 internal sealed class DeleteFileStatement(FileRegistry registry, string name, FileRetryKind retryKind, long retryAmount)
 {
@@ -33,10 +32,12 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         string status;
         // '41' GR13: but a permanent error in effect on the open connector (§2023:9.1.13.1) answers first.
         if (c.Modes.Transition(FileOperation.DeleteFile) is { } alreadyOpen) status = c.PermanentErrorInEffect ?? alreadyOpen;
+        else if (CannotBeFollowed(c) is { } nowhere) status = nowhere;
         else if (ValidateFixedFileAttributes(c, overridden) is { } conflict)
             status = conflict;                                             // '39' GR18: see the method
-        else if (c.CommitControlled)
-            status = DeleteCovered(c);   // under commit control: the file is captured first
+        else if (UnfinishedCommit(c) is { } unfinished) status = unfinished;
+        else if (c.Link is not null && CannotBeFollowed(c) is { } since) status = since;   // the COMMIT that was finished may have removed the link
+        else if (c.CommitControlled) status = DeleteCovered(c);
         // §2023:9.1.13.9 GR2 asks about every other file connector: this run unit's are the registry's to see, and
         // another run unit's only the host's (asked before the delete, because a Unix unlink
         // succeeds over an open file). Inside the retry loop, because another run unit can close mid-loop, and
@@ -44,14 +45,10 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         // Asked only after GR13: the host probe cannot tell this connector's own handle from a foreign one, so
         // for an open connector it would report an outside holder that never lets go, and RETRY FOREVER would
         // wait for ever on a statement GR13 has already answered '41'.
-        // The entry step runs at every DELETE file: a dead run
-        // unit's transaction on the file is settled first (a creation of its removed, a capture of its restored) so the file
-        // this statement deletes is the one the last COMMIT left, and no later settle brings back a file this statement deleted;
-        // a live one holds the file against a DELETE FILE ('62', §2023:9.1.13.9 GR2). This run unit's own transaction, held through a
-        // connector no APPLY COMMIT names, is a holder no RETRY wait releases.
+        // This run unit's own transaction, met through a connector no APPLY COMMIT names, is a holder no RETRY wait releases.
         else if (RetryDiscipline.RetryLoop(() =>
                      OpenByAnotherConnector(c) ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
-                     : JournalHoldsAgainstDelete(c) is { } journaled ? journaled
+                     : registry.Sharing.OwnTransactionRefuses(c, exclusive: true) ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
                      : HostFile.IsHeldByAnother(c.HostPath) ? DeleteFileHeld(c)
                      : RetryAttempt.InRunUnit(FileStatusCode.Success), retryKind, retryAmount) is var sharing
                  && sharing != FileStatusCode.Success)
@@ -76,7 +73,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
                     // a write-protected medium) that no presence probe can see.
                     try
                     {
-                        File.Delete(c.HostPath);
+                        File.Delete(c.Link ?? c.HostPath);
                         status = FileStatusCode.Success;
                     }
                     catch (FileNotFoundException) { status = FileStatusCode.OptionalFileNotFound; }      // '05' GR14
@@ -94,100 +91,95 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         return status;
     }
 
-    /// <summary>The entry step of a DELETE FILE through a connector no APPLY COMMIT names: dead transactions on the file
-    /// settled, then a live one's holding answered, '37' (GR16) where the lock directory cannot be listed, '62' (GR15) for any live
-    /// transaction, which no RETRY wait releases when it is this run unit's own; null when none lives.</summary>
-    private RetryAttempt? JournalHoldsAgainstDelete(FileConnector c)
+    /// <summary>The name leads to what is there when this statement is executed, by links that may have other targets than at the last OPEN. What is asked about the file is asked of the one it leads to;
+    /// what is removed is the name, so of a symbolic link (<see cref="FileConnector.Link"/>) the link. '30' (§2023:9.1.13.6 GR1) for links in a circle; null to go on.</summary>
+    private string? CannotBeFollowed(FileConnector c)
     {
-        FileJournal.Holdings holdings;
-        // A settle the medium refuses leaves the dead transaction for the next entry: the statement's permanent error ('30').
-        try { holdings = FileJournal.Enter(registry.Medium, c.HostPath, null, null); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return RetryAttempt.InRunUnit(FileStatusCode.PermanentError); }
-        if (holdings.Unlistable) return RetryAttempt.InRunUnit(FileStatusCode.PermissionDenied);
-        if (!holdings.Any) return null;
-        long? own = registry.Transactions.Journals.Of(c.HostPath)?.Id;
-        return holdings.Live.All(h => h.Id == own)
-            ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
-            : RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);
+        string? nowhere = c.Follow();
+        registry.Transactions.RetireWhatIsOfAnotherPath(name, c);
+        return nowhere;
     }
 
-    /// <summary>DELETE file of a file under COMMIT control, of either organization.
-    /// The NOTE under §2023:14.9.10.4 GR15: <i>"Such files can still be deleted, however if they are, then in the event of a rollback
-    /// they will be restored to the state they were in at the last commit or, if none, the start of the run unit"</i>, and
-    /// GR15's conflict is a file <i>"locked by another file connector"</i>, which the connector's own kept handle is not. Under
-    /// the entry mutex: the entry step, then GR15's sharing conflict ('62', §2023:9.1.13.9 GR2, re-attempted under a RETRY phrase),
-    /// another live transaction on the file (it holds the file: a DELETE FILE needs no other transaction at all),
-    /// another connector of this run unit, or another handle than the connector's own kept one; then GR14's '05' for an
-    /// absent file; then the transaction begun if none stands and the file captured in its base phase, the kept file lock
-    /// suspended, the file removed and its directory synced. The mutex is held from the successful test to the removal and given
-    /// back between RETRY attempts, so the transaction it waits for can roll back meanwhile. The kept handle is given back for
-    /// the probe of each attempt (<see cref="FileConnector.GiveBackForRemoval"/>) and taken back by every attempt and every step
-    /// that does not remove the file, with the file lock: an unsuccessful DELETE FILE leaves the file and the
-    /// run unit's transaction on it as the CLOSE left them.
-    /// <para>A RELATIVE or INDEXED file is captured the same way: its keyed transaction lives in the file's own pages,
-    /// so the before file holds it as it stood, and a ROLLBACK restores the file and rolls it back there
-    /// (<see cref="TransactionCoordinator.Rollback"/>); the kept handle goes first, the transaction's liveness byte with it, and the transaction ends
-    /// with the removal (<see cref="FileConnector.GiveBackForRemoval"/> over <c>KeyedConnector.KeptGiveBack</c>).</para></summary>
+    /// <summary>The entry step (<see cref="PendingCommits"/>), as at an OPEN: what a run unit that died left of a transaction is ended first, so the file this statement deletes is the one the
+    /// last COMMIT left, and nothing brings back a file it deleted. '62' (§2023:9.1.13.9 GR2) while another program holds what is needed for it, '30' when this process cannot finish a
+    /// COMMIT that was decided; null to go on.</summary>
+    private string? UnfinishedCommit(FileConnector c)
+    {
+        string? status = null;
+        _ = RetryDiscipline.RetryLoop(() =>
+        {
+            var pending = PendingCommits.Enter(registry.Medium, c.HostPath);
+            status = pending switch
+            {
+                PendingCommit.None => null,
+                PendingCommit.Held => FileStatusCode.DeleteFileSharing,
+                _ => FileStatusCode.PermanentError,
+            };
+            return RetryAttempt.OutsideRunUnit(pending is PendingCommit.Held ? FileStatusCode.DeleteFileSharing : FileStatusCode.Success);
+        }, retryKind, retryAmount);
+        return status;
+    }
+
+    /// <summary>DELETE FILE of a file under commit control. §2023:14.9.10.4 GR15's NOTE lets a ROLLBACK restore the file, so it stays until the COMMIT: the statement tells the transaction
+    /// that it is removed (<see cref="ChangeBuffer.Removed"/>), after which the run unit's connectors under commit control do not find it, and the transaction holds it against everybody else
+    /// (<see cref="FileChanges.HoldAlone"/>). What would refuse the removal is therefore asked here.
+    /// <para>GR15's conflict is a file <i>"locked by another file connector"</i>, which the handle that this connector's CLOSE kept is not. That handle is given back for the question, because its
+    /// own share mode refuses the host's probe; whatever does not remove the file takes it back, and the file lock with it.</para></summary>
     private string DeleteCovered(FileConnector covered)
     {
         string path = Path.GetFullPath(covered.HostPath);
-        EntryMutex? mutex = null;
+        var transaction = registry.Transactions.Changes;
+        var standing = transaction.Of(path);
+        bool isNew = standing is { NewFilePath: not null };   // what the transaction has put in the place of the file it removes is there, and nowhere else
+        if (registry.Sharing.IsHeldForARemovedLink(covered)) return FileStatusCode.DeleteFileSharing;          // '62' GR15
+        if (!isNew && standing is { Changes.Removed: not null }) return FileStatusCode.OptionalFileNotFound;   // '05' GR14
         KeptHandleGiveBack? givenBack = null;
+        FileChanges? changes = null;
         try
         {
             string sharing = RetryDiscipline.RetryLoop(() =>
             {
-                mutex = registry.Transactions.Journals.HoldEntryMutex(path);
-                var holdings = FileJournal.Enter(registry.Medium, path, registry.Transactions.Journals.Of(path)?.Id, mutex);
-                RetryAttempt attempt;
-                if (holdings.Unlistable) attempt = RetryAttempt.InRunUnit(FileStatusCode.PermissionDenied);   // '37' GR16: no authority to read the lock directory
-                else if (holdings.RefusesOpen(exclusive: true) is not null) attempt = RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);
-                else if (OpenByAnotherConnector(covered)) attempt = RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing);
-                else
-                {
-                    // The kept handle goes first: its own share mode refuses the host's probe, and a Windows handle not opened for
-                    // deletion blocks the removal. Every attempt that does not remove the file takes it back.
-                    givenBack = covered.GiveBackForRemoval();
-                    attempt = covered.HeldByAnotherAtDelete() ? DeleteFileHeld(covered) : RetryAttempt.InRunUnit(FileStatusCode.Success);
-                }
-                if (attempt.Status != FileStatusCode.Success)
-                {
-                    try { givenBack?.Dispose(); }   // under the mutex, so the RETRY wait finds the kept state whole
-                    finally
-                    {
-                        givenBack = null;
-                        mutex.Dispose();
-                        mutex = null;
-                    }
-                }
-                return attempt;
+                if (OpenByAnotherConnector(covered)) return RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing);
+                givenBack = covered.GiveBackForRemoval();
+                if ((standing is { Alone: not null } && !isNew) || !covered.HeldByAnotherAtDelete()) return RetryAttempt.InRunUnit(FileStatusCode.Success);
+                var held = DeleteFileHeld(covered);
+                (givenBack, var kept) = (null, givenBack);
+                kept?.Dispose();   // the RETRY wait finds what the CLOSE kept whole
+                return held;
             }, retryKind, retryAmount);
             if (sharing != FileStatusCode.Success) return sharing;   // '62' GR15: the file is not deleted
+            if (isNew)
+            {
+                givenBack?.SuspendFileLock();
+                standing!.DropTheNewFile();
+                standing.Log.Removed(WhatIsRemoved(standing.Changes.Removed!.Identity));
+                givenBack?.Removed();
+                return FileStatusCode.Success;
+            }
             switch (HostFile.Probe(path))
             {
-                case FilePresence.Absent: return FileStatusCode.OptionalFileNotFound;   // '05' GR14: nothing to capture
+                case FilePresence.Absent: return FileStatusCode.OptionalFileNotFound;     // '05' GR14
                 case FilePresence.Unauthorized: return FileStatusCode.PermissionDenied;   // '37' GR16
             }
-            var journal = registry.Transactions.Journals.Of(path)
-                ?? registry.Transactions.Journals.Begin(path, FileJournal.StartState.Present, mutex, ofKeyedFile: covered is KeyedConnector);
-            givenBack?.SuspendFileLock();   // a column published through a handle on the file blocks the removal; the journal's holding is the lock now
-            if (!journal.Replaced)
-                using (var copy = registry.Medium.OpenAuxiliary(path, FileMode.Open, FileAccess.Read))
-                    journal.Capture(FileJournal.CaptureVerb.DeleteFile, copy);
-            registry.Medium.DeleteFile(path);
+            if (!HostFile.PermitsRemoval(covered.Link ?? path)) return FileStatusCode.PermissionDenied;   // '37' GR16, GR17
+            var identity = HostFile.IdentityAt(path);
+            changes = transaction.Begin(path, identity);
+            givenBack?.SuspendFileLock();   // a column published through a handle on the file is another handle on it
+            changes.HoldAlone(registry.Medium);
+            changes.Log.Removed(WhatIsRemoved(identity));
             givenBack?.Removed();
-            registry.Medium.SyncDirectory(Path.GetDirectoryName(path)!);
             return FileStatusCode.Success;
         }
         catch (UnauthorizedAccessException) { return FileStatusCode.PermissionDenied; }   // '37' GR16
         catch (IOException ex) { return HostFaultStatus.DeleteFileStatus(ex); }          // '37' GR17 / '30'
         finally
         {
-            // An unsuccessful DELETE FILE leaves the file and the run unit's transaction on it as the CLOSE left them:
-            // what was given back is taken back, under the entry mutex.
-            try { givenBack?.Dispose(); }
-            finally { mutex?.Dispose(); }
+            if (changes is { ExcludesOthers: false }) changes.LetGo();
+            givenBack?.Dispose();
         }
+
+        LoggedFile WhatIsRemoved(PhysicalFileIdentity? file) =>
+            new(file) { Link = covered.Link is { } link ? new(link, HostLinks.IdentityOf(link)) : null };
     }
 
     /// <summary>§2023:14.9.10.4 GR18: the fixed-file-attribute match a DELETE FILE performs when the OVERRIDE phrase
@@ -219,17 +211,15 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     /// (<see cref="PhysicalFileTable.State.Open"/>) until its CLOSE, so the file's state answers.</summary>
     private bool OpenByAnotherConnector(FileConnector target)
     {
-        var file = registry.Physical.For(target.HostPath, HostFile.IdentityAt(target.HostPath));
-        foreach (var other in file.Open.Keys)
-            if (!CobolNames.Same(other, name)) return true;
-        return false;
+        var file = registry.Physical.For(target.HostPath, HostFile.IdentityAt(target.StoredAt));
+        return file.IsOpenByAnother(name);
     }
 
     /// <summary>The holder of a DELETE FILE's sharing conflict the host reported ('62', §2023:9.1.13.9 GR2): this run unit's own when
     /// it holds the file through what a CLOSE under commit control kept or through its own transaction, no RETRY wait releases
     /// that (DOC-A.1-109), otherwise another run unit, which can.</summary>
     private RetryAttempt DeleteFileHeld(FileConnector c) =>
-        registry.Sharing.RunUnitHoldsAgainst(name, c.HostPath, static _ => true) || registry.Sharing.OwnTransactionRefuses(c, exclusive: true)
+        registry.Sharing.IsHeldAlone(c) || registry.Sharing.RunUnitHoldsAgainst(name, c.HostPath, static _ => true) || registry.Sharing.OwnTransactionRefuses(c, exclusive: true)
             ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
             : RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);
 }

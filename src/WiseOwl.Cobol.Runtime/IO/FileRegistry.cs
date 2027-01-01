@@ -43,7 +43,7 @@ internal sealed class FileRegistry
     private readonly PhysicalFileTable _physical = new();
 
     /// <summary>The run unit's host medium (<see cref="IHostMedium"/>): every sequential
-    /// connector of the run unit and every transaction journal writes through it. The production medium is
+    /// connector of the run unit and every log of a transaction writes through it. The production medium is
     /// <see cref="HostMedium.Production"/>; a witness gives the fault-injecting one.</summary>
     internal IHostMedium Medium { get; init; } = HostMedium.Production;
 
@@ -61,11 +61,6 @@ internal sealed class FileRegistry
     /// <summary>The per-physical-file keyed stores, for the keyed connectors' registration and the <see cref="TransactionCoordinator"/>'s order
     /// of the open stores.</summary>
     internal StoreTable Stores => _stores;
-
-    /// <summary>Whether the records that wait in the areas of a connector are sent, when a transaction of another run unit was refused because of them, while the program executes no statement
-    /// that would send them (<see cref="FileJournals"/>). It is so in a run unit; a registry made by itself sends them when it is told to
-    /// (<see cref="FileJournals.SendWhatIsAwaited"/>).</summary>
-    internal bool SendsWhatATransactionAwaits { get; init; }
 
     public FileRegistry()
     {
@@ -92,6 +87,7 @@ internal sealed class FileRegistry
         finally
         {
             _files.Clear();
+            Transactions.Changes.NoteAssociation();
             Transactions.Clear();   // CloseAll gave back what was kept and ended every transaction it could; the rest are the dead-owner step's
             _locked.Clear();
             _instSeq = 0;
@@ -130,6 +126,7 @@ internal sealed class FileRegistry
         CloseIfOpen(key);               // deregisters from the physical-file table (SharedClose) while _files still holds it
         Transactions.Retire(key, _files.GetValueOrDefault(key));   // what a CLOSE under commit control kept stays the COMMIT's and the ROLLBACK's
         _files.Remove(key);
+        Transactions.Changes.NoteAssociation();
         ForgetConnectorState(key);
     }
 
@@ -155,6 +152,7 @@ internal sealed class FileRegistry
     {
         CloseDisplaced(name);
         _files[name] = connector;
+        Transactions.Changes.NoteAssociation();
     }
 
     /// <summary>Close a still-open internal connector a registration is about to replace:
@@ -327,7 +325,7 @@ internal sealed class FileRegistry
         {
             if (Transactions.EndTransactions(abnormal: false) is { } refused)
             {
-                LostRecords.ReportCommit(refused);
+                LostRecords.ReportCommit(refused.File, refused.Status);
                 LostRecordsAtTheEnd = true;
             }
         }
@@ -348,6 +346,7 @@ internal sealed class FileRegistry
         // file locks a CLOSE under commit control kept, the implicit CLOSEs' just above included. A
         // transaction whose rollback the medium refused is left as a death leaves it, for the dead-owner step.
         Transactions.ReleaseAllKept(ref failures, atRunUnitEnd: true);
+        Transactions.LeaveToTheEntryStep();
         if (failures is [var only]) ExceptionDispatchInfo.Throw(only);
         if (failures is not null)
             throw new AggregateException("the run unit's implicit CLOSE failed for more than one file "
@@ -768,11 +767,10 @@ internal sealed class FileRegistry
 
     // ── Internals ────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The connector's live §2023:12.4.5.3 GR3 association: the resolved host path it is associated with
-    /// right now (an unknown name answers with the key itself, which the physical-file table treats as its own
-    /// bucket). Public because the association is a queryable property of the connector, not registry-private
-    /// state: it changes at every OPEN/SORT/MERGE, so nothing may cache it.</summary>
-    public string HostPathOf(string name) => _files.TryGetValue(name, out var c) ? c.HostPath : name;
+    /// <summary>The path that the connector's ASSIGN specification named at its last §2023:12.4.5.3 GR3 association (an unknown name answers
+    /// with the key itself, which the physical-file table treats as its own bucket). It changes at every OPEN/SORT/MERGE, so
+    /// nothing may cache it.</summary>
+    public string HostPathOf(string name) => _files.TryGetValue(name, out var c) ? c.NamedPath : name;
 
     /// <summary>The physical-file state a connector's RECORD statements and locks are over: the one its last OPEN
     /// arbitrated (<see cref="FileConnector.AssociatePhysical"/>), which stays the connector's while the file at its path is
@@ -780,7 +778,7 @@ internal sealed class FileRegistry
     /// CLOSE under commit control keeps among them) would be invisible to it. A connector never opened through this registry has
     /// no association, and the state is the one its path names now (<see cref="PhysicalFileTable.For"/>).</summary>
     internal PhysicalFileTable.State PhysicalOf(FileConnector c) =>
-        c.Physical ?? _physical.For(c.HostPath, HostFile.IdentityAt(c.HostPath));
+        c.Physical ?? _physical.For(c.HostPath, HostFile.IdentityAt(c.StoredAt));
 
     /// <summary><see cref="PhysicalOf(FileConnector)"/> of the connector registered as <paramref name="name"/>; for a name that
     /// is none, the key stands for its own bucket (<see cref="HostPathOf"/>).</summary>

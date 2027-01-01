@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// nothing back. Each seam is called before its operation is made, so it also observes it (a case asks there what another
 /// run unit could see at that moment), and answers the exception the host would throw, or null.</summary>
 internal sealed class RefusingPageMedium(IPageMedium inner, Func<uint, Exception?>? write = null, Func<Exception?>? sync = null,
-    Func<uint, Exception?>? read = null, Func<Exception?>? truncate = null)
+    Func<uint, Exception?>? read = null, Func<Exception?>? truncate = null, Func<Exception?>? grow = null)
     : IPageMedium
 {
     /// <summary>The page writes handed to the inner medium so far.</summary>
@@ -50,6 +50,21 @@ internal sealed class RefusingPageMedium(IPageMedium inner, Func<uint, Exception
         inner.Write(page, source);
         Writes++;
     }
+
+    public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => PageWiseMedium.WriteRun(this, first, pages);
+
+    public void ReadAt(long offset, Span<byte> destination) => PageWiseMedium.ReadAt(this, offset, destination);
+
+    public void WriteAt(long offset, ReadOnlySpan<byte> source) => PageWiseMedium.WriteAt(this, offset, source);
+
+    public void Allocate(long length)
+    {
+        if (length > inner.Length && grow?.Invoke() is { } refusal) throw refusal;
+        inner.Allocate(length);
+    }
+
+    /// <summary>None: the log is written, so that this medium sees every record.</summary>
+    public ILogView? Map(long offset, int length, int? storedFrom) => null;
 
     public void Sync()
     {

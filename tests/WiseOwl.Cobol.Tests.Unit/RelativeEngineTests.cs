@@ -103,11 +103,11 @@ public sealed class RelativeEngineTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>2.2.1.16's crash points of a changing statement and of the CLOSE's promotion, through the connector: a death
+    /// <summary>2.2.1.16's crash points of a changing statement and of the CLOSE's checkpoint, through the connector: a death
     /// after each write <c>i</c> of the statement leaves the previous statement's file until the statement's LAST write —
-    /// its page 2 — lands, and the statement's file from then on; a death at any write of the CLOSE that follows keeps the
-    /// statement (its page 2 already named it). For a coherent connector a second run unit B, open beside the dying A,
-    /// then runs its own WRITE: it succeeds ('00', claiming above whatever A claimed), A's unfinished change
+    /// its record of the log — lands, and the statement's file from then on; a death at any write of the CLOSE that follows keeps the
+    /// statement (the log has it). For a coherent connector a second run unit B, open beside the dying A,
+    /// then runs its own WRITE: it succeeds ('00'), A's unfinished change
     /// stays invisible, and B's record is in the file beside A's completed ones (2.2.1.17, "A's statement dies mid-way").</summary>
     [Theory]
     [MemberData(nameof(Statements))]
@@ -115,7 +115,7 @@ public sealed class RelativeEngineTests
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int writes = WritesOf(change, sharing, out int closeWrites);
-        Assert.True(writes >= 2, $"a changing statement writes its pages and then page 2 ({writes})");
+        Assert.InRange(writes, 1, 3);                        // its record, and the way into the log's next segment
         for (int i = 0; i <= writes + closeWrites; i++)
         {
             string host = FileHarness.Tmp($"die-{change}-{sharing}-{i}");
@@ -154,7 +154,7 @@ public sealed class RelativeEngineTests
                     }
                     else
                     {
-                        // The INPUT reader beside a READ ONLY writer follows page 2 and reads the completed file.
+                        // The INPUT reader beside a READ ONLY writer follows the log and reads the completed file.
                         Assert.Equal(completed && change == Change.Delete ? "23" : "00", FileHarness.Read(b, "B", FileOrg.Relative, 1, out _));
                     }
                     b.Close("B");
@@ -366,7 +366,7 @@ public sealed class RelativeEngineTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>A relative file round-trips through CLOSE and OPEN with gaps (a record in the billions is one leaf entry),
+    /// <summary>A relative file round-trips through CLOSE and OPEN with gaps (a record in the billions takes one extent),
     /// RECORD VARYING frames at their exact lengths (§2023:13.18.43.4 GR13/GR15), an extent table (D-FRA (v)), and
     /// a CODE-SET (§2023:13.18.13.4 GR6: the payload in the file's character set on the medium, the native one in the record
     /// area; the framing never converted, 2.2.1.5).</summary>
@@ -390,7 +390,7 @@ public sealed class RelativeEngineTests
             }
             Assert.Equal("00", w.Close());
             byte[] file = File.ReadAllBytes(host);
-            Assert.True(file.Length <= 16 * PageHeader.PageSize, $"{file.Length} bytes for three records");
+            Assert.True(file.Length <= (2 * 16 + 18) * PageHeader.PageSize, $"{file.Length} bytes for three records in two extents");
             Assert.True(Contains(file, [0xC1, 0xC2, 0xC3, 0xC4]), "the payload is in the CODE-SET (CCSID 37 'ABCD')");
             Assert.False(Contains(file, "ABCDEFGHIJ"u8.ToArray()), "no native image of the record reaches the medium");
 
@@ -416,36 +416,117 @@ public sealed class RelativeEngineTests
 
     /// <summary>⛔ ISO §2023:13.18.43.4 GR2 — <i>"The size of records on physical storage media may be different due to control
     /// information required by the operating environment"</i> — and the calculation docs/CONFORMANCE.md DOC-A.1-146 (d) states
-    /// for it (Annex A.1 item 146, required + documented): a relative file is a whole number of 4,096-byte pages, and an
-    /// 80-byte record is ONE leaf entry of 6 + 8 + (4 + 80) = 98 bytes, so a full leaf holds ⌊4,064 / 98⌋ = 41 of them and
-    /// no leaf holds more. The determination's example — 100 such records written in record-number order make 11 pages,
-    /// 45,056 bytes — is the measured value this pins.</summary>
+    /// for it (Annex A.1 item 146, required + documented): a relative file is a whole number of 4,096-byte pages; an 80-byte record is in a slot of 28 + (4 + 80) = 112 bytes, a
+    /// multiple of 8; the slots of 585 neighbouring record numbers are one extent of 65,536 bytes, which is there when one of them is.</summary>
     [Fact]
-    public void A_relative_records_size_on_the_medium_is_the_documented_leaf_entry_in_a_file_of_whole_pages()
+    public void A_relative_records_size_on_the_medium_is_the_documented_slot_in_a_file_of_whole_pages()
     {
         string host = FileHarness.Tmp("recsize");
         try
         {
             var w = new RelativeConnector(host, 80, FileAccessMode.Random, 4);
-            Assert.Equal("00", w.Open(FileOpenMode.Output));
-            for (int key = 1; key <= 100; key++)
+            void Write(int key)
             {
                 w.SetPendingKey(key);
                 Assert.Equal("00", w.Write(new string('R', 80), 80, null));
             }
+            Assert.Equal("00", w.Open(FileOpenMode.Output));
+            Write(1);
             Assert.Equal("00", w.Close());
+            long one = new FileInfo(host).Length;
+            Assert.Equal("00", w.Open(FileOpenMode.IO));
+            for (int key = 2; key <= 585; key++) Write(key);
+            Assert.Equal("00", w.Close());
+            Assert.Equal("00", w.Open(FileOpenMode.IO));
+            Write(586);
+            Assert.Equal("00", w.Close());     // the slots of the records before have their places now
 
-            const int entryBytes = 2 + 4 + 8 + (4 + 80);   // key length, value length, record number, frame
-            Assert.Equal(98, entryBytes);
             byte[] file = File.ReadAllBytes(host);
+            Assert.Equal(0, one % PageHeader.PageSize);
             Assert.Equal(0, file.Length % PageHeader.PageSize);
-            Assert.Equal(11 * PageHeader.PageSize, file.Length);
-            int fullestLeaf = 0;
-            for (int at = 0; at < file.Length; at += PageHeader.PageSize)
-                if (file[at] == (byte)PageKind.Leaf)
-                    fullestLeaf = Math.Max(fullestLeaf, BitConverter.ToUInt16(file, at + 2));
-            Assert.Equal(PageHeader.BodyBytes / entryBytes, fullestLeaf);
-            Assert.Equal(41, fullestLeaf);
+            int first = SlotOf(file, 1);
+            Assert.Equal(0, first % PageHeader.PageSize);
+            for (int key = 2; key <= 585; key++) Assert.Equal(first + (key - 1) * 112, SlotOf(file, key));
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>Where the slot of record <paramref name="number"/> is: its number, and behind the birth of its extent the length of its frame. The log has the same record in another form.</summary>
+    private static int SlotOf(byte[] file, long number, int frame = 84)
+    {
+        byte[] stored = [.. BitConverter.GetBytes(frame), (byte)SlotHolds.Record];
+        for (int at = 0; at + SlotLayout.HeadBytes <= file.Length; at += 8)
+            if (BitConverter.ToInt64(file, at) == number && file.AsSpan(at + 16).StartsWith(stored)) return at;
+        return -1;
+    }
+
+    /// <summary>A record at the highest number there is and one at 90 million cost what two records anywhere cost: their extents. The way through the gaps is a step each, in either direction, and the file
+    /// is read again as it was written. No time is asserted; the reads of the host are, in <see cref="Store.RecordSlotsTests"/>.</summary>
+    [Fact]
+    public void A_record_at_a_very_high_number_takes_one_extent_of_the_disk()
+    {
+        string host = FileHarness.Tmp("high");
+        try
+        {
+            var c = new RelativeConnector(host, 100, FileAccessMode.Dynamic, 10);
+            Assert.Equal("00", c.Open(FileOpenMode.Output));
+            long[] numbers = [1, 90_000_000, RelativeConnector.HighestRelativeRecordNumber];
+            foreach (long number in numbers)
+            {
+                c.SetPendingKey(number);
+                Assert.Equal("00", c.Write(number.ToString("D100", System.Globalization.CultureInfo.InvariantCulture)));
+            }
+            Assert.Equal("00", c.Close());
+            Assert.InRange(new FileInfo(host).Length, 3 * 65_536, 3 * 65_536 + 24 * PageHeader.PageSize);
+            Assert.Equal("00", c.Open(FileOpenMode.IO));
+            foreach (long number in numbers)
+            {
+                Assert.Equal("00", c.ReadNext(out string image));
+                Assert.Equal(number, long.Parse(image, System.Globalization.CultureInfo.InvariantCulture));
+            }
+            Assert.Equal("10", c.ReadNext(out _));
+            Assert.Equal("00", c.Close());
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>A record longer than the largest slot of 64 KiB is as good as any other: a REWRITE makes it short and long again (§2023:14.9.35.4 GR18: the number of bytes <i>"may differ from the number of bytes in the
+    /// record being replaced"</i>), a DELETE takes it out, and a record above the file's maximum is '44' (§2023:9.1.13.7 GR4a) and changes nothing.</summary>
+    [Fact]
+    public void A_record_longer_than_a_slot_is_written_rewritten_and_deleted()
+    {
+        const int Most = 200_000;
+        string host = FileHarness.Tmp("long");
+        try
+        {
+            var c = new RelativeConnector(host, Most, FileAccessMode.Random, 6, varyMin: 1, varyMax: Most);
+            var model = new SortedDictionary<int, string>();
+            var random = new Random(7);
+            Assert.Equal("00", c.Open(FileOpenMode.Output));
+            Assert.Equal("00", c.Close());
+            for (int run = 0; run < 6; run++)
+            {
+                Assert.Equal("00", c.Open(FileOpenMode.IO));
+                for (int i = 0; i < 12; i++)
+                {
+                    int number = random.Next(1, 9);
+                    string text = new((char)('A' + random.Next(26)), random.Next(3) == 0 ? random.Next(1, 100) : random.Next(65_000, Most + 1));
+                    c.SetPendingKey(number);
+                    if (random.Next(4) == 0) Assert.Equal(model.Remove(number) ? "00" : "23", c.Delete());
+                    else if (model.ContainsKey(number)) { Assert.Equal("00", c.Rewrite(text, text.Length)); model[number] = text; }
+                    else { Assert.Equal("00", c.Write(text, text.Length)); model[number] = text; }
+                    Assert.Equal("44", c.Write(new string('Z', Most + 1), Most + 1));
+                }
+                Assert.Equal("00", c.Close());
+                Assert.Equal("00", c.Open(FileOpenMode.Input));
+                for (int number = 1; number < 9; number++)
+                {
+                    c.SetPendingKey(number);
+                    Assert.Equal(model.TryGetValue(number, out string? expected) ? "00" : "23", c.ReadRandom(out string image));
+                    if (expected is not null) Assert.Equal(expected, image[..c.Area.LastReadLength]);
+                }
+                Assert.Equal("00", c.Close());
+            }
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -470,10 +551,10 @@ public sealed class RelativeEngineTests
 
     /// <summary>The rows of 2.2.1.12's tree cases through the connector: a WRITE of a present record number is
     /// declined ('22', §2023:14.9.51.4 GR33a) and an absent one released ('00'); a READ, REWRITE and DELETE of a key the tree
-    /// does not hold answer '23' (§2023:9.1.13.5 3) a)); and a record statement whose tree read meets a TORN page answers '30'
+    /// does not hold answer '23' (§2023:9.1.13.5 3) a)); and a record statement that meets a DAMAGED slot answers '30'
     /// (§2023:9.1.13.6 GR1, 2.2.1.6 R3) with the file unchanged and §2023:9.1.13.1's permanent error in effect until the CLOSE.</summary>
     [Fact]
-    public void Present_and_absent_keys_and_a_torn_page_answer_the_general_rules_statuses()
+    public void Present_and_absent_keys_and_a_damaged_slot_answer_the_general_rules_statuses()
     {
         string host = FileHarness.Tmp("keys");
         try
@@ -491,14 +572,16 @@ public sealed class RelativeEngineTests
             Assert.Equal("23", c.Delete());
             Assert.Equal("00", c.Close());
 
-            // Tear the record's leaf (the only tree page): the first page past the three meta pages that the tree uses.
+            // The next run unit that changes the file writes the record into its slot, which is damaged then. The log has the record in another form, without the slot's head.
+            Assert.Equal("00", c.Open(FileOpenMode.IO));
+            c.SetPendingKey(9);
+            Assert.Equal("00", c.Write("0009NNNN"));
+            Assert.Equal("00", c.Close());
             var t = new RelativeConnector(host, 8, FileAccessMode.Random, 4);
             byte[] file = File.ReadAllBytes(host);
-            int leaf = Enumerable.Range(3, file.Length / PageHeader.PageSize - 3)
-                .Single(p => file[p * PageHeader.PageSize] == (byte)PageKind.Leaf
-                    && PageHeader.ChecksumHolds(file.AsSpan(p * PageHeader.PageSize, PageHeader.PageSize))
-                    && file.AsSpan(p * PageHeader.PageSize, PageHeader.PageSize).IndexOf("DDDD"u8) >= 0);
-            file[leaf * PageHeader.PageSize + 100] ^= 0xFF;
+            int at = SlotOf(file, 4, frame: 12);
+            Assert.Equal("0004DDDD"u8.ToArray(), file[(at + 32)..(at + 40)]);
+            file[at + 30] ^= 0xFF;
             File.WriteAllBytes(host, file);
             Assert.Equal("00", t.Open(FileOpenMode.IO));
             t.SetPendingKey(4);
@@ -517,15 +600,17 @@ public sealed class RelativeEngineTests
     /// a host refusal of EVERY write and sync of the CLOSE that follows a completed WRITE answers the CLOSE '30' (§2023:9.1.13.6
     /// item 1: <i>"A permanent error exists and no further information is available concerning the input-output
     /// operation"</i>) and leaves the connector closed — its next OPEN succeeds — and the WRITE's record is in the file,
-    /// since page 2 already named it (2.2.1.6). Under ALL OTHER, another run unit open beside it runs its next statement
-    /// ('00'), whose entry runs the promotion again.</summary>
+    /// since the log has it. Under ALL OTHER, another run unit open beside it runs its next statement
+    /// ('00'), which makes what is owed durable at its CLOSE.</summary>
     [Theory]
     [MemberData(nameof(Sharings))]
     public void A_refusal_at_every_write_and_sync_of_the_CLOSE_is_30_and_keeps_the_completed_statement(FileSharing sharing)
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int closeOps = CloseOperationsAfterAWrite(sharing);
-        Assert.True(closeOps >= 3, $"a promotion writes its claim and its slot and syncs ({closeOps})");
+        Assert.True(closeOps >= 3, $"a checkpoint writes its pages, syncs and writes its meta ({closeOps})");
+        // Where another run unit can have the file open, the last write tells it of the checkpoint, which is made by then: refused, the CLOSE is successful.
+        bool tells = sharing != FileSharing.NoOther;
         for (int k = 0; k < closeOps; k++)
         {
             string host = FileHarness.Tmp($"refuse-close-{sharing}-{k}");
@@ -553,7 +638,7 @@ public sealed class RelativeEngineTests
                 Assert.Equal("00", FileHarness.Write(a, "A", FileOrg.Relative, 3, "CCCC"));
                 refuseAt = seen + k;
                 a.Close("A");
-                Assert.Equal("30", a.Status("A"));
+                Assert.Equal(tells && k == closeOps - 1 ? "00" : "30", a.Status("A"));
                 refuseAt = int.MaxValue;
                 var expected = After(Change.Write).ToList();
                 if (b is not null)
@@ -658,8 +743,8 @@ public sealed class RelativeEngineTests
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int openOps = OpenOperations(mode, sharing);
-        Assert.True(openOps >= 2, $"an OPEN through a writable handle writes and syncs ({openOps})");
-        for (int k = 0; k < openOps; k++)
+        Assert.True(mode == FileOpenMode.Output ? openOps >= 2 : openOps == 0, $"a creation over a file writes its meta and syncs, and an OPEN of a file that was closed writes nothing ({openOps})");
+        for (int k = 0; k < openOps - 1; k++)   // the last write is for other run units only: the OPEN does without it
         {
             string host = FileHarness.Tmp($"refuse-open-{mode}-{sharing}-{k}");
             int refuseAt = k, seen = 0;
@@ -675,11 +760,9 @@ public sealed class RelativeEngineTests
                     Assert.Equal("30", a.Status("A"));
                 }
                 finally { PageMediumObserver.Value = null; }
-                // The creation is §2023:14.9.27.4 GR25's unsuccessful OPEN, "the file is not affected": a refusal at any of its
-                // writes or syncs gives the file its previous bytes back (PagedFile.Create's undo), so the seeded records
-                // survive; only a refused FINAL sync, after the truncation, leaves the created empty store (2.2.1.16's
-                // refused OPEN OUTPUT rows). A fence changes no record either way.
-                List<string> expected = mode == FileOpenMode.Output && k == openOps - 1 ? [] : [.. Before];
+                // §2023:14.9.27.4 GR25's unsuccessful OPEN, "the file is not affected": a refusal of the new store's meta or of the sync behind it gives the file its previous
+                // bytes back (PagedFile.Create), so the seeded records survive.
+                List<string> expected = [.. Before];
                 if (sharing == FileSharing.AllOther)
                 {
                     var b = new FileRegistry();
@@ -743,15 +826,11 @@ public sealed class RelativeEngineTests
         }
     }
 
-    /// <summary>⛔ ONLY AN EXCLUSIVE ENTRY WRITES (2.2.1.7). Run unit X holds the
-    /// file open twice, INPUT and I-O; run unit Y's CLOSE is refused after its claim, so page 2 carries PROMOTING (2.2.1.16's
-    /// refused table, "A promotion ... before the slot write"). X's INPUT connector holds the store mutex SHARED (a read-only
-    /// handle cannot hold it exclusive) and so must not resolve the flag — two run units' readers doing so at once would
-    /// claim from the same mints and write the same slot and page 2 interleaved, breaking the first rule — yet it reads the record Y's
-    /// completed WRITE left ('00'). X's I-O connector's next statement, under its EXCLUSIVE hold, resolves it; the file then
-    /// holds every completed statement's record.</summary>
+    /// <summary>⛔ A CLOSE THAT ANSWERS '30' HAS NOT TAKEN A RECORD BACK. Run unit X holds the file open twice, INPUT and I-O; run unit Y's CLOSE is refused at the meta its
+    /// checkpoint ends with. Y's WRITE was completed ('00') and stands in the file's log: X's INPUT connector reads it and writes nothing, X's I-O connector reads it, and
+    /// X's own CLOSE makes it durable with everything else.</summary>
     [Fact]
-    public void An_input_connector_beside_its_writable_sibling_reads_a_promoting_page_2_and_writes_nothing()
+    public void A_close_whose_checkpoint_is_refused_leaves_its_records_to_every_other_connector()
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         string host = FileHarness.Tmp("r1-2");
@@ -772,9 +851,10 @@ public sealed class RelativeEngineTests
             }
             finally { PageMediumObserver.Value = null; }
 
-            int refuseAt = int.MaxValue, seen = 0;
+            bool refuseMeta = false;
             var y = new FileRegistry();
-            PageMediumObserver.Value = inner => RefusingPageMedium.AtOperation(inner, () => refuseAt, () => seen++, () => seen);
+            PageMediumObserver.Value = inner => new RefusingPageMedium(inner,
+                write: page => refuseMeta && page < MetaPage.MetaPages ? new IOException("refused by the host") : null);
             try
             {
                 FileHarness.Register(y, "Y", host, FileOrg.Relative, FileSharing.AllOther);
@@ -783,22 +863,19 @@ public sealed class RelativeEngineTests
             }
             finally { PageMediumObserver.Value = null; }
             Assert.Equal("00", FileHarness.Write(y, "Y", FileOrg.Relative, 3, "CCCC"));
-            // The CLOSE's promotion: its claim (page 2 with PROMOTING), sync 1, then the slot write — refused.
-            refuseAt = seen + 2;
+            // The CLOSE's checkpoint: its pages, the sync, and the meta, which is refused.
+            refuseMeta = true;
             y.Close("Y");
             Assert.Equal("30", y.Status("Y"));
-            Assert.True(StoreKit.PageTwoPromoting(host), "the refused promotion left PROMOTING on page 2");
 
             int before = xWrites;
             Assert.Equal("00", FileHarness.Read(x, "XI", FileOrg.Relative, 3, out string image));
             Assert.Equal("0003CCCC", image);
-            Assert.Equal(before, xWrites);                        // the shared entry wrote nothing
-            Assert.True(StoreKit.PageTwoPromoting(host), "the INPUT connector left the flag to an exclusive entry");
+            Assert.Equal(before, xWrites);   // an INPUT connector writes nothing
 
-            Assert.Equal("00", FileHarness.Read(x, "XO", FileOrg.Relative, 3, out image));   // the exclusive entry resolves it (R5's restart rule)
+            Assert.Equal("00", FileHarness.Read(x, "XO", FileOrg.Relative, 3, out image));
             Assert.Equal("0003CCCC", image);
-            Assert.True(xWrites > before, "the I-O connector's entry ran the promotion again");
-            Assert.False(StoreKit.PageTwoPromoting(host), "the promotion completed");
+            Assert.Equal(before, xWrites);                        // a READ writes nothing
             x.Close("XI");
             x.Close("XO");
             Assert.Equal("00", x.Status("XO"));
@@ -809,5 +886,47 @@ public sealed class RelativeEngineTests
             PageMediumObserver.Value = null;
             FileHarness.TryDelete(host);
         }
+    }
+
+    /// <summary>The last changes of a file closed in order are in its log alone, until the next checkpoint writes their slots. When those bytes are damaged the OPEN says so, '30' (§2023:9.1.13.6 GR1):
+    /// without them nobody can tell which records are not as they were written.</summary>
+    [Fact]
+    public void Damage_in_the_log_that_alone_has_a_record_is_the_30_of_the_OPEN()
+    {
+        string host = FileHarness.Tmp("log-needed");
+        try
+        {
+            FileHarness.SeedRecords(host, FileOrg.Relative, 3000);
+            FileHarness.TearPagesCarrying(host, "0004AAAA"u8);
+            foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO })
+                Assert.Equal("30", new RelativeConnector(host, 8, FileAccessMode.Dynamic, relativeKeyDigits: 4).Open(mode));
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>When the slots have the records, nothing needs that part of the log: damage there is no error, and every record is read.</summary>
+    [Fact]
+    public void Damage_in_a_part_of_the_log_that_nothing_needs_is_no_error()
+    {
+        string host = FileHarness.Tmp("log-not-needed");
+        try
+        {
+            FileHarness.SeedRecords(host, FileOrg.Relative, 3000);
+            var extents = FileHarness.PutInSlots(host);
+            FileHarness.TearPagesCarrying(host, "0004AAAA"u8, page => !extents.Any(extent => extent.First <= page && page < extent.End));
+            foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO })
+            {
+                var file = new RelativeConnector(host, 8, FileAccessMode.Dynamic, relativeKeyDigits: 4);
+                Assert.Equal("00", file.Open(mode));
+                for (int n = 1; n <= 3000; n++)
+                {
+                    Assert.Equal("00", file.ReadNext(out string image));
+                    Assert.Equal(FileHarness.Rec(n, "AAAA"), image);
+                }
+                Assert.Equal("10", file.ReadNext(out _));
+                Assert.Equal("00", file.Close());
+            }
+        }
+        finally { FileHarness.TryDelete(host); }
     }
 }

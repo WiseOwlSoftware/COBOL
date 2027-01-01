@@ -57,6 +57,17 @@ internal sealed class PageArrayMedium
             file._length = Math.Max(file._length, ((long)page + 1) * PageHeader.PageSize);
         }
 
+        public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => PageWiseMedium.WriteRun(this, first, pages);
+
+        public void ReadAt(long offset, Span<byte> destination) => PageWiseMedium.ReadAt(this, offset, destination);
+
+        public void WriteAt(long offset, ReadOnlySpan<byte> source) => PageWiseMedium.WriteAt(this, offset, source);
+
+        public void Allocate(long length) => SetLength(Math.Max(length, file._length));
+
+        /// <summary>None: the log is written, so that this medium sees every record.</summary>
+        public ILogView? Map(long offset, int length, int? storedFrom) => null;
+
         public void Sync() { }
 
         public void SetLength(long bytes)

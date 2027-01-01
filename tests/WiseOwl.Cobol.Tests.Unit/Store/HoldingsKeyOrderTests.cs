@@ -102,7 +102,7 @@ public sealed class HoldingsKeyOrderTests
         var reader = Open(host, commit: false, FileOpenMode.Input, name: "R");
         var file = reader.PagedStoreOf("R")!;
         var keys = new List<string>();
-        Assert.Equal(StoreStatus.Ok, new PagedTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot).First(out var cursor));
+        Assert.Equal(StoreStatus.Ok, file.Tree(TreeId.Prime).First(out var cursor));
         while (cursor.HasCurrent)
         {
             keys.Add(Encoding.Latin1.GetString(cursor.Key));
@@ -347,9 +347,9 @@ public sealed class HoldingsKeyOrderTests
     }
 
     /// <summary>§2023:14.9.7.4 GR3 (2.2.1.16): A's COMMIT refused at EVERY read, write and sync it makes, the transaction having
-    /// named its records by variant images. Whatever the region, the file is the previous COMMIT's or the new one's, never a
-    /// mixture; before the slot write A's holdings are intact (a WRITE by another image answers '51'); a sync 2 refused
-    /// reverses the COMMIT (the reversal restores through the file's key orders: '22'); after it the COMMIT stands. No
+    /// named its records by variant images. Whatever the operation, the file is the previous COMMIT's or the new one's, never a
+    /// mixture. At its record or before, A's holdings are intact (a WRITE by another image answers '51') and the ROLLBACK restores through the file's key orders ('22'); its sync refused, the record
+    /// of it is in the file: "abcd" is gone and nobody holds the key. No
     /// transaction is left in the file once A's unconditional ROLLBACK has run.</summary>
     [Fact]
     public void A_commit_refused_at_every_operation_answers_by_its_region_under_variant_images()
@@ -374,9 +374,11 @@ public sealed class HoldingsKeyOrderTests
             a.CloseAll();
         }
         finally { TryDelete(measured); }
-        int slot = ops.FindIndex(op => op is "W0" or "W1"), sync2 = ops.FindIndex(slot, op => op == "S");
-        Assert.True(slot > 0 && sync2 > slot, string.Join(' ', ops));
-        for (int k = 0; k < ops.Count; k++)
+        Assert.Single(ops, "S");
+        // Its log record, the word that a sync begins, the sync, and the word that it went well: refused, the last one takes nothing back. A record is a read of its page and a write.
+        int sync = ops.IndexOf("S");
+        Assert.True(ops[(sync - 4)..].Where(static op => op[0] == 'W').Count() == 3, string.Join(' ', ops));
+        for (int k = 0; k <= sync; k++)
         {
             string host = Tmp($"pb3485-commit-{k}");
             try
@@ -392,24 +394,17 @@ public sealed class HoldingsKeyOrderTests
                 (armed, at) = (true, k);
                 string? refused = a.Transactions.Commit();
                 armed = false;
-                if (k > sync2)
-                {
-                    Assert.Null(refused);
-                    Assert.Equal(0ul, a.TransactionOf("F"));
-                    Assert.Equal("00", Write(b, "ABCDnew1"));   // committed: "abcd" is gone and nobody holds the key
-                }
-                else
-                {
-                    Assert.Equal("F", refused);
-                    Assert.Equal("30", a.Status("F"));
-                    Assert.Equal(k == sync2 ? "22" : "51", Write(b, "aBcDnew1"));
-                }
-                Assert.Null(a.Transactions.Rollback());   // §2023:14.6.13.1.3 GR8's unconditional ROLLBACK
+                bool recorded = k >= sync - 2;
+                Assert.Equal("F", refused);
+                Assert.Equal("30", a.Status("F"));
+                if (recorded) Assert.Equal("00", Write(b, "ABCDnew1"));   // "abcd" is gone and nobody holds the key
+                else Assert.Equal("51", Write(b, "aBcDnew1"));
+                Assert.Equal(recorded ? "F" : null, a.Transactions.Rollback());   // §2023:14.6.13.1.3 GR8's unconditional ROLLBACK
                 Assert.Equal(0ul, a.TransactionOf("F"));
                 a.CloseAll();
                 b.CloseAll();
-                string?[] expected = k > sync2 ? [.. CommittedRecords] : [.. SeededRecords];
-                if (k > sync2) expected[0] = "ABCDnew1";
+                string?[] expected = recorded ? [.. CommittedRecords] : [.. SeededRecords];
+                if (recorded) expected[0] = "ABCDnew1";
                 Assert.Equal(expected, Settled(host));
             }
             finally { TryDelete(host); }

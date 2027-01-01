@@ -89,12 +89,12 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
 
         // The whole of what a LATER RUN can know is these bytes, in each of the paged store's three meta pages
         // (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4): at offset 32 the magic + format
-        // version 6, 'R'elative, 'F'ixed, min 10, max 10, no keys. Nothing in this process holds them.
+        // version 8, 'R'elative, 'F'ixed, min 10, max 10, no keys. Nothing in this process holds them.
         byte[] file = File.ReadAllBytes(host);
-        Assert.Equal(3 * PageSize, file.Length);   // an empty store is its three meta pages and nothing else
-        for (int page = 0; page < 3; page++)
+        Assert.Equal(0, file.Length % PageSize);
+        for (int page = 0; page < 2; page++)
             Assert.Equal(
-                [(byte)'C', (byte)'B', (byte)'N', (byte)'F', (byte)'S', (byte)'T', (byte)'R', 6,
+                [(byte)'C', (byte)'B', (byte)'N', (byte)'F', (byte)'S', (byte)'T', (byte)'R', 8,
                  (byte)'R', (byte)'F', 10, 0, 0, 0, 10, 0, 0, 0, 0, 0],
                 file[(page * PageSize + 32)..(page * PageSize + 52)]);
 
@@ -250,7 +250,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     private static void MakeMessageStore(string host)
     {
         var medium = new WiseOwl.Cobol.Tests.Unit.Store.MemoryPageMedium();
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), StoreKind.Message, coherent: true, HoldingsKeyOrder.RecordNumbers, out _, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), StoreKind.Message, coherent: true, StoreOrders.Messages, out _));
         File.WriteAllBytes(host, medium.Contents());
     }
 

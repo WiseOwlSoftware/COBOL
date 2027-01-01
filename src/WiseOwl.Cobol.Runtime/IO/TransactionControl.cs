@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The run unit's COMMIT and ROLLBACK (ISO §2023:9.1.18):
 /// the one place the COMMIT and ROLLBACK statements, the activation of an APPLY COMMIT clause and §2023:14.6.13.1.3
 /// item 8's unconditional ROLLBACK meet. The files' half is the transaction coordinator's (keyed and sequential files
-/// alike), reached through <see cref="TransactionCoordinator.Commit"/> and <see cref="TransactionCoordinator.Rollback"/>; the data items' half is
+/// alike), reached through <see cref="TransactionCoordinator.Commit()"/> and <see cref="TransactionCoordinator.Rollback"/>; the data items' half is
 /// here: every activated APPLY COMMIT clause is a <see cref="Participant"/> whose emitted <c>__CommitItems</c> says where the
 /// clause's data items are (its identifier-1 operands and §2023:12.4.6.3.3 SR9's file status, LINAGE and RECORD items), and
 /// <see cref="SavedDataItems{TClause}"/> keeps their one saved state.
@@ -132,7 +132,8 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// GR1: with no active clause the statement is CONTINUE, the registry has no transaction and there is nothing to
     /// save. GR3: the files' changes are made permanent and their record locks released (the registry's half), and the
     /// clauses of exited initial programs and canceled elements are deactivated; GR5: the remaining clauses' data items
-    /// are saved. A refused COMMIT saves nothing and deactivates nothing: §2023:14.6.13.1.3 GR8's ROLLBACK follows it.</summary>
+    /// are saved. A refused COMMIT saves nothing and deactivates nothing: §2023:14.6.13.1.3 GR8's ROLLBACK follows it.
+    /// One that is decided and not yet in every file is refused for its file and committed all the same, so the ROLLBACK that follows has nothing to take back.</summary>
     public string? Commit()
     {
         if (!AnyActive) return null;   // GR1: CONTINUE, before GR2 is asked
@@ -141,9 +142,9 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
             exceptions.RaiseIfEnabled(CheckedCondition.FlowCommit, $"COMMIT executed {why} (ISO §2023:14.9.7.4 GR2)");
             return null;
         }
-        if (files.Transactions.Commit() is { } refused) return Refused(refused);
-        SaveData();
-        return null;
+        string? refused = files.Transactions.Commit(out bool isDecided);
+        if (isDecided) SaveData();
+        return refused is null ? null : Refused(refused);
     }
 
     /// <summary>The ROLLBACK statement (§2023:14.9.36.4). The files first (the registry's half, GR3: every change of the run
@@ -194,7 +195,11 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// status of <paramref name="name"/> it follows, so standard error says that it is executed (<see cref="LostRecords.ReportRollback"/>).</para></summary>
     public void RollbackOnFatal(string name, string status)
     {
-        if (AnyActive && !FlowForbidden(out _)) LostRecords.ReportRollback(CobolFile.SelectNameOf(name), status);
+        if (AnyActive && !FlowForbidden(out _))
+        {
+            if (files.Transactions.HasNothingButADecidedCommit) LostRecords.ReportRollbackOfNothing(CobolFile.SelectNameOf(name), status);
+            else LostRecords.ReportRollback(CobolFile.SelectNameOf(name), status);
+        }
         if (Execute() is { } refused) files.EndModeScope(refused);   // no exception processing follows, so nothing selects by its mode
     }
 

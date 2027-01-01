@@ -18,7 +18,8 @@
   - **The ROLLBACK a fatal condition causes.** With checking not enabled, a fatal I-O status of a file under APPLY COMMIT executes a ROLLBACK "unconditionally"
     (§2023:14.6.13.1.3 GR8), which restores the FILE STATUS items too (§2023:14.9.36.4 GR3). So the item holds what it held at the last COMMIT, not the fatal
     status: a READ of the closed file leaves '00' there, not '47', and a CLOSE '00', not '42'. A USE procedure runs before the ROLLBACK and sees the status. The report
-    gives the file and the status, whether or not a USE procedure ran, since the program did not write the ROLLBACK.
+    gives the file and the status, whether or not a USE procedure ran, since the program did not write the ROLLBACK. Where nothing was changed since the last COMMIT,
+    it says that the COMMIT stands and no change is taken back.
   - **A RELEASE that releases nothing**: outside the range of an input procedure of a SORT of the file with checking for EC-FLOW-RELEASE not enabled
     (D-FATAL-UNCHECKED), or at COBOL-85 with a size outside the record range (D-SORT-RELEASE-SIZE-85). RELEASE has no I-O status. One report to a sort file and
     reason in a run unit. From COBOL-2002 a record outside the range is released (D-SMA (c)), so nothing is lost or reported.

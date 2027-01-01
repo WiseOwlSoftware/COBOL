@@ -45,6 +45,9 @@ internal abstract class RecordCodec
         /// CODE-SET clause gives a record another size there (§2023:13.18.43.4 GR2).</summary>
         int FixedRecordLength { get; }
 
+        /// <summary>How the records lie in the file.</summary>
+        Sharing.RecordForm Form { get; }
+
         /// <summary>Run <paramref name="count"/> over a handle of the physical file the connector chooses.</summary>
         long CountThrough(Func<Stream, long> count);
 
@@ -81,6 +84,13 @@ internal abstract class RecordCodec
     /// <summary>Stand at <paramref name="byteOffset"/>, which shall be the start of a record, with every derived read fact
     /// reset: no record was just read, so §2023:14.9.35's "record being replaced" does not exist.</summary>
     internal abstract void Reposition(long byteOffset);
+
+    /// <summary>The records from <paramref name="first"/> on have moved by <paramref name="by"/> bytes, the read position with them: the COMMIT put them behind records that others had added
+    /// (<c>SequentialConnector.AfterCommit</c>). A record that begins before <paramref name="first"/> and did not move whole is no longer the one a REWRITE replaces.</summary>
+    internal abstract void Shift(long first, long by);
+
+    /// <summary>What was learned of where the records start is no longer so.</summary>
+    internal virtual void ForgetTheFrames() { }
 
     /// <summary>An OPEN: the codec stands at the start of a physical file it knows nothing of yet.</summary>
     internal virtual void Open() => Reposition(0);
@@ -161,6 +171,14 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     /// §2023:14.9.35.4 GR17a then makes a REWRITE '44'.</summary>
     internal bool LastPartial { get; private set; }
 
+    /// <summary>The last line read ended at the end of the file, with no delimiter. One that has come behind it since, with a record that another connector added, ends that line and is no
+    /// record of its own.</summary>
+    private bool _isUndelimited;
+
+    /// <summary>The read position is <paramref name="byteOffset"/>, behind the last character of a line whose delimiter was not read (<see cref="_isUndelimited"/>). The line stays the one a REWRITE
+    /// replaces.</summary>
+    internal void StandBehindAnUndelimitedLine(long byteOffset) => (_byteOffset, _isUndelimited) = (byteOffset, true);
+
     /// <summary>The one line builder <see cref="ReadPhysicalLine"/> reuses: each line leaves it as its own
     /// string before the next is read.</summary>
     private StringBuilder? _lineBuilder;
@@ -184,6 +202,7 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     internal override string? ReadPhysicalRecord(StreamReader reader, out long frameStart, out RecordExtents? extents)
     {
         extents = null;
+        if (_isUndelimited) SkipTheDelimiter(reader);
         frameStart = _byteOffset;
         string? line = ReadPhysicalLine(reader, out int delimBytes);
         if (line is null) return null;
@@ -191,6 +210,7 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
         int bom = frameStart == 0 && Connector.MediumEncoding is MediumEncoding.Utf8
                   && line.StartsWith(LineSequentialEncoding.Bom, StringComparison.Ordinal)
             ? LineSequentialEncoding.Bom.Length : 0;
+        _isUndelimited = delimBytes == 0;
         LastStart = frameStart + bom;                   // byte anchor of the record (§2023:14.9.35.4 GR17 REWRITE)
         _byteOffset += line.Length + delimBytes;        // the channel is one char per BYTE (past data + delimiter)
         LastBytes = line.Length - bom;                  // the BYTES the record being replaced occupies
@@ -210,11 +230,41 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     internal override void Reposition(long byteOffset)
     {
         _byteOffset = byteOffset;
+        _isUndelimited = false;
         _remainder = null;
         LastStart = -1;
         LastBytes = 0;
         LastCharacters = 0;
         LastPartial = false;
+    }
+
+    private void SkipTheDelimiter(StreamReader reader)
+    {
+        int next = reader.Peek();
+        if (next < 0) return;
+        _isUndelimited = false;
+        int width = 0;
+        if (next == '\n') width = 1;
+        else if (next == '\r')
+        {
+            reader.Read();
+            if (reader.Peek() == '\n') width = 2;
+            else
+            {
+                reader.BaseStream.Seek(_byteOffset, SeekOrigin.Begin);   // a carriage return alone is data (DOC-A.1-114)
+                reader.DiscardBufferedData();
+            }
+        }
+        if (width == 0) return;
+        reader.Read();
+        _byteOffset += width;
+    }
+
+    internal override void Shift(long first, long by)
+    {
+        _byteOffset += by;
+        if (LastStart >= first) LastStart += by;
+        else if (by != 0) LastStart = -1;
     }
 
     /// <summary>A line sequential file has no ordinal positioning: §2023:14.9.30.3 SR7 forbids the PREVIOUS phrase on one,
@@ -307,6 +357,14 @@ internal abstract class BlockRecordCodec(RecordCodec.IConnector connector) : Rec
         ReadOffset = byteOffset;
         LastBlockStart = -1;
     }
+
+    internal override void Shift(long first, long by)
+    {
+        ReadOffset += by;
+        if (LastBlockStart >= first) LastBlockStart += by;
+        else if (by != 0) LastBlockStart = -1;
+        if (by != 0) ForgetTheFrames();
+    }
 }
 
 /// <summary>A fixed-length record sequential file's record form: a block of the record area's width, or of the size the CODE-SET clause gives such
@@ -353,17 +411,24 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     // READ's target beyond the walked frames extends them, so a forward READ pays nothing for a facility it never uses.
     // The physical frame layout cannot change while a connector is open (§2023:14.9.35.4 GR16 makes a record-sequential
     // REWRITE size-preserving) so one index per OPEN is enough; Open replaces it.
-    private FrameIndex _index = new();
+    private FrameIndex? _indexed;
+
+    private FrameIndex Index => _indexed ??= new(form: Connector.Form);
 
     private int _lastTableCount = -1;
+
+    /// <summary>How many bytes of an unfinished record the last read found at the end of the file; 0 when it found none.</summary>
+    internal long Unfinished { get; private set; }
 
     internal override int LastTableCount => _lastTableCount;
 
     internal override void Open()
     {
-        _index = new FrameIndex();   // indexes this open's physical file
+        ForgetTheFrames();   // the index is of this open's physical file
         base.Open();
     }
+
+    internal override void ForgetTheFrames() => _indexed = null;
 
     internal override void Reposition(long byteOffset)
     {
@@ -371,7 +436,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
         _lastTableCount = -1;
     }
 
-    /// <summary>A torn frame is a <see cref="TornRecordException"/> here exactly where it is one for the record count and the
+    /// <summary>A damaged frame is a <see cref="TornRecordException"/> here exactly where it is one for the record count and the
     /// backward-READ index (CountFrames, FrameIndex), so a forward READ and a backward READ see
     /// the same records. The read offset stays at the frame's start, so a re-anchoring reader reads the frame whole once
     /// another run unit's WRITE has completed it.</summary>
@@ -379,6 +444,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     {
         frameStart = ReadOffset;
         _lastTableCount = -1;
+        Unfinished = 0;
         var channel = new ChannelMedium(this, reader, ReadOffset);
         if (!RecordFraming.ReadStreamFrame(ref channel, out FrameHead frame))
         {
@@ -390,7 +456,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
         long head = frame.HeadBytes;
         LastBlockStart = reader.BaseStream.CanSeek ? ReadOffset + head : -1;
         ReadOffset += head + frame.PayloadLength;
-        _index.Observe(frameStart, ReadOffset);   // the backward-READ index grows with the forward walk, free
+        Index.Observe(frameStart, ReadOffset);   // the backward-READ index grows with the forward walk, free
         return Connector.FromMedium(channel.Payload!);
     }
 
@@ -400,7 +466,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     /// no ordinal 1.)</summary>
     internal override bool TryStartOf(Stream stream, long ordinal, out long start)
     {
-        if (!_index.TryStartOf(stream, ordinal, out start)) start = stream.Length;
+        if (!Index.TryStartOf(stream, ordinal, out start)) start = ordinal < 1 ? stream.Length : Index.End;
         return true;
     }
 
@@ -408,12 +474,12 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     /// and stores no offset at all, so counting an existing file costs one pass and O(1) memory. The
     /// whole-file count made through the index leaves every checkpoint the first backward READ needs.</summary>
     internal override long CountRecords(long from, long to, bool indexWholeFile) =>
-        Connector.CountThrough(fs => indexWholeFile ? _index.Extend(fs) : RecordFraming.CountFrames(fs, from, to));
+        Connector.CountThrough(fs => indexWholeFile ? Index.Extend(fs) : RecordFraming.CountFrames(fs, from, to, Connector.Form));
 
     /// <summary>The Latin-1 read channel as a frame medium for the one frame decoder
     /// (<see cref="RecordFraming.ReadStreamFrame"/>): one character per medium byte, so a head's characters are
     /// converted to its bytes once, here, and the decoder never sees a character.</summary>
-    private struct ChannelMedium(VaryingRecordCodec codec, StreamReader reader, long readOffset) : IFrameMedium
+    private struct ChannelMedium(VaryingRecordCodec codec, StreamReader reader, long readOffset) : IFramedFile
     {
         /// <summary>Up to this many bytes a count read from the medium is admitted without asking the file's length:
         /// a corrupt one then costs at most this allocation before the short read ends the data, and the common READ
@@ -437,6 +503,27 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
         }
 
         public readonly bool AtEnd => reader.Peek() < 0;
+
+        public readonly long At => readOffset + _taken;
+
+        public readonly bool EndsUnfinishedAt(long at)
+        {
+            if (reader.BaseStream is not { CanSeek: true } stream) return false;
+            long position = stream.Position, length = stream.Length;
+            try
+            {
+                if (!RecordFraming.EndsInAnUnfinishedRecord(Places, at, length, codec.Connector.Form)) return false;
+                codec.Unfinished = length - at;
+                return true;
+            }
+            finally { stream.Position = position; }
+
+            int Places(long from, Span<byte> into)
+            {
+                stream.Position = from;
+                return stream.ReadAtLeast(into, into.Length, throwOnEndOfStream: false);
+            }
+        }
 
         public bool TakePayload(int length)
         {

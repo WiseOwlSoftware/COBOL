@@ -50,25 +50,26 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
         return host;
     }
 
-    /// <summary>Every meta page of <paramref name="file"/> rewritten to record all but <paramref name="headroom"/> of the
-    /// format's 2^32 pages as used, an empty FREE tree and an empty LEDGER: no page to reuse, the records' pages still
-    /// reachable, the pages the FREE tree and the LEDGER held reached by nothing.</summary>
-    private static byte[] AtTheBoundary(byte[] file, ulong headroom)
+    /// <summary>The file at <paramref name="host"/> made as long as the file system and the format's 2^32 pages let it be, every meta page rewritten to record all its pages
+    /// as used, with empty lists of free pages: no page to reuse and none to add, the records' pages still reachable.</summary>
+    private static void PutAtTheBoundary(string host)
     {
-        var forged = (byte[])file.Clone();
+        ulong pages = LargestFile.Lengthen(host);
+        using var file = File.OpenHandle(host, FileMode.Open, FileAccess.ReadWrite);
+        var forged = new byte[MetaPage.MetaPages * PageHeader.PageSize];
+        RandomAccess.Read(file, forged, 0);
         for (uint p = 0; p < MetaPage.MetaPages; p++)
         {
             var page = forged.AsSpan((int)p * PageHeader.PageSize, PageHeader.PageSize);
             if (MetaPage.Decode(page, p) is not { } meta) continue;
-            (meta with { PageCount = PagedFile.FormatPages - headroom, FreeRoot = PagePointer.None, LedgerRoot = PagePointer.None })
+            (meta with { PageCount = pages, FreeList = PagePointer.None, PendingList = PagePointer.None })
                 .Encode(p).CopyTo(page);
         }
-        return forged;
+        RandomAccess.Write(file, forged, 0);
     }
 
     /// <summary>A file AT ITS BOUNDARY (2.2.1.9): the store's records 0001AAAA and 0002BBBB, its meta pages recording
-    /// every one of the format's 2^32 pages as used. An <c>OPEN I-O</c>'s fence takes only the pages it writes (a retirement is refused only at a page past the format's last, never for the bound of its reservation,
-    /// 2.2.1.6 R2), and with the FREE tree and the LEDGER empty it writes none, so it completes. The precondition is
+    /// every page the file can have as used. An OPEN needs no page. The precondition is
     /// measured through the connector on a copy, never assumed: the OPEN I-O answers '00', and then a WRITE of a new
     /// record answers the boundary's '24' and a DELETE '30' — every changing statement needs a page past the boundary —
     /// while a READ answers '00'.</summary>
@@ -76,18 +77,18 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
     {
         string host = NewFile(tag), probe = NewFile(tag + "-probe");
         FileHarness.Seed(host, FileOrg.Indexed, ["AAAA", "BBBB"], alternateKey: true);
-        byte[] boundary = AtTheBoundary(File.ReadAllBytes(host), headroom: 0);
-        File.WriteAllBytes(probe, boundary);
+        File.Copy(host, probe);
+        PutAtTheBoundary(host);
+        PutAtTheBoundary(probe);
         var reg = new FileRegistry();
         FileHarness.Register(reg, "IX", probe, FileOrg.Indexed, sharing: null, alternateKey: true);
         reg.OpenStatic("IX", FileOpenMode.IO);
-        Assert.Equal("00", reg.Status("IX"));   // the fence needs no page
+        Assert.Equal("00", reg.Status("IX"));
         Assert.Equal("00", reg.ReadKeyedShared("IX", -1, TransferRecord.Undivided("0001    "), FileRecordLock.None, ignoringLock: false,
             FileRetryKind.None, 0, out _));
         Assert.Equal("24", reg.WriteShared("IX", TransferRecord.Undivided("0003CCCC"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
         Assert.Equal("30", reg.DeleteShared("IX", TransferRecord.Undivided("0002    "), FileRetryKind.None, 0));
         reg.Close("IX");
-        File.WriteAllBytes(host, boundary);
         return host;
     }
 
@@ -201,26 +202,6 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
             STOP RUN.
         """;
 
-    /// <summary>The fence program: the OPEN I-O whose fence the format's last page refuses (<see cref="Header"/>), then
-    /// an OPEN INPUT of the same file (the failed OPEN left it not open, §2023:14.9.27.4 GR2's '41' is for an open one), which
-    /// writes nothing and so is not refused, a READ of the record and the CLOSE.</summary>
-    private static string FenceProgram(string id, string host, bool fileStatus, bool use, bool checking) =>
-        Header(id, host, fileStatus, use, checking) + """
-
-            OPEN INPUT IX.
-            DISPLAY "OPEN2 " FS.
-            MOVE "0001" TO IK.
-            READ IX KEY IS IK.
-            DISPLAY "READ " FS " " IXR.
-            CLOSE IX.
-            DISPLAY "CLOSE " FS.
-            STOP RUN.
-        """;
-
-    private (bool ok, string stdout, string detail) Fence(string id, bool fileStatus, bool use, bool checking = false) =>
-        Trimmed(CompileAndRun(FenceProgram(id, KeyedFenceBoundaryTests.UnclosedIndexed(NewFile(id), headroom: 0),
-            fileStatus, use, checking), 2023));
-
     private (bool ok, string stdout, string detail) Torn(string id, bool fileStatus, bool use, bool checking = false) =>
         Trimmed(CompileAndRun(TornProgram(id, TornFile(id), fileStatus, use, checking), 2023));
 
@@ -276,51 +257,6 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
         Assert.False(ok, $"expected abnormal termination; ran clean with stdout:\n{stdout}");
         Assert.Contains("EC-I-O-PERMANENT-ERROR", detail);
         Assert.Equal("OPEN 00", stdout);
-    }
-
-    // ── '30': an OPEN I-O whose fence the format's last page refuses ───────────────────────────
-
-    [Fact]   // A USE procedure and a FILE STATUS clause: the OPEN's '30' runs the procedure; the OPEN INPUT reads the file.
-    public void FenceRefused_UseAndFileStatus_RunsTheUseProcedureAtTheOpen_AndTheFileIsStillReadable()
-    {
-        var (ok, stdout, detail) = Fence("IXFENA", fileStatus: true, use: true);
-        Assert.True(ok, detail);
-        Assert.Equal(Lines("USE 30", "OPEN 30", "OPEN2 00", "READ 00 0001AAAA", "CLOSE 00"), stdout);
-    }
-
-    [Fact]   // A USE procedure alone: the same transfer of control, FS untouched.
-    public void FenceRefused_UseWithoutFileStatus_RunsTheUseProcedure_AndContinues()
-    {
-        var (ok, stdout, detail) = Fence("IXFENB", fileStatus: false, use: true);
-        Assert.True(ok, detail);
-        Assert.Equal(Lines("USE --", "OPEN --", "OPEN2 --", "READ -- 0001AAAA", "CLOSE --"), stdout);
-    }
-
-    [Fact]   // A FILE STATUS clause alone: the status is the program's to see and the run continues.
-    public void FenceRefused_FileStatusWithoutUse_StoresThe30_AndContinues()
-    {
-        var (ok, stdout, detail) = Fence("IXFENC", fileStatus: true, use: false);
-        Assert.True(ok, detail);
-        Assert.Equal(Lines("OPEN 30", "OPEN2 00", "READ 00 0001AAAA", "CLOSE 00"), stdout);
-    }
-
-    [Fact]   // Neither: DOC-A.1-103, the permanent error ends the run unit at the OPEN.
-    public void FenceRefused_NeitherUseNorFileStatus_TerminatesAtTheOpen()
-    {
-        var (ok, stdout, detail) = Fence("IXFEND", fileStatus: false, use: false);
-        Assert.False(ok, $"expected abnormal termination; ran clean with stdout:\n{stdout}");
-        Assert.Contains("EC-I-O-PERMANENT-ERROR", detail);
-        Assert.Contains("(OPEN)", detail);
-        Assert.Equal("", stdout);
-    }
-
-    [Fact]   // Checking enabled and no USE procedure: §2023:14.6.13.1.3; the FILE STATUS clause does not continue the run unit.
-    public void FenceRefused_CheckingEnabled_FileStatusWithoutUse_TerminatesAtTheOpen()
-    {
-        var (ok, stdout, detail) = Fence("IXFENE", fileStatus: true, use: false, checking: true);
-        Assert.False(ok, $"expected abnormal termination; ran clean with stdout:\n{stdout}");
-        Assert.Contains("EC-I-O-PERMANENT-ERROR", detail);
-        Assert.Equal("", stdout);
     }
 
     // ── '24': the boundary of the physical file (and the DELETE's '30' there) ────────────────────────────────────

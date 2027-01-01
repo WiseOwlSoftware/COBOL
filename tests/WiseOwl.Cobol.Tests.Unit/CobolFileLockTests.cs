@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -656,6 +657,25 @@ public sealed class CobolFileLockTests : IDisposable
         Assert.True(CobolFile.IsLockedByOther("IA", "1"));
         CobolFile.Close("IA");
         CobolFile.Close("IB");
+    }
+
+    /// <summary>A process that is killed while it removes a lock directory leaves it under its retired name. The next one that removes a lock directory there takes it away.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void WhatAKilledProcessLeftOfALockDirectory_GoesWithTheNext(int left)
+    {
+        if (!HostFile.ShareModesAreMandatory) return;   // elsewhere a directory has no retired name
+        string directory = ScratchDirectory.Create("gone-");
+        try
+        {
+            for (int i = 0; i < left; i++) File.WriteAllBytes(Path.Combine(Directory.CreateDirectory(Path.Combine(directory, $".wolk-gone-{i}")).FullName, "gone-x"), []);
+            string beside = Path.Combine(directory, ".wolk-0123456789abcdef");
+            Directory.CreateDirectory(beside);
+            SidecarLockFiles.RetireDirectory(beside);
+            Assert.Empty(Directory.GetDirectories(directory));
+        }
+        finally { ScratchDirectory.Remove(directory); }
     }
 
     [Fact]

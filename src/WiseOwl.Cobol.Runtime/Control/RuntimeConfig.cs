@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Runtime.Collation.Cache;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Store;
 
 namespace WiseOwl.Cobol.Runtime.Control;
 
@@ -180,6 +181,16 @@ public static class RuntimeConfig
             "the I-O STATUS TRACE: the file the run unit appends one tab-separated line to for each I-O status a file connector is told (the status the program is told, whether it is critical, the USE-procedure depth) and for each USE procedure's end, STOP RUN's start and the run unit's end — the conformance suite's reading of whether a program goes on past a critical status, which §1985:IX.1.3.4 (Annex C item 43) leaves to the implementor",
             "a file path (created or appended to); unset or empty = no trace; a path that cannot be written stops the run",
             typeof(IoStatusTrace), "IO/IoStatusTrace.cs"),
+
+        // ── the store of relative and indexed files (IO/Store) ──
+        new(StoreMemory.Variable, "files",
+            "the most memory that the open relative and indexed files of the process keep their pages in, all of them together; a cache grows only as far as that saves reads, and the setting changes a program's speed, never its results",
+            "a byte count with an optional K | M | G suffix (powers of 1024, case-insensitive), at least 1M; unset or blank = an eighth of the memory the process may have, at most 256M; any other value stops the run; read once per process, at the first OPEN of such a file",
+            typeof(StoreMemory), "IO/Store/StoreMemory.cs"),
+        new(HandlePageMedium.LogFormVariable, "files",
+            "how the statements that change a relative or indexed file are recorded in it: through a shared mapping of its log, or with a write for each statement",
+            "WRITTEN (case-insensitive) = with writes; any other value or unset = through a mapping where the file system allows one; read once per file",
+            typeof(HandlePageMedium), "IO/Store/HandlePageMedium.cs"),
 
         // ── sort-merge store (IO/SortMemory.cs, the bounded memory and temporary runs) ──
         new(SortMemory.MemoryVariable, "files",

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// the first byte of every page, so a page read from anywhere says what it claims to be before its body is trusted.</summary>
 internal enum PageKind : byte
 {
-    /// <summary>Pages 0 and 1 (the two committed slots) and page 2 (the work slot): <see cref="MetaPage"/>.</summary>
+    /// <summary>Pages 0 and 1, the two slots of the meta: <see cref="MetaPage"/>.</summary>
     Meta = (byte)'M',
 
     /// <summary>A B+ tree internal page.</summary>
@@ -21,6 +21,12 @@ internal enum PageKind : byte
     /// <summary>A page of an overflow value's chain: 8 bytes of the next page's generation, then payload, chained by
     /// <see cref="PageHeader.Next"/> (<see cref="OverflowChain"/>).</summary>
     Overflow = (byte)'O',
+
+    /// <summary>What a content that a transaction is going to give the store consists of (<see cref="ContentPage"/>).</summary>
+    Content = (byte)'C',
+
+    /// <summary>A page of the list of dropped trees (<see cref="DroppedTrees"/>).</summary>
+    Dropped = (byte)'D',
 
     /// <summary>A page no tree references; it keeps its header so a stale read of it is recognizable.</summary>
     Free = (byte)'F',
@@ -51,7 +57,7 @@ internal enum PageCheck
 
 /// <summary>The 32-byte header every page of a keyed store carries: kind, flags, entries, the CRC-32C checksum
 /// of every other byte of the page, bytes 0..3 and 8..4095 (the one torn-page detector), the generation that last wrote
-/// the page, the page's own number and the next page of its chain. The checksum covers the kind, flags and entry count:
+/// the page, the page's own number and the next page of its chain, which on a leaf is where its run of rising keys goes on (<see cref="BTreeNode.RunGoesTo"/>). The checksum covers the kind, flags and entry count:
 /// without that a flipped bit in a leaf's entry count would pass the check and mis-size the page. The layout golden test
 /// flips every bit of every page kind. One encoder (<see cref="Encode"/> + <see cref="Seal"/>) and one decoder (<see cref="Decode"/>
 /// + <see cref="Check"/>). A tree page's <see cref="Marks"/> (bytes 24..27) are its tree's high-water marks on the tree's
@@ -139,7 +145,9 @@ internal readonly record struct PageHeader(PageKind Kind, byte Flags, ushort Ent
     /// <summary>CRC-32C (Castagnoli, reflected polynomial 0x82F63B78, initial value and final XOR all ones): the
     /// checksum iSCSI, ext4 and Btrfs use, computed by the processor's CRC32 instruction where it has one
     /// (<see cref="BitOperations.Crc32C(uint, ulong)"/>).</summary>
-    public static uint Crc32C(ReadOnlySpan<byte> bytes) => ~Crc32CUpdate(uint.MaxValue, bytes);
+    /// <param name="bytes">The bytes.</param>
+    /// <param name="before">The checksum of the bytes that precede them: the answer is then the checksum of both together.</param>
+    public static uint Crc32C(ReadOnlySpan<byte> bytes, uint before = 0) => ~Crc32CUpdate(~before, bytes);
 
     private static uint Crc32CUpdate(uint crc, ReadOnlySpan<byte> bytes)
     {

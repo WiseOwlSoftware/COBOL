@@ -191,8 +191,8 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
     }
 
     /// <summary>Table 19 refuses an OUTPUT open beside any other connector (§2023:9.1.13.9 GR1e), and
-    /// the refusal precedes the OPEN body: the existing connector keeps every record. The OPTIONAL-absent shape is
-    /// the one place a connector is attached with a status other than '00', and it is registered all the same.</summary>
+    /// the refusal precedes the OPEN body: the existing connector keeps every record. A connector whose optional file was not present has
+    /// no file (§2023:14.9.27.4 GR4), so the OPEN beside it is Table 18's: it creates the file, and the first connector still has none (GR13).</summary>
     [Theory]
     [InlineData(FileOrg.Relative)]
     [InlineData(FileOrg.Indexed)]
@@ -223,7 +223,9 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
             opt.OpenStatic("A", FileOpenMode.Input);
             Assert.Equal("05", opt.Status("A"));
             opt.OpenStatic("B", FileOpenMode.Output);
-            Assert.Equal("61", opt.Status("B"));
+            Assert.Equal("00", opt.Status("B"));
+            Assert.Equal("00", Write(opt, "B", org, 1, "CCCC"));
+            Assert.Equal("10", ReadNext(opt, "A", out _));
             opt.CloseAll();
             TryDelete(absent);
         }
@@ -370,7 +372,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         var held = table.Attach<RelativeStore>("pb754-host", file);
         Assert.Throws<InvalidOperationException>(() => table.AttachCreated("pb754-host", file, new RelativeStore()));
         Assert.Throws<InvalidOperationException>(() => table.AttachCreated("pb754-host", null, new RelativeStore()));
-        table.Detach("pb754-host", held);
+        table.Detach(held);
         Assert.Null(table.AttachCreated("pb754-host", file, new RelativeStore()).File);   // a store being created holds no file yet
     }
 
@@ -389,10 +391,52 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         var current = table.Attach<RelativeStore>("pb3533-host", madeSince);
         Assert.NotSame(old, current);
         Assert.Same(current, table.Attach<RelativeStore>("pb3533-host", madeSince));
-        foreach (var _ in Enumerable.Range(0, 3)) table.Detach("pb3533-host", old);   // the old store's holders leave: the path's entry stays
+        foreach (var _ in Enumerable.Range(0, 3)) table.Detach(old);   // the old store's holders leave: the path's entry stays
         Assert.Same(current, table.Attach<RelativeStore>("pb3533-host", madeSince));
         var created = table.AttachCreated("pb3533-host", new PhysicalFileIdentity(1, 9), new RelativeStore());
         Assert.NotSame(current, created);
         Assert.Same(created, table.Attach<RelativeStore>("pb3533-host", null));
+    }
+
+    /// <summary>Two names of one physical file, a hard link, give the run unit one store: what one connector under commit control did and the run unit has not committed, the other reads and adds to, as it does
+    /// through the same name. To another run unit the record is locked (§2023:9.1.13.8 GR1).</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, false)]
+    [InlineData(FileOrg.Indexed, false)]
+    [InlineData(FileOrg.Relative, true)]
+    [InlineData(FileOrg.Indexed, true)]
+    public void Another_name_of_the_file_leads_to_the_run_units_store(FileOrg org, bool isLink)
+    {
+        string directory = ScratchDirectory.Create("linked-"), host = Path.Combine(directory, "one.dat"), link = Path.Combine(directory, "two.dat");
+        try
+        {
+            FileHarness.Seed(host, org, ["AAAA", "BBBB"]);
+            HardLink.Create(link, host);
+            var own = new FileRegistry();
+            foreach (var (name, path) in new[] { ("F", host), ("G", isLink ? link : host) })
+            {
+                FileHarness.Register(own, name, path, org, lockMode: FileLockMode.None);
+                own.Transactions.RegisterCommitControl(name);
+                own.OpenStatic(name, FileOpenMode.IO);
+                Assert.Equal("00", own.Status(name));
+            }
+            Assert.Null(own.Transactions.Commit());
+            Assert.Equal("00", FileHarness.Write(own, "F", org, 3, "CCCC"));
+            Assert.Equal("00", FileHarness.Read(own, "G", org, 3, out string image));
+            Assert.Equal("0003CCCC", image);
+            Assert.Equal("00", FileHarness.Write(own, "G", org, 4, "DDDD"));
+            Assert.Equal("00", FileHarness.Read(own, "F", org, 4, out _));
+            var other = new FileRegistry();
+            FileHarness.Register(other, "F", link, org);
+            other.OpenStatic("F", FileOpenMode.IO);
+            Assert.Equal("51", FileHarness.Read(other, "F", org, 3, out _));
+            Assert.Null(own.Transactions.Rollback());
+            foreach (int n in new[] { 3, 4 })
+                foreach (var (unit, name) in new[] { (own, "F"), (own, "G"), (other, "F") })
+                    Assert.Equal("23", FileHarness.Read(unit, name, org, n, out _));
+            own.CloseAll();
+            other.CloseAll();
+        }
+        finally { ScratchDirectory.Remove(directory); }
     }
 }

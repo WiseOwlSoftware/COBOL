@@ -41,6 +41,7 @@
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
     <!-- The driver of the screen facility's real-terminal tests runs the console terminal itself (DESIGN-screen-facility.md section 6.4). -->
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.TerminalDriver" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.KeyedFileText" />
   </ItemGroup>
 
   <!--

@@ -285,11 +285,9 @@ the run unit, so a record conflict is always held inside it. A file-sharing conf
 of this run unit has the file open (Table 19's '61', `OpenByAnotherConnector`'s '62') and outside when the host
 refused (`FileConnector.Open`'s '61', `HostFile.IsHeldByAnother`'s '62') — unless the run unit itself holds the file
 against the request: a file lock or handle a CLOSE under commit control KEPT (it stands until the COMMIT or ROLLBACK,
-§2023:14.9.7.4 GR4), whose Table 19 column refuses it, or the run unit's own transaction on a sequential file
-(DESIGN-runtime-library.md 2.2.2.8). The host reports those too, so the attempt asks the registry
-(`SharingPolicy.RunUnitRefusesOpen` for an OPEN, `DeleteFileStatement.DeleteFileHeld` for a DELETE FILE), and a
-journal holding met by a WRITE, REWRITE or READ is inside when it is the run unit's own transaction
-(`FileJournal.Holdings.Conflict`). The rules that follow:
+§2023:14.9.7.4 GR4), whose Table 19 column refuses it, or the run unit's own transaction, which replaces or deletes the file
+(DESIGN-runtime-library.md 2.2.2.2). The host reports those too, so the attempt asks the registry
+(`SharingPolicy.RunUnitRefusesOpen` for an OPEN, `DeleteFileStatement.DeleteFileHeld` for a DELETE FILE). The rules that follow:
 - **GR3, FOREVER**, re-attempts while the holder is outside, waiting `RetryDiscipline.RetryInterval` (100 ms) before
   each re-attempt, until the operation completes. Against an inside holder it makes one re-check and stops, because
   that wait could never end. This is the deadlock item 109 names for a record, and the conflict's own status for a
@@ -990,8 +988,9 @@ statement.**"* §2023:9.1.21 (Dynamic file assignment) is the concepts clause th
 D.19.9.2's NOTE states the consequence outright: *"The MOVE statements only have an effect on the dynamic assignment
 when a subsequent OPEN statement for the file connector is executed."*
 
-**The shape — THE OPERANDS TRAVEL WITH THE STATEMENT.** `FileConnector.HostPath` is a settable property whose ONE
-writer is `FileConnector.Associate(spec, dynamic)`, and `OpenStatement.Execute` — the one OPEN dispatch that the plain
+**The shape — THE OPERANDS TRAVEL WITH THE STATEMENT.** `FileConnector.NamedPath` is the path that the specification names and
+`FileConnector.HostPath` the one it leads to when every link on the way is followed (`docs/rearchitecture/DESIGN-runtime-library.md`
+2.2.2.12). `FileConnector.Associate(spec, dynamic)` sets both, and `OpenStatement.Execute` — the one OPEN dispatch that the plain
 `Open`, `OpenTape`, `OpenShared` and the emitted SORT/MERGE implicit opens (§2023:14.9.40.4 GR12a/GR15a, §2023:14.9.24.4
 GR7a) all funnel through — is its only caller. `spec` is the EXECUTING element's own ASSIGN specification, rendered at
 the statement by `FileRegistrationEmitter.ExecutingAssignment` and passed as an argument of the OPEN call; `dynamic`
@@ -2237,8 +2236,8 @@ answer that every organization's WRITE and REWRITE asks, in the connector, befor
    page at a time (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.9), so its externally-defined boundary
    (§2023:9.1.13.5 GR4; Annex A.1 item 107) is the host file system's maximum file size, capped by the format at
    `PagedFile.FormatPages` pages: a WRITE or REWRITE whose pages would pass it is answered §2023:14.9.51.4 GR33b / GR42 d)'s
-   '24' at the statement (`PagedFile.Begin`'s reservation, `StoreStatus.Boundary`), as the host's own refusal to grow
-   the file is. An empty relative record number is no entry of the tree, so a record in the billions costs one leaf.
+   '24' at the statement (the pages it may need are taken before its record, `StoreStatus.Boundary`), as the host's own refusal to grow
+   the file is. An empty relative record number has a slot only when a neighbour of its extent holds a record, so a record in the billions costs one extent.
    GR29 b)'s highest permitted RRN is `RelativeConnector.HighestRelativeRecordNumber`; above it (or below 1) is '34' from 2014 (§2014:14.9.47.3 GR26b is the first text with the sentence), and '24' below 2014 (`DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError`).
 3. **Does the host medium take it?** A sequential file's boundary is the host medium's capacity (§2023:9.1.13.6
    item 3; Annex A.1 item 108). `HostFaultClassifier.IsMediumBoundary` is the one classification of the host's refusal and
@@ -2562,24 +2561,16 @@ documented 9x of the same class and criticality.
 What a statement owes other run units is paid where they are, and the statement of a file that is not shared asks only whether they are. The rule is
 the same for every organization and edition:
 
-- **One question, one call.** A statement asks the host at most: whether a transaction has begun since the connector last looked (the length of the entry mutex's lock file),
-  whether another run unit holds a record lock (one byte of the file's lock region, asked once by a READ, before the retrieval; a second time after it
-  only under ADVANCING ON LOCK, which tests the record it has read), and, where it transfers bytes under a file lock
-  that admits another writer, one hold of the mutex (one lock, one unlock), and one of the end of the file for an append. The keyed organizations hold the store mutex, a byte of the file itself. Each is a call on a handle that is open. Nothing is
-  made, renamed, removed, listed or opened by a statement; that happens once per OPEN and CLOSE.
-- **A change is made safe by the hold, and what others did is found by a count.** A run unit that begins a transaction raises the count before it does anything else,
-  so everyone who remembers the older count looks again. `DESIGN-runtime-library.md` 2.2.2.3 has the protocol, the race that
-  each part answers, and what an earlier runtime on the same file sees.
-- **A buffered record is not a transfer.** At COBOL-85 a WRITE that fills the input-output areas and a READ that is served from them ask the first question and take no hold.
-  The first record in empty areas takes one lock more, given back when they are sent, and no transaction takes the end of the file meanwhile
-  (`unit:UnsentRecordsTests`).
+- **One question, one call.** A statement asks the host at most: whether another run unit holds a record lock (one byte of the file's lock region, asked once by a READ,
+  before the retrieval; a second time after it only under ADVANCING ON LOCK, which tests the record it has read), and, where it transfers bytes of a file
+  that admits another writer, one hold of the end of the file. The keyed organizations hold the store mutex, a byte of the file itself. Each is a call on a handle that is open.
+- **A transaction of others is asked about where bytes are read, not at each record.** A fill of the input areas of a file that others may write asks whether the directory of its
+  log is there (`LogDirectory`); on Windows the folder's count of changes answers that without a look (`FolderNamesWatch`). Only while the directory is there is
+  the end of the log read, without a lock (`TransactionLog.IsQuiet`), and only when that shows an unfinished COMMIT is the log lock taken. `DESIGN-runtime-library.md` 2.2.2.6 has the rule.
+- **A buffered record is not a transfer.** At COBOL-85 a WRITE that fills the input-output areas and a READ that is served from them ask nothing.
   From COBOL-2002 a file that is shared in the mode it was opened in owes each record to the others at once (§2023:14.9.51.4 GR12), so its WRITE sends it and its
   READ fills the areas again.
-- **A refusal is made sure of once.** A process that may not write in the file's directory cannot hold the mutex. Its first statement makes sure, with pauses; every later one asks the host
-  once and goes on, and holds the mutex as soon as the host lets it (`unit:RecordsBesideTransactionsTests` counts the questions).
-- **The cost grows with the records and with nothing else.** `unit:EntryMutexTests.A_statement_on_a_file_nobody_shares_asks_for_no_name_no_listing_and_no_open`
-  holds this by structure, over every organization, through the host seam (`IHostMedium`) and the operating environment's own report of changed names.
-  `unit:EntryMutexTests.A_read_asks_once_whether_another_run_unit_holds_record_locks` holds the one question of a READ.
+- **The cost grows with the records and with nothing else.**
 
 ## C# mapping
 
@@ -2765,7 +2756,7 @@ permanent error rather than silently reading something else.
     **The raise itself is NOT made in the connector.** The connector reports an unsuccessful I-O status `'90'` (§2023:9.1.13.11's implementor-defined value; docs/CONFORMANCE.md §7 **DOC-A.1-110**) together with the exception-NAME GR6 b) 2 gives it, through `FileConnector.SetIoCondition` — and the ONE EC-I-O channel every other I-O condition already uses, the emitted `__IoCheckEc` hook after the verb, owns the USE format-1 and format-3 tiers, the exception-checking PERFORM frames and the fatal default. **The name has to travel beside the status** because §2023:9.1.13.1's status→EC correspondence has no entry for EC-I-O-LINAGE and would read a `'9x'` as EC-I-O-IMP; `FileConnector.IoConditionName` carries it, the one `Status` setter clears it so it cannot outlive its operation, and `FileRegistry.IoConditionName` is the one place the named condition and the correspondence are combined. `ExceptionCatalog.IoMaskNames` holds EC-I-O-LINAGE (append-only — the mask is a compile-time integer) so `>>TURN EC-I-O-LINAGE CHECKING ON` reaches a statement's mask.
     **The OPEN stays open from 2002; at `--std 85` it is refused and the file is not open** (`DialectBehavior.LinageViolatingOpenLeavesFileOpen`, VCR row 7.84). From 2002 a violation at the OPEN OUTPUT completion replaces the OPEN's STATUS only: GR6 b) 2's *"until the file is closed"* and *"all subsequent WRITE statements referencing the file"* both presuppose an open file connector, and the CLOSE is what ends the regime (`LinageControl.EndLinagePage` clears the latch with the page). §1985:VII.3.7.4 GR2 and GR3 have only the value rules, the implementor's '90' is a 9x of §1985:VII.1.3.5 GR5 (an unsuccessful statement) and §1985:VII.4.3.4 GR1 makes only a successful OPEN put the file in an open mode, so at 85 `OpenStatement.Attempt` asks `SequentialConnector.RefuseOpenForLinage` (the same `LinageControl.LinageValuesConform` predicate `LinageControl.EvaluateLinage` applies) BEFORE the connector's OPEN body: nothing is opened, created or truncated, the OPEN answers '90' with EC-I-O-LINAGE, a second OPEN of the file meets the same violation ('90', never '41'), a WRITE answers '48' and a CLOSE '42'. The '90' of an OPEN is the only 9x the connector's OPEN answers, on a sequential file's OPEN OUTPUT ('91' is a WRITE or REWRITE's, `FileStatusCode.CharacterWithoutByteImage`; '9A' a record statement's whose key a locale sequence does not order, `FileStatusCode.KeyOutsideLocaleSequence`; '9B' that of any statement an operand's condition ended before the connector was called, `FileStatusCode.OperandCondition`). Goldens `conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition` (2002 and 2023: the continuation, reachable with no construct newer than 1985 since the status and the format-1 declarative carry it), `conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85` and `VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85` (the 85 arm) and `conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking` (the `>>TURN` path, where FUNCTION EXCEPTION-STATUS proves the name is EC-I-O-LINAGE and not EC-I-O-IMP).
   - Conformance net: `LinageConformanceTests.cs` (per-GR: GR7c1–c4/GR7d, GR26a/b discrimination incl. c==B, GR6b1/2/3 timing, GR1 no-footing, qualified/ambiguous register, ADVANCING 0, SR13/18/19) — **plus the `Bytes_*` group, which reads the produced FILE** through `WiseOwlCobolCompiler.CompileRunAndReadFile` (margins + overflow, the zero-margin identity, AFTER and BEFORE ADVANCING PAGE, the BEFORE-phrase overflow ordering, and the LINE SEQUENTIAL arm). ⛔ That group exists because the rest of the class can only see stdout, and a rule about WHERE ON THE MEDIUM a record lands is invisible there — so a wrong margin placement stays green in the class. The corpus twins are `conformance-suite/cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium.cob` (writes two files, reads them back AS LINE SEQUENTIAL so each DISPLAYed index is a physical line number) and `conformance-suite/cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85.cob` (LINE SEQUENTIAL is 2023-only, so the 85 twin reads the medium one character at a time and checks the file length and each record's byte offset).
-- On-disk framing: a fixed record-sequential file is contiguous; a variable record-sequential file uses a 4-byte little-endian length prefix per record; a relative or indexed file is the keyed store engine's paged store, each record the same framed value under its key in a B+ tree (an empty relative record number is no entry). The framing and the store are Wise Owl COBOL's own formats, not interchange formats.
+- On-disk framing: a fixed record-sequential file is contiguous; a variable record-sequential file uses a 4-byte little-endian length prefix per record; a relative or indexed file is the keyed store engine's paged store, each record the same framed value: an indexed record under its key in a B+ tree, a relative record in a slot whose place its number gives. The framing and the store are Wise Owl COBOL's own formats, not interchange formats.
 - DELETE FILE statement (14.9.10 Format 2): delete the physical file. A present file that is deleted gives 00 and an absent file gives 05 — BOTH successful (14.9.10 GR14/GR20); the error paths are 41 (the connector is still open, GR13), 62 (the physical file is open by another connector, GR15), and 37 (insufficient authority or the storage medium forbids deletion, GR16/GR17). A missing file is NEVER 35 — 35 is an OPEN-only status.
 - Keyed record stores are PER PHYSICAL FILE, not per connector (§2023:14.9.10.4 GR5 — "removed from
   the physical file"): `StoreTable` (registry-owned, keyed by resolved host path — the same key
@@ -2798,13 +2789,12 @@ permanent error rather than silently reading something else.
   a fresh seek from those two values, so nothing is ever renumbered (so no renumbering defect can exist) and a
   connector partway through a duplicate set keeps its place across another run unit's DELETE.
 - A coherent statement's ENTRY has only I-O statuses as outcomes: `KeyedConnector.Enter` (the store
-  mutex and the read of page 2, 2.2.1.7 — also the re-entry after a RETRY wait, `WaitOutsideStatement`) maps a host
+  mutex and the records other run units added to the log, 2.2.1.7 — also the re-entry after a RETRY wait, `WaitOutsideStatement`) maps a host
   failure (`IOException`, `UnauthorizedAccessException` — one predicate,
-  `KeyedConnector.IsHostStoreFailure`) and a page 2 that does not validate under a writer to the permanent error '30'
-  (§2023:9.1.13.6 GR1), exactly as OPEN maps the same adoption. The statement is entered all the same, so its depth and mutex
+  `KeyedConnector.IsHostStoreFailure`) and a file whose meta pages do not verify to the permanent error '30'
+  (§2023:9.1.13.6 GR1), exactly as OPEN maps the same. The statement is entered all the same, so its depth and mutex
   unwind through the ordinary `Dispose`; the status starts the §2023:9.1.13.1 permanent error, and the verb's own first
-  line, `FileConnector.PermanentErrorReplay`, ends the statement before it reads anything. The same holds for a page 2
-  torn by another run unit, for every keyed verb on both organizations, and for a page write or a sync the host
+  line, `FileConnector.PermanentErrorReplay`, ends the statement before it reads anything. The same holds for every keyed verb on both organizations, and for a write or a sync the host
   refuses at the statement and at the CLOSE.
 - I-O status discipline: `FileConnector.Status`'s setter is the ONE assignment path — it records `EverAccessed` AND drops the §2023:9.1.13.7 GR3 '43' gate (READ terminals re-arm through `ReadSucceeded`); openness is the ONE bit `OpenModeMachine.IsOpen`, separate from the `OptionalAbsent` file-position state a CLOSE leaves unchanged (§2023:14.9.6.4 GR6); `FileRegistry` throws on an unregistered or misrouted name (never a fail-open '00' — the SD/organization screens reject at bind time, COBOL1692/1693); `FileConnector.Close` maps OS failures to '30' (§2023:9.1.13.6 GR1) with the sequential streams nulled either way; CLOSE WITH LOCK locks only on a successful close, and locks the file connector from 2002 and the physical file at 1985 (the Table 14 decision above).
 - Keyed-verb branch discipline: the ACCESS MODE is the SOLE discriminator of a keyed verb's branch, and it lives in ONE place — `KeyedConnector.Access`, the abstract base `RelativeConnector` and `IndexedConnector` share. Every branch the standard draws inside a keyed verb is drawn on it (§2023:14.9.51.4 GR29 a)/b), GR38/GR39; §2023:14.9.35.4 GR5 vs. GR21/GR22/GR23; §2023:14.9.10.4 GR2 vs. GR3/GR4), and the OPEN MODE enters only as the permission test that FOLLOWS — Table 20 (§2023:14.9.27.4 GR8), whose unsuccessful cells §2023:9.1.13.7 items 8 and 9 name. ⛔ An open mode in a branch PREDICATE inverts that dependency: "sequential access, or the extend mode" would make the runtime's answer depend on a bind-time screen (§2023:14.9.27.3 SR2) and turn Table 20's blank Random/Dynamic × WRITE × Extend cell into a successful append instead of item 8 b)'s '48'. The whole table is walked by conformance:cases/9.1.13.2-Successful-completion/l1_table20_seq_relative + l1_table20_indexed and, for the cell conforming source cannot reach, unit:Table20WriteOpenModeTests.

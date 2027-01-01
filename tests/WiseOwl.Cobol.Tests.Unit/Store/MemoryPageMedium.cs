@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Buffers.Binary;
 using WiseOwl.Cobol.Runtime.IO.Store;
+using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
@@ -46,6 +47,7 @@ internal sealed class MemoryPageMedium
     private readonly List<MediumSync> _syncs = [];
     private long _length;   // in BYTES: a previous file need not be a whole number of pages
     private long _durableLength;
+    private readonly List<(long Seq, long Length)> _given = [];
     private long _seq;
 
     /// <summary>Every write, in order.</summary>
@@ -81,7 +83,7 @@ internal sealed class MemoryPageMedium
             medium.Apply("previous", (uint)(offset / PageHeader.PageSize), page);
         }
         medium._length = content.Length;
-        medium.SyncAll("previous");
+        medium.SyncAll("previous", medium._seq, medium._length);
         return medium;
     }
 
@@ -128,10 +130,13 @@ internal sealed class MemoryPageMedium
             v.Versions.AddRange(survivors);
             v.Durable = v.Versions.Count - 1;
         }
-        // The length a sync made durable, or past it the end of an unsynced write the loss kept.
+        // The length a sync made durable, or past it the end of an unsynced write the loss kept, or a length that was given before such a write: a host journals the length of a
+        // file and writes no page of it before.
         long keptLength = _writes.Where(w => kept.Contains(w.Seq) && _pages.ContainsKey(w.Page))
             .Select(w => ((long)w.Page + 1) * PageHeader.PageSize).DefaultIfEmpty(0).Max();
-        _length = Math.Max(_durableLength, keptLength);
+        long given = kept.Count == 0 ? 0 : _given.Where(g => g.Seq < kept.Max()).Select(g => g.Length).DefaultIfEmpty(0).Max();
+        _length = Math.Max(Math.Max(_durableLength, keptLength), given);
+        _given.Clear();
         _durableLength = _length;
         foreach (var w in _writes) w.Synced = true;   // what survived is now simply the medium's content
     }
@@ -171,12 +176,57 @@ internal sealed class MemoryPageMedium
         _writes.Add(new MediumWrite(seq, unit, page, BinaryPrimitives.ReadUInt64LittleEndian(bytes.AsSpan(8)), (PageKind)bytes[0]));
     }
 
-    private void SyncAll(string unit)
+    /// <summary>A stretch of bytes as a reader sees it now; zeros past the end.</summary>
+    private void ReadBytes(long offset, Span<byte> destination)
     {
-        foreach (var v in _pages.Values) v.Durable = v.Versions.Count - 1;
-        foreach (var w in _writes) w.Synced = true;
-        _durableLength = _length;
-        _syncs.Add(new MediumSync(_seq, unit));
+        while (destination.Length > 0)
+        {
+            int at = (int)(offset % PageHeader.PageSize), share = Math.Min(destination.Length, PageHeader.PageSize - at);
+            if (_pages.TryGetValue((uint)(offset / PageHeader.PageSize), out var v) && v.Versions.Count > 0) v.Versions[^1].Bytes.AsSpan(at, share).CopyTo(destination);
+            else destination[..share].Clear();
+            offset += share;
+            destination = destination[share..];
+        }
+    }
+
+    /// <summary>Change a stretch of bytes: a new version of each page it lies in, as the medium writes whole pages.</summary>
+    private void ApplyBytes(string unit, long offset, ReadOnlySpan<byte> source, bool throughView)
+    {
+        while (source.Length > 0)
+        {
+            uint page = (uint)(offset / PageHeader.PageSize);
+            int at = (int)(offset % PageHeader.PageSize), share = Math.Min(source.Length, PageHeader.PageSize - at);
+            var bytes = Snapshot(page);
+            source[..share].CopyTo(bytes.AsSpan(at));
+            Apply(unit, page, bytes);
+            if (throughView) _unflushed.Add(_seq);
+            offset += share;
+            source = source[share..];
+        }
+    }
+
+    /// <summary>The writes made through a view that was not flushed since.</summary>
+    private readonly HashSet<long> _unflushed = [];
+
+    /// <summary>The processes that had views are gone. What they stored and did not flush is the host's, and the next sync of the file, whoever asks for it, covers it as it covers a write.</summary>
+    public void ViewsAreGone() => _unflushed.Clear();
+
+    private void FlushViews(long offset, int length)
+    {
+        uint first = (uint)(offset / PageHeader.PageSize), end = (uint)((offset + length + PageHeader.PageSize - 1) / PageHeader.PageSize);
+        foreach (var w in _writes)
+            if (!w.Synced && w.Page >= first && w.Page < end) _unflushed.Remove(w.Seq);
+    }
+
+    /// <summary>What was written up to <paramref name="upTo"/>, when the file was <paramref name="length"/> bytes long, is durable.</summary>
+    private void SyncAll(string unit, long upTo, long length)
+    {
+        foreach (var v in _pages.Values)
+            for (int i = v.Versions.Count - 1; i > v.Durable; i--)
+                if (v.Versions[i].Seq <= upTo && !_unflushed.Contains(v.Versions[i].Seq)) v.Durable = i;
+        foreach (var w in _writes) w.Synced |= w.Seq <= upTo && !_unflushed.Contains(w.Seq);
+        _durableLength = length;
+        _syncs.Add(new MediumSync(upTo, unit));
     }
 
     /// <summary>What a fault does when it fires.</summary>
@@ -232,6 +282,9 @@ internal sealed class MemoryPageMedium
         /// <summary>The reads this handle performed.</summary>
         public int ReadsPerformed { get; private set; }
 
+        /// <summary>The bytes those reads asked for.</summary>
+        public long BytesRead { get; private set; }
+
         /// <summary>Fire <paramref name="fault"/> at this handle's <paramref name="nth"/> READ from now (1 = the next): the
         /// loop that refuses every read of a path (a refused read is '30', never a verdict on the page).</summary>
         public void FaultAtRead(int nth, Fault fault) => (_readCountdown, _readFault) = (nth, fault);
@@ -246,7 +299,7 @@ internal sealed class MemoryPageMedium
         public void RefuseEverything() => _refuseAll = true;
 
         /// <summary>Clear the fault plan.</summary>
-        public void Heal() => (_writeCountdown, _syncCountdown, _opCountdown, _readCountdown, _refuseAll) = (-1, -1, -1, -1, false);
+        public void Heal() => (_writeCountdown, _syncCountdown, _opCountdown, _readCountdown, _storeCountdown, _refuseAll) = (-1, -1, -1, -1, -1, false);
 
         /// <inheritdoc/>
         public long Length => medium._length;
@@ -258,6 +311,7 @@ internal sealed class MemoryPageMedium
             bool dieAfter = Fire(ref _readCountdown, _readFault);
             medium.Snapshot(page).CopyTo(destination);
             ReadsPerformed++;
+            BytesRead += PageHeader.PageSize;
             if (dieAfter) Die();
         }
 
@@ -274,15 +328,158 @@ internal sealed class MemoryPageMedium
         }
 
         /// <inheritdoc/>
+        public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => PageWiseMedium.WriteRun(this, first, pages);
+
+        /// <inheritdoc/>
+        public void ReadAt(long offset, Span<byte> destination)
+        {
+            ThrowIfDead();
+            bool dieAfter = Fire(ref _readCountdown, _readFault);
+            medium.ReadBytes(offset, destination);
+            ReadsPerformed++;
+            BytesRead += destination.Length;
+            if (dieAfter) Die();
+        }
+
+        /// <inheritdoc/>
+        public void WriteAt(long offset, ReadOnlySpan<byte> source)
+        {
+            ThrowIfDead();
+            if (_refuseAll) throw new IOException("simulated full medium");
+            bool dieAfter = Fire(ref _writeCountdown, _writeFault) | Fire(ref _opCountdown, _opFault);
+            medium.ApplyBytes(unit, offset, source, throughView: false);
+            LogWritesPerformed++;
+            Operations.Add($"L{offset}+{source.Length}");
+            if (dieAfter) Die();
+        }
+
+        /// <summary>The stretches of the log this handle wrote.</summary>
+        public int LogWritesPerformed { get; private set; }
+
+        /// <summary>The records this handle stored through a view.</summary>
+        public int StoresPerformed { get; private set; }
+
+        /// <summary>Whether the log can be mapped.</summary>
+        public bool Maps { get; set; }
+
+        /// <summary>The views this handle made.</summary>
+        public int ViewsMade { get; private set; }
+
+        /// <summary>The views this handle made that were not given back.</summary>
+        public int ViewsOut { get; private set; }
+
+        /// <inheritdoc/>
+        public void Allocate(long length)
+        {
+            ThrowIfDead();
+            if (_refuseAll) throw new IOException("simulated full medium");
+            bool dieAfter = Fire(ref _opCountdown, _opFault);
+            medium._length = Math.Max(medium._length, length);
+            medium._given.Add((medium._seq, medium._length));
+            Operations.Add($"A{length}");
+            if (dieAfter) Die();
+        }
+
+        /// <inheritdoc/>
+        public ILogView? Map(long offset, int length, int? storedFrom)
+        {
+            ThrowIfDead();
+            if (!Maps) return null;
+            ViewsOut++;
+            ViewsMade++;
+            return new View(this, offset, length);
+        }
+
+        /// <summary>A view: a store through it is in the medium at once and is no operation of the host, but the next sync does not cover it before it is flushed
+        /// (what <c>FlushFileBuffers</c> leaves out). A death can meet it half way.</summary>
+        private sealed class View(Handle handle, long offset, int length) : ILogView
+        {
+            public void Write(int at, ReadOnlySpan<byte> source)
+            {
+                handle.ThrowIfDead();
+                Assert.InRange(at + source.Length, 0, length);
+                bool dieAfter = handle.Fire(ref handle._storeCountdown, handle._storeFault);
+                handle.StoresPerformed++;
+                handle.Medium.ApplyBytes(handle.Unit, offset + at, source, throughView: true);
+                if (dieAfter) handle.Die();
+            }
+
+            public void Read(int at, Span<byte> destination) => handle.Medium.ReadBytes(offset + at, destination);
+
+            public void Flush() => handle.Medium.FlushViews(offset, length);
+
+            public void Dispose() => handle.ViewsOut--;
+        }
+
+        /// <summary>The medium itself, past every fault.</summary>
+        public MemoryPageMedium Medium => medium;
+
+        private int _storeCountdown = -1;
+        private Fault _storeFault;
+
+        /// <summary>Fire <paramref name="fault"/> at this handle's <paramref name="nth"/> store through a view from now.</summary>
+        public void FaultAtStore(int nth, Fault fault) => (_storeCountdown, _storeFault) = (nth, fault);
+
+        /// <inheritdoc/>
         public void Sync()
         {
             ThrowIfDead();
             if (_refuseAll) throw new IOException("simulated failed sync");
             bool dieAfter = Fire(ref _syncCountdown, _syncFault) | Fire(ref _opCountdown, _opFault);
-            medium.SyncAll(unit);
+            medium.SyncAll(unit, medium._seq, medium._length);
             SyncsPerformed++;
             Operations.Add("S");
             if (dieAfter) Die();
+        }
+
+        /// <summary>Whether a sync that is begun waits for <see cref="Answer"/>; one that is waited for does not.</summary>
+        public bool HoldSyncs { get; set; }
+
+        private (TaskCompletionSource Source, long UpTo, long Length, Action? Before)? _held;
+
+        /// <summary>Whether a sync that was begun waits for its answer.</summary>
+        public bool IsHoldingSync => _held is not null;
+
+        /// <inheritdoc/>
+        public Task BeginSync(Action? before)
+        {
+            if (!HoldSyncs)
+            {
+                before?.Invoke();
+                Sync();
+                return Task.CompletedTask;
+            }
+            ThrowIfDead();
+            if (_held is not null) throw new InvalidOperationException("a second sync was begun before the first was answered");
+            _held = (new TaskCompletionSource(), medium._seq, medium._length, before);
+            return _held.Value.Source.Task;
+        }
+
+        /// <summary>Answer the sync held back: what had been written when it began is durable, or the host <paramref name="refused"/>, keeps none of it and shows it all the same.</summary>
+        public void Answer(bool refused = false)
+        {
+            var (source, upTo, length, before) = _held ?? throw new InvalidOperationException("no sync is held back");
+            _held = null;
+            if (before is not null)
+            {
+                // Where the waiting is done, so as late as can be: the statements since then went on without it.
+                try { before(); }
+                catch (IOException refusal)
+                {
+                    source.SetException(refusal);
+                    return;
+                }
+                (upTo, length) = (medium._seq, medium._length);
+            }
+            if (refused)
+            {
+                source.SetException(new IOException("simulated failed sync"));
+                return;
+            }
+            medium.SyncAll(unit, upTo, length);
+            SyncsPerformed++;
+            Operations.Add("S");
+            source.SetResult();
         }
 
         /// <inheritdoc/>

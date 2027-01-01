@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>The values of a tree's leaves: a value is inline in its leaf
 /// when it is at most <see cref="BTree.MaxInlineValueBytes"/> and its whole entry fits <see cref="BTree.MaxLeafEntryBytes"/>,
-/// otherwise an <see cref="OverflowChain"/> on the medium, which a change keeps pending in memory until the flush writes it
+/// otherwise an <see cref="OverflowChain"/> on the medium, which a change keeps pending in memory until a checkpoint writes it
 /// (<see cref="BTreeSlot.Pending"/>). Every read of a chain goes through <paramref name="file"/>'s stamped reads, and
 /// a chain that does not verify throws <see cref="TornPage"/>.</summary>
 internal sealed class ValueStore(PagedFile file)
@@ -26,37 +26,40 @@ internal sealed class ValueStore(PagedFile file)
         return check == PageCheck.Whole ? value : throw new TornPage(check);
     }
 
-    /// <summary>The pages of an overflow value a change replaces or deletes, added to <paramref name="superseded"/> (read to
-    /// be found); nothing for an inline or pending value.</summary>
-    public void Supersede(BTreeSlot slot, List<PagePointer> superseded)
+    /// <summary>The chain last read by <see cref="Prepare"/>.</summary>
+    private readonly List<PagePointer> _chain = [];
+    private PagePointer _chainHead;
+
+    /// <summary>Find the pages of the chain of <paramref name="slot"/>, which an edit is about to give up.</summary>
+    public void Prepare(BTreeSlot slot)
     {
-        if (slot.Head.IsNone) return;
-        var pages = new List<PagePointer>();
-        var check = OverflowChain.Pages(slot.Head, slot.Total, _read, pages);
+        if (slot.IsInline || slot.Pending is not null || slot.Head == _chainHead) return;
+        _chain.Clear();
+        _chainHead = PagePointer.None;
+        var check = OverflowChain.Pages(slot.Head, slot.Total, _read, _chain);
         if (check != PageCheck.Whole) throw new TornPage(check);
-        superseded.AddRange(pages);
+        _chainHead = slot.Head;
     }
 
-    /// <summary>Every pending value of <paramref name="leaf"/> written as its chain through <paramref name="sink"/>, until a write is
-    /// <paramref name="refused"/>.</summary>
-    public static void WritePending(BTreeNode leaf, IPageSink sink, ref bool refused)
+    /// <summary>Give the pages of the chain of <paramref name="slot"/> up: a change replaced or deleted the value.</summary>
+    public void GiveUp(BTreeSlot slot)
     {
-        if (!leaf.HasPending) return;
-        for (int i = 0; i < leaf.Count && !refused; i++)
-        {
-            if (leaf.Slot(i).Pending is not { } value) continue;
-            var head = OverflowChain.Write(sink, value);
-            refused = head.IsNone;
-            leaf.SetOverflow(i, head);
-        }
+        Prepare(slot);
+        foreach (var page in _chain) file.GiveUp(page);
+        _chainHead = PagePointer.None;
     }
 
-    /// <summary>The pages the flush writes for the pending values of <paramref name="leaf"/>.</summary>
-    public static int PagesToWrite(BTreeNode leaf)
+    /// <summary>Hand the pages of the chain of <paramref name="slot"/> to <paramref name="visit"/>.</summary>
+    public void Reach(BTreeSlot slot, Action<PagePointer> visit)
     {
-        int pages = 0;
+        Prepare(slot);
+        foreach (var page in _chain) visit(page);
+    }
+
+    /// <summary>Hand every value of <paramref name="leaf"/> that waits for its chain to <paramref name="checkpoint"/>.</summary>
+    public static void Stage(BTreeNode leaf, Checkpoint checkpoint)
+    {
         for (int i = 0; leaf.HasPending && i < leaf.Count; i++)
-            if (leaf.Slot(i).Pending is { } value) pages += OverflowChain.PagesFor(value.Length);
-        return pages;
+            if (leaf.Slot(i).Pending is { } value) leaf.SetOverflow(i, OverflowChain.Write(checkpoint, value));
     }
 }

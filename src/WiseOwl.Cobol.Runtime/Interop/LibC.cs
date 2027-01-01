@@ -71,6 +71,11 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Ftruncate(int fd, long length);
 
+    /// <summary><c>posix_fallocate(3)</c>, which returns its error and sets no <c>errno</c>. Linux 64-bit only.</summary>
+    [LibraryImport(Library, EntryPoint = "posix_fallocate")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int PosixFallocate(int fd, long offset, long length);
+
     /// <summary><c>posix_fadvise(2)</c>, which returns its error and sets no <c>errno</c>. Linux 64-bit only.</summary>
     [LibraryImport(Library, EntryPoint = "posix_fadvise")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
@@ -86,6 +91,18 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Fsync(int fd);
 
+    /// <summary><c>fdatasync(2)</c>: the file's bytes, and of what is known about them what is needed to read them. Linux only.</summary>
+    [LibraryImport(Library, EntryPoint = "fdatasync", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int Fdatasync(int fd);
+
+    /// <summary><c>sync_file_range(2)</c>: with <see cref="SYNC_FILE_RANGE_WRITE"/> it begins to write what is changed in a stretch of the file, and promises nothing. Linux 64-bit only.</summary>
+    [LibraryImport(Library, EntryPoint = "sync_file_range", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int SyncFileRange(int fd, long offset, long length, uint flags);
+
+    internal const uint SYNC_FILE_RANGE_WRITE = 2;
+
     /// <summary><c>fcntl(2)</c> with a <see cref="Flock"/> argument: the record-lock commands. Linux 64-bit only
     /// (<see cref="HostAbi.IsLinux64"/>): <c>fcntl</c> is variadic, which this fixed signature calls correctly on Linux
     /// x86-64 and arm64 and not on Apple's arm64, and <see cref="Flock"/> is that host's layout.</summary>
@@ -93,8 +110,20 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Fcntl(int fd, int command, ref Flock request);
 
-    /// <summary><see cref="Fcntl"/> with no <c>errno</c>: for a question that is asked per input-output statement and seldom fails. A caller that is answered
-    /// -1 asks <see cref="Fcntl"/> for the reason.</summary>
+    /// <summary><c>fcntl(2)</c> with a whole number for its argument, or with a command that reads none: the status flags of a descriptor. The argument is
+    /// a variadic one, which Apple's arm64 reads from the stack; <see cref="AppleArmFcntl"/> is that host's.</summary>
+    [LibraryImport(Library, EntryPoint = "fcntl", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int Fcntl(int fd, int command, nint argument);
+
+    /// <summary><see cref="Fcntl(int, int, nint)"/> of Apple's arm64: six arguments that nothing reads fill the registers, so that <paramref name="argument"/> is on the stack, where the variadic
+    /// function looks for it.</summary>
+    [LibraryImport(Library, EntryPoint = "fcntl", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int AppleArmFcntl(int fd, int command, nint unused2, nint unused3, nint unused4, nint unused5, nint unused6, nint unused7, nint argument);
+
+    /// <summary><see cref="Fcntl(int, int, ref Flock)"/> with no <c>errno</c>: for a question that is asked per input-output statement and seldom fails. A caller that is answered
+    /// -1 asks the other for the reason.</summary>
     [LibraryImport(Library, EntryPoint = "fcntl")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int FcntlWithoutErrno(int fd, int command, ref Flock request);
@@ -106,22 +135,10 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Statx(int dirfd, string path, int flags, uint mask, Span<byte> buffer);
 
-    /// <summary><see cref="Statx(int, string, int, uint, Span{byte})"/> of a path given as its bytes with their terminating NUL, with no <c>errno</c>: for a question
-    /// that is asked per input-output statement.</summary>
-    [LibraryImport(Library, EntryPoint = "statx")]
+    /// <summary><c>access(2)</c>: 0 when this process may do to <paramref name="path"/> what <paramref name="mode"/> says (write 2, search 1), else -1 with <c>errno</c>.</summary>
+    [LibraryImport(Library, EntryPoint = "access", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    internal static partial int StatxWithoutErrno(int dirfd, ReadOnlySpan<byte> path, int flags, uint mask, Span<byte> buffer);
-
-    /// <summary><c>fstat(2)</c> into <paramref name="buffer"/> (at least <c>sizeof(struct stat)</c>, 144 bytes). Apple's arm64 only: its one form of the call has the
-    /// 64-bit inode.</summary>
-    [LibraryImport(Library, EntryPoint = "fstat", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    internal static partial int AppleArmFstat(int fd, Span<byte> buffer);
-
-    /// <summary><see cref="AppleArmFstat"/> of Apple's x86-64, where the form with the 64-bit inode has a name of its own.</summary>
-    [LibraryImport(Library, EntryPoint = "fstat$INODE64", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    internal static partial int AppleIntelFstat(int fd, Span<byte> buffer);
+    internal static partial int Access(string path, int mode);
 
     /// <summary><c>geteuid(2)</c>: the effective user id. It cannot fail.</summary>
     [LibraryImport(Library, EntryPoint = "geteuid")]

@@ -11,8 +11,8 @@ optional element is implemented only when support is claimed. The **documented n
 (§4; the asynchronous messaging facility is provided and is not one of them) are recognized at compile time with a NAMED diagnostic.
 The VALIDATE facility (A.4.14) is built and claimed; §4 item 3 documents it. **Screen handling (A.4.2) is claimed whole** at 2002, 2014 and 2023 (§5). The A.4.13 module (WRITE / REWRITE FILE, **Claimed**) is provided. The A.4.8 module (FORMAT / SELECT WHEN) is **Claimed** (§5). Commit and rollback (A.4.3, **Claimed**) is
 **provided for every organization §2023:9.1.18.2 admits** — RELATIVE and INDEXED files in the keyed store engine, SEQUENTIAL
-and LINE SEQUENTIAL files (the print stream included) in a transaction journal — complete for the sequential
-and keyed organizations alike: an OPEN OUTPUT that replaces a RELATIVE or INDEXED file, a DELETE FILE that removes one and an OPEN that creates one are journaled in the same transaction journal, so a ROLLBACK restores such a file as at the last COMMIT (§2023:14.9.36.4 GR3; the NOTE under §2023:14.9.10.4 GR15) and a DELETE FILE after a CLOSE under commit control proceeds (§5, A.4.3; §4 item 2).
+and LINE SEQUENTIAL files (the print stream included) through a transaction log beside the file — and one COMMIT over several files, of any organization, applies to all of them or to none.
+An OPEN OUTPUT that replaces a file, a DELETE FILE that removes one and an OPEN that creates one are part of the transaction, so a ROLLBACK restores such a file as at the last COMMIT (§2023:14.9.36.4 GR3; the NOTE under §2023:14.9.10.4 GR15) and a DELETE FILE after a CLOSE under commit control proceeds (§5, A.4.3; §4 item 2).
 
 > ⚖ **An unsupported element is named by a warning or by an error, and the axis is whether a program can still mean what it
 > says.** For an Annex A.3 element §2023:4.2.6 ¶3 requires a warning mechanism and adds that "The implementor is not required

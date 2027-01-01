@@ -125,6 +125,9 @@ internal sealed record FixedFileAttributes(
 
     // ── The collating-sequence identity ──────────────────────────────────────────────────────────────────────
 
+    /// <summary>The <see cref="Fingerprint"/> of the native collating sequence.</summary>
+    public const string NativeFingerprint = "NATIVE";
+
     /// <summary>The identity of a key's collating sequence (§2023:9.1.6 "the collating sequence of the keys for
     /// indexed files"), as a short stable fingerprint of the weights the sequence assigns, not of the
     /// alphabet-name that produced them. Two sequences that order every key value identically are the same
@@ -142,7 +145,7 @@ internal sealed record FixedFileAttributes(
     /// sequences order the same bytes alike and share <c>NATIVE</c>.</para></summary>
     public static string Fingerprint(CobolCollation? collation, bool national = false)
     {
-        if (collation is null) return "NATIVE";
+        if (collation is null) return NativeFingerprint;
         // FNV-1a over the sequence's position count and the weight of every native character: the 65,536
         // UTF-16 code units a key compares over in memory (D-N1). A walk of only the
         // Latin-1 block would let two sequences that differ above U+00FF (where the alphanumeric HIGH-VALUE U+FFFF

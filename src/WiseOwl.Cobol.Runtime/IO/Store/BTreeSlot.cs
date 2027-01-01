@@ -2,8 +2,8 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>A leaf's value, read in its page: inline bytes, an overflow chain on the medium (head and total length), or a value the pending
-/// edit wrote that the flush will put in a chain (<see cref="Pending"/>). <see cref="ValueStore"/> reads, writes and
+/// <summary>A leaf's value, read in its page: inline bytes, an overflow chain on the medium (head and total length), or a value an
+/// edit wrote that the next checkpoint will put in a chain (<see cref="Pending"/>). <see cref="ValueStore"/> reads, writes and
 /// supersedes one.</summary>
 internal readonly ref struct BTreeSlot
 {

@@ -15,8 +15,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// uncommitted change is not in the file once the locks are not. A writable connector rolls the owner back at its OPEN and at
 /// every statement's entry (<c>KeyedConnector.Enter</c>, <see cref="KeyedStore.RollBackDeadOwners"/>); an INPUT connector's
 /// handle is read-only and its entry holds the mutex shared (Linux refuses an exclusive lock through a read-only descriptor),
-/// so it settles through a handle of its own, opened for the purpose and closed with the settle: the keyed counterpart of
-/// <see cref="FileJournal.AuxiliaryData"/>, which a sequential file's settle uses. When the connector
+/// so it settles through a handle of its own, opened for the purpose and closed with the settle. When the connector
 /// settles, at its OPEN (<c>KeyedConnector.SettleDeadOwnersOfTheOpen</c>) and at a statement's entry (<c>KeyedConnector.Enter</c>),
 /// is the connector's; this type is the settle itself.
 /// </summary>
@@ -26,17 +25,17 @@ internal static class DeadOwnerSettle
     /// <see cref="StoreHandle"/> on <paramref name="hostPath"/> sharing with every other run unit as the sharing modes that admit
     /// another run unit's writer do (<see cref="FileLockPosture.ForSettling"/>), and a scratch store of the connector's organization
     /// (<paramref name="newStore"/>, made after the handle and held by no table and no connector) adopted through it as every
-    /// writable OPEN adopts, with <paramref name="cachePages"/> as its page cache's floor, under the
+    /// writable OPEN adopts, with <paramref name="areaPages"/> as its page cache's floor, under the
     /// exclusive store mutex taken through it; its dead-owner step runs with the connector's <paramref name="declared"/>
-    /// attributes, <paramref name="holdingsOrder"/> and trees (<paramref name="restoring"/>), and its promotion lands (the store's
-    /// CLOSE) so that a reader's next adoption of the committed state finds no dead transaction either. The run
-    /// unit's own store is not touched: its next coherent entry reads page 2 and adopts what the settle wrote. The handle is
+    /// attributes, <paramref name="orders"/> and trees (<paramref name="restoring"/>), and the store's
+    /// CLOSE makes the end of those transactions durable. The run
+    /// unit's own store is not touched: its next coherent entry finds what the settle wrote in the statement log. The handle is
     /// given up with the settle (<see cref="StoreHandle.Close"/>). A host that refuses it (the file is read-only to this process,
     /// or a handle with an incompatible share mode is open) throws what an OPEN's host open throws, for the caller's status. The
     /// mutex wait is the mutex's: a live writer's statement is one step and ends.</summary>
     /// <exception cref="IOException">The host refused the handle, or the medium refused a page of the settle.</exception>
-    internal static void Settle(string hostPath, Func<KeyedStore> newStore, int cachePages, FixedFileAttributes declared,
-        IKeyOrder holdingsOrder, RestoringTreesFactory restoring)
+    internal static void Settle(string hostPath, Func<KeyedStore> newStore, int areaPages, FixedFileAttributes declared,
+        StoreOrders orders, RestoreRecord restoring, IHostMedium host)
     {
         var settling = StoreHandle.Take(hostPath, FileMode.Open, FileAccess.ReadWrite, FileLockPosture.ForSettling);
         StoreStatus status;
@@ -44,12 +43,14 @@ internal static class DeadOwnerSettle
         {
             var regions = settling.Regions;
             var scratch = newStore();
-            scratch.AttachHandle(settling.Handle, writable: true, cachePages);
+            scratch.AttachHandle(settling.Handle, writable: true, areaPages);
+            scratch.EnterThrough(regions);
             status = HostRegionLocks.InStoreMutex(regions, () =>
             {
-                var settled = scratch.Open(writable: true, coherent: true, declared, holdingsOrder);
-                if (settled == StoreStatus.Ok) settled = scratch.RollBackDeadOwners(regions, restoring);
+                var settled = scratch.Open(writable: true, coherent: true, declared, orders);
+                if (settled == StoreStatus.Ok) settled = scratch.RollBackDeadOwners(regions, scratch.Describes(orders) ? restoring : null, host);
                 if (settled == StoreStatus.Ok && scratch.File is { Writable: true } file) settled = file.Close();
+                scratch.DetachHandle(settling.Handle);
                 return settled;
             });
         }

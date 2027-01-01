@@ -93,12 +93,14 @@ internal sealed class SharingPolicy(FileRegistry registry)
 
     /// <summary>Give a connector the posture of a file under commit control: record locking AUTOMATIC on MULTIPLE records
     /// (§2023:9.1.16), keeping the file control entry's SHARING; a SEQUENTIAL connector with no SHARING clause is
-    /// <c>SHARING WITH NO OTHER</c> for every open mode.</summary>
+    /// <c>SHARING WITH NO OTHER</c> for every open mode. Where the host cannot hold the end of a file (<see cref="HostRegionLocks.CanHoldTheEnd"/>) another program's record could come where a COMMIT
+    /// writes its own, so there a SEQUENTIAL connector with <c>SHARING WITH ALL OTHER</c> admits readers only (docs/conformance DOC-A.1-75).</summary>
     public void PutUnderCommitControl(string name, FileConnector c)
     {
         _shareBeforeCommitControl.TryAdd(name, _connectorShares.TryGetValue(name, out var declared) ? declared : null);
         var share = ShareOf(name) with { LockMode = FileLockMode.Automatic, Multiple = true };
-        if (c is SequentialConnector) share = share with { Sharing = share.Sharing ?? FileSharing.NoOther };
+        if (c is SequentialConnector)
+            share = share with { Sharing = share.Sharing is FileSharing.AllOther && !HostRegionLocks.CanHoldTheEnd ? FileSharing.ReadOnly : share.Sharing ?? FileSharing.NoOther };
         _connectorShares[name] = share;
     }
 
@@ -144,42 +146,67 @@ internal sealed class SharingPolicy(FileRegistry registry)
         // statement" (§1985:VII.4.3.4 GR5), and its status 41 is "An OPEN statement is attempted for a file in the open mode"
         // (§1985:VII.1.3.5). So at --std 85 an OPEN of a physical file another connector of the run unit holds open answers '41'
         // whatever the two modes, and the file is not affected.
+        // A connector whose optional file was absent at its OPEN is associated with no physical file (§2023:14.9.27.4 GR4, §2002:14.8.26.3 GR2), so from
+        // 2002 Table 18 answers the next OPEN, not Table 19. At 85 the file itself is in the open mode after such an OPEN (§1985:VII.4.3.4 GR1).
         // Two ASSIGN values name one physical file exactly when they reach one host path, Wise Owl's mapping (§1985:VII.2.3.3 SR3).
         foreach (var (other, existing) in file.Open)
         {
             if (CobolNames.Same(other, name)) continue;
             string? refusal = !c.SharingFacilityInEffect ? FileStatusCode.FileAlreadyOpen                  // 41: §1985:VII.1.3.5
-                : Table19.Conflicts(request: (sharing, mode), existing) ? FileStatusCode.FileSharingConflict   // 61: §2023:9.1.13.9 GR1
+                : !existing.WithoutFile && Table19.Conflicts(request: (sharing, mode), (existing.Sharing, existing.Mode)) ? FileStatusCode.FileSharingConflict   // 61: §2023:9.1.13.9 GR1
                 : null;
             if (refusal is not null) return refusal;
         }
         return null;
     }
 
+    /// <summary>Whether a file lock that a CLOSE under commit control kept refuses an OPEN of <paramref name="name"/> by Table 19: '61' (§2023:9.1.13.9 GR1), or null. <i>"For files specified in
+    /// active APPLY COMMIT clauses that have been closed and not reopened prior to the COMMIT statement, the file locks are released"</i> by that COMMIT (§2023:14.9.7.4 GR4), so until then the lock
+    /// of the closed connector stands, for the run unit's own connectors as for others and whatever organization they describe. It is asked before the fixed file attributes ('39',
+    /// §2023:14.9.27.4 GR10): what the table refuses is no question about the file. The next activation of the element
+    /// that the closed connector was of opens the file again under the same name, so that one's own lock is not in its way (<see cref="TransactionCoordinator.Reclaim"/>). The registry answers it and not the host, which has no lock on a file whose new content waits beside it.</summary>
+    public string? RefusalByAKeptLock(string name, FileConnector c, FileSharing sharing, FileOpenMode mode) =>
+        c.SharingFacilityInEffect && AnotherConnectorHoldsAgainst(name, c.HostPath, RefusedIn(Table19.Row(sharing, mode)), exceptRetired: name) ? FileStatusCode.FileSharingConflict : null;
+
+    private static Func<ExistingSharingColumn?, bool> RefusedIn(OpenRequestRow row) =>
+        column => column is { } held && Table19.Cell(row, held) == OpenSharingOutcome.UnsuccessfulOpen;
+
     /// <summary>Does this run unit itself refuse an OPEN of <paramref name="name"/> in (<paramref name="sharing"/>,
     /// <paramref name="mode"/>) (§2023:14.7.9.3 GR3: a RETRY waits only for a holder outside the
     /// run unit, the one kind that can release while the statement runs; DOC-A.1-109)? Through what a CLOSE under commit
     /// control kept, whose Table 19 column refuses the request (<see cref="RunUnitHoldsAgainst"/>), or through its own
-    /// transaction on a sequential file (<see cref="OwnTransactionRefuses"/>), which only a writable OPEN meets: an OPEN
-    /// INPUT runs no entry step.</summary>
+    /// transaction on the file (<see cref="OwnTransactionRefuses"/>), which only a writable OPEN meets, unless the
+    /// transaction removes the file.</summary>
     public bool RunUnitRefusesOpen(string name, FileConnector c, FileSharing sharing, FileOpenMode mode)
     {
-        var row = Table19.Row(sharing, mode);
-        return RunUnitHoldsAgainst(name, c.HostPath, column => column is { } held && Table19.Cell(row, held) == OpenSharingOutcome.UnsuccessfulOpen)
-            || mode is not FileOpenMode.Input && OwnTransactionRefuses(c, exclusive: mode is FileOpenMode.Output);
+        return IsHeldAlone(c) || RunUnitHoldsAgainst(name, c.HostPath, RefusedIn(Table19.Row(sharing, mode)))
+            || (mode is not FileOpenMode.Input && OwnTransactionRefuses(c, exclusive: mode is FileOpenMode.Output));
     }
+
+    /// <summary>Whether the run unit's transaction removes a symbolic link to the file of <paramref name="c"/>, a connector under commit control that came to the file by another name. The file stays when
+    /// the link goes, but until the COMMIT the transaction holds it alone (<see cref="FileChanges.HoldAlone"/>), for which the host refuses every other connector.</summary>
+    public bool IsHeldForARemovedLink(FileConnector c) =>
+        c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { Changes.Removed.Link: { } removed } && !HostFile.PhysicalFileComparer.Equals(removed.Path, c.Link);
+
+    /// <summary>Whether the run unit's transaction holds the file of <paramref name="c"/> alone until the COMMIT (<see cref="FileChanges.HoldAlone"/>), because it removes the file or a name of it by which
+    /// this connector did not come.</summary>
+    public bool IsHeldAlone(FileConnector c) => IsHeldForARemovedLink(c)
+        || (registry.Transactions.Changes.Of(c.HostPath) is { } own ? !c.CommitControlled && own.ExcludesOthers : registry.Transactions.Changes.HoldsByAnotherName(c.HostPath));
 
     /// <summary>The run unit's own hold on a PHYSICAL file (§2023:14.9.7.4 GR4: a file lock a CLOSE under commit control kept stands
     /// until the COMMIT or ROLLBACK): whether what a CLOSE kept on the physical file at <paramref name="host"/>, by any connector
     /// but <paramref name="name"/>, registered or retired (<see cref="TransactionCoordinator.Retire"/>), still holds the file and its Table 19 column
     /// (null when not known) is one <paramref name="refuses"/> picks.</summary>
-    public bool RunUnitHoldsAgainst(string name, string host, Func<ExistingSharingColumn?, bool> refuses)
+    public bool RunUnitHoldsAgainst(string name, string host, Func<ExistingSharingColumn?, bool> refuses) =>
+        AnotherConnectorHoldsAgainst(name, host, refuses, exceptRetired: null);
+
+    private bool AnotherConnectorHoldsAgainst(string name, string host, Func<ExistingSharingColumn?, bool> refuses, string? exceptRetired)
     {
         foreach (var (other, x) in registry.Connectors)
             if (!CobolNames.Same(other, name) && !x.Modes.IsOpen && x.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(x.HostPath, host)
                 && refuses(x.KeptColumn))
                 return true;
-        return registry.Transactions.RetiredHoldAgainst(host, refuses);
+        return registry.Transactions.RetiredHoldAgainst(host, refuses, exceptRetired);
     }
 
     /// <summary>The run unit's own transaction journal on a file of either organization refuses a writable OPEN, or with
@@ -187,5 +214,5 @@ internal sealed class SharingPolicy(FileRegistry registry)
     /// that replaced the file refuses every writable OPEN, and any live one an exclusive request); a covered
     /// connector's own transaction is the one it changes the file in.</summary>
     public bool OwnTransactionRefuses(FileConnector c, bool exclusive) =>
-        !c.CommitControlled && registry.Transactions.Journals.Of(c.HostPath) is { } own && (exclusive || own.Replaced);
+        !c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { } own && (exclusive || own.Changes.Replaced is not null);
 }

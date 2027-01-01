@@ -279,6 +279,23 @@ guard_canonical_into() {
     fi
 }
 
+# WHAT A WRITTEN FILE IS COMPARED AS.  guard_written_into SRC DEST   (NistOutputs.Written's twin)
+# A relative or indexed file is compared as the text of what it holds, which GUARD_KEYED_FILE_TEXT renders (the program
+# of tests/WiseOwl.Cobol.Tests.KeyedFileText, the one rendering both arms use): its bytes are not the same in every run.
+# Every other file in its canonical form. Such a file has "CBNFSTR" at offset 32 of one of its first pages; the program
+# decides, and answers 3 for a file that only looks like one. A golden is never rendered: it is the text.
+guard_written_into() {
+    local - rc
+    set +e -o pipefail
+    [ -f "$1" ] || return 2
+    if head -c 65536 "$1" | LC_ALL=C grep -qaF CBNFSTR; then
+        [ -f "${GUARD_KEYED_FILE_TEXT:-}" ] || { echo "guard_written_into: GUARD_KEYED_FILE_TEXT names no program" >&2; return 2; }
+        dotnet "$GUARD_KEYED_FILE_TEXT" "$1" > "$2"; rc=$?
+        [ "$rc" -eq 3 ] || return "$rc"
+    fi
+    guard_canonical_into "$1" "$2"
+}
+
 guard_files_apply() {
     local -
     set +e -o pipefail
@@ -305,7 +322,7 @@ guard_files_apply() {
             guard_files_problem "$name" "written by the program ($(wc -c < "$rundir/$name") bytes) and it has no golden in $gdir" "has no golden"
         else
             guard_canonical_into "$gdir/$name" "$scratch/files.golden.canon"; crc=$?
-            guard_canonical_into "$rundir/$name" "$scratch/files.actual.canon"; rc=$?
+            guard_written_into "$rundir/$name" "$scratch/files.actual.canon"; rc=$?
             if [ "$crc" -ne 0 ] || [ "$rc" -ne 0 ]; then
                 GUARD_CLASS="no-verdict"
                 GUARD_VERDICT="FILES NO-VERDICT (canonicalizing $name for the comparison failed) — NOT SCORED"

@@ -181,6 +181,7 @@ What belongs to the process is common to its run units, as it is to any .NET cod
 - The current directory and the environment variables. The current directory is where a file-name without a directory is.
   The runtime reads an environment variable when it needs it and never sets one.
 - The files themselves. Two run units that open one file, in one process or in two, are subject to the sharing mode and
-  the record locks of that file ([Files](../files/)).
+  the record locks of that file ([Files](../files/)). Each has transactions of its own: a COMMIT or ROLLBACK concerns the changes of
+  its run unit, and the end of the run unit commits them, or rolls them back when the end is abnormal ([Transactions](../files/#transactions)).
 - The process exit code. Only a program's own `Main` sets it. A host that calls the generated entries reads the status from
   `RunUnitEndedException` or `RunUnit.ExitStatus`.

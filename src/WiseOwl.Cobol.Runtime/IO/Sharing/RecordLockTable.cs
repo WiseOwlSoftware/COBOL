@@ -29,15 +29,46 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// grant, their release at the beginning of a statement) does not walk those of every other.</summary>
     private readonly Dictionary<string, HashSet<string>> _heldBy = new(CobolNames.Comparer);
 
-    /// <summary>record-id → the handle through which that lock is published to other run units
-    /// (<see cref="HostRegionLocks.RecordLockByte"/>), a subset of <see cref="_owners"/>:
+    /// <summary>The records <see cref="ReleaseAll"/> goes through; empty between its calls.</summary>
+    private readonly List<string> _releasing = [];
+
+    /// <summary>A lock that other run units see: the endpoint that holds it, and the record's byte (<see cref="HostRegionLocks.RecordLockByte"/>, a hash that is not worked out again to give
+    /// the byte back).</summary>
+    private readonly record struct Publication(RegionLocks Endpoint, long Byte);
+
+    /// <summary>record-id → the handle through which that lock is published to other run units, a subset of <see cref="_owners"/>:
     /// a lock taken through a connector with no <c>RecordLocks</c>, or on a host that cannot carry the
     /// region lock, is this run unit's alone. Every release gives the published byte back.</summary>
-    private readonly Dictionary<string, RegionLocks> _published = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Publication> _published = new(StringComparer.Ordinal);
 
-    /// <summary>How many of <see cref="_published"/>'s locks each endpoint holds: the endpoint holds
-    /// <see cref="HostRegionLocks.LockPresenceByte"/> while its count is above zero.</summary>
+    /// <summary>How many of <see cref="_published"/>'s locks each endpoint holds. An endpoint that is listed holds
+    /// <see cref="HostRegionLocks.LockPresenceByte"/>; it is listed with a count of zero only while a statement is executed (<see cref="EndStatement"/>).</summary>
     private readonly Dictionary<RegionLocks, int> _publishedPerEndpoint = [];
+
+    /// <summary>Whether a governed statement is being executed, and the endpoints that gave back their last lock in it.</summary>
+    private bool _inStatement;
+    private readonly List<RegionLocks> _withoutLocks = [];
+
+    /// <summary>A governed statement begins. Under single record locking each READ gives back the lock of the READ before it and takes its own
+    /// (§2023:12.4.5.9.4 GR6), so an endpoint without a lock keeps the presence byte until the statement ends: it says that a record MAY be locked, and
+    /// who finds it asks about the record itself.</summary>
+    public void BeginStatement() => _inStatement = true;
+
+    /// <summary>The statement ends: an endpoint it left without a lock gives the presence byte back.</summary>
+    public void EndStatement()
+    {
+        _inStatement = false;
+        if (_withoutLocks.Count == 0) return;
+        foreach (var endpoint in _withoutLocks) GiveBackPresence(endpoint);
+        _withoutLocks.Clear();
+    }
+
+    private void GiveBackPresence(RegionLocks endpoint)
+    {
+        if (!_publishedPerEndpoint.TryGetValue(endpoint, out int locks) || locks > 0) return;
+        _publishedPerEndpoint.Remove(endpoint);
+        endpoint.Release(HostRegionLocks.LockPresenceByte);
+    }
 
     /// <summary>How many records of the file this run unit's connectors have locked.</summary>
     public int Count => _owners.Count;
@@ -74,12 +105,13 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
                 ? FileStatusCode.Success                     // self re-lock (§2023:9.1.16): idempotent
                 : FileStatusCode.RecordLocked;               // 51: another connector holds it
         if (Preflight(name, holder) is var ceiling && ceiling != FileStatusCode.Success) return ceiling;
-        if (holder?.RecordLocks is { } regions)
+        if (holder?.RecordLocks is { } regions && !holder.IsOfTheRunUnitAlone(recId))
         {
-            switch (Publish(regions, HostRegionLocks.RecordLockByte(recId)))
+            long recordByte = HostRegionLocks.RecordLockByte(recId);
+            switch (PublishAfterAnyChange(regions, recordByte, holder))
             {
                 case RegionLockResult.Held: return FileStatusCode.RecordLocked;   // 51: another run unit holds it
-                case RegionLockResult.Ok: Announce(recId, regions); break;
+                case RegionLockResult.Ok: Announce(recId, new Publication(regions, recordByte)); break;
             }
         }
         bool counted = !ExemptFromMaxima(holder);
@@ -105,19 +137,46 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         return RegionLockResult.Held;
     }
 
+    /// <summary><see cref="Publish"/>, when the change of another run unit that has the byte for a moment (<see cref="HoldForChange"/>) has ended. Such a change is no record lock, so no statement
+    /// answers '51' for it (§2023:14.9.35.4 GR11, §2023:14.9.30.4 GR10 speak of a locked record). While no other run unit has a lock on the file (its presence byte, which a lock's owner takes
+    /// just after the record's) the byte can only be a change, and the statement waits for it, as long as for the end of a file (<see cref="LogLocks.LongestWait"/>). While one has, the
+    /// byte may be that lock: it is asked for again a few times, a matter of milliseconds. A relative or indexed file changes under its store mutex, so there the byte is always a lock.</summary>
+    private static RegionLockResult PublishAfterAnyChange(RegionLocks regions, long recordByte, FileConnector holder)
+    {
+        long started = 0;
+        for (int tries = 1, besideLocks = 0; ; tries++)
+        {
+            var taken = Publish(regions, recordByte);
+            if (taken != RegionLockResult.Held || holder is KeyedConnector) return taken;
+            if (tries == 1) started = Environment.TickCount64;
+            else if (Environment.TickCount64 - started > LogLocks.LongestWait.TotalMilliseconds) return taken;
+            if (regions.HeldByAnother(HostRegionLocks.LockPresenceByte) == RegionLockResult.Held && ++besideLocks > TriesBesideLocks) return taken;
+            SidecarLockFiles.PauseBeforeRetry(Math.Min(tries, LongestPauseForAChange));
+        }
+    }
+
+    /// <summary>How often a record's byte is asked for again while another run unit has locks on the file.</summary>
+    private const int TriesBesideLocks = 3;
+
+    /// <summary>The retry whose pause is the longest one while another run unit changes the record.</summary>
+    private const int LongestPauseForAChange = 4;
+
     /// <summary>Hold the record for the length of a change that sets no lock: its byte, through <paramref name="holder"/>'s handle, exactly
     /// as <see cref="Acquire"/> takes it, so another run unit's lock and this hold exclude each other. It is no record lock (§2023:12.4.5.9.4
     /// GR5): no ceiling, no entry in this table, and no presence byte, so a run unit that finds no lock on the file goes on
-    /// asking nothing about the record. <see cref="RegionLockResult.Held"/>: another run unit has the record locked;
+    /// asking nothing about the record. <see cref="RegionLockResult.Held"/>: another run unit has the record locked
+    /// (<see cref="PublishAfterAnyChange"/>);
     /// <see cref="RegionLockResult.Ok"/>: held until <see cref="EndChange"/>.</summary>
     public static RegionLockResult HoldForChange(string recId, FileConnector holder) =>
-        holder.RecordLocks is { } regions ? Publish(regions, HostRegionLocks.RecordLockByte(recId)) : RegionLockResult.Unavailable;
+        holder.RecordLocks is { } regions && !holder.IsOfTheRunUnitAlone(recId) ? PublishAfterAnyChange(regions, HostRegionLocks.RecordLockByte(recId), holder) : RegionLockResult.Unavailable;
 
     /// <summary>Give back the record <see cref="HoldForChange"/> held.</summary>
-    public static void EndChange(string recId, FileConnector holder) =>
-        holder.RecordLocks?.Release(HostRegionLocks.RecordLockByte(recId));
+    public static void EndChange(string recId, FileConnector holder)
+    {
+        if (!holder.IsOfTheRunUnitAlone(recId)) holder.RecordLocks?.Release(HostRegionLocks.RecordLockByte(recId));
+    }
 
-    /// <summary>Record a lock whose record byte <see cref="Publish"/> took through <paramref name="regions"/>, announcing the first
+    /// <summary>Record a lock whose record byte <see cref="Publish"/> took, announcing the first
     /// one of an endpoint on the presence byte.
     /// <para>An endpoint never holds a published record byte without its presence byte. Every other run unit asks
     /// the presence byte first and skips the per-record question when it is not held (<see cref="AnotherRunUnitHoldsLocks"/>), so
@@ -136,15 +195,15 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// keeps the byte exclusively, the open-file-description host (Linux) asks without holding, and the lock-file host
     /// (<see cref="SidecarRegionLocks"/>) answers a waiting hold it cannot observe <see cref="RegionLockResult.Unavailable"/>
     /// instead of waiting.</para></summary>
-    private void Announce(string recId, RegionLocks regions)
+    private void Announce(string recId, Publication lockTaken)
     {
-        int held = _publishedPerEndpoint.GetValueOrDefault(regions);
-        if (held == 0 && regions.Hold(HostRegionLocks.LockPresenceByte, exclusive: false, wait: true) != RegionLockResult.Ok)
+        var regions = lockTaken.Endpoint;
+        if (!_publishedPerEndpoint.TryGetValue(regions, out int held) && regions.Hold(HostRegionLocks.LockPresenceByte, exclusive: false, wait: true) != RegionLockResult.Ok)
         {
-            regions.Release(HostRegionLocks.RecordLockByte(recId));
+            regions.Release(lockTaken.Byte);
             return;
         }
-        _published[recId] = regions;
+        _published[recId] = lockTaken;
         _publishedPerEndpoint[regions] = held + 1;
     }
 
@@ -162,7 +221,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     public RecordLockHolder HolderOf(string name, string recId, FileConnector? asker)
     {
         if (IsHeld(recId)) return HeldBy(name, recId) ? RecordLockHolder.None : RecordLockHolder.ThisRunUnit;
-        return asker?.RecordLocks is { } regions
+        return asker?.RecordLocks is { } regions && !asker.IsOfTheRunUnitAlone(recId)
             && regions.HeldByAnother(HostRegionLocks.RecordLockByte(recId)) == RegionLockResult.Held
             ? RecordLockHolder.AnotherRunUnit
             : RecordLockHolder.None;
@@ -175,9 +234,11 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// rules.</summary>
     public void ReleaseAll(string name, string? keepId = null)
     {
-        if (!_heldBy.TryGetValue(name, out var held)) return;   // no list for a connector that holds none: every CLOSE of every file asks
-        foreach (var recId in held.ToList())
+        if (!_heldBy.TryGetValue(name, out var held) || held.Count == 0) return;   // no list for a connector that holds none: every CLOSE of every file asks
+        _releasing.AddRange(held);
+        foreach (var recId in _releasing)
             if (recId != keepId) Unlock(recId);
+        _releasing.Clear();
     }
 
     /// <summary>The RELEASE of every record lock published through <paramref name="endpoint"/> (out of this run unit's
@@ -216,9 +277,9 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     public void Republish(IEnumerable<string> ids, RegionLocks to)
     {
         foreach (var recId in ids)
-            if (IsHeld(recId) && !_published.ContainsKey(recId)
-                && Publish(to, HostRegionLocks.RecordLockByte(recId)) == RegionLockResult.Ok)
-                Announce(recId, to);
+            if (IsHeld(recId) && !_published.ContainsKey(recId) && HostRegionLocks.RecordLockByte(recId) is var recordByte
+                && Publish(to, recordByte) == RegionLockResult.Ok)
+                Announce(recId, new Publication(to, recordByte));
     }
 
     /// <summary>Give back to the host every record lock published through <paramref name="endpoint"/> and leave this run
@@ -234,8 +295,8 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         if (ids.Count == 0) return ids;
         foreach (var recId in ids)
         {
-            endpoint.Release(HostRegionLocks.RecordLockByte(recId));
-            _published.Remove(recId);
+            _published.Remove(recId, out var published);
+            endpoint.Release(published.Byte);
         }
         _publishedPerEndpoint.Remove(endpoint);
         endpoint.Release(HostRegionLocks.LockPresenceByte);
@@ -247,8 +308,8 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     {
         var ids = new List<string>();
         if (!_publishedPerEndpoint.ContainsKey(endpoint)) return ids;   // the common case: it published none
-        foreach (var (recId, through) in _published)
-            if (ReferenceEquals(through, endpoint)) ids.Add(recId);
+        foreach (var (recId, published) in _published)
+            if (ReferenceEquals(published.Endpoint, endpoint)) ids.Add(recId);
         return ids;
     }
 
@@ -265,16 +326,14 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         if (_owners.Remove(recId, out var owner))
         {
             if (owner.Counted) CountedLocks--;
-            var held = _heldBy[owner.Connector];
-            held.Remove(recId);
-            if (held.Count == 0) _heldBy.Remove(owner.Connector);
+            _heldBy[owner.Connector].Remove(recId);
         }
-        if (!_published.Remove(recId, out var regions)) return;
-        regions.Release(HostRegionLocks.RecordLockByte(recId));
-        int left = _publishedPerEndpoint[regions] - 1;
-        if (left > 0) { _publishedPerEndpoint[regions] = left; return; }
-        _publishedPerEndpoint.Remove(regions);
-        regions.Release(HostRegionLocks.LockPresenceByte);
+        if (!_published.Remove(recId, out var published)) return;
+        published.Endpoint.Release(published.Byte);
+        int left = _publishedPerEndpoint[published.Endpoint] -= 1;
+        if (left > 0) return;
+        if (_inStatement) _withoutLocks.Add(published.Endpoint);
+        else GiveBackPresence(published.Endpoint);
     }
 
     /// <summary>Would acquiring one NEW lock (a record <paramref name="name"/> does not already hold) exceed a
