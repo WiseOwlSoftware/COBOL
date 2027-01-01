@@ -63,6 +63,9 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
     /// <summary>This run unit has carried out the COMMIT in every relative or indexed file of <see cref="Others"/>, so nobody has to look there. In memory only.</summary>
     internal bool AreItsStoresSettled { get; set; }
 
+    /// <summary>Those of <see cref="Others"/> that may still need the answer whether the COMMIT was decided.</summary>
+    internal IEnumerable<CommitParticipant> UnsettledOthers => AreItsStoresSettled ? Others.Where(static o => !o.IsStore) : Others;
+
     /// <summary>What the units behind the section say.</summary>
     internal bool IsMarked { get; set; }
     internal bool IsCommitted { get; set; }

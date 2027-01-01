@@ -24,6 +24,9 @@ internal enum FaultKind
 
     /// <summary>The medium has no room for one page more, until somebody makes room.</summary>
     FullMedium,
+
+    /// <summary>The medium has no room for one page more, and then the power fails.</summary>
+    PowerFailureWhenFull,
 }
 
 /// <summary>
@@ -63,6 +66,9 @@ internal sealed class FaultProof
 
     /// <summary>The syncs the store waited for: each promises something. One that a checkpoint between statements begins promises nothing.</summary>
     private int _syncs;
+
+    /// <summary>Whether a death is one of the power.</summary>
+    private bool LosesPower => _kind is FaultKind.PowerFailure or FaultKind.PowerFailureWhenFull;
 
     /// <summary>Whether the host lets a sync wait that the store does not wait for.</summary>
     private bool Late => _scenario.Seed / 2 % 2 == 0;
@@ -162,17 +168,17 @@ internal sealed class FaultProof
         _told.AppendLine($"    {step.Show(_scenario.Shape)} -> {(died ? "death" : got.ToString())}{(got == expected ? "" : $"   (reference {expected})")}");
         _states.Add([.. _reference.Committed]);
 
-        if (_kind is FaultKind.PowerFailure && !died && _medium is { Fired: false, Armed: true } && _random.Next(8) == 0) died = true;   // between two statements
+        if (LosesPower && !died && _medium is { Fired: false, Armed: true } && _random.Next(8) == 0) died = true;   // between two statements
         if (!died && got == expected)
         {
             // what a sync was asked for stands: the state before the statement that asked, and of a COMMIT its own
             if (_syncs > syncs) _states.RemoveRange(0, step.Verb is Verb.Commit ? _states.Count - 1 : _states.Count - 2);
             return null;
         }
-        if (!died && !(_medium is { Fired: true } && Refused(step, got))) return $"{step.Show(_scenario.Shape)} answered {got}, the reference {expected}";
+        if (!died && !(_medium is { Fired: true } or { HadNoRoom: true } && Refused(step, got))) return $"{step.Show(_scenario.Shape)} answered {got}, the reference {expected}";
 
         Faults++;
-        bool powerFailure = died && _kind is FaultKind.PowerFailure;
+        bool powerFailure = died && LosesPower;
         if (died)
         {
             Bury();
@@ -332,6 +338,9 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
     /// <summary>Whether the fault has met its operation.</summary>
     public bool Fired { get; private set; }
 
+    /// <summary>Whether the medium was asked for more room than it has. The store can do without, so no statement has to say so.</summary>
+    public bool HadNoRoom { get; private set; }
+
     /// <summary>Let a fault meet one of the next operations.</summary>
     public void Arm(FaultKind kind, Random random)
     {
@@ -346,14 +355,19 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
             case FaultKind.Death or FaultKind.PowerFailure: handle.FaultAtOperation(at, how); break;
             case FaultKind.RefusedWrite: handle.FaultAtWrite(at, MemoryPageMedium.Fault.Refuse); break;
             case FaultKind.RefusedSync: handle.FaultAtSync(random.Next(1, 3), MemoryPageMedium.Fault.Refuse); break;
-            default: _room = handle.Length; break;
+            case FaultKind.FullMedium: _room = handle.Length; break;
+            case FaultKind.PowerFailureWhenFull:
+                _room = handle.Length;
+                handle.FaultAtOperation(random.Next(1, 60), how);
+                break;
+            default: throw new ArgumentOutOfRangeException(nameof(kind));
         }
     }
 
     public void Heal()
     {
         handle.Heal();
-        (_room, Armed, Owed) = (long.MaxValue, false, false);
+        (_room, Armed, Owed, HadNoRoom) = (long.MaxValue, false, false, false);
     }
 
     /// <summary>Whether a sync that the store begins and does not wait for is answered only by <see cref="AnswerSync"/>.</summary>
@@ -448,7 +462,8 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
     private void NeedsRoom(long end)
     {
         if (end <= _room) return;
-        Fired = true;
+        if (Held) AnswerSync();   // a statement that finds no room waits for the checkpoint on its way, and the proof has one thread
+        HadNoRoom = true;
         throw new IOException("simulated full medium");
     }
 

@@ -548,7 +548,7 @@ public sealed class FileBoundaryTests : IDisposable
     /// <summary>⛔ THE INDEXED SIBLING OF THE RELATIVE CASE ABOVE: the boundary's
     /// '24' is a record WRITE's or REWRITE's alone in an indexed file too (<c>KeyedConnector.RecordWriteFailed</c>, the one
     /// mapping both organizations share). A DELETE whose copy-on-write pages — the prime entry's leaf and the alternate
-    /// entry's — the host refuses to grow the file for (<c>ERROR_FILE_TOO_LARGE</c>, <c>EFBIG</c>) is §2023:9.1.13.6 GR1's
+    /// entry's — the host refuses (<c>ERROR_FILE_TOO_LARGE</c>, <c>EFBIG</c>) is §2023:9.1.13.6 GR1's
     /// '30', never §2023:9.1.13.5 GR4's '24' with the INVALID KEY branch taken (§2023:14.9.10.4 gives DELETE the invalid key
     /// condition only for a record the file does not contain), and the permanent error stays in effect (§2023:9.1.13.1); an
     /// OPEN OUTPUT whose creation the host refuses to grow the file for is '30' as well. The file is unchanged by both:
@@ -560,13 +560,14 @@ public sealed class FileBoundaryTests : IDisposable
         int tooLarge = OperatingSystem.IsWindows() ? unchecked((int)0x800700DF) : 27;   // ERROR_FILE_TOO_LARGE / EFBIG
         bool refusing = false;
         int refused = 0, kept = 0;
-        PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(inner,
-            grow: () =>
-            {
-                if (!refusing) return null;
-                refused++;
-                return HandlePageMedium.Refusal(new IOException("refused by the host", tooLarge));
-            });
+        Exception? Refuse()
+        {
+            if (!refusing) return null;
+            refused++;
+            return HandlePageMedium.Refusal(new IOException("refused by the host", tooLarge));
+        }
+        // A DELETE gives pages back, and where the file cannot grow the next one takes those: only a host that refuses them as well refuses a DELETE.
+        PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(inner, write: _ => Refuse(), grow: Refuse);
         try
         {
             var c = Indexed(host);
@@ -577,7 +578,7 @@ public sealed class FileBoundaryTests : IDisposable
             refusing = true;
             kept = UntilRefused(n => c.Delete(Four(n) + "    "), first: 1, step: 1, out string answered);
             Assert.Equal(FileStatusCode.PermanentError, answered);
-            Assert.True(refused > 0, "the DELETE grew the file, and the host refused it");
+            Assert.True(refused > 0, "the DELETE needed pages, and the host refused them");
             refusing = false;
             Assert.Equal(FileStatusCode.PermanentError, c.Delete(Four(kept + 1) + "    "));   // §2023:9.1.13.1: the permanent error stays in effect
             Assert.Equal(FileStatusCode.Success, c.Close());

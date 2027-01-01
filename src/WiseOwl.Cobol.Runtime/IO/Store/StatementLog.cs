@@ -36,6 +36,19 @@ internal enum LogEnd
     Refused,
 }
 
+/// <summary>The pages of the store that the log has its segments in (<see cref="PagedFile"/>).</summary>
+internal interface ILogPages
+{
+    /// <summary>The first of <paramref name="pages"/> neighbouring free pages, which are the log's from now on; null when there are none.</summary>
+    uint? TakeFree(uint pages);
+
+    /// <summary><paramref name="segment"/>, whose pages were <see cref="TakeFree"/>'s, did not become a part of the log.</summary>
+    void GiveBack(LogSegment segment);
+
+    /// <summary>A record leads on into <paramref name="segment"/>, whoever wrote it: its pages are not free.</summary>
+    void Entered(LogSegment segment);
+}
+
 /// <summary>What the statement log answered to a reservation (<see cref="StatementLog.Reserve"/>).</summary>
 internal enum LogRoom
 {
@@ -87,6 +100,7 @@ internal sealed class StatementLog
     private const int TailBytes = 32 + 40 + LeadBytes, LeadBytes = 40;
 
     private readonly PageIo _io;
+    private readonly ILogPages? _pages;
     private readonly List<LogSegment> _segments = [];
     private readonly byte[] _random = new byte[LogRecord.RandomBytes];
     private readonly byte[] _small = new byte[LogRecord.HeaderBytes + LogRecord.RandomBytes + 16 + LogRecord.ChecksumBytes];
@@ -113,9 +127,9 @@ internal sealed class StatementLog
     private int _aheadFrom, _aheadBytes;
 
     /// <summary>A log that is nowhere until <see cref="Start"/> or <see cref="Create"/>.</summary>
-    public StatementLog(PageIo io)
+    public StatementLog(PageIo io, ILogPages? pages = null)
     {
-        _io = io;
+        (_io, _pages) = (io, pages);
         RandomNumberGenerator.Fill(_random);
     }
 
@@ -326,6 +340,7 @@ internal sealed class StatementLog
                 end = LogEnd.SegmentGone;
                 return false;
             }
+            _pages?.Entered(next);
             GoTo(next, behind.Next, checksum);
         }
     }
@@ -375,8 +390,9 @@ internal sealed class StatementLog
     // ── Writing ─────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Make sure a record with <paramref name="payload"/> bytes of payload fits at the position, going on in another segment when it does not: a spare one,
-    /// or a new one at the end of the file. Nothing of the record is written.</summary>
-    public LogRoom Reserve(int payload)
+    /// or a new one at the end of the file. Where that cannot get longer, free pages of the store do if the caller says so (<paramref name="takesFree"/>); a checkpoint gives segments back and is better.
+    /// Nothing of the record is written.</summary>
+    public LogRoom Reserve(int payload, bool takesFree)
     {
         long needed = LogRecord.Room(LogRecord.Length(payload, random: true)) + (long)TailBytes;
         if (needed <= _segments[_at.Segment].Bytes - _at.Offset)
@@ -387,9 +403,10 @@ internal sealed class StatementLog
         needed += SegmentHeaderBytes;
         int spare = _segments.FindIndex(Held, s => s.Bytes >= needed);
         LogSegment next;
+        bool wasFree = false;
         if (spare >= 0) next = _segments[spare];
         else if (_segments.Count >= MaxSegments - (payload > 0 ? 1 : 0)) return LogRoom.NeedsCheckpoint;   // the last one is for a checkpoint's own record
-        else if (!TryMake(needed, out next)) return LogRoom.Refused;
+        else if (!TryMake(needed, out next) && !(wasFree = takesFree && TryTakeFree(needed, out next))) return LogRoom.Refused;
 
         // The header before the record that leads to it: a record is followed only into a segment that is made.
         Span<byte> lead = stackalloc byte[8];
@@ -399,7 +416,11 @@ internal sealed class StatementLog
         uint checksum = Seal(record, LogKind.Segment);
         Span<byte> head = stackalloc byte[SegmentHeaderBytes];
         WriteSegmentHeader(head, checksum);
-        if (!_io.TryWriteAt(next.Offset, head) || !Put(record, checksum)) return LogRoom.Refused;
+        if (!_io.TryWriteAt(next.Offset, head) || !Put(record, checksum))
+        {
+            if (wasFree && !IsInDoubt) _pages!.GiveBack(next);
+            return LogRoom.Refused;
+        }
         GoTo(next, _at.Next, checksum);
         ChooseForm();
         return LogRoom.Ready;
@@ -439,16 +460,32 @@ internal sealed class StatementLog
         segment = default;
         long all = 0;
         foreach (var s in _segments) all += s.Pages;
-        long pages = Math.Max((needed + PageHeader.PageSize - 1) / PageHeader.PageSize, Math.Min(LargestPages, all));
+        long least = PagesFor(needed), pages = Math.Max(least, Math.Min(LargestPages, all));
         if (pages * PageHeader.PageSize > int.MaxValue) return _io.Refuse(StoreStatus.PermanentError);
         if (!_io.TryLength(out long length)) return false;
         long first = (length + PageHeader.PageSize - 1) / PageHeader.PageSize;
         if ((ulong)(first + pages) > PagedFile.FormatPages) return _io.Refuse(StoreStatus.Boundary);
-        if (!_io.TryAllocate((first + pages) * PageHeader.PageSize)) return false;
+        if (!_io.TryAllocate((first + pages) * PageHeader.PageSize))
+        {
+            if (least == 0 || least == pages || !_io.TryAllocate((first + least) * PageHeader.PageSize)) return false;
+            pages = least;
+        }
         segment = new LogSegment((uint)first, (uint)pages);
         _views[segment] = _io.Map(segment.Offset, segment.Bytes, storedFrom: segment.Bytes);
         return true;
     }
+
+    /// <summary>A segment in free pages of the store, as few as the record needs: the medium has no room for a longer file, and the log goes on all the same.</summary>
+    private bool TryTakeFree(long needed, out LogSegment segment)
+    {
+        segment = default;
+        uint pages = (uint)PagesFor(needed);
+        if (_pages?.TakeFree(pages) is not { } first) return false;
+        segment = new LogSegment(first, pages);
+        return true;
+    }
+
+    private static long PagesFor(long bytes) => (bytes + PageHeader.PageSize - 1) / PageHeader.PageSize;
 
     /// <summary>Put the statement <paramref name="edits"/> into the log. <see cref="Reserve"/> said there is room. False when the medium refused it: then the log is as it
     /// was.</summary>

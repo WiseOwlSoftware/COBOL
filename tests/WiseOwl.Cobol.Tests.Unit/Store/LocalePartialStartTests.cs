@@ -574,7 +574,7 @@ public sealed class LocalePartialStartTests
                     AssertSeek(tree, order, present, Latin1(probe), relation, $"{fault} at operation {n}: \"{probe}\" {relation}");
         }
         Assert.True(kept > 0 && gone > 0, $"{kept} runs with the statement, {gone} without");
-        if (fault == Fault.Refuse) Assert.InRange(refused, operations - 1, operations);   // the store can do without one of them, a growth larger than it needs
+        if (fault == Fault.Refuse) Assert.InRange(refused, operations - 2, operations);   // the store can do without two of them, growths larger than it needs: of the trees and of the log
     }
 
     /// <summary>⛔ A REFUSED READ ANYWHERE IN THE SEARCH ANSWERS '30' (§2023:9.1.13.6 GR1; 2.2.1.4, a refused read is no

@@ -1,34 +1,43 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
-using System.Collections;
-
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>
-/// The COMMITs in a log since its last checkpoint, in their order. Every unit is about the last of them, so those before it do not change any more, and what they add up to is kept: a COMMIT asks for
-/// the end of the file and for the last records at a cost that does not grow with their number.
+/// The COMMITs in a log since its last checkpoint. Every unit is about the last of them, so those before it do not change any more: only the last one is kept, and what the others add up to. A COMMIT
+/// then costs the same, in time and in memory, however many came before it. Whoever needs each of them reads them from the log (<see cref="TransactionLog.ReadWithEverySection"/>).
 /// </summary>
-internal sealed class LogSections : IReadOnlyList<LogSection>
+/// <param name="every">Takes every section too; null: nobody asks for them.</param>
+internal sealed class LogSections(List<LogSection>? every = null)
 {
-    private readonly List<LogSection> _sections = [];
+    private readonly HashSet<CommitParticipant> _othersBeforeTheLast = [];
     private Sum _beforeTheLast;
 
     /// <summary>What sections say together.</summary>
     /// <param name="End">Where the file ends with them.</param>
     /// <param name="Placed">The last one that is committed and puts bytes behind the file's last record.</param>
     /// <param name="HasRecords">Whether one of them changes records.</param>
-    private readonly record struct Sum(long End, LogSection? Placed, bool HasRecords)
+    /// <param name="HasChanges">Whether one of them is committed and changes the file.</param>
+    /// <param name="IsAnothers">Whether the log of another file decides one of them.</param>
+    private readonly record struct Sum(long End, LogSection? Placed, bool HasRecords, bool HasChanges, bool IsAnothers)
     {
         internal Sum With(LogSection next) => new(
             next.IsNotCommitted ? End : next.Space?.End ?? (next.Before is { } before ? before.Offset + before.Length : End),
             next is { Space.Length: > 0, IsNotCommitted: false } ? next : Placed,
-            HasRecords || next.Changes.Form is not null);
+            HasRecords || next.Changes.Form is not null,
+            HasChanges || (!next.IsNotCommitted && !next.Changes.IsEmpty),
+            IsAnothers || next.First is not null);
     }
 
     private Sum All => Last is { } last ? _beforeTheLast.With(last) : _beforeTheLast;
 
     /// <summary>How many of the file's first bytes were on the medium at the last checkpoint.</summary>
     internal long Base { get; private set; }
+
+    /// <summary>How many there are.</summary>
+    internal int Count { get; private set; }
+
+    /// <summary>The last section, or null.</summary>
+    internal LogSection? Last { get; private set; }
 
     /// <summary>The end of what the medium or the log holds of the file.</summary>
     internal long KnownEnd => All.End;
@@ -39,51 +48,28 @@ internal sealed class LogSections : IReadOnlyList<LogSection>
     /// <summary>Whether a section changes records of the file.</summary>
     internal bool HasRecords => All.HasRecords;
 
-    /// <summary>The last section, or null.</summary>
-    internal LogSection? Last => _sections.Count == 0 ? null : _sections[^1];
+    /// <summary>Whether a section is committed and changes the file.</summary>
+    internal bool HasChanges => All.HasChanges;
 
-    /// <summary>How many sections have been looked at one by one.</summary>
-    internal long LookedAt { get; private set; }
+    /// <summary>Whether the log of another file decides a section.</summary>
+    internal bool IsAnothers => All.IsAnothers;
+
+    /// <summary>The other files of the COMMITs, each once, that may still need the log's answer.</summary>
+    internal IEnumerable<CommitParticipant> Others => Last is { } last ? _othersBeforeTheLast.Concat(last.UnsettledOthers).Distinct() : _othersBeforeTheLast;
 
     /// <summary>Everything before is over: the file has <paramref name="length"/> bytes, and no section is left.</summary>
     internal void BeginAt(long length)
     {
-        _sections.Clear();
-        (Base, _beforeTheLast) = (length, new(length, null, false));
+        every?.Clear();
+        _othersBeforeTheLast.Clear();
+        (Base, _beforeTheLast, Last, Count) = (length, new(length, null, false, false, false), null, 0);
     }
 
     internal void Add(LogSection section)
     {
+        every?.Add(section);
         _beforeTheLast = All;
-        _sections.Add(section);
+        if (Last is { } last) _othersBeforeTheLast.UnionWith(last.UnsettledOthers);
+        (Last, Count) = (section, Count + 1);
     }
-
-    /// <summary>The section of transaction <paramref name="id"/>, or null. That of the COMMIT that asks is the last one, or nearly.</summary>
-    internal LogSection? Of(TransactionId id)
-    {
-        for (int i = _sections.Count - 1; i >= 0; i--)
-            if (this[i].Id == id) return _sections[i];
-        return null;
-    }
-
-    /// <inheritdoc/>
-    public int Count => _sections.Count;
-
-    /// <inheritdoc/>
-    public LogSection this[int index]
-    {
-        get
-        {
-            LookedAt++;
-            return _sections[index];
-        }
-    }
-
-    /// <inheritdoc/>
-    public IEnumerator<LogSection> GetEnumerator()
-    {
-        for (int i = 0; i < _sections.Count; i++) yield return this[i];
-    }
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

@@ -122,17 +122,25 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
         return status != StoreStatus.Ok || !cursor.HasCurrent ? status : At(cursor, first: !last, out number);
     }
 
-    /// <summary>The first or the last record of the extent <paramref name="cursor"/> stands on.</summary>
+    /// <summary>The first or the last record of the extent <paramref name="cursor"/> stands on, or of the nearest behind or before it that has one: an extent can be there for the records a transaction
+    /// took out of it (<see cref="Finish"/>).</summary>
     private StoreStatus At(BTreeCursor cursor, bool first, out long? number)
     {
         number = null;
+        byte[] value;
+        int slot;
+        while (true)
+        {
+            var status = cursor.ReadValue(out value);
+            if (status != StoreStatus.Ok) return status;
+            if (!IsEntry(value)) return StoreStatus.PermanentError;
+            slot = first ? new ExtentEntry(value).Next(0) : new ExtentEntry(value).Previous(layout.SlotsPerExtent - 1);
+            if (slot >= 0) break;
+            status = first ? cursor.Next() : cursor.Previous();
+            if (status != StoreStatus.Ok || !cursor.HasCurrent) return status;
+        }
         long extent = NumberIn(cursor.Key);
-        var status = cursor.ReadValue(out var value);
-        if (status != StoreStatus.Ok) return status;
-        if (!IsEntry(value)) return StoreStatus.PermanentError;
         Remember(extent, value);
-        int slot = first ? new ExtentEntry(value).Next(0) : new ExtentEntry(value).Previous(layout.SlotsPerExtent - 1);
-        if (slot < 0) return StoreStatus.PermanentError;
         number = layout.NumberOf(extent, slot);
         return StoreStatus.Ok;
     }
@@ -206,6 +214,9 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
         return status;
     }
 
+    /// <summary>The statement ends what a transaction held of record <paramref name="number"/>: when its extent is empty by now, it may go (<see cref="Finish"/>).</summary>
+    public StoreStatus Touch(long number) => Change(number, holds: null);
+
     private StoreStatus TakeLongFrame(StatementEdits edits, ReadOnlySpan<byte> key)
     {
         if (LongFrames.IsEmpty) return StoreStatus.Ok;
@@ -214,7 +225,7 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
         return status;
     }
 
-    private StoreStatus Change(long number, bool holds)
+    private StoreStatus Change(long number, bool? holds)
     {
         long extent = layout.ExtentOf(number);
         int slot = layout.SlotOf(number);
@@ -229,15 +240,17 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
             }
             change = new ExtentChange { Entry = entry?.AsSpan().ToArray() ?? new byte[ExtentEntry.BytesFor(layout)], Exists = entry is not null };
         }
-        if (new ExtentEntry(change.Entry).Holds(slot) == holds) return StoreStatus.Ok;
-        ExtentEntry.Set(change.Entry, slot, holds);
+        if (holds is not { } now || new ExtentEntry(change.Entry).Holds(slot) == now) return StoreStatus.Ok;
+        ExtentEntry.Set(change.Entry, slot, now);
         change.Changes++;
         change.Slot = slot;
         return StoreStatus.Ok;
     }
 
     /// <summary>Add what the statement makes of the extents: one bit where one changed, the whole entry where the extent is new or more did, and no entry where the last record went. An extent that is
-    /// new gets its pages here; false when there is no room for it (<see cref="PageIo.LastRefusal"/>).</summary>
+    /// new gets its pages here; false when there is no room for it (<see cref="PageIo.LastRefusal"/>). It can be asked again for the same statement, from the same place in its edits.
+    /// <para>An extent without a record stays while a transaction holds one that it took out of it: a ROLLBACK puts that one back, where the file may be unable to get longer and has no neighbouring pages
+    /// left.</para></summary>
     public bool Finish(StatementEdits edits)
     {
         int needed = 0;
@@ -249,16 +262,23 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
         if (room)
         {
             Span<byte> key = stackalloc byte[KeyBytes];
+            var built = edits.Here;
             if (_building.Count > 0) edits.In(content.Number);
             foreach (var (extent, change) in _building)
             {
                 BinaryPrimitives.WriteUInt64BigEndian(key, (ulong)extent);
                 var entry = new ExtentEntry(change.Entry);
-                if (entry.Next(0) < 0)
+                if (entry.Next(0) < 0 && change.Exists)
                 {
-                    if (change.Exists) edits.Delete(TreeId.Prime, key);
+                    if (!IsHeld(edits, extent, out bool held)) return false;
+                    if (!held)
+                    {
+                        edits.Delete(TreeId.Prime, key);
+                        continue;
+                    }
                 }
-                else if (change.Exists && change.Changes == 1)
+                if (entry.Next(0) < 0 && !change.Exists) continue;
+                if (change.Exists && change.Changes == 1)
                 {
                     if (entry.Holds(change.Slot)) edits.SetBit(TreeId.Prime, key, change.Slot);
                     else edits.ClearBit(TreeId.Prime, key, change.Slot);
@@ -270,8 +290,28 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
                 }
             }
         }
-        _building.Clear();
         return room;
+    }
+
+    /// <summary>Whether a transaction holds a record of <paramref name="extent"/> when the statement is done. False when the medium will not say.</summary>
+    private bool IsHeld(StatementEdits edits, long extent, out bool held)
+    {
+        long last = layout.NumberOf(extent, layout.SlotsPerExtent - 1);
+        bool IsHere(ReadOnlySpan<byte> holding) =>
+            TransactionKeys.IsRecord(holding) && TransactionKeys.ContentOf(holding) == content.Number && NumberIn(TransactionKeys.IdentityIn(holding)) is var number && layout.ExtentOf(number) == extent;
+        held = false;
+        for (var reader = edits.Read(); reader.Next();)
+            if (reader.Tree == TreeId.Holdings && !reader.IsDelete && IsHere(reader.Key)) held = true;
+        if (held) return true;
+        byte[] from = TransactionKeys.In(content.Number, TransactionKeys.Record(KeyOrders.RecordNumberKey((ulong)Math.Max(1, layout.NumberOf(extent, 0)))));
+        var status = file.Tree(TreeId.Holdings).Seek(from, SeekRelation.GreaterOrEqual, out var cursor);
+        for (; status == StoreStatus.Ok && cursor.HasCurrent && IsHere(cursor.Key); status = cursor.Next())
+            if (!edits.Deletes(TreeId.Holdings, cursor.Key))
+            {
+                held = true;
+                return true;
+            }
+        return status == StoreStatus.Ok || file.Pages.Refuse(status);
     }
 
     /// <summary>The statement is not going to be made.</summary>

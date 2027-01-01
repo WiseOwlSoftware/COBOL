@@ -121,6 +121,30 @@ internal sealed class StatementEdits
             Array.Resize(ref _bytes, checked((int)Math.Min(Array.MaxLength, Math.Max(2L * _bytes.Length, end + (long)LogRecord.ChecksumBytes))));
     }
 
+    /// <summary>Where the statement stands, to come back to (<see cref="ReturnTo"/>).</summary>
+    internal readonly record struct Place(int End, int Count, uint First, uint In);
+
+    /// <summary>The edits so far.</summary>
+    internal Place Here => new(_end, Count, _first, _in);
+
+    /// <summary>Take back every edit since <paramref name="place"/>.</summary>
+    internal void ReturnTo(Place place) => (_end, Count, _first, _in) = (place.End, place.Count, place.First, place.In);
+
+    /// <summary>Whether the statement deletes <paramref name="key"/>, by its bytes, from <paramref name="tree"/>.</summary>
+    internal bool Deletes(byte tree, ReadOnlySpan<byte> key)
+    {
+        for (var edits = Read(); edits.Next();)
+            if (edits.IsDelete && edits.Tree == tree && edits.Key.SequenceEqual(key)) return true;
+        return false;
+    }
+
+    /// <summary>A reader before the first of the edits so far.</summary>
+    internal Reader Read()
+    {
+        BinaryPrimitives.WriteInt32LittleEndian(_bytes.AsSpan(Front + CountOffset), Count);
+        return new Reader(Payload);
+    }
+
     /// <summary>Set the payload's head: the two mints as the statement leaves them, the count of its edits, and the content the first of them is of, which is <paramref name="current"/> unless
     /// <see cref="In"/> said otherwise.</summary>
     internal void SetHead(ulong release, ulong transaction, uint current)

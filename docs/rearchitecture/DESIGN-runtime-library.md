@@ -933,6 +933,7 @@ another.
    Nodes, pointers and lists change in memory only when the meta is written. It is due when 2,048 pages are changed (or half of a smaller memory, 2.2.1.13), when the log since the last one
    has a quarter of the file's size, at least 4 MiB and at most 16 MiB, and for slots at 32,768 changed records or 8 MiB of their images.
 4. **A statement waits for a checkpoint under way** only when 4,096 pages are changed, when the changed pages of all stores are more than the memory and it has 256 of them, or when the log is full at twice its cap.
+   Where the file cannot grow, a statement makes up to two checkpoints to get back what was given up, before it is refused (rule 9).
 5. **Three sets of pages.** FREE may be written. WAIT was given up by the newest checkpoint and is still needed by the meta before it. GIVEN was given up since. A checkpoint makes WAIT free and GIVEN waiting. It is the next
    checkpoint's sync that proves this one's meta, so a page is free one checkpoint after it was given up, and so is a segment of the log. One sync for each checkpoint is enough.
 6. **The file's length says what it grew to.** Growing is in no record: whoever grows the file asks for its length under the mutex, and at an OPEN the pages behind the meta's count that are no segment are free.
@@ -941,6 +942,11 @@ another.
 8. **An OPEN** takes the readable meta of the highest generation and repeats the log up to the first record that does not fit. Two zero meta slots are a file that was never made durable, which is empty.
    No readable meta otherwise, and a page that fails its check, are '30' (§2023:9.1.13.6 GR1). OPEN and a CLOSE that changed nothing write nothing and wait for nothing; a CLOSE after changes makes a checkpoint and one sync.
    The first CLOSE or COMMIT of a file that this run unit created also syncs its directory on Linux.
+9. **A full medium.** Before its record a statement has an extent for each new one of its records, its place in the log, and a free page for each page it can add to the next checkpoint (`PagedFile.MakeReady`, `BTree.Prepare`:
+   every page of its path that is not changed yet, and one more on each level). When the file cannot grow for them, two checkpoints make free what the trees and the log gave up, and the spare extents with it; they are
+   made only when they bring enough. Then the log goes on in free pages when it has no segment left. **A transaction can always be ended where its statements could be made:** while one is open, every statement leaves as
+   much room as it takes. Its end is made in steps of at most 32 edits, each with room of its own, and of fewer where there is less room, so it changes pages that the transaction had changed and the file does not grow with the number of
+   its records. An extent that it emptied stays until no transaction holds a record of it (2.2.1.20). An end that the host refuses all the same is made by the next COMMIT, ROLLBACK or OPEN that finds room. Witness: `FullMediumTransactionTests`.
 
 **2.2.1.7 Coherence across run units.** A statement that may meet another run unit (`StoreHandle.Coherent`, `HostFile.AdmitsAnotherRunUnit`) runs under the store mutex: shared for READ and START,
 exclusive for a change, a checkpoint's two ends and the settling of a dead owner. A file held alone takes no lock.
@@ -1015,12 +1021,13 @@ sequential description is the conflict '39', an OPEN INPUT is not validated.
 - **Where it is.** A transaction begins with the run unit's first change of the file. Its id is the mint's next one whose liveness byte (2.2.1.8) it can take. Three trees hold it (`Store/Transactions.cs`): TRANSACTIONS, id to its state; UNDO, (id, kind,
   identity) to the record's before-image or the mark that there was none; HOLDINGS, (kind, identity) to the id. Kind R is a record, kind V a unique alternate key value that a change freed. The change, its UNDO entry and its
   holding are ONE log record: they are there together or not at all. Only the first image of a record is kept. Every key names the content it is of (2.2.1.21).
-- **COMMIT** (§2023:14.9.7.4 GR3) is one log record that removes the transaction's entries, and one sync. It answers by that sync: refused before the record, the transaction is as it was; a refused sync is '30' and the store
+- **COMMIT** (§2023:14.9.7.4 GR3) removes the transaction's entries, in one log record or several (2.2.1.6 rule 9), all in one hold of the store mutex, and makes one sync. The first of several says that the transaction is committed, and whoever finds
+  the rest undone goes on. It answers by that sync: refused before the first record, the transaction is as it was; a refused sync is '30' and the store
   is given up (2.2.1.6 point 7), and the next OPEN says which it became. Then the liveness byte and the record locks go, and the handles that a CLOSE under commit control kept (§2023:14.9.7.4 GR4).
   A COMMIT that the host refuses raises EC-I-O-PERMANENT-ERROR for the file, and §2023:14.6.13.1.3 GR8's ROLLBACK follows.
 - **A COMMIT over several files is all or nothing** (owner decision, kb/Work PB3454). Each store is PREPARED: a record with the id of the COMMIT and its first participant, and a sync. Then one durable write decides, and each store gets its record (`RunUnitCommit`; 2.2.2.8).
   A prepared transaction whose owner is dead is settled by what the decision says, and never by a guess: a decision that cannot be read is '30'.
-- **ROLLBACK** (§2023:14.9.36.4 GR3) is one log record that puts every before-image back, with its old release ordinals, and removes the entries. It needs no sync: a rollback that the power takes is made again from the same entries. It tests no key and no lock, because every
+- **ROLLBACK** (§2023:14.9.36.4 GR3) puts every before-image back, with its old release ordinals, and removes its entry with it, in one log record or several, as COMMIT does. It needs no sync: a rollback that the power takes is made again from the same entries. It tests no key and no lock, because every
   identity it restores is held until it has run.
 - **What is held, and until when.** Every record that the transaction changed, read or not, and every unique alternate key value that it freed, until COMMIT or ROLLBACK. Commit control implies WITH LOCK for a WRITE (§2023:14.9.51.4 GR11); §2023:14.9.10.4 GR7 releases the lock of a
   deleted record only when *"the file is not subject to an active APPLY COMMIT clause"*. The freed value is one of §2023:9.1.16's *"circumstances other than a locked logical record that result in the return of a locked record status"* (DOC-A.1-152).
@@ -1168,10 +1175,10 @@ slot, a change is one record of the log.
   bytes a record (an 80-byte record's slot has 112 bytes). An extent can lie where another one lay, whose slots are whole and have right
   numbers and checks; the birth tells them apart. So a READ answers '30' for such a slot, should the table of extents ever be wrong, and a
   repair that builds the table again from the slots can leave out what an older extent left behind. A statement does not know the number
-  of its record while it is built: the store puts it into the entry when it applies the record (`ISlots.TakeExtentEdit`), and a recovery
+  of its record while it is built: the store puts it into the entry when it applies the record (`RecordSlots.TakeExtentEdit`), and a recovery
   does the same. An extent that the conversion made has birth 0.
 - **The extent.** The slots of neighbouring numbers, 64 KiB or fewer, on whole pages anywhere in the file. The prime tree has an entry
-  for each extent with a record in it: its first page, its birth and one bit a slot. **Only the bit says that there is a record**: a new extent can
+  for each extent with a record in it, or with one that a transaction took out of it and may have to put back where no neighbouring pages are left (`RecordSlots.Finish`): its first page, its birth and one bit a slot. **Only the bit says that there is a record**: a new extent can
   have whole slots of old records in it. A gap of any length is one step in the tree.
 - **A frame longer than its slot's room** is the value of the record's number in a tree of its own (`TreeId.LongFrames`), and its slot
   says `Elsewhere`. So no WRITE is refused for the table of a record's variable components: nothing says at the OPEN how many there can
@@ -1446,8 +1453,8 @@ writes whole:
 
 A failure in the middle begins the work again from the start, or from the new section.
 
-**2.2.2.8 Several files, one decision** (`RunUnitCommit`, `CommitAnswers`). The first plain file in the order of the paths
-decides, and its section lists the others. Each other plain file writes its section with the path of the first one; each keyed
+**2.2.2.8 Several files, one decision** (`RunUnitCommit`, `CommitAnswers`). The first plain file in the order of the log
+locks (2.2.2.10) decides, and its section lists the others. Each other plain file writes its section with the path of the first one; each keyed
 file brings its transaction to PREPARED (2.2.1.10). All of them are synced, then the first file's section. Its sync commits every
 file, and before it none. With keyed files alone the deciding log stands beside the first of them. One keyed file alone commits in
 its own pages.
@@ -1472,6 +1479,17 @@ is for a kill, because what is written is in the host's cache. All are for a pow
 | after an OPEN OUTPUT of a file with records | the log, 4 more, and the checkpoint |
 | after a creation | 1, the directory, and 1 for the data |
 
+The work of a COMMIT depends on what it changes, not on what came before or what else is open:
+
+- `LogSections` keeps the last section and what those before it add up to: the known end of the file, the last section that says
+  where its records are, and the other files that may still need an answer. So no COMMIT goes through the sections since the
+  checkpoint, and the run unit does not hold them. What needs each of them, the work after a power failure and the writing again
+  after a refused sync, reads the log anew (`ReadWithEverySection`). `CommitOverManyFilesTests` counts the sections that are alive
+  after 200 COMMITs.
+- A COMMIT visits the changed files and the files closed since the last one (`RunUnitChanges`), and the connectors on which a
+  statement has run since (`FileConnector.HasRunSinceTheCommit`). `TransactionCoordinator.ConnectorsOn` finds the connectors of a
+  file by its path and its identity. The same tests compare what a COMMIT allocates beside 3 open files and beside 300.
+
 A program that names no file in an APPLY COMMIT clause pays one look for the directory at each OPEN, DELETE FILE and fill of a
 shared file. `HostFile.SyncDirectory` is the directory sync: `fsync` of the directory on Linux and macOS; nothing on Windows, where
 NTFS and ReFS journal a name and the next flush of any file of the volume carries it (DOC-A.1-75).
@@ -1479,9 +1497,21 @@ NTFS and ReFS journal a name and the next flush of any file of the volume carrie
 **2.2.2.10 The locks.** The LOG LOCK is a byte of `turn`, which a run unit waits for at most one minute. The APPEND BYTE is a byte
 of the data file past its contents: whoever adds at the end, in a transaction or not, holds it from the measure of the end to his
 last byte. Every run unit that commits to a file holds a shared byte of the log, which says that the log is in use. The order is
-the log locks of all files by path, then the append byte of each in the same order. Record locks and the use of a whole file are
+the log locks of all files, then the append byte of each. No path decides it, because a junction or a link gives a file several:
+the log locks go by the identity of the file's directory and the name of `D(F)` (`LogLockPlace`), the append bytes by the identity
+of the file. The log of a file whose section asks another file's log takes that lock second. Where that is against the order it
+waits a tenth of a second, and the question stays open until the next time (`LogLockTimeoutException`). Whoever takes `turn`
+looks whether the name still leads to the file that he has (`HostFile.LeadsTo`), because its last user removes it. Record locks and the use of a whole file are
 asked for with a bounded wait, so they are in no circle. None of the two is held while the program does something else: a run unit
-waits for one COMMIT of another, never for its transaction.
+waits for one COMMIT of another, never for its transaction. The locks are asked for again and again with pauses, in no queue, so a
+program that commits without a pause can make another one miss several turns.
+
+A READ on a file that others may write holds the append byte, shared, from the first byte of the record to its last
+(`FileViewStream.HoldForARecord`). So it gives the record as it was before a COMMIT or as it is after it, also WITH NO LOCK or
+IGNORING LOCK, which ask for no record lock.
+
+A record that the transaction itself added has no place in the file yet. Other run units cannot see it, but the other connectors
+of this one can, so its lock is in the run unit's table only, under its number among the added ones (`FileViewStream.AddedMark`).
 
 A record lock is asked for only for a record that is there. A READ at the end names the record that the next WRITE brings, and a
 lock on it would refuse that WRITE. So the READ first looks whether the file has data there (`ReadHoldingsGate`).
@@ -1492,8 +1522,11 @@ print file's line ends, form feeds and LINAGE margins are added bytes.
 
 **2.2.2.12 CLOSE, a new OPEN, and a file that changes under the path.** One rule for every organization.
 
-- A CLOSE under commit control keeps the handle and the file lock (`KeptFile`). The next OPEN of the connector takes them over,
-  and the COMMIT or the ROLLBACK gives them back.
+- A CLOSE under commit control keeps the handle and the file lock (`KeptFile`; of a sequential file `CoveredHandle`). The next OPEN
+  of the connector takes them over, and the COMMIT or the ROLLBACK gives them back.
+- `CoveredHandle` is one value: none, open, kept, or kept and given back for a question. A handle that is kept is there, so what the
+  COMMIT closes is never the open connector's. `CommitControlWalkTests` runs random programs (every OPEN, CLOSE, DELETE FILE,
+  COMMIT, ROLLBACK, READ, WRITE, REWRITE; one and two connectors, one and two files) against a small reference.
 - Whether a file is open is part of what a ROLLBACK restores (§2023:14.9.36.4 GR3, §2023:9.1.15). `FileConnector.Committed` keeps
   what stood at the last COMMIT: the OPEN with its modes, its position and its WRITE anchor. The ROLLBACK closes what was opened
   since and opens what was closed since, in the order of the OPENs, an OUTPUT file as EXTEND (`OpenStatement.MakeAgain`). A reader

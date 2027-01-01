@@ -45,7 +45,7 @@ public sealed class StoreContentTests
     /// <summary>One random statement: a change of one content or of both, or the beginning or the end of a new one.</summary>
     private static StoreStatus Statement(PagedFile store, Model model, Random random)
     {
-        store.BeginStatement();
+        store.ForgetSlots();
         store.Current.Slots!.Forget();
         store.New?.Slots!.Forget();
         var edits = new StatementEdits().Clear();
@@ -77,8 +77,6 @@ public sealed class StoreContentTests
             if (frame is null) records!.Remove(number);
             else records![number] = frame;
         }
-        foreach (var content in new[] { store.Current, store.New })
-            if (content is not null && !content.Slots!.Finish(edits)) return store.Pages.LastRefusal;
         return store.Execute(edits, out _);
     }
 
@@ -144,11 +142,10 @@ public sealed class StoreContentTests
             Assert.Equal(StoreStatus.Ok, store.Execute(edits, out _));
             for (int n = 1; n <= 4000; n++)
             {
-                store.BeginStatement();
+                store.ForgetSlots();
                 store.New!.Slots!.Forget();
                 edits.Clear();
                 Assert.Equal(StoreStatus.Ok, store.New.Slots.Put(edits, n, [(byte)round, 1, 2, 3]));
-                Assert.True(store.New.Slots.Finish(edits));
                 Assert.Equal(StoreStatus.Ok, store.Execute(edits, out _));
             }
             Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
