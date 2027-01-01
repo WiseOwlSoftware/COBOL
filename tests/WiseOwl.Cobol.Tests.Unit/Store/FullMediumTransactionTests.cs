@@ -33,6 +33,9 @@ public sealed class FullMediumTransactionTests
     {
         public long Limit = long.MaxValue;
 
+        /// <summary>Whether the log is mapped where the host does that. A store into the mapping asks for no room: the segment has it.</summary>
+        public bool Maps = true;
+
         public IPageMedium Around(IPageMedium inner) => new Medium(this, inner);
 
         private void Ask(long end)
@@ -72,7 +75,7 @@ public sealed class FullMediumTransactionTests
                 inner.Allocate(length);
             }
 
-            public ILogView? Map(long offset, int length, int? storedFrom) => inner.Map(offset, length, storedFrom);
+            public ILogView? Map(long offset, int length, int? storedFrom) => disk.Maps ? inner.Map(offset, length, storedFrom) : null;
 
             public void Sync() { }
 
@@ -319,7 +322,7 @@ public sealed class FullMediumTransactionTests
         {
             var before = Make(path, org);
             var after = new SortedDictionary<int, string>(before);
-            var disk = new Disk();
+            var disk = new Disk { Maps = false };
             PageMediumObserver.Value = disk.Around;
             var reg = Opened(path, org, FileOpenMode.IO, FileSharing.AllOther, commits: true);
             for (int i = 0; i < Changes; i++) Assert.Equal("00", Do(reg, org, Work.Mixed, i, after));
