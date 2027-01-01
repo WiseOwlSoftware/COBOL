@@ -162,7 +162,8 @@ public static class EditionHarness
 
     /// <summary>A diagnostic line whose producer named no construct: it has no <c>file(line,col): </c> prefix, or it is located at the
     /// first character of the text (<see cref="DiagnosticCursor.StartOfText"/>), where the binder's sink puts a report made with no cursor.
-    /// No case of the suite has a construct there: each begins with its header comment. COBOL5434 and COBOL5435 are about the encoding
+    /// No case of the suite has a construct there: each begins with its header comment. The report of that comment itself, a nonstandard use at 85
+    /// (<see cref="ExtensionIds.CommentLineBeforeIdentificationHeader"/>), is at its place there. COBOL5434 and COBOL5435 are about the encoding
     /// of the file, and its first character is their place.</summary>
     private static readonly System.Text.RegularExpressions.Regex UnpositionedDiagnostic =
         new(@"^\s*(.*\(1,1\): )?(error|warning) (?!COBOL543[45]:)COBOL\d{4}:", System.Text.RegularExpressions.RegexOptions.Compiled);
@@ -175,7 +176,7 @@ public static class EditionHarness
     /// that forgets its position fails HERE, at the first program that exercises it.</summary>
     public static void AssertEveryDiagnosticPositioned(IEnumerable<Diagnostic> diagnostics, string subject)
     {
-        var bare = diagnostics.Where(d => UnpositionedDiagnostic.IsMatch(d.ToString())).ToList();
+        var bare = diagnostics.Where(d => d.NonstandardUse != ExtensionIds.CommentLineBeforeIdentificationHeader && UnpositionedDiagnostic.IsMatch(d.ToString())).ToList();
         Assert.True(bare.Count == 0,
             $"{subject}: {bare.Count} diagnostic(s) name no construct's file(line,col) — the producer runs outside every cursor-"
             + "setting walker and shall position the sink itself (edition.At(context)):\n" + string.Join("\n", bare));
