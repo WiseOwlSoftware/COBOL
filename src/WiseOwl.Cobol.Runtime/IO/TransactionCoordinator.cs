@@ -646,7 +646,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     {
         foreach (var (name, c) in registry.Connectors)
         {
-            if (keep is not null && c.KeptIsTheCommitsOwn && keep.Exists(k => ReferenceEquals(k.Connector, c))) continue;
+            if (keep is not null && c.KeptIsTheCommitsOwn && IsOpenedAgain(c, keep)) continue;
             if (!atRunUnitEnd && (!c.HasRunSinceTheCommit || IsOwedOf(c))) continue;
             try
             {
@@ -674,6 +674,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             catch (Exception failure) { (failures ??= []).Add(failure); }
         }
     }
+
+    private static bool IsOpenedAgain(FileConnector c, List<(string Name, FileConnector Connector, CommittedOpen Open)> owed) => owed.Exists(k => ReferenceEquals(k.Connector, c));
 
     /// <summary>Whether the physical file of <paramref name="c"/> still waits for the end of a COMMIT or ROLLBACK, which needs what the connector holds.</summary>
     private bool IsOwedOf(FileConnector c) => IsUnfinishedAt(c.HostPath) || (c is KeyedConnector { TransactionStore: { } store } && IsOwed(store));
