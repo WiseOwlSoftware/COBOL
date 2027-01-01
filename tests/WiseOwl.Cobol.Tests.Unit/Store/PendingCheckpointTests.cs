@@ -193,8 +193,9 @@ public sealed class PendingCheckpointTests
         var medium = new MemoryPageMedium();
         var handle = medium.Open("A");
         var store = Created(handle);
-        handle.HoldSyncs = true;
         int n = 0;
+        for (; n < 600; n++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, n, Text(n)));
+        handle.HoldSyncs = true;
         for (int round = 0; round < 4; round++)
         {
             n = UntilPending(store, n);
