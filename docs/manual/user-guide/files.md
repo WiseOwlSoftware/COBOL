@@ -123,7 +123,7 @@ on a file and its last CLOSE. To write many records fast, COMMIT after every few
 
 ### What to avoid
 
-- **Give a shared file one name.** Let all programs that use a file under APPLY COMMIT open it by the same path, not one of them through a hard link. A program that uses another name
+- **Give a shared file one name.** Let all programs that use a file under APPLY COMMIT open it by the same path, not one of them through a hard link or a symbolic link to the file. A program that uses another name
   does not see that a COMMIT is unfinished. After a kill in the middle of a COMMIT it can find incomplete records, and after a power failure its own added record can be lost when it
   equals one of the COMMIT. Do not open a file by two names while a program replaces it with OPEN OUTPUT: a reader by the other name goes on in the middle of the new content.
 - **Do not edit the file with another tool** while programs use it, or before the next program has opened it after a power failure.

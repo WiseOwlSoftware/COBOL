@@ -1654,13 +1654,14 @@ print file's line ends, form feeds and LINAGE margins are added bytes.
   lead to one file (`FileConnector.IsOfOneFile`, by identity), and an OUTPUT asks this before it takes a record out.
   `FileRemovedMeanwhileTests` and `FileReplacedMeanwhileTests` run each case.
 
-**2.2.2.13 The accepted limits.** Each is a case that the model finds, or has its reason here. "By another name" is a hard link or
-any second path that does not lead to the same `D(F)`. The manual's rule for the user is: let all programs open a shared file by
+**2.2.2.13 The accepted limits.** Each is a case that the model finds, or has its reason here. "By another name" is a hard link, a symbolic link to the file, or
+any second path that does not lead to the same `D(F)`. A link to a directory on the way to the file does lead to it. The manual's rule for the user is: let all programs open a shared file by
 the same name.
 
 | It needs | What can happen | Who can meet it |
 |---|---|---|
-| a kill between the creation in an OPEN and its note | an empty file stays | a program that creates a file |
+| a kill between the creation in an OPEN and its note, or a power failure before the COMMIT, which the note does not wait for | an empty file stays | a program that creates a file |
+| a program by a symbolic link whose target has another name or is in another directory, and a program by the target's own path | each has a log, a log lock and notes of its own (`LockDirectoryOf` does not follow the link). Their COMMITs do not exclude each other, and neither finishes what the other left: after a kill or a power failure in the COMMIT of an OPEN OUTPUT the file can be empty until the next OPEN by the first path | symbolic links |
 | a kill in the microseconds of a COMMIT, and a program by another name | its records stand before those of the COMMIT, which the next one by the first name puts there; one empty line too many; a record that it rewrote to exactly the old value gets the transaction's value; zero or tag bytes as a record, when the one write that makes the space was cut at a block's border | hard links |
 | a refused write or a full disk, and another fault | a record twice, after a tool cut the file in that moment | a tool |
 | a power failure, and a program by another name before the first OPEN | its record is taken for ours when it is equal or differs in zeros only; a half line stays as a line of its own | hard links |
