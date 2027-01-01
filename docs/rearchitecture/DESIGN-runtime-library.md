@@ -1175,7 +1175,7 @@ slot, a change is one record of the log.
   bytes a record (an 80-byte record's slot has 112 bytes). An extent can lie where another one lay, whose slots are whole and have right
   numbers and checks; the birth tells them apart. So a READ answers '30' for such a slot, should the table of extents ever be wrong, and a
   repair that builds the table again from the slots can leave out what an older extent left behind. A statement does not know the number
-  of its record while it is built: the store puts it into the entry when it applies the record (`ISlots.TakeExtentEdit`), and a recovery
+  of its record while it is built: the store puts it into the entry when it applies the record (`RecordSlots.TakeExtentEdit`), and a recovery
   does the same. An extent that the conversion made has birth 0.
 - **The extent.** The slots of neighbouring numbers, 64 KiB or fewer, on whole pages anywhere in the file. The prime tree has an entry
   for each extent with a record in it, or with one that a transaction took out of it and may have to put back where no neighbouring pages are left (`RecordSlots.Finish`): its first page, its birth and one bit a slot. **Only the bit says that there is a record**: a new extent can

@@ -113,6 +113,14 @@ internal closed class KeyedStore
         return Adopt(writable, orders);
     }
 
+    /// <summary>Take the store that another run unit has made, since this one opened it to read, in a file of no bytes. The caller holds the store mutex, as in a statement.</summary>
+    internal StoreStatus MeetNewStore(StoreOrders orders)
+    {
+        if (File is not null || !_handles.HasHandle) return StoreStatus.Ok;
+        if (!PagedFile.TryAskWhetherNeverMade(_medium, out bool never)) return StoreStatus.PermanentError;
+        return never ? StoreStatus.Ok : Adopt(_handles.HasWritable, orders);
+    }
+
     /// <summary>Read the physical file's store through the run unit's handles and make it the live <see cref="File"/>. A refused read leaves the store as it was.</summary>
     private StoreStatus Adopt(bool writable, StoreOrders orders)
     {

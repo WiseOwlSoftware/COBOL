@@ -1099,8 +1099,9 @@ internal abstract partial class KeyedConnector : FileConnector
             bool exclusive = regions.Writable;
             statement.Hold(regions);
             if (exclusive) store.EnterThrough(regions);
-            // The coherent entry. A store with no file (an absent OPTIONAL file read INPUT) has nothing to enter.
-            if (store.File is { } file && EnterWithRoom(file, statement, regions) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
+            // The coherent entry. A file of no bytes, which this run unit reads, has nothing to enter until another one makes a store in it; one with other attributes cannot be read.
+            if (store.File is { } file ? EnterWithRoom(file, statement, regions) != StoreStatus.Ok
+                : store.MeetNewStore(Orders) != StoreStatus.Ok || store.Refuses(DeclaredAttributes, KeyCheck, CommitControlled)) SetStatus(FileStatusCode.PermanentError);
             // The dead-owner step: an exclusive entry through a writable handle rolls back
             // every transaction whose owner's liveness byte is free before the statement proceeds.
             else if (exclusive)
