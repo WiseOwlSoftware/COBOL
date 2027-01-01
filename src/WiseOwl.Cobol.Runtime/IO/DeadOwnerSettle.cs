@@ -25,7 +25,7 @@ internal static class DeadOwnerSettle
     /// <see cref="StoreHandle"/> on <paramref name="hostPath"/> sharing with every other run unit as the sharing modes that admit
     /// another run unit's writer do (<see cref="FileLockPosture.ForSettling"/>), and a scratch store of the connector's organization
     /// (<paramref name="newStore"/>, made after the handle and held by no table and no connector) adopted through it as every
-    /// writable OPEN adopts, with <paramref name="cachePages"/> as its page cache's floor, under the
+    /// writable OPEN adopts, with <paramref name="areaPages"/> as its page cache's floor, under the
     /// exclusive store mutex taken through it; its dead-owner step runs with the connector's <paramref name="declared"/>
     /// attributes, <paramref name="orders"/> and trees (<paramref name="restoring"/>), and the store's
     /// CLOSE makes the end of those transactions durable. The run
@@ -34,7 +34,7 @@ internal static class DeadOwnerSettle
     /// or a handle with an incompatible share mode is open) throws what an OPEN's host open throws, for the caller's status. The
     /// mutex wait is the mutex's: a live writer's statement is one step and ends.</summary>
     /// <exception cref="IOException">The host refused the handle, or the medium refused a page of the settle.</exception>
-    internal static void Settle(string hostPath, Func<KeyedStore> newStore, int cachePages, FixedFileAttributes declared,
+    internal static void Settle(string hostPath, Func<KeyedStore> newStore, int areaPages, FixedFileAttributes declared,
         StoreOrders orders, RestoreRecord restoring, IHostMedium host)
     {
         var settling = StoreHandle.Take(hostPath, FileMode.Open, FileAccess.ReadWrite, FileLockPosture.ForSettling);
@@ -43,7 +43,7 @@ internal static class DeadOwnerSettle
         {
             var regions = settling.Regions;
             var scratch = newStore();
-            scratch.AttachHandle(settling.Handle, writable: true, cachePages);
+            scratch.AttachHandle(settling.Handle, writable: true, areaPages);
             scratch.EnterThrough(regions);
             status = HostRegionLocks.InStoreMutex(regions, () =>
             {

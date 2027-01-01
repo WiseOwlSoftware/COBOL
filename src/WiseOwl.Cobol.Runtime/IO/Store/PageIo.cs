@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="IPageMedium"/>, the page cache, the counters a witness reads, and the one mapping of every refusal of the medium
 /// to a status. <see cref="PagedFile"/> owns one and every engine of the store reads and writes through it; nothing else of
 /// the store touches the medium.</summary>
-internal sealed class PageIo(IPageMedium medium, int cachePages)
+internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
 {
-    private readonly PageCache _cache = new(cachePages);
+    private readonly PageCache _cache = new(memory);
     private long _reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths, _writeCalls, _decodes, _searches;
 
     /// <summary>What the last refused write answers at a changing statement: the boundary when the host said the file
@@ -159,13 +159,25 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
     }
 
     /// <summary>Hold <paramref name="page"/>, which a checkpoint of this store wrote, in the cache, as the node <paramref name="node"/> when it is one.</summary>
-    public void Keep(uint number, byte[] page, BTreeNode? node) => _cache.Put(number, page).Node = node;
+    public void Keep(uint number, byte[] page, BTreeNode? node) => _cache.PutChanged(number, page).Node = node;
 
     /// <inheritdoc cref="PageCache.Forget"/>
     public void Forget(uint page) => _cache.Forget(page);
 
-    /// <summary>The most pages the cache holds.</summary>
-    public int CachePages => _cache.Capacity;
+    /// <summary>A checkpoint is due when more nodes than this are changed: 8 MiB of them, or half of a small memory. It does not grow with the cache, for a checkpoint of more nodes keeps a statement and the
+    /// next OPEN after a failure waiting longer. Where the changed nodes of all stores are more than the memory, half of what this store has is enough.</summary>
+    public int ChangedForCheckpoint => memory.IsOver ? Math.Min(MostChanged, _cache.Capacity / 2) : MostChanged;
+
+    private int MostChanged => Math.Min(2048, memory.Limit / 2);
+
+    /// <summary>With more changed nodes than this a statement waits for the checkpoint that is on its way.</summary>
+    public int ChangedForWaiting => Math.Min(16384, 4 * memory.Limit);
+
+    /// <inheritdoc cref="PageCache.HoldChanged"/>
+    public void HoldChanged(int nodes) => _cache.HoldChanged(nodes);
+
+    /// <inheritdoc cref="PageCache.Close"/>
+    public void CloseCache() => _cache.Close();
 
     /// <summary>Make the file's name durable (<see cref="IPageMedium.SyncName"/>); false when the host refused.</summary>
     public bool TrySyncName()
@@ -299,7 +311,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
     /// <summary>Forget every cached page: the cold-cache seam of the performance witnesses.</summary>
     public void DropCache() => _cache.Clear();
 
-    /// <summary>Raise the page cache's capacity to at least <paramref name="pages"/>: the input-output areas of a
+    /// <summary>Have the page cache keep at least <paramref name="pages"/> pages: the input-output areas of a
     /// connector attached with a RESERVE clause (§2023:12.4.5.14.3 GR1).</summary>
     public void ReserveCache(int pages) => _cache.Reserve(pages);
 }

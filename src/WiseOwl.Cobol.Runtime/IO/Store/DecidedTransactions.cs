@@ -45,6 +45,10 @@ internal static class DecidedTransactions
             // A transaction that is not there any more was committed by a record that may be on its way still: the medium has to have that as well.
             return store!.Sync() == StoreStatus.Ok;
         }
-        finally { store!.ReleaseViews(); }
+        finally
+        {
+            store!.ReleaseViews();
+            store.Pages.CloseCache();
+        }
     }
 }

@@ -84,13 +84,13 @@ public sealed class StoreContentTests
 
     private static PagedFile Created(MemoryPageMedium.Handle handle, int cachePages)
     {
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, Kinds[0], coherent: false, Orders, out var store, cachePages));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, Kinds[0], coherent: false, Orders, out var store, new(cachePages)));
         return store!;
     }
 
     private static PagedFile Opened(MemoryPageMedium.Handle handle, int cachePages)
     {
-        Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable: true, coherent: false, Orders, out var store, cachePages));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable: true, coherent: false, Orders, out var store, new(cachePages)));
         return store!;
     }
 

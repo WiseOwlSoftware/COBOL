@@ -33,7 +33,7 @@ internal sealed class PagedFile
     private const long LeastLogBytes = 4L << 20, MostLogBytes = 64L << 20;
 
     /// <summary>How far the changes may go while a checkpoint is on its way: nodes in memory, in caches, and bytes of the log, in what makes a checkpoint due.</summary>
-    private const int MostDirtyCaches = 4, MostLogCaps = 4;
+    private const int MostLogCaps = 4;
 
     /// <summary>How many pages a file grows by: half of what it has, between these.</summary>
     private const ulong LeastGrowth = 12, MostGrowth = 256;
@@ -89,7 +89,15 @@ internal sealed class PagedFile
 
     private uint _nextSlot;
     private ulong _pageCount;
-    private int _dirty;
+    private int _dirty
+    {
+        get;
+        set
+        {
+            field = value;
+            Pages.HoldChanged(value);
+        }
+    }
 
     /// <summary>Whether a CLOSE has something to make durable: this run unit changed the file since the last checkpoint, or created it, or its OPEN found records behind the
     /// meta, which their run unit did not wait for.</summary>
@@ -202,12 +210,12 @@ internal sealed class PagedFile
     /// death before leaves the previous file, a death after it the new one. A refusal before is §2023:14.9.27.4 GR25's unsuccessful OPEN, <i>"the file is not affected"</i>: the page
     /// gets its previous bytes back and the file its previous length.</para></summary>
     public static StoreStatus Create(IPageMedium medium, StoreKind kind, bool coherent, StoreOrders orders, out PagedFile? store,
-        int cachePages = PageCache.DefaultPages)
+        StoreMemory? memory = null)
     {
         if (!kind.Fits)
             throw new ArgumentException("the key descriptors exceed the meta page; the OPEN refuses the declaration first", nameof(kind));
         store = null;
-        var io = new PageIo(medium, cachePages);
+        var io = new PageIo(medium, memory ?? StoreMemory.OfProcess);
         var made = new PagedFile(io, writable: true, coherent, orders);
         if (!io.TryReadMetas(out var before)) return StoreStatus.PermanentError;
         var segment = new LogSegment(MetaPage.MetaPages, StatementLog.FirstPages);
@@ -322,7 +330,7 @@ internal sealed class PagedFile
     public static bool TryAskWhetherNeverMade(IPageMedium medium, out bool never)
     {
         never = false;
-        if (!new PageIo(medium, 1).TryReadMetas(out var slots)) return false;
+        if (!new PageIo(medium, StoreMemory.OfProcess).TryReadMetas(out var slots)) return false;
         never = slots.WasNeverMade;
         return true;
     }
@@ -333,10 +341,10 @@ internal sealed class PagedFile
     /// of today (<see cref="FormatSix"/>), and the header of a segment a power failure took. <paramref name="messageStore"/> says which family the caller opens (the message control system's store, or a keyed file's), and
     /// a store of the other is '30', so a keyed file someone put at <c>mcs.store</c> is refused rather than misread.</summary>
     public static StoreStatus Open(IPageMedium medium, bool writable, bool coherent, StoreOrders orders, out PagedFile? store,
-        int cachePages = PageCache.DefaultPages, bool messageStore = false)
+        StoreMemory? memory = null, bool messageStore = false)
     {
         store = null;
-        var io = new PageIo(medium, cachePages);
+        var io = new PageIo(medium, memory ?? StoreMemory.OfProcess);
         if (!io.TryReadMetas(out var slots)) return StoreStatus.PermanentError;
         if (slots.Kind is not { } kind || kind.IsMessage != messageStore) return StoreStatus.PermanentError;
         if (slots.Newest is null)
@@ -856,11 +864,11 @@ internal sealed class PagedFile
     /// <summary>Whether what is in memory is all of the store: the orders of all its trees are known, or those that are not had no statement.</summary>
     private bool KnowsAll => !Orders.TransactionsAlone && !Current.IsBehind && New is not { IsBehind: true };
 
-    private bool IsCheckpointDue => KnowsAll && (2 * _dirty > Pages.CachePages || _log.BytesSinceStart - (_pending?.LogBytes ?? 0) > LogCap
+    private bool IsCheckpointDue => KnowsAll && (_dirty > Pages.ChangedForCheckpoint || _log.BytesSinceStart - (_pending?.LogBytes ?? 0) > LogCap
         || _slotEdits > DueSlots);
 
     /// <summary>What is in memory or in the log is so much that a statement waits for a checkpoint that is on its way.</summary>
-    private bool IsFull => _dirty > MostDirtyCaches * Pages.CachePages || _log.BytesSinceStart > MostLogCaps * LogCap || _slotEdits > MostLogCaps * DueSlots;
+    private bool IsFull => _dirty > Pages.ChangedForWaiting || _log.BytesSinceStart > MostLogCaps * LogCap || _slotEdits > MostLogCaps * DueSlots;
 
     /// <summary>A CLOSE of the file: what this run unit changed since the last checkpoint is made durable by one, with one wait. A file it did not change is left as it is.
     /// The views of the log are given back, whatever the answer: one of them keeps the file open. The log makes another at its next record.</summary>
@@ -996,7 +1004,7 @@ internal sealed class PagedFile
         if (!wait) _log.MakeNextReady();
         if (!SeeGrowth()) return StoreStatus.PermanentError;
         // The file cannot grow while the host writes it to its disk, so what the statements will need meanwhile is made now. They can do without: it is no error when there is no room for that.
-        if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 4, (ulong)(MostDirtyCaches * Pages.CachePages / 2)), ahead: false);
+        if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 4, (ulong)(Pages.ChangedForWaiting / 2)), ahead: false);
         // The meta names spare extents of one size, those of the content the statements go on in.
         uint extentPages = Current.Kind.Slots?.PagesPerExtent ?? 0;
         if (extentPages > 0)

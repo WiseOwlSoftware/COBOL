@@ -22,7 +22,7 @@ public sealed class PageArrayReuseTests
         var random = new Random(seed);
         var medium = new MemoryPageMedium();
         var handle = medium.Open("A");
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var made, cachePages));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var made, new(cachePages)));
         Assert.Equal(StoreStatus.Ok, made!.Close());
         var store = Opened();
         var model = new SortedDictionary<int, byte[]>();
@@ -98,7 +98,7 @@ public sealed class PageArrayReuseTests
 
         PagedFile Opened()
         {
-            Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable: true, coherent: false, StoreKit.Orders, out var opened, cachePages));
+            Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable: true, coherent: false, StoreKit.Orders, out var opened, new(cachePages)));
             return opened!;
         }
 
@@ -137,7 +137,7 @@ public sealed class PageArrayReuseTests
     public void A_record_is_changed_after_a_walk_that_took_the_pages_of_its_path_out_of_the_cache()
     {
         var handle = new MemoryPageMedium().Open("A");
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var made, cachePages: 4));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var made, new(4)));
         var store = made!;
         for (int i = 0; i < 2_000; i++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, i, $"record {i}"));
         Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
@@ -161,7 +161,7 @@ public sealed class PageArrayReuseTests
     [Fact]
     public void An_array_is_handed_out_only_when_no_page_has_it_and_the_same_few_go_round()
     {
-        var cache = new PageCache(8);
+        var cache = new PageCache(new StoreMemory(8));
         var random = new Random(1);
         var all = new HashSet<byte[]>(ReferenceEqualityComparer.Instance);
         var inUse = new HashSet<byte[]>(ReferenceEqualityComparer.Instance);
@@ -196,7 +196,7 @@ public sealed class PageArrayReuseTests
         byte[] bytes = medium.Snapshot(root.Page), before = [.. bytes];
         var node = BTreeNode.Decode(bytes, root)!;
         if (held) node.Hold();
-        var cache = new PageCache(1);
+        var cache = new PageCache(new StoreMemory(1));
         cache.Put(root.Page, bytes).Node = node;
         cache.Put(root.Page + 1, new byte[PageHeader.PageSize]);
         Assert.False(node.IsGone);   // the operation under way can still read it

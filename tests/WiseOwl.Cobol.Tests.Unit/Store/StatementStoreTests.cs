@@ -52,8 +52,8 @@ public sealed class StatementStoreTests
     {
         Assert.True(PagedFile.TryAskWhetherNeverMade(handle, out bool never));
         return never
-            ? PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: true, StoreKit.Orders, out store, cachePages)
-            : PagedFile.Open(handle, writable: true, coherent: true, StoreKit.Orders, out store, cachePages);
+            ? PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: true, StoreKit.Orders, out store, new(cachePages))
+            : PagedFile.Open(handle, writable: true, coherent: true, StoreKit.Orders, out store, new(cachePages));
     }
 
     /// <summary>Two lives of a program, each of an OPEN, statements and a CLOSE, with a sync in the second; small caches make checkpoints between statements.</summary>
@@ -81,7 +81,7 @@ public sealed class StatementStoreTests
     private static string Reopened(MemoryPageMedium medium, out PagedFile store)
     {
         var handle = medium.Open("reader");
-        Assert.Equal(StoreStatus.Ok, Open(handle, out var opened, PageCache.DefaultPages));
+        Assert.Equal(StoreStatus.Ok, Open(handle, out var opened, 4096));
         store = opened!;
         Accounted(store);
         return StoreKit.Show(store);
@@ -214,7 +214,7 @@ public sealed class StatementStoreTests
     {
         var medium = new MemoryPageMedium();
         var handle = medium.Open("A");
-        Assert.Equal(StoreStatus.Ok, Open(handle, out var store, PageCache.DefaultPages));
+        Assert.Equal(StoreStatus.Ok, Open(handle, out var store, 4096));
         for (int i = 0; i < 30; i++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, i, "one"));
         handle.FaultAtSync(1, MemoryPageMedium.Fault.Refuse);
         Assert.Equal(StoreStatus.PermanentError, store!.Sync());
@@ -222,7 +222,7 @@ public sealed class StatementStoreTests
         Assert.Equal(StoreStatus.PermanentError, StoreKit.Put(store, 1, "two"));
 
         var again = medium.Open("B");
-        Assert.Equal(StoreStatus.Ok, Open(again, out var next, PageCache.DefaultPages));
+        Assert.Equal(StoreStatus.Ok, Open(again, out var next, 4096));
         string content = StoreKit.Show(next!);
         int syncs = again.SyncsPerformed;
         Assert.Equal(StoreStatus.Ok, next!.Sync());
@@ -269,11 +269,11 @@ public sealed class StatementStoreTests
     public void Replay_makes_the_trees_the_statements_made(int statements)
     {
         var medium = new MemoryPageMedium();
-        Assert.Equal(StoreStatus.Ok, Open(medium.Open("A"), out var store, PageCache.DefaultPages));
+        Assert.Equal(StoreStatus.Ok, Open(medium.Open("A"), out var store, 4096));
         var script = new Script();
         for (int n = 0; n < statements; n++) Assert.Equal(StoreStatus.Ok, script.Statement(store!, n));
         var copy = MemoryPageMedium.Holding(medium.Contents());
-        Assert.Equal(StoreStatus.Ok, Open(copy.Open("B"), out var replayed, PageCache.DefaultPages));
+        Assert.Equal(StoreStatus.Ok, Open(copy.Open("B"), out var replayed, 4096));
         Assert.Equal(store!.Dirty, replayed!.Dirty);
         Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
         Assert.Equal(StoreStatus.Ok, replayed.MakeCheckpoint());

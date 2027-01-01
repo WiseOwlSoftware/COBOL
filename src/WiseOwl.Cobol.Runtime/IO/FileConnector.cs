@@ -1429,8 +1429,9 @@ internal abstract class FileConnector
             // because an OPEN that is going to be unsuccessful leaves the file unaffected (GR25) and OUTPUT's
             // body truncates it. A file that does not exist yet is locked after the body has
             // created it, below: nothing can hold what is not there.
-            // '61' §2023:9.1.13.9 GR1: what the CLOSE kept stands as the CLOSE left it (GR25), a handle that was given back for the question with it (AbandonOpen).
-            s = (presence is FilePresence.Present ? TakeRunUnitFileLock(mode, existedBeforeBody: true) : null) ?? OpenCore(mode, presence);
+            // The refusal is '61' (§2023:9.1.13.9 GR1), and the OPEN ends as every unsuccessful one does, below: what a CLOSE kept
+            // and the OUTPUT's question gave back (HeldByAnotherHandle) is taken again (AbandonOpen).
+            s = presence is FilePresence.Present && TakeRunUnitFileLock(mode, existedBeforeBody: true) is { } refusal ? refusal : OpenCore(mode, presence);
             // An OPTIONAL file that is not there has no physical file to lock.
             if (s[0] == '0' && !OptionalAbsent && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
             if (s[0] == '0' && FileLock is { } own && !IsOfOneFile(own)) (s, again) = (FileStatusCode.PermanentError, OpenAgain.AnotherFileMeanwhile);

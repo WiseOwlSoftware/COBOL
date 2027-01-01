@@ -2458,9 +2458,14 @@ it drives. The key descriptor codec is `MetaPage`'s, the one format that records
 `FrameHead`, the extent-table codec) is `RecordFraming`'s, shared with the sequential connector and `CobolSort`. The input-output areas of
 §2023:12.4.5.14.3 GR1 (*"If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of
 integer-1"*) are the page cache's floor: the cache for a physical file holds at least the attached connectors' areas (one
-page each) and at least the engine's working set (d + 3 pages), with the run unit's default of 256 pages (1 MiB) above both; a
-RESERVE larger than the default enlarges the cache, and `IoAreaSizing.InputOutputAreaBuffer` sizes it in the one place it sizes
-every connector's areas.
+page each) and at least 16 pages, a path of each tree; `IoAreaSizing.InputOutputAreaBuffer` sizes the areas in the one place it
+sizes every connector's.
+
+*The size of the caches* (`StoreMemory`). All stores of a process share one memory with one limit: the smaller of 256 MiB and an
+eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE_CACHE` says. A cache takes pages as it reads them, up to 1,024 (4 MiB). Beyond that it grows only when a page is read again
+that left the cache recently, for only then does more memory save reads: a pass over a large file leaves it as small as it was. Under memory pressure (`GCMemoryInfo.HighMemoryLoadThresholdBytes`)
+nothing grows beyond the 1,024. At the limit 64 pages at a time come from the store whose oldest page was used longest ago, which is the least recently used page of all stores. Changed nodes, which no page on the medium has,
+count as pages. The number of them that makes a checkpoint due is a constant (2,048), or half of a smaller memory: it does not grow with the cache, because a checkpoint's length is what a statement and the OPEN after a failure wait for.
 
 **2.2.1.14 Where the engine lives.** The page layer and the ledger over `IPageMedium`:
 `src/WiseOwl.Cobol.Runtime/IO/Store/` — `PagedFile`, `MetaPage`, `PageHeader`, `PagePointer`,

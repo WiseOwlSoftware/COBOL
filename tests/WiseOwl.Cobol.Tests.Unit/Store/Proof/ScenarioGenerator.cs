@@ -73,8 +73,7 @@ internal sealed class ScenarioGenerator
     /// <param name="seed">What the scenario is made from.</param>
     /// <param name="kind">What it is about.</param>
     /// <param name="owner">One of the run units that write to the same file at once, each to its own records; null of a file whose statements have an order.</param>
-    /// <param name="strict">Whether the statements that the present engine answers otherwise are left in (<see cref="ReferenceSide.Judges"/>).</param>
-    public ScenarioGenerator(int seed, ScenarioKind kind, Owner? owner = null, bool strict = false)
+    public ScenarioGenerator(int seed, ScenarioKind kind, Owner? owner = null)
     {
         _random = new Random(seed);
         _owner = owner;
@@ -84,7 +83,7 @@ internal sealed class ScenarioGenerator
         if (owner is not null) _random = new Random(seed * 64 + owner.Number);   // the owners of a file have its shape in common
         (_connectors, _runUnits) = Declare();
         Scenario = KeyedComparison.WithAudit(new Scenario(seed, _shape, _connectors, _runUnits, []));
-        _reference = new ReferenceSide(Scenario, strict);
+        _reference = new ReferenceSide(Scenario);
     }
 
     /// <summary>The scenario without its steps, with the audit's connector (<see cref="KeyedComparison.WithAudit"/>).</summary>
@@ -93,9 +92,9 @@ internal sealed class ScenarioGenerator
     public ReferenceSide Reference => _reference;
 
     /// <summary>The scenario of a seed with its first <paramref name="count"/> steps.</summary>
-    public static Scenario Make(int seed, ScenarioKind kind, int count, bool strict = false)
+    public static Scenario Make(int seed, ScenarioKind kind, int count)
     {
-        var generator = new ScenarioGenerator(seed, kind, strict: strict);
+        var generator = new ScenarioGenerator(seed, kind);
         var steps = new List<Step>();
         while (steps.Count < count)
         {

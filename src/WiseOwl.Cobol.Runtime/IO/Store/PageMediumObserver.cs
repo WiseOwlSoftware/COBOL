@@ -20,13 +20,13 @@ internal static class PageMediumObserver
         set => Wrapper.Value = value;
     }
 
-    private static readonly AsyncLocal<int?> FewerPages = new();
+    private static readonly AsyncLocal<StoreMemory?> Small = new();
 
-    /// <summary>The pages of a store's cache, where a test asks for fewer than <see cref="PageCache.DefaultPages"/>: a checkpoint between statements is due by them.</summary>
-    public static int? CachePages
+    /// <summary>The memory of the stores a test opens in the calling flow, instead of <see cref="StoreMemory.OfProcess"/>: a small one has a checkpoint due after a few changes.</summary>
+    public static StoreMemory? Memory
     {
-        get => FewerPages.Value;
-        set => FewerPages.Value = value;
+        get => Small.Value;
+        set => Small.Value = value;
     }
 
     private static readonly AsyncLocal<int?> SettlementBytes = new();

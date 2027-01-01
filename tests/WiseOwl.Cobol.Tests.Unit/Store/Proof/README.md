@@ -7,7 +7,7 @@ the long runs.
 | File | What it is |
 |---|---|
 | `ReferenceFile.cs`, `ReferenceConnector.cs` | A file as a list of records and a file connector as a few fields, written from the general rules and not from the runtime. |
-| `Scenario.cs`, `ScenarioGenerator.cs` | A file, its connectors and random statements, from a seed. `ReferenceSide.Judges` names what the comparison leaves out, and why. |
+| `Scenario.cs`, `ScenarioGenerator.cs` | A file, its connectors and random statements, from a seed. `ReferenceSide.Judges` names what the clauses do not decide, which the comparison leaves out. |
 | `EngineSide.cs` | The runtime's side: the one file that names its statement interface. |
 | `KeyedComparison.cs` | Both sides, statement by statement, and the audit of the file at the end. A difference is cut to the shortest scenario that shows it. |
 | `FaultProof.cs` | Random statements over the fault medium (`../MemoryPageMedium.cs`): death, power failure, a refused write, a refused sync, a full medium. |
@@ -26,7 +26,7 @@ dotnet tests/WiseOwl.Cobol.Tests.Unit/bin/Debug/net11.0/WiseOwl.Cobol.Tests.Unit
 
 | Command | What it does |
 |---|---|
-| `compare <kind\|all> <first seed> <seeds> [steps] [synced] [strict]` | The comparison. It lists the differences by kind, the shortest of each whole. `synced` makes the store's syncs; `strict` puts in the statements that are left out because the runtime is known to answer them otherwise. |
+| `compare <kind\|all> <first seed> <seeds> [steps] [synced]` | The comparison. It lists the differences by kind, the shortest of each whole. `synced` makes the store's syncs. |
 | `faults <kind\|all> <first seed> <seeds> [steps] [trace]` | The faults, each over one connector alone and one under commit control. |
 | `kill <kind\|all> <first seed> <seeds> [rounds] [writers] [trace]` | The kills. With two to four writers, each has records of its own and some are killed while the others go on. |
 | `cost [records]...` | The table of costs. |
@@ -48,10 +48,19 @@ proof kill all 1 100 10
 proof kill all 1 30 10 3
 ```
 
+The 10 000 kills that the design asks for, on each system with each form of the log, are made in slices of about ten minutes that add up, on a quiet machine:
+
+```
+python scripts/keyed_store_kills.py run --tests tests/WiseOwl.Cobol.Tests.Unit/bin/Debug/net11.0 --results <directory> --log mapped
+python scripts/keyed_store_kills.py run --tests tests/WiseOwl.Cobol.Tests.Unit/bin/Debug/net11.0 --results <directory> --log written
+python scripts/keyed_store_kills.py total --results <directory>
+```
+
+On Linux the kills are to be run once more while programs read `/proc/<pid>/smaps_rollup` and `/proc/<pid>/environ` of the processes: a killed process keeps its mappings for as long as somebody reads them (kb/Work PB11881).
+
 On Linux the file has to be on a file system of Linux, not on a mounted Windows drive: copy the output directory there and set `TMPDIR` if `/tmp` is in memory.
 
 ## A change of the store
 
 - Another statement interface: `EngineSide.cs` alone.
 - Another page medium: the wrappers `UnsyncedMedium`, `ProofMedium` and `CountingMedium`.
-- A runtime that answers the left-out statement by the rule: take it out of `ReferenceSide.Judges`; `strict` shows whether it does.

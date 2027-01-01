@@ -634,6 +634,7 @@ the first statement. Correct the value or remove the variable.
 - WISEOWL_COBOL_CLOCK='*value*' is not a date-time this runtime can read (an invariant-culture date-time such as 2026-06-10T14:30:45.67, optionally with a UTC offset such as +02:30); unset it to read the system clock
 - WISEOWL_COBOL_KEYCHECK='*value*' is not ON, 1, TRUE or YES (on) or OFF, 0, FALSE or NO (off); unset it to leave it on
 - WISEOWL_COBOL_SORT_MEMORY='*value*' is not a byte count with an optional K, M or G suffix (powers of 1024); unset it to keep the default (128M)
+- WISEOWL_COBOL_STORE_CACHE='*value*' is not a byte count with an optional K, M or G suffix (powers of 1024); unset it to keep the default (an eighth of the memory, at most 256M)
 - WISEOWL_COBOL_TERMINAL='*value*' is not auto, vt or none; unset it to choose the terminal by what standard output is
 - WISEOWL_COBOL_TERMINAL_SIZE='*value*' is not *lines*x*columns*, each from 1 to 999 (24x80); unset it to use 24 lines of 80 columns
 - WISEOWL_COBOL_SCREEN_DUMP='*value*' is not a file this run can append to (*reason*); unset it to write no dump

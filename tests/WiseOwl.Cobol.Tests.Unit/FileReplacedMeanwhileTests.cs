@@ -242,7 +242,7 @@ public sealed class FileReplacedMeanwhileTests
 
     /// <summary>§2023:14.9.7.4 GR4: the file lock of a file that was closed under commit control is released by the COMMIT. Until then Table 19 has the closed connector's column for every other
     /// connector, whatever organization that one describes: '61'. Where the table has a normal open, a description of another organization than the content that the transaction gave the file is the
-    /// conflict of §2023:14.9.27.4 GR10: '39', but for a sequential INPUT, which is not validated against a relative or indexed file with or without a transaction.</summary>
+    /// conflict of §2023:14.9.27.4 GR10: '39'. A sequential OPEN INPUT validates no organization, with a transaction or without (<c>SequentialConnector.FixedAttributeConflict</c>, DOC-A.1-129).</summary>
     [Theory]
     [MemberData(nameof(KeptLocks))]
     public void An_open_beside_a_file_closed_under_commit_control_is_table_19s(FileOrg first, FileOrg second, FileSharing sharing, FileOpenMode mode) => In((f, _) =>
@@ -253,7 +253,8 @@ public sealed class FileReplacedMeanwhileTests
         Assert.Equal("00", Open(reg, FileOpenMode.Output));
         Assert.Equal("00", Write(reg, first, "0001CCCC"));
         reg.Close("F");
-        string expected = sharing is FileSharing.NoOther || mode is FileOpenMode.Output ? "61" : first == second || second is FileOrg.Sequential && mode is FileOpenMode.Input ? "00" : "39";
+        string expected = sharing is FileSharing.NoOther || mode is FileOpenMode.Output ? "61"
+            : first == second || second is FileOrg.Sequential && mode is FileOpenMode.Input ? "00" : "39";
         Assert.Equal(expected, Open(reg, mode, "G"));
         if (expected == "00") reg.Close("G");
         Assert.Null(reg.Transactions.Commit());

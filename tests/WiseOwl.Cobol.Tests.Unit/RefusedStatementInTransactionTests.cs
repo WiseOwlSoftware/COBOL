@@ -149,9 +149,10 @@ public sealed class RefusedStatementInTransactionTests
                     return OpenAnother("H", FileOpenMode.Output);
                 case Refused.OutputWithoutADirectory: return OpenAnother(Path.Combine("none", "H"), FileOpenMode.Output);
                 case Refused.OutputThatTheMediumRefuses:
+                    // The note is the run unit's medium's to write; the new content of a relative or indexed file is its store's.
                     refuses = true;
                     IOException? Refusal() => refuses ? new IOException("the test medium refuses the store") : null;
-                    PageMediumObserver.Value = inner => new RefusingPageMedium(inner, write: _ => Refusal(), sync: Refusal);   // a relative or indexed file's new content is in its store
+                    PageMediumObserver.Value = inner => new RefusingPageMedium(inner, write: _ => Refusal(), sync: Refusal, grow: Refusal);
                     try { return OpenAnother("H", FileOpenMode.Output); }
                     finally { PageMediumObserver.Value = null; }
                 case Refused.ReadOnly:

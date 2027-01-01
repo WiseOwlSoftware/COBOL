@@ -145,7 +145,7 @@ internal sealed class RelativeConnector : KeyedConnector
     /// once, at the OPEN, into a private base: §2023:14.9.51.4 GR29a says in the same breath that under sharing "the
     /// record numbers are not necessarily consecutive", which can only be true of a number taken from the file AT THE
     /// RELEASE; a private base would let two connectors extending one shared file both capture 2, the second overwriting the first record.
-    /// <see cref="NextSequentialSlot"/> reads the live store instead; §2023:14.9.27.4 GR15's positioning is that reading, not a
+    /// <see cref="NextSequentialSlot"/> asks the live store instead; §2023:14.9.27.4 GR15's positioning is that reading, not a
     /// saved base.</remarks>
     private protected override string? Opened(FileOpenMode mode)
     {
@@ -402,8 +402,8 @@ internal sealed class RelativeConnector : KeyedConnector
     {
         slot = _lastReleasedSlot + 1;
         if (Modes.Mode is not FileOpenMode.Extend) return null;
-        if (_st.Highest(CommitControlled, out var highest) != StoreStatus.Ok) return FileStatusCode.PermanentError;
-        slot = Math.Max(slot, (highest ?? 0) + 1);
+        if (_st.Highest(CommitControlled, out long highest) != StoreStatus.Ok) return FileStatusCode.PermanentError;
+        slot = Math.Max(slot, highest + 1);
         return null;
     }
 

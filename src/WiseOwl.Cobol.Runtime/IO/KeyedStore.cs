@@ -34,7 +34,8 @@ internal closed class KeyedStore
 {
     private readonly RunUnitPageMedium _handles = new();
     private readonly IPageMedium _medium;
-    private int _cachePages = PageMediumObserver.CachePages ?? PageCache.DefaultPages;
+    private readonly StoreMemory _memory = PageMediumObserver.Memory ?? StoreMemory.OfProcess;
+    private int _areaPages;
     private bool _coherent;
 
     /// <summary>The run unit's turn to make a checkpoint of a store others change too. Null where nobody takes turns, and every checkpoint is made inside the store mutex from beginning to end.</summary>
@@ -69,7 +70,15 @@ internal closed class KeyedStore
 
     /// <summary>The paged store, or null while the file holds no store: an absent OPTIONAL file opened INPUT, or a present
     /// file of no bytes opened INPUT (both hold no records, §2023:14.9.27.4 GR13).</summary>
-    public PagedFile? File { get; private set; }
+    public PagedFile? File
+    {
+        get;
+        private set
+        {
+            if (!ReferenceEquals(field, value)) field?.Pages.CloseCache();
+            field = value;
+        }
+    }
 
     /// <summary>Attach a connector's handle (its §2023:9.1.15 file lock) and its input-output areas, the page cache's floor
     /// (§2023:12.4.5.14.3 GR1: <i>"If the RESERVE clause is specified, the number of input-output areas allocated is equal to
@@ -77,7 +86,7 @@ internal closed class KeyedStore
     public void AttachHandle(SafeFileHandle handle, bool writable, int areaPages)
     {
         _handles.Attach(handle, writable);
-        _cachePages = Math.Max(_cachePages, areaPages);
+        _areaPages = Math.Max(_areaPages, areaPages);
         File?.ReserveCache(areaPages);
     }
 
@@ -107,9 +116,10 @@ internal closed class KeyedStore
     /// <summary>Read the physical file's store through the run unit's handles and make it the live <see cref="File"/>. A refused read leaves the store as it was.</summary>
     private StoreStatus Adopt(bool writable, StoreOrders orders)
     {
-        var status = PagedFile.Open(_medium, writable, _coherent, orders, out var opened, _cachePages);
+        var status = PagedFile.Open(_medium, writable, _coherent, orders, out var opened, _memory);
         if (status != StoreStatus.Ok) return status;
         opened!.Turn = _turn;
+        opened.ReserveCache(_areaPages);
         File = opened;
         return status;
     }
@@ -136,7 +146,8 @@ internal closed class KeyedStore
         if (coherent) _handles.LetOthersIn();
         File?.BecomeReader();
         File = null;
-        var status = PagedFile.Create(_medium, StoreKind.ToCreate(attributes), coherent, orders, out var created, _cachePages);
+        var status = PagedFile.Create(_medium, StoreKind.ToCreate(attributes), coherent, orders, out var created, _memory);
+        created?.ReserveCache(_areaPages);
         File = created;
         if (File is not null) File.Turn = _turn;
         return status;
@@ -738,13 +749,15 @@ internal sealed class RelativeStore : KeyedStore
         return status == StoreStatus.Ok && !taken && Beside(covered) is { } beside ? new RelativeRecords(beside).Holds(rrn, out taken) : status;
     }
 
-    /// <summary>The highest number that is taken for a WRITE (<see cref="IsTaken"/>), the <i>"highest relative record number existing in the physical file"</i> of §2023:14.9.51.4 GR29a; null when none is.</summary>
-    public StoreStatus Highest(bool covered, out long? rrn)
+    /// <summary>The highest number in the contents that a WRITE goes into, 0 when there is none: one greater is free in all of them.</summary>
+    public StoreStatus Highest(bool covered, out long rrn)
     {
-        var status = Records(covered).Edge(last: true, out rrn);
-        if (status != StoreStatus.Ok || Beside(covered) is not { } beside) return status;
-        status = new RelativeRecords(beside).Edge(last: true, out var other);
-        if (other > (rrn ?? 0)) rrn = other;
+        rrn = 0;
+        var status = Records(covered).Edge(last: true, out var seen);
+        if (status != StoreStatus.Ok) return status;
+        long? other = null;
+        if (Beside(covered) is { } beside) status = new RelativeRecords(beside).Edge(last: true, out other);
+        rrn = Math.Max(seen ?? 0, other ?? 0);
         return status;
     }
 

@@ -16,7 +16,7 @@ public static class ProofProgram
         ArgumentNullException.ThrowIfNull(args);
         if (args is not ["proof", var command, .. var rest])
         {
-            Console.Error.WriteLine("usage: proof compare <kind|all> <first seed> <seeds> [steps] [synced] [strict]\n       proof faults <kind|all> <first seed> <seeds> [steps] [trace]\n"
+            Console.Error.WriteLine("usage: proof compare <kind|all> <first seed> <seeds> [steps] [synced]\n       proof faults <kind|all> <first seed> <seeds> [steps] [trace]\n"
                 + "       proof kill <kind|all> <first seed> <seeds> [rounds] [writers] [trace]\n       proof cost [records]...");
             return 64;
         }
@@ -93,7 +93,7 @@ public static class ProofProgram
     {
         ScenarioKind[] kinds = args[0] == "all" ? Enum.GetValues<ScenarioKind>() : [Enum.Parse<ScenarioKind>(args[0], ignoreCase: true)];
         int first = Number(args[1]), seeds = Number(args[2]), steps = args.Length > 3 ? Number(args[3]) : 120;
-        bool synced = args.Contains("synced"), strict = args.Contains("strict");
+        bool synced = args.Contains("synced");
         var found = new SortedDictionary<string, (int Count, string Text)>(StringComparer.Ordinal);
         int differences = 0;
         Parallel.For(0, seeds * kinds.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
@@ -102,8 +102,8 @@ public static class ProofProgram
             string key, text;
             try
             {
-                if (KeyedComparison.Compare(first + i / kinds.Length, kind, steps, synced, strict) is not { } d) return;
-                (key, text) = ($"{kind} {d.Kind}", KeyedComparison.Describe(d, kind, strict));
+                if (KeyedComparison.Compare(first + i / kinds.Length, kind, steps, synced) is not { } d) return;
+                (key, text) = ($"{kind} {d.Kind}", KeyedComparison.Describe(d, kind));
             }
             catch (Exception e) when (e is not OutOfMemoryException) { (key, text) = ($"{kind} {e.GetType().Name}", $"seed {first + i / kinds.Length}: {e}"); }
             lock (found)
