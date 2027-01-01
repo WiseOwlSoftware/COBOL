@@ -176,16 +176,12 @@ internal abstract partial class KeyedConnector : FileConnector
     /// <paramref name="access"/> is <see cref="Lock"/>'s.</para></summary>
     private void TakeFileLock(FileTaking taking, FileAccess access)
     {
-        _storeHandle?.Close();   // no arm takes it twice; belt-and-braces so a future one cannot leak
         // The connector's own re-OPEN takes back the handle its CLOSE under COMMIT control kept when that handle is the
         // one this OPEN would take, the same access and the same share mode, so the same §2023:9.1.15 file lock: the transaction's liveness byte and the file lock never leave the run unit, and no other run unit's OPEN
         // or dead-owner step can come between them. The kept handle is the store's medium already, so only the
         // connector's fields change.
-        if (taking is FileTaking.Existing && _kept is { Handle: { } kept, Adopted: false } && kept.Share == HostShare && kept.Stream.CanWrite == (access != FileAccess.Read))
-        {
-            _kept = _kept with { Adopted = true };
+        if (taking is FileTaking.Existing && _kept is { Handle: { } kept } && kept.Share == HostShare && kept.Stream.CanWrite == (access != FileAccess.Read))
             _storeHandle = kept;
-        }
         // Taken once: the store's pages are read and written positionally through it (never through the stream's buffer), and it is the handle the store mutex and this connector's record locks are held by. Its share mode says whether
         // every statement is serialized against other run units' (StoreHandle.Coherent).
         else _storeHandle = TakeHandle(HostModeOf(taking), access, HostShare);
@@ -363,7 +359,7 @@ internal abstract partial class KeyedConnector : FileConnector
     /// (<see cref="KeyedStore.ForgetTransaction"/>). After a ROLLBACK the file is there with that transaction, which has no owner any more: the next entry rolls it back, as a dead
     /// run unit's. The attachment stays until the COMMIT or ROLLBACK.</remarks>
     private protected sealed override KeptHandleGiveBack? KeptGiveBack() =>
-        _kept is { Adopted: false } kept ? new KeptGivenBack(this, kept) : null;
+        _kept is { } kept ? new KeptGivenBack(this, kept) : null;
 
     /// <summary>What <see cref="KeptGiveBack"/> gives back of <paramref name="kept"/>, the kept state as the CLOSE left it.</summary>
     private sealed class KeptGivenBack(KeyedConnector owner, KeptFile kept) : KeptHandleGiveBack(kept.FileLock)
@@ -411,7 +407,7 @@ internal abstract partial class KeyedConnector : FileConnector
         {
             TakeFileLock(taking, access);
         }
-        catch (IOException refusal) when (HostFaultClassifier.IsSharingRefusal(refusal) && _kept is { Handle: { } kept, Adopted: false })
+        catch (IOException refusal) when (HostFaultClassifier.IsSharingRefusal(refusal) && _kept is { Handle: { } kept })
         {
             // The handle this connector kept at its CLOSE under commit control may refuse the new one's share mode (§2023:9.1.15
             // speaks of OTHER run units, never of the connector's own re-OPEN), and the host's refusal does not say whose
@@ -529,7 +525,7 @@ internal abstract partial class KeyedConnector : FileConnector
         // fresh one with no records and no transaction; a handle the re-OPEN adopted is on its medium already.
         var store = _kept is null ? AttachStore(create) : AttachedStore;
         _attached = true;
-        if (_kept is not { Adopted: true }) AttachHandleTo(store);
+        if (!HasTakenTheKeptHandle) AttachHandleTo(store);
         var opened = InStoreMutex(() =>
         {
             var status = create
@@ -563,7 +559,7 @@ internal abstract partial class KeyedConnector : FileConnector
     {
         var own = _storeHandle!.Regions;
         if (CommitControlled) store.HoldLivenessThrough(own, from: _kept?.Endpoint);   // the CLOSE of any other connector gives its handle back while the transaction stands
-        if (_kept is { Adopted: false } carried && Physical is { } physical)
+        if (_kept is { } carried && !HasTakenTheKeptHandle && Physical is { } physical)
             physical.Locks.Rehome(carried.Endpoint, own);
     }
 
@@ -604,9 +600,8 @@ internal abstract partial class KeyedConnector : FileConnector
         // A re-OPEN that adopted the handle its CLOSE under commit control kept gives it back to the kept state unchanged,
         // its liveness byte with it (§2023:14.9.27.4 GR25); the kept column lock this OPEN replaced goes back to the kept state
         // (and its old column) in FileConnector.Open, after this (TryRestoreKeptFileLock).
-        if (_kept is { Adopted: true } adopted)
+        if (HasTakenTheKeptHandle)
         {
-            _kept = adopted with { Adopted = false };
             _storeHandle = null;
             return;
         }
@@ -680,7 +675,7 @@ internal abstract partial class KeyedConnector : FileConnector
             if (CloseKeepsLocks)
             {
                 var kept = _storeHandle!;
-                _kept = new KeptFile(kept, Adopted: false, new KeptFileLockSlot(KeepRunUnitFileLock()), kept.Regions, HostPath,
+                _kept = new KeptFile(kept, new KeptFileLockSlot(KeepRunUnitFileLock()), kept.Regions, HostPath,
                     FileLock is { } onTheFile ? HostFile.IdentityOf(onTheFile.SafeFileHandle) : null, Physical, LockOwner, AttachedStore, SharedStores, Restoring, Orders)
                     { OpenColumn = KeptOpenColumn };
                 _storeHandle = null;
@@ -784,6 +779,10 @@ internal abstract partial class KeyedConnector : FileConnector
     /// connector hands it to the registry (<see cref="RetireKept"/>).</summary>
     private KeptFile? _kept;
 
+    /// <summary>Whether the OPEN in progress has the kept handle as its own (<see cref="TakeFileLock"/>): one handle in two places, until the OPEN ends and it is the connector's
+    /// (<see cref="CarryKeptOver"/>) or the kept state's again (<see cref="AbandonOpen"/>).</summary>
+    private bool HasTakenTheKeptHandle => _storeHandle is { } own && ReferenceEquals(own, _kept?.Handle);
+
     /// <summary>Give a kept handle back (<see cref="KeptFile.GiveBack"/>) off the store this connector is attached to.</summary>
     private void GiveBack(StoreHandle kept) => KeptFile.GiveBack(AttachedStore, kept);
 
@@ -851,14 +850,16 @@ internal abstract partial class KeyedConnector : FileConnector
     {
         _givenBack = null;   // the handle this OPEN gave away stays away: the OPEN succeeded through its replacement
         if (_kept is not { } kept) return;
+        bool isTaken = HasTakenTheKeptHandle;
         _kept = null;
         try
         {
             // Nothing is published through a kept endpoint a successful re-OPEN reached Attach with (Attach moved it all). An OPEN
             // that never attached - an absent OPTIONAL file, a file the path does not name - holds no kept state here: the OPEN
             // retired it to the registry before its body (RetireWhatWasKeptOfAnotherFile), so it ends with the COMMIT.
-            if (!kept.Adopted && Physical is { } physical) physical.Locks.ReleaseThrough(kept.Endpoint);
-            if (kept.Handle is { } handle && !kept.Adopted) GiveBack(handle);
+            if (isTaken) return;
+            if (Physical is { } physical) physical.Locks.ReleaseThrough(kept.Endpoint);
+            if (kept.Handle is { } handle) GiveBack(handle);
         }
         finally { kept.FileLock.Release(); }
     }

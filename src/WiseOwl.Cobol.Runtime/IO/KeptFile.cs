@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// or that an ASSIGN USING (§2023:12.4.5.3 GR3b) associates with another physical file, hands it to the registry, which ends it
 /// with the rest at the COMMIT, the ROLLBACK or the run unit's end.
 /// <para><see cref="Handle"/> is null once given back early (a re-OPEN whose share mode it refused and could not be taken
-/// again) and <see cref="Adopted"/> is true while a re-OPEN that would take the same handle uses it as its own; the Table 19
+/// again); a re-OPEN that would take the same handle uses it as its own, and while it runs the two are one object; the Table 19
 /// run-unit file lock in <see cref="FileLock"/> (one <see cref="KeptFileLockSlot"/> for the kept state's life) is empty where the host publishes none, or while a re-OPEN runs that has replaced it by its
 /// own (<c>FileConnector.TakeKeptFileLockOver</c>, put back by <c>TryRestoreKeptFileLock</c> when the re-OPEN is
 /// unsuccessful); and the <see cref="Endpoint"/> the record locks (§2023:14.9.6.4 GR9) are published through and are its to find:
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// CLOSE's handle: the path alone cannot tell that file from another one made at the same path once it is removed or renamed away
 /// outside the run unit (<see cref="IsOfTheFileAt"/>).</para>
 /// </summary>
-internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockSlot FileLock, RegionLocks Endpoint,
+internal sealed record KeptFile(StoreHandle? Handle, KeptFileLockSlot FileLock, RegionLocks Endpoint,
     string HostPath, PhysicalFileIdentity? Identity, PhysicalFileTable.State? Physical, string LockOwner, KeyedStore Store,
     StoreTable? Table, RestoreRecord Restoring, StoreOrders Orders)
 {
@@ -114,7 +114,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
         try
         {
             if (Physical is { } physical) physical.Locks.ReleaseAll(LockOwner);
-            if (Handle is { } handle && !Adopted) GiveBack(Store, handle);
+            if (Handle is { } handle) GiveBack(Store, handle);
         }
         finally
         {
