@@ -19,9 +19,9 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
     /// <summary>A run unit with a file connector under commit control for each of the files.</summary>
     private static FileRegistry RunUnit(params string[] files) => RunUnit(static _ => false, recordWidth: 2, files);
 
-    private static FileRegistry RunUnit(Predicate<int> isRelative, int recordWidth, string[] files)
+    private static FileRegistry RunUnit(Predicate<int> isRelative, int recordWidth, string[] files, FaultHostMedium? medium = null)
     {
-        var registry = new FileRegistry();
+        var registry = medium is null ? new FileRegistry() : new FileRegistry { Medium = medium };
         for (int i = 0; i < files.Length; i++)
         {
             if (isRelative(i)) registry.Registration.RegisterRelative(Name(i), files[i], recordWidth, optional: false, FileAccessMode.Sequential, relativeKeyDigits: 0, varyMin: -1, varyMax: -1);
@@ -350,4 +350,45 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         }
         Parallel.Invoke(Write, Read);
     });
+
+    /// <summary>A program dies at each step of a COMMIT, and another one adds a record. The COMMIT is whole or not there. By the same name its record stands first, because the other one finishes it
+    /// before it adds. By a hard link the other one does not find the log, so its own can come first (DESIGN-runtime-library 2.2.2.13); both are there, once.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_record_added_after_a_death_in_a_commit_stands_behind_it(bool byAHardLink)
+    {
+        var found = new HashSet<string>();
+        bool hasFired = true;
+        for (int step = 1; hasFired; step++)
+            InADirectory(directory =>
+            {
+                string file = Files(directory, 1)[0], other = byAHardLink ? Path.Combine(directory, "other.dat") : file;
+                File.WriteAllText(file, "zz");
+                if (byAHardLink) HardLink.Create(other, file);
+                var medium = new FaultHostMedium(FaultHostMedium.Fault.Die, step);
+                var dies = RunUnit(static _ => false, recordWidth: 2, [file], medium);
+                try
+                {
+                    dies.OpenStatic(Name(0), FileOpenMode.Extend);
+                    Write(dies, 0);
+                    dies.Transactions.Commit();
+                }
+                catch (FaultHostMedium.Death) { }
+                hasFired = medium.Fired;
+                medium.Kill();
+                var adds = RunUnit(other);
+                OpenAll(adds, 1);
+                Assert.Equal("00", adds.WriteShared(Name(0), TransferRecord.Undivided("cd"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                Assert.Null(adds.Transactions.Commit());
+                adds.CloseAll();
+                var reads = RunUnit(file);
+                reads.OpenStatic(Name(0), FileOpenMode.Input);
+                reads.CloseAll();
+                found.Add(File.ReadAllText(file));
+            });
+        Assert.Subset(new HashSet<string>(byAHardLink ? ["zzcd", "zzabcd", "zzcdab"] : ["zzcd", "zzabcd"]), found);
+        Assert.Contains("zzabcd", found);
+        Assert.Contains("zzcd", found);
+    }
 }

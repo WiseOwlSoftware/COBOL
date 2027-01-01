@@ -2965,7 +2965,7 @@ the same name.
 | It needs | What can happen | Who can meet it |
 |---|---|---|
 | a kill between the creation in an OPEN and its note | an empty file stays | a program that creates a file |
-| a kill in the microseconds of a COMMIT, and a program by another name | one empty line too many; a record that it rewrote to exactly the old value gets the transaction's value; zero or tag bytes as a record, when the one write that makes the space was cut at a block's border | hard links |
+| a kill in the microseconds of a COMMIT, and a program by another name | its records stand before those of the COMMIT, which the next one by the first name puts there; one empty line too many; a record that it rewrote to exactly the old value gets the transaction's value; zero or tag bytes as a record, when the one write that makes the space was cut at a block's border | hard links |
 | a refused write or a full disk, and another fault | a record twice, after a tool cut the file in that moment; an added record behind a torn length word that cannot be found | a tool, hard links |
 | a power failure, and a program by another name before the first OPEN | its record is taken for ours when it is equal or differs in zeros only; a half line stays as a line of its own; a record behind a torn length word cannot be found | hard links |
 | a refusal, a kill and a power failure, one after the other | a record in the space that was being given back is missing or damaged | any program |
