@@ -71,6 +71,7 @@ internal sealed class PlainFileCommit(TransactionLog log, PlainFile file, bool m
             // Nothing of it is in the file, and others may have written since: it gets a new place, and the log says so first.
             var old = Section.Space!;
             if (EndsInsideTheTag(old, Tag())) file.SetLength(old.Offset);
+            file.CutTheUnfinishedRecord(old.Offset, Form, log);   // one of those others, too, can have died in its write
             file.Sync(log);
             log.Append(TransactionLogFormat.Unit.Space, LogSection.EncodeSpace(Measure(file, Changes, Section.RecordsLength)));
             log.Sync();

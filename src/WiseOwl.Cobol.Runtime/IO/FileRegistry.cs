@@ -325,7 +325,7 @@ internal sealed class FileRegistry
         {
             if (Transactions.EndTransactions(abnormal: false) is { } refused)
             {
-                LostRecords.ReportCommit(refused);
+                LostRecords.ReportCommit(refused.File, refused.Status);
                 LostRecordsAtTheEnd = true;
             }
         }

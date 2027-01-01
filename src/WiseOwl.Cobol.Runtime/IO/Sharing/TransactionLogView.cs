@@ -74,6 +74,11 @@ internal class TransactionLogView : ITransactionLogBytes, IDisposable
     /// <summary>Whether the log says that transaction <paramref name="id"/> was committed, before the last checkpoint or since.</summary>
     internal bool HasDecided(TransactionId id) => _decided.Contains(id);
 
+    private readonly HashSet<TransactionId> _decidedForOthers = [];
+
+    /// <summary>The transactions that the log says were committed, and that other files may ask for.</summary>
+    internal IReadOnlyCollection<TransactionId> DecidedForOthers => _decidedForOthers;
+
     /// <summary>The bytes of the log.</summary>
     internal long Length => _end;
 
@@ -132,6 +137,7 @@ internal class TransactionLogView : ITransactionLogBytes, IDisposable
     {
         Sections.BeginAt(0);
         _decided.Clear();
+        _decidedForOthers.Clear();
         (Identity, _name, IsUnknown, HasHadSections, HasHadCreations, HasRefusedSync) = (null, Guid.Empty, false, false, false, false);
     }
 
@@ -176,6 +182,7 @@ internal class TransactionLogView : ITransactionLogBytes, IDisposable
                 if (section.IsRedo) Sections.BeginAt(section.Before?.Offset ?? section.Space?.Offset ?? Base);
                 Sections.Add(section);
                 _decided.Add(section.Id);
+                if (section.Others.Count > 0 && !section.IsRedo) _decidedForOthers.Add(section.Id);
                 HasHadSections = true;
                 HasHadCreations |= section.Changes.Created is not null;
                 return true;
@@ -208,6 +215,7 @@ internal class TransactionLogView : ITransactionLogBytes, IDisposable
             case Unit.Committed: return last.IsCommitted = true;
             case Unit.NotCommitted:
                 _decided.Remove(last.Id);
+                _decidedForOthers.Remove(last.Id);
                 return last.IsNotCommitted = true;
             case Unit.Applied: return last.IsApplied = true;
             default: return false;

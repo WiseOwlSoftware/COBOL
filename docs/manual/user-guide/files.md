@@ -139,8 +139,9 @@ program has open under APPLY COMMIT: its OPEN gives `61`.
 
 | What is wrong | What the program gets |
 |---|---|
-| a file of variable-length records ends inside a record | `30` at OPEN EXTEND, and `30` at the READ that reaches it, never the end-of-file status `10`; `39` at any OPEN but OUTPUT when it is the first record |
-| a record length in the middle of such a file is damaged | `30` at the READ that reaches it. OPEN EXTEND gives `30` too when it finds the damage; in a large file it reads only the end, and may not. A wrong length that happens to end where another record ends cannot be told from a right one |
+| a file of variable-length records ends inside a record, because a program was killed while it wrote that record | the records before it. READ gives `10` there, and a message on the standard error stream says how many bytes are left out. That WRITE never ended, so no program was told `00` for it. OPEN EXTEND, or the next WRITE of a program that has the file open, removes the unfinished record and adds its own |
+| a record length in the middle of such a file is damaged | `30` at the READ that reaches it, never the end-of-file status `10`, and nothing is removed. OPEN EXTEND gives `30` too when it finds the damage; in a large file it reads only the end, and may not. A wrong length that happens to end where another record ends cannot be told from a right one, and a wrong length of the very last record cannot be told from a record that was not finished |
+| the first record length of such a file is larger than the file, and no length that the program describes | `39` at any OPEN but OUTPUT |
 | the length of a file of fixed-length records is no multiple of the record | `39` at OPEN EXTEND; with INPUT, a notice on the standard error stream at the OPEN, and `04` at the READ of the incomplete last record |
 | the last line of a line sequential file has no line end | nothing: it is a record, and an EXTEND ends it before it adds one |
 | a page of a relative or indexed file is damaged | `30` at the statement that reads it |

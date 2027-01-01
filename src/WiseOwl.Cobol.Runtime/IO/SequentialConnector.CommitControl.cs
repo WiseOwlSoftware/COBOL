@@ -146,7 +146,9 @@ internal sealed partial class SequentialConnector
     /// record description (<see cref="_recordDescribed"/>): it is print lines, whatever its RECORD clause says.</summary>
     private RecordForm FormInTheFile =>
         _lineSequential || !_recordDescribed || IsRecordSequentialPrintFile || (!Area.IsVarying && FixedRecordLength == 0) ? new(RecordFormKind.Lines, 0)
-        : Area.IsVarying ? new(RecordFormKind.Framed, 0) : new(RecordFormKind.Fixed, FixedRecordLength);
+        : !Area.IsVarying ? new(RecordFormKind.Fixed, FixedRecordLength)
+        : NationalCodeSet is { } converts ? new(RecordFormKind.Framed, converts.MediumLength(Area.VaryMax)) { Smallest = converts.MediumLength(Area.VaryMin) }
+        : new(RecordFormKind.Framed, Area.VaryMax) { Smallest = Area.VaryMin };
 
     /// <summary>The covered writer's view over the kept handle. <paramref name="mode"/> is the presence probe's: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe and
     /// refuses a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose handle refuses a file removed since (the OPEN is made again,
@@ -214,7 +216,7 @@ internal sealed partial class SequentialConnector
     }
 
     private void TellTheLineEnd(FileViewStream view) =>
-        (view.LineEnd, view.OpenLineEnd) = (_lineSequential ? new(Encoding.Latin1.GetBytes(_lineEnd), AdvancingDeclared || HasLinageClause) : null, _openLineEnd);
+        (view.LineEnd, view.OpenLineEnd) = (_lineSequential ? EndOfALine : null, _openLineEnd);
 
     /// <summary>The CLOSE keeps the handle, its endpoint and the run-unit file lock (§2023:14.9.6.4 GR9, §2023:14.9.7.4 GR4).</summary>
     private void KeepHeld()
@@ -306,7 +308,9 @@ internal sealed partial class SequentialConnector
         if (View.Settle() is { } edge && _codec.ReadPosition > edge.Length)
         {
             _codec.ForgetTheFrames();
-            SeekToRecord(edge.Length, CountRecords(0, edge.Length));
+            long records = CountRecords(0, edge.Length);
+            if (_lineSequential || edge.LineEnd.Length == 0) SeekToRecord(edge.Length, records);
+            else SeekToRecord(edge.First, records + 1);   // behind the block that is not whole, which was read
             if (edge.LineEnd.Length > 0) (_codec as LineRecordCodec)?.StandBehindAnUndelimitedLine(edge.Length);
         }
         _lastReadAdded = null;
@@ -378,14 +382,14 @@ internal sealed partial class SequentialConnector
             if (_codec.ReadPosition > edge.First)
             {
                 // What stands between the records of the file and those added is what ends the last line and the records of others.
-                long others = CountRecords(edge.Length, at) - (edge.LineEnd.Length > 0 ? 1 : 0);
+                long others = CountRecords(edge.Length, at) - (_lineSequential && edge.LineEnd.Length > 0 ? 1 : 0);
                 _codec.Shift(edge.First, at - edge.First);
                 _readOrdinal += others;
             }
             else if (_codec.ReadPosition > edge.Length)
             {
                 // Behind the line end that the view put behind the last line. The records of others may have ended it by another one.
-                ((LineRecordCodec)_codec).StandBehindAnUndelimitedLine(edge.Length);
+                (_codec as LineRecordCodec)?.StandBehindAnUndelimitedLine(edge.Length);
             }
         }
         _lastReadAdded = null;
@@ -414,7 +418,7 @@ internal sealed partial class SequentialConnector
             writer.Dispose();
             var join = _lineSequential ? JoinTo(held) : null;
             join?.Follow(_openLineEnd ?? held.Length, isLeftOpen: _openLineEnd is not null);
-            _writer = new RecordWriter(HostFile.WriteStreamOf(FileMode.Append, open.Share, (_, _) => held), FileCharacterSet.Medium,
+            _writer = new RecordWriter(BehindTheLastRecord(HostFile.WriteStreamOf(FileMode.Append, open.Share, (_, _) => held), FileMode.Append), FileCharacterSet.Medium,
                 IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas), alone: !HostFile.AdmitsAnotherWriter(HostShare), join);
             if (SharedPhysical is { } shared) shared.ReleasedOrdinal = CountRecords(0, long.MaxValue);
         }

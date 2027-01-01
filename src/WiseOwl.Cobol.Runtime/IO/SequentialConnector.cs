@@ -358,8 +358,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         RecordWriter w;
         try
         {
-            if (stream is SharedAppendStream shared) shared.LastRecord = new(Medium, HostPath, () => FormInTheFile, HostFile.IdentityOf(shared.Host.SafeFileHandle));
-            w = new RecordWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
+            w = new RecordWriter(BehindTheLastRecord(stream, mode), FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
                 alone: !CommitControlled && !HostFile.AdmitsAnotherWriter(HostShare), join: _lineSequential && !CommitControlled ? JoinTo(HostFile.FileOf(stream)) : null);
         }
         catch
@@ -373,7 +372,16 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
 
         Stream OpenOnTheFile(FileAccess taken)
         {
-            if (!isThere) return Medium.OpenConnectorWriteStream(HostPath, mode, taken, HostShare);
+            if (!isThere)
+            {
+                // Only this connector can write the file from here on: what stands at its end is read through its own handle when the look before found it unfinished, or the file has grown since.
+                bool looksAgain = mode is FileMode.Append && _endFound is { } found && !HostFile.AdmitsAnotherWriter(HostShare) && found.End != found.Length;
+                var opened = Medium.OpenConnectorWriteStream(HostPath, mode, looksAgain ? FileAccess.ReadWrite : taken, HostShare);
+                if (looksAgain || mode is not FileMode.Append || _endFound is not { } before || HostFile.AdmitsAnotherWriter(HostShare) || HostFile.FileOf(opened) is { CanRead: true } || opened.Length == before.Length)
+                    return opened;
+                opened.Dispose();
+                return Medium.OpenConnectorWriteStream(HostPath, mode, FileAccess.ReadWrite, HostShare);
+            }
             var there = Medium.OpenConnectorWriteStream(HostPath, FileMode.Open, taken, HostShare);
             try
             {
@@ -389,6 +397,30 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             }
         }
     }
+
+    /// <summary><paramref name="stream"/>, whose records go behind the last one of the file. A file of records with a length word can end in one that its writer, which died, did not finish. It is cut off
+    /// here, and by every later write that finds one (<see cref="SharedAppendStream.HoldTheEnd"/>).</summary>
+    private Stream BehindTheLastRecord(Stream stream, FileMode mode)
+    {
+        if (stream is SharedAppendStream shared)
+        {
+            shared.LastRecord = new(Medium, HostPath, () => FormInTheFile, HostFile.IdentityOf(shared.Host.SafeFileHandle), _records);
+            if (mode is FileMode.Append && _endFound is { } found && found.End < found.Length) shared.HoldTheEnd().Dispose();
+        }
+        else if (mode is FileMode.Append && stream is not FileViewStream && FormInTheFile is { Kind: RecordFormKind.Framed } form && HostFile.FileOf(stream) is { CanRead: true, CanSeek: true } file)
+        {
+            long length = file.Length, end = _records.Of(EndOfTheRecords.Places(file), length, form);
+            if (end < length) EndOfTheRecords.Cut(file, end, HostPath, () => file.Flush(flushToDisk: true));
+            file.Position = end;
+        }
+        return stream;
+    }
+
+    /// <summary>What this connector knows of the end of the records of the file that it adds to.</summary>
+    private EndOfTheRecords _records = new();
+
+    /// <summary>Where the OPEN EXTEND of a file of records with a length word found the end of the last whole one, and how long the file was; null when it did not look, or could not.</summary>
+    private (long End, long Length)? _endFound;
 
     /// <summary>The endpoint on the host's region locks for the handle beneath this connector's reader or writer (its
     /// §2023:9.1.15 file lock) through which its §2023:9.1.16 record locks are published to other run units
@@ -798,7 +830,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     protected override bool FixedAttributeConflict() =>
         // Content that the run unit's transaction has replaced has the attributes its OPEN gave it, and not those of the bytes that the file still holds.
         Changes is not { Changes.Replaced: not null }
-        && ((Area.IsVarying && !_lineSequential && IsSoBetweenWrites(() => !RecordFraming.StreamFramingParses(StoredAt)))
+        && ((Area.IsVarying && !_lineSequential && IsSoBetweenWrites(() => !RecordFraming.StreamFramingParses(StoredAt, FormInTheFile)))
         || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(StoredAt))
         || (Modes.Mode is FileOpenMode.Extend && !Area.IsVarying && EndsInsideARecord()));
 
@@ -841,6 +873,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // §2023:9.1.16 record-lock identity: this connector has released nothing yet. The mint lives on the shared
         // physical-file state, and only the OUTPUT and EXTEND arms below touch it: INPUT and
         // I-O release no records through this connector and shall not disturb another connector's numbering.
+        (_records, _endFound) = (new(), null);
         _countedTo = 0;      // …and a sharing writer has counted nothing of the medium yet
         _recordsBefore = 0;
         // Table 18's "file is available" / "file is unavailable" axis. The base has already answered
@@ -895,10 +928,10 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                 case FileOpenMode.Extend:
                     if (!exists && !IsOptional) return FileStatusCode.FileNotFound;
                     // A fixed-length file that is no whole number of records was refused before this body (FixedAttributeConflict). A RECORD
-                    // VARYING file whose framing agrees with the description and that ends inside a record is damaged: the permanent error
-                    // its READ answers (§2023:9.1.13.6 GR1).
+                    // VARYING file whose framing agrees with the description and that is damaged at its end is the permanent error
+                    // its READ answers (§2023:9.1.13.6 GR1). An unfinished record there is no damage: it is cut off (BehindTheLastRecord), by the COMMIT where the file is under commit control.
                     if (exists && Area.IsVarying && !_lineSequential && Changes is not { Changes.Replaced: not null } && EndsInsideARecord()) return FileStatusCode.PermanentError;
-                    _lineEndOwed = exists && _lineSequential && WithCountingStream(EndsInAnOpenLine);   // before the writer's handle, as the count below
+                    _lineEndOwed = exists && _lineSequential && (_lineEndLacking = WithCountingStream(WhatTheLastLineLacks)).Length > 0;   // before the writer's handle, as the count below
                     // the write-ordinal base is measured here, before the writer handle exists. §2023:14.9.51.4 GR19 ("the added records follow the records present in the physical
                     // file when it was opened") is what makes this point the right one, and an OPEN EXTEND
                     // writes nothing, so the count is the same number the completed OPEN would have seen. See
@@ -1449,6 +1482,9 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// that WRITE has not released its record.</summary>
     private bool _lineEndOwed, _lineEndWritten;
 
+    /// <summary>What that line lacks: the delimiter, or its last byte.</summary>
+    private byte[] _lineEndLacking = [];
+
     /// <summary>The device stands at the start of a line where the first line of the next advance would have brought it: this WRITE has ended the line that another connector
     /// left open, or another connector's record has ended the line that this one did.</summary>
     private bool _lineEndedAhead;
@@ -1459,7 +1495,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         bool isOwed = _lineEndOwed;
         _lineEndOwed = false;
-        return new(Encoding.Latin1.GetBytes(_lineEnd), file, !HostFile.AdmitsAnotherWriter(HostShare), isOwed, () => WithCountingStream(EndsInAnOpenLine));
+        return new(Encoding.Latin1.GetBytes(_lineEnd), file, !HostFile.AdmitsAnotherWriter(HostShare), isOwed ? _lineEndLacking : null, () => WithCountingStream(WhatTheLastLineLacks));
     }
 
     /// <summary>A CLOSE ends the line that this connector left open, unless the connector whose record followed it has ended it already: a line end behind that record would be a line of its
@@ -1477,13 +1513,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
 
     /// <summary>Whether the last byte of <paramref name="file"/> is part of a line: neither a delimiter's nor, on a file with print
     /// controls, the form feed an ADVANCING PAGE left the device after.</summary>
-    private bool EndsInAnOpenLine(Stream file)
-    {
-        if (file.Length == 0) return false;
-        file.Seek(-1, SeekOrigin.End);
-        int last = file.ReadByte();
-        return last != '\n' && !(last == '\f' && (AdvancingDeclared || HasLinageClause));
-    }
+    private bool EndsInAnOpenLine(Stream file) => WhatTheLastLineLacks(file).Length > 0;
+
+    private byte[] WhatTheLastLineLacks(Stream file) => EndOfALine.OwedBehind(file, file.Length).ToArray();
+
+    /// <summary>What ends a line of the file.</summary>
+    private LineEndRule EndOfALine => new(Encoding.Latin1.GetBytes(_lineEnd), AdvancingDeclared || HasLinageClause);
 
     /// <summary>Does this file support vertical positioning, the question §2023:14.9.51.4 GR25 asks before it says
     /// what an omitted ADVANCING phrase does: <i>"If the physical file does not support vertical positioning,
@@ -1989,19 +2024,26 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                 using var whole = View.HoldForARecord();
                 string? record = _codec.ReadPhysicalRecord(_reader!, out frameStart, out extents);
                 _lastReadAdded = View.AddedAt(from);
+                if (record is null && _codec is VaryingRecordCodec { Unfinished: > 0 and var unfinished })
+                {
+                    if (!whole.IsHeld && AnotherRunUnitMayWrite && wait <= SharedAppendStream.LongestWaitForAWholeEnd)
+                    {
+                        Thread.Sleep(wait);   // its writer may be alive: nothing keeps it away
+                        continue;
+                    }
+                    LostRecords.ReportUnfinishedRecord(HostPath, unfinished);
+                }
                 return record;
             }
             // Beside a writer of another run unit a RECORD may be seen in part while the host completes the one write that brings it
             // (RecordWriter): the frame is read again from its start, for about a second in all, before it is called torn.
-            catch (TornRecordException) when (AnotherRunUnitMayWrite && wait <= LongestTornFrameWait) { Thread.Sleep(wait); }
+            catch (TornRecordException) when (AnotherRunUnitMayWrite && wait <= SharedAppendStream.LongestWaitForAWholeEnd) { Thread.Sleep(wait); }
         }
     }
 
-    /// <summary>The last and longest of the doubling waits for another run unit's append to be whole, in milliseconds.</summary>
-    private const int LongestTornFrameWait = 512;
-
     /// <summary>Whether an OPEN EXTEND finds the file ending inside a record: a fixed-length file that is no whole number of records, whose
-    /// attributes then conflict with the description ('39'; DOC-A.1-129), or a RECORD VARYING file that ends in a torn frame ('30'). The records it adds are the successors of the last record (§2023:14.9.51.4 GR18);
+    /// attributes then conflict with the description ('39'; DOC-A.1-129), or a RECORD VARYING file that is damaged there ('30'); one that ends in a record whose writer died does not count, and
+    /// <see cref="_endFound"/> has its place. The records it adds are the successors of the last record (§2023:14.9.51.4 GR18);
     /// after a fraction every one of them would be read shifted, or not at all. An append in progress is not such a fraction (<see cref="IsSoBetweenWrites"/>); one of a
     /// program that takes no lock for it is waited for, as <see cref="NextFrame"/> waits.</summary>
     private bool EndsInsideARecord()
@@ -2009,13 +2051,22 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         for (int wait = 1; ; wait *= 2)
         {
             bool fraction = IsSoBetweenWrites(() => Area.IsVarying && !_lineSequential
-                ? RecordFraming.EndsInsideAFrame(HostPath, NationalCodeSet?.MediumLength(Area.VaryMax) ?? Area.VaryMax)
+                ? !FindTheEndOfTheRecords()
                 : LayoutDisagrees(out _));
             if (!fraction) return false;
-            if (!AnotherRunUnitMayWrite || wait > LongestTornFrameWait) break;
+            if (!AnotherRunUnitMayWrite || wait > SharedAppendStream.LongestWaitForAWholeEnd) break;
             Thread.Sleep(wait);
         }
         NoticeIfLayoutDisagrees();
+        return true;
+    }
+
+    /// <summary>False when the file is damaged at its end.</summary>
+    private bool FindTheEndOfTheRecords()
+    {
+        if (RecordFraming.EndOfTheRecords(HostPath, FormInTheFile) is not { } found) return false;
+        _endFound = found.Length < 0 ? null : found;
+        if (_endFound is not null) _records.Is(found.End, found.Length);
         return true;
     }
 
@@ -2037,6 +2088,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     bool RecordCodec.IConnector.TranslatesByRecordPlan => Format is not null;
 
     RecordArea RecordCodec.IConnector.Area => Area;
+
+    RecordForm RecordCodec.IConnector.Form => FormInTheFile;
 
     long RecordCodec.IConnector.CountThrough(Func<Stream, long> count) => WithCountingStream(count);
 

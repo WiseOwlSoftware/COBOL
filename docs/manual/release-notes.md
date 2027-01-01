@@ -84,6 +84,9 @@ Each release adds a section to this page, newest first, headed with the version 
 - A program that may write a shared file but may not make files in its directory no longer adds an empty line to a line sequential file,
   or leaves binary zeros beside a transaction that rolls back.
 - On Windows, no `.wolk-gone-` directory stays behind beside a shared file.
+- A file of variable-length records whose last record was not finished, because the program that wrote it was killed, can be used: READ ends
+  before that record with `10`, and the next program that adds records removes it. It was `30` for both, or the new records stood behind the
+  unfinished one and no program could read them.
 - `OPEN EXTEND` of a file that another program is adding records to no longer answers '39' when it meets a record that is only half
   written.
 - `DIVIDE ... REMAINDER` stores the right digits when the remainder has 35 digits or more. It stored a value rounded to 34 digits. A program

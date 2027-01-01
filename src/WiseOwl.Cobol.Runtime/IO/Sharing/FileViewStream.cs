@@ -32,8 +32,8 @@ internal sealed class FileViewStream : Stream
 
     /// <summary>Where the file ends in this view and the added records begin, once the view was read past it.</summary>
     /// <param name="Of">The changes it belongs to.</param>
-    /// <param name="Length">The length of the file then.</param>
-    /// <param name="LineEnd">What ends its last line.</param>
+    /// <param name="Length">The length of the file then, without an unfinished record that the COMMIT cuts off.</param>
+    /// <param name="LineEnd">What ends its last record, where that is not whole.</param>
     internal sealed record Edge(FileChanges Of, long Length, byte[] LineEnd)
     {
         /// <summary>The place of the first added record.</summary>
@@ -127,6 +127,13 @@ internal sealed class FileViewStream : Stream
                 var part = edge is null ? into : into[..(int)Math.Min(into.Length, edge.Length - position)];
                 int read = ReadFile(position, part);
                 changes.Changes.Overlay(position, part[..read]);
+                if (read > 0 && edge is null && changes.Changes.AppendedCount > 0 && Form.Kind is RecordFormKind.Framed && position + read >= File.Length && LookForTheEdge(changes) is var whole
+                    && position + read > whole.Length)
+                {
+                    _edge = whole;   // the unfinished record there is none, and the added ones follow where it begins
+                    read = (int)Math.Max(0, whole.Length - position);
+                    if (read == 0) continue;
+                }
                 if (read > 0) return read;
                 if (edge is not null) throw new EndOfStreamException($"'{_hostPath}' has become shorter than the records read from it");
             }
@@ -188,6 +195,9 @@ internal sealed class FileViewStream : Stream
     /// <summary>A hold of the end of the file, or none.</summary>
     internal readonly struct EndHeld(FileViewStream? view) : IDisposable
     {
+        /// <summary>Whether it is held: no program is in the middle of a write there.</summary>
+        internal bool IsHeld => view is not null;
+
         public void Dispose()
         {
             if (view is not null && --view._holdsOfTheEnd == 0) view._end!.Release(HostRegionLocks.AppendByte);
@@ -198,8 +208,19 @@ internal sealed class FileViewStream : Stream
     {
         if (changes.Changes.Replaced is not null) return new(changes, 0, []);
         using var held = HoldTheEnd();
+        long length = EndOfTheLastRecord();
+        return new(changes, length, Form.LackingBehind(length) is > 0 and var lacking ? new byte[lacking] : changes.Changes.LineEnd is { } rule ? rule.OwedBehind(File, length).ToArray() : []);
+    }
+
+    private readonly EndOfTheRecords _records = new();
+
+    /// <summary>Where the file ends for the records behind it: an unfinished one at the end is none (<see cref="EndOfTheRecords"/>). Of a damaged file the end is the file's: the READ that meets the
+    /// damage says so, and the COMMIT. The end is held.</summary>
+    private long EndOfTheLastRecord()
+    {
         long length = File.Length;
-        return new(changes, length, changes.Changes.LineEnd is { } rule ? rule.OwedBehind(File, length).ToArray() : []);
+        try { return _records.Of(EndOfTheRecords.Places(File), length, Form); }
+        catch (TornRecordException) { return length; }
     }
 
     // ── What the connector asks ──
@@ -262,7 +283,8 @@ internal sealed class FileViewStream : Stream
             _runUnit!.End(changes);
             throw;
         }
-        changes.Log.Replaced(new(File.Length));
+        using var held = HoldTheEnd();
+        changes.Log.Replaced(new(EndOfTheLastRecord()));
     }
 
     /// <summary>Add <paramref name="record"/> behind the last record. Of a connector under commit control: the file gets it at the COMMIT.</summary>

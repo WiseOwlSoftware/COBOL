@@ -65,4 +65,36 @@ public sealed class FatalRollbackReportTests
             ScratchDirectory.Remove(dir);
         }
     }
+
+    /// <summary>The implicit COMMIT of a run unit that ends normally is refused: the report has the I-O status and the name of the file as the program has it.</summary>
+    [Fact]
+    public void The_report_of_a_refused_implicit_commit_has_the_status_and_the_file()
+    {
+        string dir = ScratchDirectory.Create("frr-"), file = Path.Combine(dir, "f.dat");
+        var errors = new StringWriter { NewLine = "\n" };
+        TextWriter saved = Console.Error;
+        Console.SetError(errors);
+        try
+        {
+            File.WriteAllText(file, "C1", Encoding.Latin1);
+            var files = new FileRegistry
+            {
+                Medium = new FaultHostMedium { BeforeOperation = op => { if (op.StartsWith("write ", StringComparison.Ordinal)) throw new IOException($"the test medium refuses {op}"); } },
+            };
+            files.Registration.Register("PROGRAM::F", file, recordWidth: 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 2023);
+            files.Transactions.RegisterCommitControl("PROGRAM::F");
+            files.OpenStatic("PROGRAM::F", FileOpenMode.Extend);
+            Assert.Equal("00", files.WriteShared("PROGRAM::F", TransferRecord.Undivided("X1"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            files.CloseAll();
+
+            string said = Assert.Single(errors.ToString().Split('\n'), l => l.Contains("the implicit COMMIT", StringComparison.Ordinal));
+            Assert.Contains(" failed with I-O status 30 on file F: ", said, StringComparison.Ordinal);
+            Assert.Equal("C1", File.ReadAllText(file, Encoding.Latin1));
+        }
+        finally
+        {
+            Console.SetError(saved);
+            ScratchDirectory.Remove(dir);
+        }
+    }
 }

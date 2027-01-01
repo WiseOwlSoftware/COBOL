@@ -290,4 +290,34 @@ public sealed class CommitAnswersTests
         registry.CloseAll();
         Assert.Equal(["ab", "ab"], new[] { files[0], aside }.Select(Text));
     });
+
+    /// <summary>A file of a COMMIT over two cannot be told what was decided, because its directory is not there. The log that has the answer does not grow on without an end for that, and the file finds the
+    /// answer when it comes back.</summary>
+    [Fact]
+    public void A_log_stays_short_while_a_file_that_may_ask_it_is_away() => InADirectory(directory =>
+    {
+        string[] files = [.. new[] { "one", "two" }.Select(name => Path.Combine(Directory.CreateDirectory(Path.Combine(directory, name)).FullName, "f.dat"))];
+        foreach (string file in files) File.WriteAllBytes(file, []);
+        files = [.. files.OrderBy(f => LogLockPlace.Of(SidecarLockFiles.LockDirectoryOf(f)))];
+        DieBeforeTheOtherKnows(files);
+        string away = Path.Combine(directory, "away"), there = Path.GetDirectoryName(files[1])!;
+        GC.Collect();   // the dead run unit's handles on the directory, which the end of a process would close
+        GC.WaitForPendingFinalizers();
+        Directory.Move(there, away);
+        var lives = RunUnit(static _ => false, Long, [files[0]]);
+        OpenAll(lives, 1);
+        for (int i = 0; i < 40; i++)
+        {
+            WriteLong(lives, 0, 'x');
+            Assert.Null(lives.Transactions.Commit());
+            Assert.InRange(Directory.GetFiles(SidecarLockFiles.LockDirectoryOf(files[0])).Sum(static f => new FileInfo(f).Length), 0, 20L * 1024 * 1024);
+        }
+        lives.CloseAll();
+        Directory.Move(away, there);
+        OpenAndClose(files[1]);
+        Assert.Equal($"a: {Long}", Show(files[1]));
+        OpenAndClose(files[0]);
+        Assert.Equal($"a: {Long}, x: {40L * Long}", Show(files[0]));
+        Assert.All(files, static f => Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(f))));
+    });
 }

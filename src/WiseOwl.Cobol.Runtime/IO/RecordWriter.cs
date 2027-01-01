@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -189,8 +190,8 @@ internal sealed class RecordWriter : IDisposable
         _areasLead = to == _whole && to < _end ? _recordLead : RecordLead.None;
     }
 
-    /// <summary>Cut off what the host took of a refused write. A host that refuses this too leaves the part in the file, and the next
-    /// OPEN EXTEND reports it ('39', and '30' for RECORD VARYING).</summary>
+    /// <summary>Cut off what the host took of a refused write. A host that refuses this too leaves the part in the file: the next
+    /// OPEN EXTEND reports it ('39'), or cuts it off in a file of RECORD VARYING.</summary>
     private void CutBackTo(long at)
     {
         if (at < 0) return;
@@ -290,11 +291,11 @@ internal enum RecordLead
 /// <param name="delimiter">The bytes that end a line of the file.</param>
 /// <param name="file">The host stream the bytes go to.</param>
 /// <param name="isAlone">No other connector can add to the file.</param>
-/// <param name="isOwed">The OPEN found the file ending in an open line. The first bytes added end it, and an advance begins behind it.</param>
-/// <param name="endsOpen">Whether the last line of the file has no end.</param>
-internal sealed class LineJoin(byte[] delimiter, FileStream file, bool isAlone, bool isOwed, Func<bool> endsOpen)
+/// <param name="owed">What the last line lacked when the OPEN found the file ending in an open line, else null. The first bytes added end it, and an advance begins behind it.</param>
+/// <param name="lacks">What the last line of the file lacks (<see cref="LineEndRule.OwedBehind"/>); empty when it has its end.</param>
+internal sealed class LineJoin(byte[] delimiter, FileStream file, bool isAlone, byte[]? owed, Func<byte[]> lacks)
 {
-    private bool _isOwed = isOwed, _isLeftOpen;
+    private bool _isOwed = owed is not null, _isLeftOpen;
 
     /// <summary>Where the last bytes of this connector ended; -1 before the first.</summary>
     private long _sentTo = -1;
@@ -306,12 +307,13 @@ internal sealed class LineJoin(byte[] delimiter, FileStream file, bool isAlone, 
     internal int Join(byte[] buffer, int start, RecordLead lead)
     {
         if (!_isOwed && (isAlone || !file.CanSeek || file.Length == _sentTo)) return start;
-        if (isAlone || endsOpen())   // alone: as the OPEN found it, and no other handle may ask
+        byte[] end = isAlone ? owed! : lacks();   // alone: as the OPEN found it, and no other handle may ask
+        if (end.Length > 0)
         {
-            if (lead == RecordLead.Advance && !_isOwed) return start;
+            if (lead == RecordLead.Advance && !_isOwed) return start + Delimiter.Length - end.Length;
             if (lead == RecordLead.Overprint) start++;   // the line to return on is not the last any more
-            Delimiter.CopyTo(buffer, start - Delimiter.Length);
-            return start - Delimiter.Length;
+            end.CopyTo(buffer, start - end.Length);
+            return start - end.Length;
         }
         return !_isLeftOpen ? start : lead switch
         {

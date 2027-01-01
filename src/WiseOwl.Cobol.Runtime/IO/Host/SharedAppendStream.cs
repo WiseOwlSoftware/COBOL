@@ -76,24 +76,32 @@ internal sealed class SharedAppendStream : Stream
             throw;
         }
         _writtenTo = at + count;
+        LastRecord?.IsAt(_writtenTo);
     }
 
     /// <summary>Hold the end of the file until the answer is disposed: a caller that asks a question about it, and writes what the answer decides, does both under one hold. Holds of
     /// this stream nest, on any of its threads. Another program's lock on the whole file is waited out for a bounded time where the host does not append by itself. Throws
     /// <see cref="IOException"/> where nothing keeps another writer from the end (the class remarks).
-    /// <para>The last record is whole then, as far as anybody can make it so (<see cref="LastRecord"/>): the question and the write are about the end of the file that records are added at.</para></summary>
+    /// <para>The last record is whole then, as far as anybody can make it so (<see cref="LastRecord"/>): the question and the write are about the end of the file that records are added at. What a dead
+    /// writer left of a record is filled up or cut off.</para></summary>
     internal EndHeld HoldTheEnd()
     {
         for (bool hasEntered = false; ; hasEntered = true)
         {
             var held = HoldTheEndAsItIs();
-            if (LastRecord is not { } last || !held.IsHeld || IsEnding || _holds > 1 || _inner.Length is var length && length == _writtenTo) return held;
+            if (LastRecord is not { } last || IsOnADevice || _holds > 1 || _inner.Length is var length && length == _writtenTo) return held;
+            if (!held.IsHeld)
+            {
+                if (!IsEnding) WaitForAWholeEnd(last);
+                return held;
+            }
             bool isWhole = false;
             try
             {
-                if (hasEntered || !last.MayBeOfAnUnfinishedCommit())
+                bool isOfACommit = !hasEntered && last.MayBeOfAnUnfinishedCommit();
+                if (!isOfACommit) MakeTheLastRecordWhole(last, length);
+                if (!isOfACommit || IsEnding)
                 {
-                    if (last.LackingBehind(length) is > 0 and var lacking) FillUp(length, lacking);
                     isWhole = true;
                     return held;
                 }
@@ -106,13 +114,42 @@ internal sealed class SharedAppendStream : Stream
         }
     }
 
-    private void FillUp(long length, int lacking)
+    /// <summary>The end is held, so no living program is in the middle of its write there. That holds for one that takes no byte too: only a program that no lock keeps away writes without it, and then
+    /// this one does not have the byte either.</summary>
+    private void MakeTheLastRecordWhole(LastRecord last, long length)
     {
-        _inner.Seek(0, SeekOrigin.End);
-        _inner.Write(new byte[lacking]);
-        _inner.Flush();
-        _writtenTo = length + lacking;
+        if (last.LackingBehind(length) is > 0 and var lacking)
+        {
+            _inner.Seek(0, SeekOrigin.End);
+            _inner.Write(new byte[lacking]);
+            _inner.Flush();
+            _writtenTo = length + lacking;
+        }
+        else if (last.EndBehind(_inner, length) is var end && end < length)
+        {
+            last.CutBehind(_inner, end);
+            _writtenTo = end;
+        }
     }
+
+    /// <summary>Without the byte nobody knows whether an unfinished record at the end has a living writer: it is waited for, for about a second in all, and never cut off.</summary>
+    private void WaitForAWholeEnd(LastRecord last)
+    {
+        for (int wait = 1; ; wait *= 2)
+        {
+            try
+            {
+                long length = _inner.Length;
+                if (last.EndBehind(_inner, length) == length) return;
+            }
+            catch (TornRecordException) when (wait <= LongestWaitForAWholeEnd) { }
+            if (wait > LongestWaitForAWholeEnd) throw new IOException($"'{_inner.Name}' ends in an unfinished record, and nothing keeps its writer away: no record can be added behind it");
+            Thread.Sleep(wait);
+        }
+    }
+
+    /// <summary>The last and longest of the doubling waits for another program's record to be whole, in milliseconds.</summary>
+    internal const int LongestWaitForAWholeEnd = 512;
 
     private EndHeld HoldTheEndAsItIs()
     {

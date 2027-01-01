@@ -700,10 +700,10 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// COMMIT clauses."</i>): committed, or (abnormal) the file-only ROLLBACK of §2023:14.6.12 (a COMMIT refused at the end is
     /// rolled back too, by §2023:14.6.13.1.3 GR8's rule). No file is opened again: the run unit's implicit CLOSEs follow
     /// (<see cref="FileRegistry.CloseAll"/>). What the runtime cannot reach (a kill, a power loss) is the
-    /// entry step's. Returns the status of a refused commit of a normal termination, else null: a COMMIT that was decided is told on standard error by itself.</summary>
-    internal string? EndTransactions(bool abnormal)
+    /// entry step's. Returns the file that a commit of a normal termination was refused for, and its status, else null: a COMMIT that was decided is told on standard error by itself.</summary>
+    internal (string File, string Status)? EndTransactions(bool abnormal)
     {
-        string? refused = !abnormal && Commit(out bool isDecided) is { } name && !isDecided ? name : null;
+        (string, string)? refused = !abnormal && Commit(out bool isDecided) is { } name && !isDecided ? (registry.SelectNameOf(name), name.Length == 0 ? FileStatusCode.PermanentError : registry.Status(name)) : null;
         if (!abnormal && refused is null) return null;
         _ = RollbackChanges(out _);
         CloseOpenedSince();

@@ -56,6 +56,7 @@ REPORT_EFFECT = {
     "ReportUndecidable": "The OPEN has I-O status 30, the program goes on and its exit status is unchanged.",
     "ReportUnfinishable": "The OPEN has I-O status 30, the program goes on and its exit status is unchanged.",
     "ReportOrphan": "The OPEN has the I-O status it would have without the report, the program goes on and its exit status is unchanged.",
+    "ReportUnfinishedRecord": "The statement has the I-O status it would have at the end of the file, the program goes on and its exit status is unchanged.",
     "ReportUnsent": "The process is already ending, and its exit status is the one the system gives it.",
     "Report": "The OPEN has the I-O status it would have without the report, the program goes on and its exit status is unchanged.",
     "ReportFailedEnd": "Exit status 1, unless the program ended with a status of its own. A .NET program that runs the COBOL program is told how that ended, as without the report.",
