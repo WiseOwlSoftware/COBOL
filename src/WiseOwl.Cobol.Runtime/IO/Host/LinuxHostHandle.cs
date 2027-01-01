@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.Interop;
@@ -81,6 +82,24 @@ internal static class LinuxHostHandle
             handle.Dispose();
             throw;
         }
+    }
+
+    /// <summary>The file of <paramref name="handle"/> opened once more, whatever its name is by now, for a mapping: the new handle takes no share mode, and no lock is asked for through it. A mapping
+    /// holds the open file it was made through, and Linux keeps the mappings of a killed process for as long as somebody reads its <c>/proc</c> entries (<c>ps</c> does). Made through the
+    /// connector's handle, a mapping would keep the dead run unit's file and record locks as long. Null when the host opens it no more.</summary>
+    internal static SafeFileHandle? OpenForMapping(SafeFileHandle handle, bool writable)
+    {
+        bool added = false;
+        try
+        {
+            handle.DangerousAddRef(ref added);
+            string path = string.Create(CultureInfo.InvariantCulture, $"/proc/self/fd/{handle.DangerousGetHandle()}");
+            int fd;
+            do fd = LibC.Open(path, O_CLOEXEC | (writable ? O_RDWR : LibC.O_RDONLY));
+            while (fd < 0 && Marshal.GetLastPInvokeError() == EINTR);
+            return fd < 0 ? null : new SafeFileHandle(fd, ownsHandle: true);
+        }
+        finally { if (added) handle.DangerousRelease(); }
     }
 
     /// <summary>Take <paramref name="share"/> on the open file; false when another handle's share mode refuses it. A host that carries

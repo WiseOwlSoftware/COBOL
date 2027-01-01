@@ -2,10 +2,12 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.IO.MemoryMappedFiles;
 using Microsoft.Win32.SafeHandles;
+using WiseOwl.Cobol.Runtime.Interop;
+using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>The production <see cref="ILogView"/>: a shared mapping of a stretch of the file, made through the connector's own handle.</summary>
+/// <summary>The production <see cref="ILogView"/>: a shared mapping of a stretch of the file, which holds none of the locks of the connector's handle (<see cref="LinuxHostHandle.OpenForMapping"/>).</summary>
 internal sealed class SharedLogView : ILogView
 {
     private readonly MemoryMappedViewAccessor _view;
@@ -19,7 +21,9 @@ internal sealed class SharedLogView : ILogView
     {
         try
         {
-            using var mapping = MemoryMappedFile.CreateFromFile(file, null, 0, access, HandleInheritability.None, leaveOpen: true);
+            using var own = HostAbi.IsLinux64 ? LinuxHostHandle.OpenForMapping(file, writable: access is not MemoryMappedFileAccess.Read) : null;
+            if (own is null && HostAbi.IsLinux64) return null;
+            using var mapping = MemoryMappedFile.CreateFromFile(own ?? file, null, 0, access, HandleInheritability.None, leaveOpen: true);
             return new SharedLogView(mapping.CreateViewAccessor(offset, length, access));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
