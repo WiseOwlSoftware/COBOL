@@ -117,11 +117,12 @@ internal sealed class StoreMemory
         return GC.AllocateUninitializedArray<byte>(PageHeader.PageSize, pinned: true);
     }
 
-    /// <summary>Nobody reads <paramref name="array"/> any more. It is kept while the arrays that wait and the pages the stores have are not more than the limit.</summary>
+    /// <summary>Nobody reads <paramref name="array"/> any more. It is kept, for one that is dropped leaves a gap nobody fills before the next full collection, and a new one is made beside it. A waiting
+    /// array is always used before another is made, so there are never more than were in use at one time; those beyond the limit go when they wait.</summary>
     public void GiveArray(byte[] array)
     {
         lock (_gate)
-            if (_used + _arrays.Count < Limit) _arrays.Push(array);
+            if (_arrays.Count < Limit) _arrays.Push(array);
     }
 
     /// <summary><paramref name="pages"/> pages come back from <paramref name="share"/>.</summary>
