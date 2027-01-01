@@ -19,36 +19,39 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// </summary>
 internal sealed partial class SequentialConnector
 {
-    /// <summary>The covered connector's host handle: the open connector's, or the one its CLOSE kept (<see cref="_kept"/>).</summary>
-    private FileStream? _held;
+    /// <summary>The covered connector's host handle and whose it is.</summary>
+    private CoveredHandle? _covered;
 
-    /// <summary>The share mode <see cref="_held"/> was taken with.</summary>
-    private FileShare _heldShare;
-
-    /// <summary>Whether the connector is closed with what a CLOSE under commit control keeps: <see cref="_held"/> (unless given
-    /// back meanwhile), its endpoint and <see cref="_keptFileLock"/>.</summary>
-    private bool _kept;
-
-    /// <summary>Whether the OPEN in progress adopted the kept handle (so an unsuccessful OPEN gives it back to the kept state).</summary>
-    private bool _adoptedKept;
-
-    /// <summary>The Table 19 run-unit file lock a CLOSE under commit control kept, while <see cref="_kept"/>.</summary>
-    private readonly KeptFileLockSlot _keptFileLock = new();
+    /// <summary>The handle, while the connector has one.</summary>
+    private FileStream? HeldFile => _covered switch
+    {
+        CoveredHandle.Open open => open.File,
+        CoveredHandle.Kept kept => kept.File,
+        _ => null,
+    };
 
     /// <inheritdoc/>
-    /// <remarks>The connector is under commit control and has a handle to keep (an absent OPTIONAL INPUT file has none).</remarks>
-    internal override bool CloseKeepsLocks => CommitControlled && _held is not null;
+    /// <remarks>The connector is under commit control and has something to keep (an absent OPTIONAL INPUT file has nothing).</remarks>
+    internal override bool CloseKeepsLocks => CommitControlled && _covered is not null;
 
     /// <inheritdoc/>
-    private protected override FileShare? KeptHandleShare => _kept && _held is not null ? _heldShare : null;
+    private protected override FileShare? KeptHandleShare => (_covered as CoveredHandle.Kept)?.Share;
 
     /// <inheritdoc/>
-    private protected override KeptFileLockSlot? KeptFileLockSlot => _kept ? _keptFileLock : null;
+    private protected override KeptFileLockSlot? KeptFileLockSlot => SlotOf(_covered);
+
+    private static KeptFileLockSlot? SlotOf(CoveredHandle? covered) => covered switch
+    {
+        CoveredHandle.Kept kept => kept.FileLock,
+        CoveredHandle.GivenBack gone => gone.FileLock,
+        CoveredHandle.Open open => SlotOf(open.Before),
+        _ => null,
+    };
 
     /// <inheritdoc/>
     /// <remarks>A covered connector's one handle serves every mode of the transaction, so it is opened READ-WRITE whatever the
     /// mode, an INPUT OPEN's included.</remarks>
-    private protected override bool WillTakeWritableHandle(FileOpenMode mode) => CommitControlled && (_held?.CanWrite ?? true);
+    private protected override bool WillTakeWritableHandle(FileOpenMode mode) => CommitControlled && (HeldFile?.CanWrite ?? true);
 
     /// <inheritdoc/>
     /// <remarks>A kept handle on a physical file the path does not name is given back: the path names another file (made after
@@ -58,37 +61,33 @@ internal sealed partial class SequentialConnector
     /// would write the program's records to the unlinked file, where no reader of the path sees them. Nothing of the transaction lives in the handle.</remarks>
     private protected override void RetireWhatWasKeptOfAnotherFile(FilePresence presence)
     {
-        if (!HoldsKeptHandle) return;
         if (presence is FilePresence.Absent
-            || (HostFile.IdentityOf(_held!.SafeFileHandle) is { } kept && HostFile.IdentityAt(HostPath) is { } now && kept != now))
+            || (_covered is CoveredHandle.Kept { File: var file } && HostFile.IdentityOf(file.SafeFileHandle) is { } kept && HostFile.IdentityAt(HostPath) is { } now && kept != now))
             ReleaseKept();
     }
 
     /// <inheritdoc/>
-    /// <remarks>Nothing of the transaction lives in the handle,
-    /// so taking it back (<see cref="TakeHeld"/>, with the access and share mode it had) restores the file lock that its share mode
-    /// expresses, and the Table 19 one is resumed beside it. An OPEN the probe let take its own handle leaves the
-    /// kept state without one (<see cref="HeldStream"/> takes a new handle).</remarks>
-    private protected override KeptHandleGiveBack? KeptGiveBack() =>
-        _kept ? new HeldGivenBack(this, _held is { } held ? (held.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, _heldShare) : null) : null;
+    /// <remarks>Nothing of the transaction lives in the handle, so taking it again (<see cref="TakeAgain"/>) restores all there is.</remarks>
+    private protected override KeptHandleGiveBack? KeptGiveBack() => _covered is CoveredHandle.Kept or CoveredHandle.GivenBack ? new HeldGivenBack(this) : null;
 
-    /// <summary>The kept handle as <see cref="KeptGiveBack"/> found it: its access and share mode (null: none was held); the kept
-    /// Table 19 file lock is the base's half (<see cref="KeptHandleGiveBack"/>).</summary>
-    private sealed class HeldGivenBack(SequentialConnector owner, (FileAccess Access, FileShare Share)? held)
-        : KeptHandleGiveBack(owner._keptFileLock)
+    /// <summary>The kept handle's half of a give-back; the kept Table 19 file lock is the base's (<see cref="KeptHandleGiveBack"/>).</summary>
+    private sealed class HeldGivenBack(SequentialConnector owner) : KeptHandleGiveBack(owner.KeptFileLockSlot)
     {
-        internal override void GiveHandleBack(bool forTheOpen) => owner.GiveBackHeld();
+        internal override void GiveHandleBack(bool forTheOpen) => owner.GiveBackKept();
 
-        private protected override void TakeHandleBack()
-        {
-            if (held is { } h && owner._kept && owner._held is null)
-                try { owner.TakeHeld(FileMode.Open, h.Access, h.Share); }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the window: the kept state stays without its handle
-        }
+        private protected override void TakeHandleBack() => owner.TakeAgain();
+
+        private protected override void HandleLanded() => owner._covered = null;
     }
 
     /// <inheritdoc/>
-    private protected override void OpenEnded() => _adoptedKept = false;
+    /// <remarks>A file lock that the CLOSE kept and a successful OPEN did not take over ends with it (§2023:14.9.7.4 GR4: <i>"closed and not reopened"</i>).</remarks>
+    private protected override void OpenEnded()
+    {
+        if (_covered is not CoveredHandle.Open { Before: { } before } open) return;
+        _covered = open with { Before = null };
+        SlotOf(before)?.Release();
+    }
 
     // ── The kept handle ─────────────────────────────────────────────────────────────────────────────────────────
 
@@ -96,42 +95,44 @@ internal sealed partial class SequentialConnector
     /// OPEN the host refuses the write to; a later OPEN OUTPUT through it is then §2023:14.9.27.4 GR3's '37'), opened in <paramref name="mode"/>, which creates the file for a creation.</summary>
     private FileStream HeldStream(FileMode mode)
     {
-        if (_held is { } held)
+        if (_covered is CoveredHandle.Open open) return open.File;
+        if (_covered is CoveredHandle.Kept kept && kept.Share == HostShare)
         {
-            if (!_kept) return held;
-            if (_heldShare == HostShare)
-            {
-                (_kept, _adoptedKept) = (false, true);
-                return held;
-            }
-            GiveBackHeld();            // a share mode the kept handle was not taken with: the OPEN takes its own
-            _kept = false;
+            _covered = new CoveredHandle.Open(kept.File, kept.Share, Before: kept);
+            return kept.File;
         }
-        try { return TakeHeld(mode, FileAccess.ReadWrite, HostShare); }
+        GiveBackKept();            // a share mode the kept handle was not taken with: the OPEN takes its own
+        FileStream taken;
+        try { taken = TakeHandle(mode, FileAccess.ReadWrite, HostShare); }
         catch (UnauthorizedAccessException) when (Modes.Mode is FileOpenMode.Input)
         {
-            return TakeHeld(FileMode.Open, FileAccess.Read, HostShare);
+            taken = TakeHandle(FileMode.Open, FileAccess.Read, HostShare);
         }
+        _covered = new CoveredHandle.Open(taken, HostShare, Before: _covered);
+        return taken;
     }
 
-    /// <summary>Open the covered connector's handle on the medium. One taken <see cref="FileMode.CreateNew"/> makes the file, and is refused where the path already names one
+    /// <summary>Open a handle on the medium. One taken <see cref="FileMode.CreateNew"/> makes the file, and is refused where the path already names one
     /// (<see cref="HostFile.IsAlreadyExists"/>).</summary>
-    private FileStream TakeHeld(FileMode mode, FileAccess access, FileShare share)
+    private FileStream TakeHandle(FileMode mode, FileAccess access, FileShare share)
     {
-        _held = mode is FileMode.CreateNew
-            ? RunUnitChanges.Create(HostPath, LoggedOrganization.Plain, Open)
-            : Open();
-        _heldShare = share;
-        return _held;
+        return mode is FileMode.CreateNew ? RunUnitChanges.Create(HostPath, LoggedOrganization.Plain, Take) : Take();
 
-        FileStream Open() => Medium.OpenConnectorStream(HostPath, mode, access, share, FileOptions.None);
+        FileStream Take() => Medium.OpenConnectorStream(HostPath, mode, access, share, FileOptions.None);
+    }
+
+    /// <summary>The OPEN in progress has the endpoint of its handle (<see cref="TakeRegions"/>): the record locks that the CLOSE kept, and that left the host with the kept handle, are published
+    /// through it (§2023:9.1.16 releases them at the COMMIT or the ROLLBACK only).</summary>
+    private void PublishTheKeptRecordLocks()
+    {
+        if (_covered is CoveredHandle.Open { Before: CoveredHandle.GivenBack { RecordLocks: { Count: > 0 } ids } } && Physical is { } physical) physical.Locks.Republish(ids, _regions!);
     }
 
     // ── The view ──
 
     /// <summary>The connector is open under commit control: what it changes waits in the run unit's transaction. One that was open when a clause came to name it is under it from its next OPEN on
     /// (§2023:12.4.6.3.4 GR2 lets no program do that).</summary>
-    private bool IsCovered => CommitControlled && _held is not null;
+    private bool IsCovered => CommitControlled && HeldFile is not null;
 
     /// <summary>The file as the open connector sees it: a reader's always, a writer's under commit control.</summary>
     private FileViewStream View => (FileViewStream)(_reader?.BaseStream ?? _writer!.BaseStream);
@@ -176,7 +177,7 @@ internal sealed partial class SequentialConnector
             try { return count(open); }
             finally { open.Position = position; }
         }
-        if (IsCovered && _held is { CanRead: true } held)
+        if (IsCovered && HeldFile is { CanRead: true } held)
         {
             using var view = ViewOf(held);
             return count(view);
@@ -218,31 +219,54 @@ internal sealed partial class SequentialConnector
     /// <summary>The CLOSE keeps the handle, its endpoint and the run-unit file lock (§2023:14.9.6.4 GR9, §2023:14.9.7.4 GR4).</summary>
     private void KeepHeld()
     {
-        _kept = true;
-        _keptFileLock.Keep(KeepRunUnitFileLock());
+        if (_covered is CoveredHandle.Open open) _covered = new CoveredHandle.Kept(open.File, open.Share, new KeptFileLockSlot(KeepRunUnitFileLock()));
     }
 
-    /// <summary>The unsuccessful OPEN's handle: back to the kept state when this OPEN adopted it, otherwise given back.</summary>
+    /// <summary>The OPEN is unsuccessful: the connector has again what it had before (§2023:14.9.27.4 GR25).</summary>
     private void AbandonHeld()
     {
-        if (_adoptedKept)
+        if (_covered is CoveredHandle.Open open)
         {
-            (_kept, _adoptedKept) = (true, false);
-            return;
+            if (open.Before is CoveredHandle.Kept adopted)
+            {
+                _covered = adopted;
+                return;
+            }
+            var ids = UnpublishRecordLocks();
+            _covered = open.Before is CoveredHandle.GivenBack before ? before with { RecordLocks = [.. before.RecordLocks.Union(ids)] } : null;
+            DisposeHandle(open.File);
         }
-        if (!_kept) GiveBackHeld();
+        TakeAgain();
     }
 
-    /// <summary>Give the handle back: its endpoint first (every byte unlocked while the handle is open), then
-    /// the handle.</summary>
-    private void GiveBackHeld()
+    /// <summary>Give the kept handle back, so that its share mode refuses nothing; nothing for a connector that keeps none. <see cref="TakeAgain"/> takes it again.</summary>
+    private void GiveBackKept()
+    {
+        if (_covered is not CoveredHandle.Kept kept) return;
+        _covered = new CoveredHandle.GivenBack(kept.File.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, kept.Share, kept.FileLock, UnpublishRecordLocks());
+        DisposeHandle(kept.File);
+    }
+
+    /// <summary>Take the handle again that <see cref="GiveBackKept"/> gave back, with the access and the share mode it had. Another program can have taken the file meanwhile, in a mode that
+    /// refuses it; the file lock has no such moment.</summary>
+    private void TakeAgain()
+    {
+        if (_covered is not CoveredHandle.GivenBack gone) return;
+        FileStream file;
+        try { file = TakeHandle(FileMode.Open, gone.Access, gone.Share); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
+        _covered = new CoveredHandle.Kept(file, gone.Share, gone.FileLock);
+        TakeRegions(file);
+        Physical?.Locks.Republish(gone.RecordLocks, _regions!);
+    }
+
+    private List<string> UnpublishRecordLocks() => Physical is { } physical && _regions is { } regions ? physical.Locks.Unpublish(regions) : [];
+
+    /// <summary>Close a handle that the connector has no more: its endpoint first (every byte unlocked while the handle is open), then the handle.</summary>
+    private void DisposeHandle(FileStream file)
     {
         try { GiveUpRegions(); }
-        finally
-        {
-            _held?.Dispose();
-            _held = null;
-        }
+        finally { file.Dispose(); }
     }
 
     /// <summary>Give back what a CLOSE under COMMIT control kept (§2023:9.1.15: <i>"the file lock is removed by the COMMIT
@@ -250,14 +274,16 @@ internal sealed partial class SequentialConnector
     /// the run-unit file lock. Nothing for a connector that is open (its handle is its OPEN's) or kept nothing.</summary>
     internal void ReleaseKept()
     {
-        if (!_kept) return;
-        _kept = false;
+        if (_covered is null or CoveredHandle.Open) return;
+        var ending = _covered;
+        _covered = null;
         try
         {
+            if (ending is not CoveredHandle.Kept kept) return;
             if (Physical is { } physical && _regions is { } regions) physical.Locks.ReleaseThrough(regions);
-            GiveBackHeld();
+            DisposeHandle(kept.File);
         }
-        finally { _keptFileLock.Release(); }
+        finally { SlotOf(ending)!.Release(); }
     }
 
     /// <summary>Send the whole records in this connector's input-output areas to the operating environment (<c>FileRegistry.ReleaseWaitingRecords</c>); a refusal leaves them there, for the
@@ -267,7 +293,7 @@ internal sealed partial class SequentialConnector
     // ── What the registry's COMMIT and ROLLBACK ask of the connector ──────────────────────────────────────────────
 
     /// <summary>The handle the COMMIT brings the changes into the file through; null when the connector holds none.</summary>
-    internal FileStream? HandleForCommit => _held;
+    internal FileStream? HandleForCommit => HeldFile;
 
     /// <summary>The connector that stayed OPEN across its run unit's ROLLBACK, its OPEN the one that stood at the last COMMIT: a print file's logical page is that of the last COMMIT
     /// or the OPEN, and a reader fills its areas again. A file position indicator in the records that the transaction had added, which are gone, is behind the last record that the file had
@@ -370,11 +396,11 @@ internal sealed partial class SequentialConnector
     /// <remarks>An open connector goes on over the same handle, which is its own from now on: a writer adds its records to the file.</remarks>
     internal override void LeaveCommitControl()
     {
-        bool wasCovered = Modes.IsOpen && IsCovered;
+        var open = Modes.IsOpen && CommitControlled ? _covered as CoveredHandle.Open : null;
         base.LeaveCommitControl();
-        if (!wasCovered) return;
-        var held = _held!;
-        _held = null;
+        if (open is null) return;
+        var held = open.File;
+        _covered = null;
         if (_reader is { } reader)
         {
             var view = ViewOf(held);
@@ -388,7 +414,7 @@ internal sealed partial class SequentialConnector
             writer.Dispose();
             var join = _lineSequential ? JoinTo(held) : null;
             join?.Follow(_openLineEnd ?? held.Length, isLeftOpen: _openLineEnd is not null);
-            _writer = new RecordWriter(HostFile.WriteStreamOf(FileMode.Append, _heldShare, (_, _) => held), FileCharacterSet.Medium,
+            _writer = new RecordWriter(HostFile.WriteStreamOf(FileMode.Append, open.Share, (_, _) => held), FileCharacterSet.Medium,
                 IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas), alone: !HostFile.AdmitsAnotherWriter(HostShare), join);
             if (SharedPhysical is { } shared) shared.ReleasedOrdinal = CountRecords(0, long.MaxValue);
         }

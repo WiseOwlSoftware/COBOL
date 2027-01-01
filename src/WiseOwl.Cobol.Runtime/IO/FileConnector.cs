@@ -1448,9 +1448,8 @@ internal abstract class FileConnector
             // body truncates it. A file that does not exist yet is locked after the body has
             // created it, below: nothing can hold what is not there.
             bool isHeld = TransactionHoldsTheFile(mode, presence);   // alone, which is more than any file lock of Table 19
-            if (presence is FilePresence.Present && !isHeld && TakeRunUnitFileLock(mode, existedBeforeBody: true) is { } refusal)
-                return Status = refusal;   // '61' §2023:9.1.13.9 GR1: a file lock the CLOSE kept stands as the CLOSE left it (GR25)
-            s = OpenCore(mode, presence);
+            // '61' (§2023:9.1.13.9 GR1) ends below as every unsuccessful OPEN does, so that what the CLOSE kept, and the question gave back, stands as the CLOSE left it (GR25).
+            s = (presence is FilePresence.Present && !isHeld ? TakeRunUnitFileLock(mode, existedBeforeBody: true) : null) ?? OpenCore(mode, presence);
             // An OPTIONAL file that is not there has no physical file to lock; one that the transaction removes is still at the path, and held by the transaction.
             if (s[0] == '0' && !isHeld && !OptionalAbsent && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
             if (s[0] == '0' && FileLock is { } own && !IsOfOneFile(own)) (s, again) = (FileStatusCode.PermanentError, OpenAgain.AnotherFileMeanwhile);
