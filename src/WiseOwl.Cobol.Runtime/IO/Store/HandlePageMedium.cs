@@ -15,6 +15,10 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <param name="othersToo">Whether another run unit may have the file open.</param>
 internal sealed class HandlePageMedium(SafeFileHandle handle, bool othersToo = false) : IPageMedium
 {
+    /// <summary>What the next sync has to make durable, where writing it out first is worth something and safe: on Windows, in a file held alone.</summary>
+    private readonly PageWriteOut? _unsynced =
+        OperatingSystem.IsWindows() && !othersToo && HostSpace.WritesThroughMapping(handle) != HostSpace.MappedWrites.Unsafe ? new() : null;
+
     /// <inheritdoc/>
     public long Length => RandomAccess.GetLength(handle);
 
@@ -50,6 +54,7 @@ internal sealed class HandlePageMedium(SafeFileHandle handle, bool othersToo = f
             catch (Exception e) when (HostFaultClassifier.IsRefusalOfAnotherType(e)) { throw HostFaultClassifier.AsIOException(e); }
         }
         catch (IOException e) when (Refusal(e, new RefusedWrite(handle, offset + source.Length)) is MediumSizeLimitException limit) { throw limit; }
+        _unsynced?.Wrote(offset, source.Length);
     }
 
     /// <summary>The most pages one call of the host writes.</summary>
@@ -122,7 +127,11 @@ internal sealed class HandlePageMedium(SafeFileHandle handle, bool othersToo = f
         HostFaultClassifier.IsFileSizeLimit(host, write) ? new MediumSizeLimitException(host.Message, host) : host;
 
     /// <inheritdoc/>
-    public void Sync() => HostSpace.Sync(handle);
+    public void Sync()
+    {
+        _unsynced?.Run(handle);
+        HostSpace.Sync(handle);
+    }
 
     /// <inheritdoc/>
     /// <remarks>A thread of its own: the wait for a disk is long, and the program's own work can need every thread of the pool.</remarks>

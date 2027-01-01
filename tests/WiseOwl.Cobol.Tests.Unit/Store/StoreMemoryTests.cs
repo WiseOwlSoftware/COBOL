@@ -207,13 +207,16 @@ public sealed class StoreMemoryTests
         Assert.Equal(0, Misses(cache, InOrder(1_000).Select(page => page < 600 ? 2_000 + page : page)));
     }
 
-    /// <summary>A checkpoint writes what changed since the last one while a statement or the next OPEN waits, so a cache that grows must not make it longer.</summary>
-    [Fact]
-    public void A_larger_memory_does_not_make_the_checkpoints_larger()
+    /// <summary>A checkpoint writes what changed since the last one while a statement or the next OPEN waits, so a memory that grows must not make it longer; of a small memory it takes a part, and 1 MiB may always be changed.</summary>
+    [Theory]
+    [InlineData(65_536, 2_048, 4_096)]
+    [InlineData(16_384, 2_048, 4_096)]
+    [InlineData(4_096, 1_024, 3_072)]
+    [InlineData(12, 3, 256)]
+    public void The_changes_a_store_may_have_are_bounded_whatever_the_memory(int memory, int due, int waiting)
     {
-        var due = new[] { 4_096, 65_536 }.Select(pages => new PageIo(new MemoryPageMedium().Open("A"), new StoreMemory(pages))).Select(io => (io.ChangedForCheckpoint, io.ChangedForWaiting)).ToList();
-        Assert.Equal(due[0], due[1]);
-        Assert.Equal((2_048, 4_096), due[0]);
+        var io = new PageIo(new MemoryPageMedium().Open("A"), new StoreMemory(memory));
+        Assert.Equal((due, waiting), (io.ChangedForCheckpoint, io.ChangedForWaiting));
     }
 
     /// <summary>A program that loads a file in any order, closes it and opens the next has as many arrays of pages as the memory has pages, and not as many as it read or wrote.</summary>

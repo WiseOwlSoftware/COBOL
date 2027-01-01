@@ -930,7 +930,7 @@ another.
    where the file system is not known to be local (a network drive, 9p, FUSE), and on Windows for a file that others may have open, because `FlushViewOfFile` does not write pages that another process stored. `WISEOWL_COBOL_STORE_LOG` chooses it everywhere.
 3. **A checkpoint** (`Checkpoint`, `PendingCheckpoint`) gives every changed node a free page, writes the nodes, the slots whose images are due and the lists, writes `B`, and asks for the sync on a
    thread of its own, outside the store mutex. The statements go on. The first statement that finds the answer writes the meta into the slot that does not hold the current one, and `E`.
-   Nodes, pointers and lists change in memory only when the meta is written. It is due when 2,048 pages are changed (or half of a smaller memory, 2.2.1.13), when the log since the last one
+   Nodes, pointers and lists change in memory only when the meta is written. It is due when 2,048 pages are changed (or a quarter of a smaller memory, 2.2.1.13), when the log since the last one
    has a quarter of the file's size, at least 4 MiB and at most 16 MiB, and for slots at 32,768 changed records or 8 MiB of their images.
 4. **A statement waits for a checkpoint under way** only when 4,096 pages are changed, when the changed pages of all stores are more than the memory and it has 256 of them, or when the log is full at twice its cap.
    Where the file cannot grow, a statement makes up to two checkpoints to get back what was given up, before it is refused (rule 9).
@@ -1087,12 +1087,18 @@ eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE
 - *The pages with slots of a relative file* (2.2.1.20) are pages of the same cache. While a cache may not grow, a page with slots that is read for the first time is not kept: the READ takes the one slot from
   the medium and the page is remembered, and a second use soon brings it in. So a random pass over a file larger than the memory costs one short read a record and displaces nothing. A page moves to the front of the
   order of use only when an eighth of the cache has been used since it did, which saves a hit three writes to memory.
-- *Changed nodes* make a checkpoint due at 2,048 (8 MiB), or at half of a smaller memory. The number does not grow with the cache: a checkpoint's length is what a statement and the OPEN after a failure wait for. A statement waits at twice the number,
-  or when the changed nodes of all stores are more than the memory and its store has 256 (1 MiB).
+- *Changed nodes* make a checkpoint due at 2,048 (8 MiB), or at a quarter of a smaller memory. The number grows neither with the cache nor with the file: a checkpoint's length is what a statement and the OPEN after a failure wait for, and
+  a share of the file (a sixteenth, and a sixth for the wait) made files of 1,000,000 records half as large again and no statement faster. A statement waits at 4,096, or at three quarters of a smaller memory, or when the changed nodes of all
+  stores are more than the memory and its store has 256 (1 MiB).
+- *What a checkpoint does before its sync.* Windows holds up every call that makes a file longer or maps it until the sync on its way has ended, and a random load spent most of its time so. Before the sync a checkpoint therefore takes the room
+  for every node the statements can change until one of them waits for it, and makes and maps the log's next segments. On Windows it then writes its pages out on eight threads through a view of the file (`PageWriteOut`), for
+  `FlushFileBuffers` writes pages that lie here and there nearly one after the other; that sync follows all the same, and it alone promises. This is for a file held alone on a local NTFS or ReFS disk.
 - *The arrays of the pages belong to the memory.* A cache that gives a page up, a node that is split and a store that is closed leave their arrays there, and the next page of any store takes one. They are pinned for the life of the process, so the collector
-  neither moves nor keeps them twice.
+  neither moves nor keeps them twice. One that is thrown away leaves a gap until the next full collection, so none is: only the root of a tree is held beyond an operation (`BTreeNode.Hold`), and a cursor keeps its key and no page, and finds its
+  place again when a page of its path has left the cache.
 - *Beside the limit* are the changed slots of a relative file between two checkpoints (at most 65,536 images), the log's segment in use and the next one, which are mapped and are the host's memory, and the ordinary objects of a statement, which the collector keeps in a
-  generation the size of the processor's cache. Of 1,000,000 records loaded, read and rewritten in random order a process takes 76 to 115 MB with a limit of 16 MiB, 146 to 185 with 64 MiB and 250 to 297 with 256 MiB, 34 of them before it opens a file.
+  generation the size of the processor's cache. Loading, reading, rewriting and deleting records of an indexed file of 1,000,000 in random order, a process has at most 146 to 162 MB of its own with a limit of 16 MiB, 173 to 198 with 64 MiB and
+  293 to 312 with 256 MiB; with three alternate keys 200 to 205, 251 to 261 and 441 to 450. What is beside the limit is mostly that generation, which comes and goes.
 
 **2.2.1.14 Where the engine lives.** `src/WiseOwl.Cobol.Runtime/IO/Store/`, which uses the host adapter `IO/Host/` and no type of `IO/`: `PagedFile` (the statement, the checkpoint, OPEN and recovery), `StatementLog` with `LogRecord` and `SharedLogView` (the log in both forms), `Checkpoint` and `CheckpointTurn`,
 `MetaPage` and `MetaSlots`, `PageSet` (the sets of pages), `BTree`, `BTreeNode`, `BTreeCursor`, `KeyOrders` and `OverflowChain` (the trees), `PageIo`, `PageCache` and `StoreMemory` (2.2.1.13), `SlotLayout`, `RecordSlots`, `ChangedSlots` and `SlotWrites` (2.2.1.20), `StoreContent`, `ContentPage` and

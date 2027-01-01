@@ -164,17 +164,22 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
     /// <inheritdoc cref="PageCache.Forget"/>
     public void Forget(uint page) => _cache.Forget(page);
 
-    /// <summary>A checkpoint is due when more nodes than this are changed: 8 MiB of them, or half of a small memory. It does not grow with the cache, for a checkpoint of more nodes keeps a statement and the
-    /// next OPEN after a failure waiting longer. Where the changed nodes of all stores are more than the memory, half of what this store has is enough.</summary>
-    public int ChangedForCheckpoint => memory.IsOver ? Math.Min(MostChanged, _cache.Capacity / 2) : MostChanged;
+    /// <summary>A checkpoint is due when more nodes than this are changed: 8 MiB of them, or a quarter of a smaller memory. Where the changed nodes of all stores are more than the memory, half of what
+    /// this store has is enough.</summary>
+    public int ChangedForCheckpoint
+    {
+        get
+        {
+            int due = Math.Min(2048, memory.Limit / 4);
+            return memory.IsOver ? Math.Min(due, _cache.Capacity / 2) : due;
+        }
+    }
 
-    private int MostChanged => Math.Min(2048, memory.Limit / 2);
-
-    /// <summary>With more changed nodes than this a statement waits for the checkpoint that is on its way: twice what makes one due. A checkpoint writes the changed nodes to free pages, and the pages
-    /// they were on are free after the next one, so the file has room for three times as many beside its trees. That, and not a large memory, sets the
-    /// number. Where the changed nodes of all stores are more than the memory the statement waits sooner, but not before it has <see cref="WorthAWait"/>: when many files are open at a small limit the pages each
-    /// store keeps are more than it, and every statement would wait for the medium.</summary>
-    public int ChangedForWaiting => memory.IsOver ? WorthAWait : Math.Max(WorthAWait, 2 * MostChanged);
+    /// <summary>With more changed nodes than this a statement waits for the checkpoint that is on its way: 16 MiB of them, or three quarters of a smaller memory. A checkpoint writes the changed nodes to
+    /// free pages, and the pages they were on are free after the next one, so a file has at most three times as many pages beside its trees, whatever its size. Where the changed nodes of all stores are
+    /// more than the memory the statement waits sooner, but not before it has <see cref="WorthAWait"/>: when many files are open at a small limit the pages each store keeps are more than it, and every
+    /// statement would wait for the medium.</summary>
+    public int ChangedForWaiting => memory.IsOver ? WorthAWait : Math.Max(WorthAWait, Math.Min(4096, memory.Limit / 4 * 3));
 
     /// <summary>A store may have 1 MiB of changed nodes, whatever the others have.</summary>
     private const int WorthAWait = 256;

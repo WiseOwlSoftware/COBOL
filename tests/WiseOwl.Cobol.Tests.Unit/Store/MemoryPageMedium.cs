@@ -354,6 +354,9 @@ internal sealed class MemoryPageMedium
         /// <summary>Whether the log can be mapped.</summary>
         public bool Maps { get; set; }
 
+        /// <summary>The views this handle made.</summary>
+        public int ViewsMade { get; private set; }
+
         /// <summary>The views this handle made that were not given back.</summary>
         public int ViewsOut { get; private set; }
 
@@ -375,6 +378,7 @@ internal sealed class MemoryPageMedium
             ThrowIfDead();
             if (!Maps) return null;
             ViewsOut++;
+            ViewsMade++;
             return new View(this, offset, length);
         }
 

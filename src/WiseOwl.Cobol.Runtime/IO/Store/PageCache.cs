@@ -25,8 +25,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <para><b>Arrays are used again.</b> A page's array lives as long as the cache holds the page, long enough to be moved by a garbage collection and moved again, and a store that is larger than the
 /// cache needs one at every miss and at every first change of a node. An array has one owner, its cached page. When that page leaves the cache the array waits (<see cref="_left"/>), because the
 /// operation under way can still read it; <see cref="Recycle"/>, at the start of the next operation, takes it from the node that was on it and hands it out again (<see cref="TakeArray"/>); what this cache does not need soon goes to the memory, for any store (<see cref="StoreMemory.GiveArray"/>). So
-/// a node has its bytes or none, and never those of another page. What outlives an operation is not on an array that comes back: a node a cursor stands on and the root of a tree are held
-/// (<see cref="BTreeNode.Hold"/>), and the path of a tree's last search is walked again when one of its nodes is gone.</para></summary>
+/// a node has its bytes or none, and never those of another page. The root of a tree outlives the operations and is held
+/// (<see cref="BTreeNode.Hold"/>). Nothing else is: the path of a tree's last search, or of a cursor, is walked again when one of its nodes is gone. A node that is held never gives its array
+/// back, so a cursor that held what it passes would leave an array behind at every page that leaves the cache.</para></summary>
 internal sealed class PageCache
 {
     /// <summary>The pages a cache may have without having shown that it needs them: 4 MiB.</summary>

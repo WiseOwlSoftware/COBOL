@@ -183,6 +183,29 @@ public sealed class PageArrayReuseTests
         Assert.InRange(all.Count, 8, 8 + 2 * 5);
     }
 
+    /// <summary>Cursors pass over many more pages than the memory has, steps and seeks and changes between them: the arrays are as many as were in use at one time, and not one for every page read. Each
+    /// array that is made beside one that is thrown away makes the process larger until the next full collection.</summary>
+    [Fact]
+    public void Cursors_that_pass_over_a_store_leave_no_array_behind()
+    {
+        const int pages = 64, records = 6_000;
+        var memory = new StoreMemory(pages, static () => false);
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(new MemoryPageMedium().Open("A"), StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, memory));
+        for (int i = 0; i < records; i++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, i, new string('x', 200)));
+        Assert.Equal(StoreStatus.Ok, store!.MakeCheckpoint());
+        int made = memory.ArraysMade;
+        long before = store.Counters.PagesRead;
+        var random = new Random(1);
+        for (int i = 0; i < 4_000; i++)
+        {
+            Assert.Equal(StoreStatus.Ok, StoreKit.Prime(store).Seek(StoreKit.Key(random.Next(records - 40)), SeekRelation.GreaterOrEqual, out var cursor));
+            for (int step = 0; step < 30; step++) Assert.Equal(StoreStatus.Ok, cursor.Next());
+            Assert.True(cursor.HasCurrent);
+        }
+        Assert.True(store.Counters.PagesRead - before > 20 * pages, $"{store.Counters.PagesRead - before} pages read");
+        Assert.InRange(memory.ArraysMade - made, 0, pages);
+    }
+
     /// <summary>A node somebody holds keeps its bytes when its page leaves the cache, and one nobody holds has none afterwards: a late reader fails and reads no other page.</summary>
     [Theory]
     [InlineData(true)]

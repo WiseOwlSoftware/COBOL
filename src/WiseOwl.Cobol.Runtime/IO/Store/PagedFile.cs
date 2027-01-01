@@ -1087,8 +1087,10 @@ internal sealed class PagedFile : ILogPages
         if (_log.Reserve(0, takesFree: true) != LogRoom.Ready) return StoreStatus.PermanentError;
         if (!wait) _log.MakeNextReady();
         if (!SeeGrowth()) return StoreStatus.PermanentError;
-        // The file cannot grow while the host writes it to its disk, so what the statements will need meanwhile is made now. They can do without: it is no error when there is no room for that.
-        if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 4, (ulong)(Pages.ChangedForWaiting / 2)), ahead: false);
+        // Windows holds up whoever makes the file longer while it writes the file to its disk. So there is room now for every node the statements can change before one waits for the sync, for the lists of
+        // the pages they free and for the statement that passes the limit; in a small file for half as many as it has pages. They can do without: it is no error when there is no room for that.
+        int changes = Pages.ChangedForWaiting;
+        if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 2, (ulong)(changes + changes / 32 + 32)), ahead: false);
         // The meta names spare extents of one size, those of the content the statements go on in.
         uint extentPages = Current.Kind.Slots?.PagesPerExtent ?? 0;
         if (extentPages > 0)

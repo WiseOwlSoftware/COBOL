@@ -253,6 +253,9 @@ internal sealed class BTree
     /// a run of rising keys goes on (-1: in the middle).</summary>
     private readonly record struct SplitHint(bool AtEdge, int Behind);
 
+    /// <inheritdoc cref="PageCache.Recycle"/>
+    internal void Recycle() => _file.Pages.Recycle();
+
     /// <inheritdoc cref="PageIo.CountSearches"/>
     internal void CountSearches(int nodes) => _file.Pages.CountSearches(nodes);
 
