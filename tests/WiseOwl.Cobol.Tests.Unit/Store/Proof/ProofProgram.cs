@@ -17,13 +17,14 @@ public static class ProofProgram
         if (args is not ["proof", var command, .. var rest])
         {
             Console.Error.WriteLine("usage: proof compare <kind|all> <first seed> <seeds> [steps] [synced]\n       proof faults <kind|all> <first seed> <seeds> [steps] [trace]\n"
-                + "       proof kill <kind|all> <first seed> <seeds> [rounds] [writers] [trace]\n       proof cost [records]...");
+                + "       proof several <first seed> <seeds> [programs] [trace]\n       proof kill <kind|all> <first seed> <seeds> [rounds] [writers] [trace]\n       proof cost [records]...");
             return 64;
         }
         return command switch
         {
             "compare" => Compare(rest),
             "faults" => Faults(rest),
+            "several" => Several(rest),
             "kill" => Kill(rest),
             "cost" => Costs(rest),
             KillProof.ChildCommand => KillProof.Child(rest),
@@ -45,6 +46,23 @@ public static class ProofProgram
             if (text is not null && Interlocked.Increment(ref wrong) <= 40) lock (kinds) Console.WriteLine($"== {text}");
         });
         Console.WriteLine($"{seeds * kinds.Length * 2} scenarios of {steps} statements, {met} faults and {again} more in the recovery after one, {wrong} scenarios wrong");
+        return wrong == 0 ? 0 : 1;
+    }
+
+    /// <summary>Run the proof over several files for a range of seeds and list what went wrong.</summary>
+    private static int Several(string[] args)
+    {
+        int first = Number(args[0]), seeds = Number(args[1]), programs = args.Length > 2 ? Number(args[2]) : 30, wrong = 0, kills = 0, refusals = 0, opens = 0;
+        Parallel.For(0, seeds, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        {
+            string? text = SeveralFilesProof.Run(first + i, programs, out var proof);
+            Interlocked.Add(ref kills, proof.Kills);
+            Interlocked.Add(ref refusals, proof.Refusals);
+            Interlocked.Add(ref opens, proof.RefusedOpens);
+            if (args.Contains("trace")) lock (args) Console.WriteLine(proof.Told);
+            if (text is not null && Interlocked.Increment(ref wrong) <= 40) lock (args) Console.WriteLine($"== {text}");
+        });
+        Console.WriteLine($"{seeds} scenarios of {programs} programs, {kills} killed and {refusals} refused something, {opens} of them an OPEN, {wrong} scenarios wrong");
         return wrong == 0 ? 0 : 1;
     }
 

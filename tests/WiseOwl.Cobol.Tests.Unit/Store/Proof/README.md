@@ -11,6 +11,7 @@ the long runs.
 | `EngineSide.cs` | The runtime's side: the one file that names its statement interface. |
 | `KeyedComparison.cs` | Both sides, statement by statement, and the audit of the file at the end. A difference is cut to the shortest scenario that shows it. |
 | `FaultProof.cs` | Random statements over the fault medium (`../MemoryPageMedium.cs`): death, power failure, a refused write, a refused sync, a full medium. |
+| `SeveralFilesProof.cs` | COMMITs over a sequential, an indexed and relative files on one disk that stays full: each program is killed or refused, and the next one goes on with what it left. |
 | `KillProof.cs` | Real processes on a real file, killed while they write and while they recover. |
 | `CostProof.cs` | The pages, calls and syncs of each phase of a file's life. |
 | `ProofProgram.cs` | The program. |
@@ -28,6 +29,7 @@ dotnet tests/WiseOwl.Cobol.Tests.Unit/bin/Debug/net11.0/WiseOwl.Cobol.Tests.Unit
 |---|---|
 | `compare <kind\|all> <first seed> <seeds> [steps] [synced]` | The comparison. It lists the differences by kind, the shortest of each whole. `synced` makes the store's syncs. |
 | `faults <kind\|all> <first seed> <seeds> [steps] [trace]` | The faults, each over one connector alone and one under commit control. |
+| `several <first seed> <seeds> [programs] [trace]` | The COMMITs over several files on a full disk. |
 | `kill <kind\|all> <first seed> <seeds> [rounds] [writers] [trace]` | The kills. With two to four writers, each has records of its own and some are killed while the others go on. |
 | `cost [records]...` | The table of costs. |
 
@@ -44,6 +46,7 @@ Long runs that found something or were enough to trust a change:
 proof compare all 1 6000 120
 proof compare all 1 60 3000
 proof faults all 1 1000 200
+proof several 1 1000 40
 proof kill all 1 100 10
 proof kill all 1 30 10 3
 ```

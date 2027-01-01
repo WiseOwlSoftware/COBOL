@@ -37,6 +37,21 @@ public sealed class FaultProofTests
         Assert.True(met >= Seeds, $"only {met} faults met an operation in {Seeds} scenarios");
     }
 
+    /// <summary>COMMITs over several files on a disk that stays full, by programs of which most are killed.</summary>
+    [Fact]
+    public void Killed_commits_over_several_files_on_a_full_disk_leave_every_file_of_one_commit()
+    {
+        int kills = 0, refusals = 0;
+        for (int seed = 1; seed <= 30; seed++)
+        {
+            string? wrong = SeveralFilesProof.Run(seed, programs: 25, out var proof);
+            Assert.True(wrong is null, wrong);
+            kills += proof.Kills;
+            refusals += proof.Refusals;
+        }
+        Assert.True(kills > 200 && refusals > 20, $"{kills} killed, {refusals} refused something");
+    }
+
     /// <summary>On a full medium the log goes on in free pages of the file, and not in pages that the meta on the medium still needs: a scenario in which the next OPEN reads those.</summary>
     [Fact]
     public void The_log_takes_no_page_that_waits_for_a_checkpoint() =>
