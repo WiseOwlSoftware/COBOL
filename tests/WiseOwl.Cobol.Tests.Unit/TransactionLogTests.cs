@@ -292,20 +292,30 @@ public sealed class TransactionLogTests : IDisposable
 
     /// <summary>A run unit is killed before the sync that decides its COMMIT, and the next program finds the COMMIT in the operating system's memory only. The power fails anywhere in what that program does:
     /// the file has the whole COMMIT or nothing of it (§2023:9.1.18.3).</summary>
-    [Fact]
-    public void A_commit_that_only_memory_has_is_on_the_medium_before_the_file_changes()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_commit_that_only_memory_has_is_on_the_medium_before_the_file_changes(bool rewrites)
     {
+        string after = rewrites ? "AAAABBBB" : "aaaabbbbddddeeee";
+        string[] records = rewrites ? [] : ["dddd", "eeee"];
+        Action<ChangeBuffer> change = log =>
+        {
+            if (!rewrites) return;
+            log.Rewritten(0, 1, "aaaa"u8, "AAAA"u8);
+            log.Rewritten(4, 2, "bbbb"u8, "BBBB"u8);
+        };
         bool isOver = false;
         for (int at = 1; !isOver; at++)
         {
-            File.WriteAllText(DataFile, "aaaa");
+            File.WriteAllText(DataFile, "aaaabbbb");
             var medium = new FaultHostMedium
             {
                 LosesPower = true,
                 On = new(),
-                BeforeOperation = static o => { if (o.StartsWith("sync log-", StringComparison.Ordinal)) throw new FaultHostMedium.Death(); },
+                BeforeOperation = o => { if (o.StartsWith("sync log-", StringComparison.Ordinal)) throw new FaultHostMedium.Death(); },
             };
-            Assert.Throws<FaultHostMedium.Death>(() => new OneFileRunUnit(DataFile, medium).Commit("dddd", "eeee"));
+            Assert.Throws<FaultHostMedium.Death>(() => new OneFileRunUnit(DataFile, medium).Commit(change, records));
             medium.Kill();
             var next = new FaultHostMedium(FaultHostMedium.Fault.PowerKeepingData, at) { On = medium.On };
             try
@@ -316,10 +326,10 @@ public sealed class TransactionLogTests : IDisposable
             catch (FaultHostMedium.Death) { }
             next.Kill();
             Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium { On = medium.On }, DataFile));
-            Assert.True(Contents() is "aaaa" or "aaaaddddeeee", $"the power failed at {at}: {Contents()}");
+            Assert.True(Contents() == "aaaabbbb" || Contents() == after, $"the power failed at {at}: {Contents()}");
             Assert.False(Directory.Exists(Beside));
         }
-        Assert.Equal("aaaaddddeeee", Contents());
+        Assert.Equal(after, Contents());
     }
 
     /// <summary>The host refuses the note that the place for the records is made, and by then a program that knows the file by another name has read the first of them, binary zeros, and rewritten it. That
