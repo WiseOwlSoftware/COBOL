@@ -992,6 +992,9 @@ internal abstract class FileConnector
     /// post-read lock acquisition targets; §2023:14.9.30.4 GR11c/d).</summary>
     public virtual string LastReadRecordId => "";
 
+    /// <summary>Whether the record with <paramref name="recordId"/> is one that no other run unit can come to, so a lock on it is this run unit's table alone.</summary>
+    internal virtual bool IsOfTheRunUnitAlone(string recordId) => false;
+
     /// <summary>The endpoint through which this connector's record locks are published to other run units
     /// (<see cref="RegionLocks"/>): §2023:9.1.16, <i>"While locked by a given file connector, a
     /// record is not accessible to another file connector in the same or a different run unit"</i>. Made by the host of

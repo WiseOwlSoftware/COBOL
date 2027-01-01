@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Globalization;
 using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
@@ -189,20 +190,23 @@ internal sealed class FileViewStream : Stream
 
     // ── What the connector asks ──
 
-    /// <summary>Whether the record at <paramref name="position"/>, which the next READ would make available, is one that the transaction added. The view is then read past the end of the file, so the
-    /// READ gives that record whatever others add meanwhile.</summary>
-    internal bool IsNextAdded(long position)
+    /// <summary>The identity of the record at <paramref name="position"/>, which the next READ would make available, when it is one that the transaction added, and null for a record of the file. The
+    /// view is then read past the end of the file, so the READ gives that record whatever others add meanwhile.</summary>
+    internal string? NextAdded(long position)
     {
-        if (Changes is not { } changes || changes.Changes.AppendedCount == 0) return false;
-        if (EdgeOf(changes) is { } edge) return position >= edge.Length;
-        edge = LookForTheEdge(changes);
-        if (position < edge.Length) return false;
-        _edge = edge;
-        return true;
+        if (Changes is not { } changes || changes.Changes.AppendedCount == 0) return null;
+        if (EdgeOf(changes) is null && LookForTheEdge(changes) is var edge && position >= edge.Length) _edge = edge;
+        return AddedAt(position);
     }
 
-    /// <summary>Whether <paramref name="position"/>, from which the view was read, is in the records that the transaction added.</summary>
-    internal bool WasAdded(long position) => Changes is { } changes && EdgeOf(changes) is { } edge && position >= edge.Length;
+    /// <summary>The identity of the record that the view was read from <paramref name="position"/> for, when it is one that the transaction added, and null otherwise. It is the record's place among the
+    /// added ones, which every connector of the run unit sees alike: one that stands behind records which others have added meanwhile too. No number of a record in the file looks like it.</summary>
+    internal string? AddedAt(long position) =>
+        Changes is { } changes && EdgeOf(changes) is { } edge && position >= edge.Length
+            ? string.Create(CultureInfo.InvariantCulture, $"{AddedMark}{changes.Changes.Contents}.{Math.Max(0, position - edge.First)}") : null;
+
+    /// <summary>What the identity of an added record begins with.</summary>
+    internal const char AddedMark = '+';
 
     /// <summary>The COMMIT or ROLLBACK is over: the view has the file alone. The edge it had, null when it was not read past the end of the file.</summary>
     internal Edge? Settle()
