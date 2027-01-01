@@ -1792,17 +1792,12 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   is rolled back, and whether a multi-file COMMIT is all or nothing, the page does not say. The determination (the commit row in `docs/CONFORMANCE.md`): a COMMIT or ROLLBACK the medium refuses raises the fatal EC-I-O-PERMANENT-ERROR
   for the file whose promotion or statement was refused, with '30' in that file's status item and the file in permanent
   error — exactly the condition item 8 names, *"a fatal exception condition for a file subject to an active APPLY COMMIT
-  clause"*, so its unconditional ROLLBACK follows by the standard's own rule. **Files are committed one at a time, in the
-  order of the run unit's open stores, each by its own slot write:** the order is the place `StoreTable` stamps on each file's
-  store when it becomes the run unit's (`KeyedStore.OpenOrder`), read by `TransactionCoordinator.TransactionHolders` whoever holds the
-  transaction - a live connector or the state a CLOSE under commit control kept and the registry retired - so neither the
-  connectors' registration order nor the order of the registry's collections decides it. A COMMIT refused at file i leaves the files before i
-  committed (each acknowledged and durable) and the files from i on at the previous COMMIT once item 8's ROLLBACK has run.
-  The standard defines no cross-file atomicity for a COMMIT that fails — §2023:14.9.36.4 GR3 restores *"to the state they were
-  in at the execution of the last COMMIT statement"*, which for the committed files is this one — and an all-or-nothing
-  COMMIT across files would need a durable commit record outside any one file (a second file, refused by PB802, or a slot
-  of one file that another file's OPEN must consult). The row states the determination; the owner chose the per-file
-  COMMIT over cross-file atomicity ("Per file (Recommended)"; kb/Work PB3454). *A decision that is reported once must be
+  clause"*, so its unconditional ROLLBACK follows by the standard's own rule. **A COMMIT of several files is all or
+  nothing:** every file is prepared first, which makes its changes durable without applying them, then one durable write decides for all of them, and then each file gets its changes. A refusal
+  before the decision leaves every file at the previous COMMIT once item 8's ROLLBACK has run; after it the transaction is committed, and a file that cannot be given its changes at once is
+  owed them (`TransactionCoordinator`, `RunUnitCommit`). A run unit that dies in between leaves the decision, or its absence, for whoever comes to one of the files next. The files are
+  taken in the order in which they became the transaction's, whoever holds it (a live connector, or the state that a CLOSE under commit control kept).
+  The standard does not say what a COMMIT that fails part way leaves; all or nothing is the owner's decision (kb/Work PB3454). *A decision that is reported once must be
   made by one durable write, so the slot write carries it: a COMMIT that ran a removal statement first and promoted second would
   report failure after a landed removal (a medium that refuses an in-place write, or a revoked handle) with the transaction
   already gone, and the fatal path's ROLLBACK would restore nothing; the reverse order would report success with the removal
@@ -2682,7 +2677,7 @@ any later crash — an answer the medium can later contradict is a defect.
 | nothing (the owner died) | whatever was handed over, in order | t rolled back by the next writable entry unless a COMMIT slot names it | the same by the fence | step 5 |
 
 The one determination the tables surface that the standard does not settle (a COMMIT over several files, one refused) is
-written at the COMMIT bullet; the owner chose per file (kb/Work PB3454).
+written at the COMMIT bullet: all or nothing (kb/Work PB3454).
 
 **2.2.1.19 The engine has a second client: the message store, and the statement core both clients share (DESIGN-communication-facility.md §8).** The first client is `KeyedStore`, behind a file connector. The message control
 system's store (`mcs.store`, DESIGN-communication-facility.md §6) is the second, with no connector, no record frames, no FD and no
@@ -3117,8 +3112,8 @@ termination path's file-only rollback, each of which repeats the reversal under 
 sync succeeds; a later entry settles the medium's state (a `C` is completed, an open journal is rolled back), and the model's
 invariant for the row is that F then holds exactly one of the two states and never a third. A journal whose header the next
 entry finds torn is litter with nothing to undo (the header's CRC is checked before its decision is believed: a torn header
-preceded the first change, R1). **What the program is told** is 2.2.1.10's determination, and the per-file order
-of a multi-file COMMIT is its determination too: a COMMIT refused at file i leaves the files before i committed.
+preceded the first change, R1). **What the program is told** is 2.2.1.10's determination, and
+so is a COMMIT of several files: all or nothing.
 
 **2.2.2.7 ROLLBACK — one idempotent sequence under the entry mutex, run by whoever settles the journal.** For every physical
 file on which the run unit has a transaction (the ROLLBACK statement, §2023:14.9.36.4 GR3; item 8's unconditional one; §2023:14.6.12's
@@ -3420,7 +3415,14 @@ and `FileConnector.Open` makes the OPEN again (`OpenAgain.FileRemovedMeanwhile`,
 `MaxPathChangedRetries`): the new probe finds the file gone, and the OPEN answers what the removal, run first, would have given —
 '35' for a non-optional INPUT / I-O / EXTEND, '05' for an OPTIONAL file (a creation for I-O and EXTEND), an OUTPUT's creation
 journaled with no file at its start. Witness `unit:FileRemovedMeanwhileTests` (every organization, covered and uncovered, through the
-host's column request, which runs between the probe and the body). **The entry
+host's column request, which runs between the probe and the body). **A file that was REPLACED is the third case**: the association
+with the physical file, its file lock and the connector's handle are each had by the path, so the OPEN that has all three asks whether they are
+of one file and the path still leads to it (`FileConnector.IsOfOneFile`, by `HostFile.IdentityOf` and `HostFile.LeadsTo`), and is made again from the
+association on when not (`OpenAgain.AnotherFileMeanwhile`, the same bound, then '30'). An OUTPUT asks before it takes a record out (`RequireOneFile`):
+the file that came to the path may be another run unit's. An association whose file is gone starts again at the probe, before
+anything is created, so that an OPTIONAL file is '05'. A host that gives files no identity is not asked. The COMMIT of new content for a relative or
+indexed file asks `HostFile.LeadsTo` before its decision, because the connector goes on at the path after it; changes in a store's own pages are committed in the
+file that has them, wherever it is named (2.2.1.10). Witness `unit:FileReplacedMeanwhileTests` (the replacement before and after the lock). **The entry
 step of 2.2.2.8** runs at every writable OPEN of either organization (`FileConnector.EnterPhysicalFile`, one listing) and at
 every DELETE FILE, a covered one's and an uncovered one's (`DeleteFileStatement.JournalHoldsAgainstDelete`), so a dead owner's
 capture is settled before 2.2.1.10's dead-owner step reads the restored store and before an uncovered DELETE FILE removes a

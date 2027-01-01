@@ -44,7 +44,7 @@ internal sealed class StoreTable
     private long _opened;
 
     /// <summary>The next place in the order of the run unit's open files: a store that becomes the run unit's takes one
-    /// (<see cref="Enter{T}"/>), and so does a sequential file's transaction when it begins (<see cref="FileJournals"/>),
+    /// (<see cref="Enter{T}"/>), and so does a sequential file's transaction when it begins (<see cref="RunUnitChanges"/>),
     /// so a COMMIT and a ROLLBACK reach the keyed and the sequential files in one order.</summary>
     internal long NextOrder() => ++_opened;
 

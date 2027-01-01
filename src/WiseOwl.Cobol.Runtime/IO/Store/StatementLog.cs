@@ -68,6 +68,12 @@ internal sealed class StatementLog
     /// <summary>The most segments a meta page has room for.</summary>
     public const int MaxSegments = 16;
 
+    /// <summary>With more than these a checkpoint gives spare ones up.</summary>
+    private const int FewSegments = MaxSegments - 2;
+
+    /// <summary>Whether the table is so full that a checkpoint gives spare segments up.</summary>
+    public bool IsNearlyFull => _segments.Count >= FewSegments;
+
     /// <summary>The first segment of a new store, in pages.</summary>
     public const uint FirstPages = 4;
 
@@ -127,7 +133,7 @@ internal sealed class StatementLog
         int first = _segments.IndexOf(needed);
         List<LogSegment> table = [.. _segments[first..], .. _segments[..first]];
         int held = Held - first;
-        while (table.Count > MaxSegments - 2 && table.Count > held)
+        while (table.Count > FewSegments && table.Count > held)
         {
             int smallest = held;
             for (int i = held + 1; i < table.Count; i++)
@@ -497,6 +503,9 @@ internal sealed class StatementLog
 
     /// <summary>A write of the log was refused and the file would not say whether it arrived: nothing can be written behind it.</summary>
     public bool IsInDoubt { get; private set; }
+
+    /// <summary>The views records were stored through: flushed before a sync, they make it one of the log too.</summary>
+    public IReadOnlyList<ILogView> Views => [.. _views.Values.OfType<ILogView>()];
 
     /// <summary>Make every record durable, and every page handed over: one wait for the medium. False when it refused.</summary>
     public bool Sync()

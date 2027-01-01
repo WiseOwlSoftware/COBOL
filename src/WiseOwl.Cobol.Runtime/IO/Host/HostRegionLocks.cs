@@ -40,6 +40,10 @@ internal static class HostRegionLocks
     /// action are one step to every other run unit.</summary>
     internal const long StoreMutexByte = RegionBase + 0x100;
 
+    /// <summary>The turn to make a checkpoint of a keyed store that several run units change (<c>CheckpointTurn</c>): held exclusively from its first page to its meta, in between without
+    /// <see cref="StoreMutexByte"/>.</summary>
+    internal const long CheckpointByte = RegionBase + 0x10A;
+
     /// <summary>Take the store mutex through <paramref name="endpoint"/>, waiting for another run unit's statement: exclusive
     /// through a writable handle, shared through an <c>OPEN INPUT</c> connector's read-only one (a reader never changes the
     /// store, and Linux refuses an exclusive lock through a read-only descriptor; <see cref="RegionLocks.Hold"/>). It answers
@@ -70,42 +74,26 @@ internal static class HostRegionLocks
     /// anything in, costs one host question per statement.</summary>
     internal const long LockPresenceByte = RegionBase + 0x101;
 
-    /// <summary>A sequential file's entry mutex (<see cref="EntryMutex"/>): held exclusively for a change under a file lock that admits another writer, for
-    /// a writable OPEN's entry step and the host open, creation or capture that follows it, a DELETE FILE, a transaction's first change, a capture and a
-    /// rollback, and shared for a READ's one record, so that no other transaction begins on the file between a lock test and the header it decides, and a
-    /// dead transaction is settled by one run unit at a time. It is a byte of the mutex's own lock file and not of the physical file, which may not exist (a
-    /// creation's first change precedes the file, a DELETE FILE removes it).</summary>
-    internal const long EntryMutexByte = RegionBase + 0x102;
-
-    /// <summary>"A change is waiting for the entry mutex": held exclusively, on the mutex's lock file, by a request that found
-    /// <see cref="EntryMutexByte"/> held, until it has it (<see cref="EntryMutex"/>).</summary>
-    internal const long EntryTurnByte = RegionBase + 0x106;
-
-    /// <summary>"An endpoint of the entry mutex has its lock file open": held shared, on that file, for the endpoint's life, and exclusively by the last one while
-    /// it takes the file away (<see cref="EntryMutex"/>).</summary>
-    internal const long EntryUseByte = RegionBase + 0x107;
-
-    /// <summary>"A connector has unsent records": held shared, on the entry mutex's lock file, from the WRITE that leaves the first record in a connector's empty
-    /// input-output areas until they are sent (<see cref="EntryMutex"/>).</summary>
-    internal const long EntryUnsentByte = RegionBase + 0x108;
-
     /// <summary>"A connector is adding at the end of this file": held exclusively, on the sequential file itself, from the look for its end to the end of the write
-    /// (<see cref="SharedAppendStream"/>), and while a ROLLBACK restores the file and cuts it (<see cref="FileJournal"/>). It is a byte of the file and not of the entry
-    /// mutex's lock file, so it is there where the lock directory cannot be made.</summary>
+    /// (<see cref="SharedAppendStream"/>), and while a COMMIT puts a transaction's records there.</summary>
     internal const long AppendByte = RegionBase + 0x109;
 
+    /// <summary>"I read and write the transaction logs of this directory": held exclusively on the file that stands for the directory (<see cref="Sharing.LogLock"/>).</summary>
+    internal const long LogLockByte = RegionBase + 0x10A;
+
+    /// <summary>"I have the physical file open and commit changes to it": held shared on the file's transaction log (<see cref="Sharing.TransactionLog.BecomeUser"/>), which nobody removes
+    /// meanwhile.</summary>
+    internal const long LogUserByte = RegionBase + 0x10B;
+
     /// <summary>The endpoint of <see cref="AppendByte"/> on <paramref name="file"/>'s own handle. Null where there is nothing to lock: a device or a pipe has no end that two writers
-    /// could both find, and a host without byte locks carries the other bytes in lock files, so there a statement that can make no lock file has no lock at all
-    /// (docs/conformance DOC-A.1-75).</summary>
+    /// could both find, and a host without byte locks puts each write at the end itself (<see cref="SharedAppendStream"/>, docs/conformance DOC-A.1-75).</summary>
     internal static RegionLocks? OpenTheEnd(FileStream file, bool writable)
     {
         var host = Forced.Value ?? HostOfThisProcess;
-        return HasClaims(file) ? host.Open(file.SafeFileHandle, file.Name, writable) : null;
+        if (OperatingSystem.IsWindows() && ReferenceEquals(host, SidecarRegionLocks.Host)) host = HostOfThisProcess;   // forced: the lock files hold records there, and nothing but the byte holds the end
+        return !ReferenceEquals(host, SidecarRegionLocks.Host) && file.SafeFileHandle.Type == FileHandleType.RegularFile
+            ? host.Open(file.SafeFileHandle, file.Name, writable) : null;
     }
-
-    /// <summary>Whether the end of <paramref name="file"/> has the bytes of this map: <see cref="AppendByte"/> and the claims (<see cref="EndClaim"/>). See <see cref="OpenTheEnd"/>.</summary>
-    internal static bool HasClaims(FileStream file) =>
-        !ReferenceEquals(Forced.Value ?? HostOfThisProcess, SidecarRegionLocks.Host) && file.SafeFileHandle.Type == FileHandleType.RegularFile;
 
     /// <summary>Hold <see cref="AppendByte"/>, asked for by <paramref name="ask"/>, which does not wait, through <paramref name="end"/>, an endpoint of <see cref="OpenTheEnd"/>.
     /// It is never waited for in the host: another program may lock the whole file (a backup, a <c>lockf</c>), and so this byte with it, for as long as it likes. A byte that
@@ -237,10 +225,6 @@ internal static class HostRegionLocks
     /// <summary>The first byte of the range that no connector holds a byte of (<see cref="IsLockedWhole"/>), past the owed-writes range and of its width.</summary>
     internal const long UnusedRangeStart = OwedWritesRangeStart + ColumnRangeWidth;
 
-    /// <summary>The first byte of the ranges of the claims on the end of a sequential file, one of <see cref="ColumnRangeWidth"/> bytes for each kind (<see cref="EndClaim"/>). A wire
-    /// value.</summary>
-    internal const long EndClaimsStart = UnusedRangeStart + ColumnRangeWidth;
-
     // ── The host ──────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The one choice of host, made once: the per-handle expression where the process shape carries it
@@ -251,10 +235,6 @@ internal static class HostRegionLocks
         OperatingSystem.IsWindows() || OfdRegionLocks.Available ? HandleRegionLocks.Host : SidecarRegionLocks.Host;
 
     private static readonly AsyncLocal<IRegionLockHost?> Forced = new();
-
-    /// <summary>Whether a witness forces the lock files of <see cref="SidecarRegionLocks"/>, the host of a Unix without open-file-description locks, on
-    /// this flow: the entry mutex then takes that host's lock too.</summary>
-    internal static bool ForcesLockFiles => ReferenceEquals(Forced.Value, SidecarRegionLocks.Host);
 
     /// <summary>Make the endpoint of a connector whose <paramref name="handle"/> is open on
     /// <paramref name="hostPath"/> through the host of this process, or, in a witness, the host

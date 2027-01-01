@@ -68,9 +68,29 @@ internal static class HostFile
     /// open handle (Linux) permits whatever the handle's share mode.</summary>
     internal static PhysicalFileIdentity? IdentityOf(Microsoft.Win32.SafeHandles.SafeFileHandle handle) => HostFileIdentity.Of(handle);
 
+    /// <summary>Another name, in the directory of <paramref name="path"/>, of the physical file with <paramref name="identity"/> (a hard link, or the name it was given instead); null when there is
+    /// none. It looks at every file of the directory, so it is asked only when the file is not at the path where it was.</summary>
+    internal static string? AnotherNameOf(string path, PhysicalFileIdentity identity)
+    {
+        try { return Directory.EnumerateFiles(Path.GetDirectoryName(path)!).FirstOrDefault(name => IdentityAt(name) == identity); }
+        catch (Exception e) when (e is DirectoryNotFoundException or UnauthorizedAccessException) { return null; }
+    }
+
     /// <summary>Which physical file <paramref name="hostPath"/> names now (<see cref="IdentityOf"/>), or null when it names none
     /// or the host cannot tell. It opens nothing another handle could refuse, or be refused by.</summary>
     internal static PhysicalFileIdentity? IdentityAt(string hostPath) => HostFileIdentity.At(hostPath);
+
+    /// <summary>Whether <paramref name="hostPath"/> names the file that <paramref name="handle"/> is open on. Another program can have removed that file since, or put another in its place. True
+    /// where the host gives files no identity, or does not let this process look.</summary>
+    internal static bool LeadsTo(string hostPath, Microsoft.Win32.SafeHandles.SafeFileHandle handle) =>
+        IdentityOf(handle) is not { } open || (IdentityAt(hostPath) is { } there ? there == open : Probe(hostPath) is not FilePresence.Absent);
+
+    /// <summary>Take every byte out of <paramref name="file"/>. What has no length (a device, a FIFO) has nothing to lose.</summary>
+    internal static void Empty(FileStream file)
+    {
+        if (HostAbi.IsLinux64) LinuxHostHandle.Empty(file.SafeFileHandle, file.Name);
+        else if (file.CanSeek) file.SetLength(0);
+    }
 
     /// <summary>How many bytes the physical file <paramref name="hostPath"/> names holds. A name that is a symbolic link names the file
     /// at its end, where <see cref="FileInfo.Length"/> answers for the link itself: the length of its text on Linux and macOS, 0 on
@@ -162,6 +182,18 @@ internal static class HostFile
         catch (UnauthorizedAccessException) { return false; }   // §2023:9.1.13.6 GR6a: '37'
     }
 
+    /// <summary>Whether this process may delete the file at <paramref name="hostPath"/>, which is there (§2023:14.9.10.4 GR16, GR17): asked by a DELETE FILE whose file stays until the COMMIT,
+    /// so that the statement and not the COMMIT is refused. Throws what the host throws when it cannot be asked.</summary>
+    internal static bool PermitsRemoval(string hostPath)
+    {
+        string full = Path.GetFullPath(hostPath);
+        if (OperatingSystem.IsWindows())
+            return (File.GetAttributes(full) & FileAttributes.ReadOnly) == 0 && HostFileIdentity.GrantsDeletion(full);
+        const int WriteAndSearch = 2 | 1;
+        string directory = Path.GetDirectoryName(full)!;
+        return LibC.Access(directory, WriteAndSearch) == 0 && !HostFileIdentity.IsKeptForItsOwner(directory, full);
+    }
+
     /// <summary>The one host classification of a refusal as "a file is there already": did a handle opened
     /// <see cref="FileMode.CreateNew"/> fail because the path names a file? That is what an OPEN that decided on its presence probe to
     /// create the file meets when another run unit made it between the probe and the handle: the file is that run unit's, and the
@@ -240,9 +272,6 @@ internal static class HostFile
         /// <summary>No handle holds the lock: the probe opened the file freely, so its holder was killed (or never
         /// finished publishing it). The caller may delete it.</summary>
         Dead,
-        /// <summary>The holder is alive and holds nothing at this moment (<see cref="ToggleLockFile"/>): it conflicts with no request, and its file is
-        /// not swept.</summary>
-        Idle,
         /// <summary>The file is gone: its holder closed, or another tester swept it, since the caller listed it.</summary>
         Gone,
         /// <summary>This process cannot tell: the file belongs to a user who gave it no read access to this one, it is
@@ -280,7 +309,7 @@ internal static class HostFile
     /// <summary>Give a new lock file the read and write bits of the directory it is in, and always its owner's own, whatever the process's umask left it
     /// (<see cref="OpenLockHolder"/>).</summary>
     [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
-    private static void GiveTheDirectorysMode(SafeFileHandle lockFile, string lockFilePath)
+    internal static void GiveTheDirectorysMode(SafeFileHandle lockFile, string lockFilePath)
     {
         try
         {
@@ -294,76 +323,6 @@ internal static class HostFile
         // unaffected, so the holder is kept: only the cross-user alignment is best effort.
         catch (UnauthorizedAccessException) { }
         catch (IOException) { }
-    }
-
-    /// <summary>Open the lock file of an entry mutex (<see cref="EntryMutex"/>) at <paramref name="path"/> for reading and writing, made when it is not
-    /// there and <paramref name="create"/>; for reading alone (<paramref name="writable"/> false) where this process may not write it. Every endpoint opens
-    /// the one file, so no share mode refuses another endpoint, and the handle holds no lock: on Unix it is made by <c>open(2)</c>, because .NET would take
-    /// a <c>flock</c> on it. Windows refuses its removal while it is open. <paramref name="isPatient"/>: a file this process may not write is asked for again after a
-    /// pause, because its maker gives it its mode a moment after it is made. Throws <see cref="FileNotFoundException"/> or
-    /// <see cref="DirectoryNotFoundException"/> when a closing endpoint took the file or its directory away, and <see cref="IOException"/> when the name is a
-    /// pipe's or a device's.</summary>
-    internal static SafeFileHandle OpenMutexFile(string path, bool create, bool isPatient, out bool writable)
-    {
-        writable = true;
-        if (OperatingSystem.IsWindows())
-        {
-            try { return File.OpenHandle(path, create ? FileMode.OpenOrCreate : FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite); }
-            catch (UnauthorizedAccessException) when (File.Exists(path))
-            {
-                writable = false;
-                return File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            }
-        }
-        for (int attempt = 0; ; attempt++)
-        {
-            try { return OpenLockFile(path, writable: true); }
-            catch (FileNotFoundException) when (create && attempt < SidecarLockFiles.PublishAttempts)
-            {
-                try
-                {
-                    using var made = File.OpenHandle(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
-                    GiveTheDirectorysMode(made, path);
-                }
-                catch (IOException e) when (HostFaultClassifier.IsExistsRefusal(e)) { }   // another endpoint made it
-            }
-            catch (UnauthorizedAccessException)
-            {
-                if (!isPatient || attempt >= 3) break;
-                SidecarLockFiles.PauseBeforeRetry(attempt + 1);
-            }
-        }
-        writable = false;
-        return OpenLockFile(path, writable: false);
-    }
-
-    private static SafeFileHandle OpenLockFile(string path, bool writable)
-    {
-        var file = OpenWithoutALock(path, writable);
-        if (file.Type == FileHandleType.RegularFile) return file;
-        file.Dispose();
-        throw new IOException($"'{path}' is no regular file: it carries no lock.");
-    }
-
-    /// <summary>The directory an entry mutex's lock file is in, opened to be locked: the turn of a host that locks whole files
-    /// (<see cref="WholeFileLock"/>).</summary>
-    internal static SafeFileHandle OpenMutexTurn(string directory) => OpenWithoutALock(directory, writable: false);
-
-    /// <summary><c>open(2)</c> of a name that exists. No child process inherits the descriptor, and a pipe is not waited for.</summary>
-    private static SafeFileHandle OpenWithoutALock(string path, bool writable)
-    {
-        const int O_RDWR = 2, ENOENT = 2, EPERM = 1, EACCES = 13, EROFS = 30;   // the same on every Unix
-        int closeOnExec = OperatingSystem.IsLinux() ? 0x80000 : OperatingSystem.IsFreeBSD() ? 0x100000 : 0x1000000;
-        int doNotWait = OperatingSystem.IsLinux() ? 0x800 : 0x4;
-        int fd = LibC.Open(path, (writable ? O_RDWR : LibC.O_RDONLY) | closeOnExec | doNotWait);
-        if (fd >= 0) return new SafeFileHandle(fd, ownsHandle: true);
-        int errno = Marshal.GetLastPInvokeError();
-        throw errno switch
-        {
-            ENOENT => new FileNotFoundException("The lock file is not there.", path),
-            EPERM or EACCES or EROFS => new UnauthorizedAccessException($"'{path}' may not be opened by this process."),
-            _ => new IOException($"'{path}' cannot be opened: errno {errno}.", errno),
-        };
     }
 
     /// <summary>Is the holder of the lock file at <paramref name="lockFilePath"/> alive? Asked by requesting the file
@@ -380,11 +339,8 @@ internal static class HostFile
     {
         try
         {
-            // Unbuffered: ToggleLockFile reads one byte at a time.
-            using var stream = new FileStream(lockFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 0);
-            // A holder's share mode refused the open above. A file that opened freely is dead, unless it is of the older kind whose life and hold are
-            // byte ranges that the open does not meet.
-            return OperatingSystem.IsWindows() ? ToggleLockFile.Read(stream) : LockFileState.Dead;
+            using var _ = new FileStream(lockFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 0);
+            return LockFileState.Dead;   // a holder's share mode would have refused the open
         }
         catch (FileNotFoundException) { return LockFileState.Gone; }
         catch (DirectoryNotFoundException) { return LockFileState.Gone; }
@@ -574,16 +530,44 @@ internal static class HostFile
     public static FileStream OpenAuxiliary(string hostPath, FileMode mode, FileAccess access) =>
         HostStream.Open(CreatedAt(hostPath, mode), mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);
 
-    /// <summary>The sixth role: a transient file of a sequential file's transaction journal in the file's lock directory,
-    /// the record <c>txn-&lt;id&gt;.journal</c> and the
-    /// before file <c>txn-&lt;id&gt;.before</c>. It is not a physical file: no file connector names it and nothing a program reads
-    /// is in it. Its share mode admits every other reader, writer and deleter, because the record of a live transaction is
-    /// read by every other run unit's lock test and entry step (its holdings, its decision) while its owner appends to it, and
+    /// <summary>The sixth role: a transient file in the file's lock directory. It is not a physical file: no file connector names it and nothing a program reads
+    /// is in it. Its share mode admits every other reader, writer and deleter, because other run units read it while its owner writes to it, and
     /// a retirement renames or deletes it while a tester may still hold it (<see cref="SidecarLockFiles.Retire"/>).
-    /// Unbuffered (<c>bufferSize: 1</c>): every append is handed to the operating environment at once, so the sync that
-    /// follows it (<see cref="FileStream.Flush(bool)"/>) is the journal's write-ahead point.</summary>
+    /// Unbuffered (<c>bufferSize: 1</c>): every write is handed to the operating environment at once.</summary>
     internal static FileStream OpenTransient(string path, FileMode mode, FileAccess access) =>
         HostStream.Open(path, mode, access, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None);
+
+    /// <summary>What a transaction's log refuses to every other handle: any of them where share modes are mandatory, with the deletion admitted so that its holder can rename it away
+    /// (<see cref="SidecarLockFiles.Retire"/>); elsewhere <see cref="FileShare.None"/> is the exclusive lock.</summary>
+    internal static FileShare HeldFileShare => ShareModesAreMandatory ? FileShare.Delete : FileShare.None;
+
+    /// <summary>Make the log of a transaction (<see cref="TransactionLog"/>) and hold it: no other handle on it can be had while the stream is open, which is how every other program knows
+    /// that the owner lives (<see cref="TakeHeldFile"/>). Unbuffered.</summary>
+    internal static FileStream CreateHeldFile(string path) =>
+        HostStream.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, HeldFileShare, bufferSize: 1, FileOptions.None);
+
+    /// <summary>Open a transaction's log that is there, and hold it. Unbuffered.</summary>
+    internal static FileStream OpenHeldFile(string path, FileAccess access) =>
+        HostStream.Open(path, FileMode.Open, access, HeldFileShare, bufferSize: 1, FileOptions.None);
+
+    /// <summary>Take over the log at <paramref name="path"/> if its owner is dead: <see cref="LockFileState.Dead"/> with <paramref name="log"/> held exclusively, which can write unless
+    /// this process may only read it. <see cref="LockFileState.Live"/> while its owner, or another program that took it over, holds it. <see cref="LockFileState.Unobservable"/> when the
+    /// host does not tell. <paramref name="open"/> is the medium's <see cref="OpenHeldFile"/>.</summary>
+    internal static LockFileState TakeHeldFile(string path, Func<string, FileAccess, FileStream> open, out FileStream? log)
+    {
+        log = null;
+        try
+        {
+            try { log = open(path, FileAccess.ReadWrite); }
+            catch (UnauthorizedAccessException) { log = open(path, FileAccess.Read); }
+            return LockFileState.Dead;
+        }
+        catch (FileNotFoundException) { return LockFileState.Gone; }
+        catch (DirectoryNotFoundException) { return LockFileState.Gone; }
+        catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return LockFileState.Live; }
+        catch (IOException) { return LockFileState.Unobservable; }
+        catch (UnauthorizedAccessException) { return LockFileState.Unobservable; }
+    }
 
     /// <summary>The seventh role: the device of an X3.23-1985 RERUN clause's integer-1 RECORDS form (§1985:VII.2.12.4 GR1 b, GR2 d),
     /// a host file the program names by an implementor-name and no COBOL statement opens. A rerun point opens it,
@@ -726,6 +710,7 @@ internal static class HostFile
     internal static FileStream FileOf(Stream connectorStream) => connectorStream switch
     {
         SharedAppendStream shared => shared.Host,
+        FileViewStream view => view.File,
         FileStream plain => plain,
         _ => throw new ArgumentException($"{connectorStream.GetType().Name} is not a stream a HostFile role opened.",
             nameof(connectorStream)),

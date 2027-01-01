@@ -16,9 +16,6 @@ internal enum LogKind : byte
     /// <summary>A checkpoint was made: its generation (8), its meta slot (1).</summary>
     Checkpoint = (byte)'E',
 
-    /// <summary>The head facts changed: all of them as they are now (<see cref="Store.HeadFacts"/>).</summary>
-    HeadFacts = (byte)'H',
-
     /// <summary>A sync of the log begins, and is waited for. While no <see cref="Synced"/> is behind it nobody knows what of the pages and records before it is on the medium: the host may have refused
     /// the sync, and says afterwards that it has written what it lost. The process that asked can be dead before it tells anybody, so it is said before.</summary>
     Syncing = (byte)'C',

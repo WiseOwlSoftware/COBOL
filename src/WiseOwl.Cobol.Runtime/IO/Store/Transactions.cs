@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Buffers.Binary;
 using System.Text;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
@@ -80,26 +81,36 @@ internal static class TransactionKeys
     /// <summary>The holding an UNDO key names.</summary>
     public static byte[] HoldingOf(ReadOnlySpan<byte> undoKey) => undoKey[sizeof(ulong)..].ToArray();
 
-    private const int EntryBytes = 1 + 16 + sizeof(int) + sizeof(ushort);
+    private const byte OpenState = 1, PreparedState = 2, DecidedState = 3, CommittedState = 4;
+    private const int CommitOffset = 1;
+    private const int DirectoryOffset = CommitOffset + TransactionId.Bytes;
+    private const int PathLengthOffset = DirectoryOffset + TransactionLogFormat.IdentityBytes;
+    private const int PathOffset = PathLengthOffset + sizeof(ushort);
 
-    /// <summary>A TRANSACTIONS value: the state (1), the COMMIT that prepared it (16), its place among that COMMIT's participants (4) and the path of the file that decides (length 2, UTF-8); all
-    /// but the state are zero for an open one.</summary>
-    public static byte[] Entry(TransactionState state, Guid tid = default, int participantIndex = 0, string path = "")
+    /// <summary>A TRANSACTIONS value: the state (1), and of a prepared transaction the id of the COMMIT's transaction (16), the identity of the directory of the file whose log decides, and that file's
+    /// path with its length (2) in front.</summary>
+    public static byte[] Entry(TransactionEntry entry)
     {
-        byte[] text = Encoding.UTF8.GetBytes(path);
-        var value = new byte[EntryBytes + text.Length];
-        value[0] = (byte)state;
-        tid.TryWriteBytes(value.AsSpan(1));
-        BinaryPrimitives.WriteInt32LittleEndian(value.AsSpan(17), participantIndex);
-        BinaryPrimitives.WriteUInt16LittleEndian(value.AsSpan(21), checked((ushort)text.Length));
-        text.CopyTo(value, EntryBytes);
-        return value;
+        if (entry.Prepared is not { } commit) return [entry.State is TransactionState.Committed ? CommittedState : OpenState];
+        byte[] path = Encoding.UTF8.GetBytes(commit.First.Path);
+        var bytes = new byte[PathOffset + path.Length];
+        bytes[0] = commit.IsDecided ? DecidedState : PreparedState;
+        commit.Id.WriteTo(bytes.AsSpan(CommitOffset, TransactionId.Bytes));
+        TransactionLogFormat.WriteIdentity(bytes.AsSpan(DirectoryOffset), commit.First.Directory);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(PathLengthOffset), checked((ushort)path.Length));
+        path.CopyTo(bytes, PathOffset);
+        return bytes;
     }
 
-    /// <summary>What the TRANSACTIONS value <paramref name="value"/> says of transaction <paramref name="id"/>; null for a value no build writes.</summary>
-    public static DeadTransaction? EntryOf(ulong id, ReadOnlySpan<byte> value) =>
-        value.Length < EntryBytes || value.Length != EntryBytes + BinaryPrimitives.ReadUInt16LittleEndian(value[21..]) ? null
-            : new DeadTransaction(id, (TransactionState)value[0], new Guid(value.Slice(1, 16)), BinaryPrimitives.ReadInt32LittleEndian(value[17..]), Encoding.UTF8.GetString(value[EntryBytes..]));
+    /// <summary>What a TRANSACTIONS value says; null for a value of a form this build does not know, about which nothing may be done.</summary>
+    public static TransactionEntry? EntryOf(ReadOnlySpan<byte> value)
+    {
+        if (value.Length == 1) return value[0] switch { OpenState => TransactionEntry.Open, CommittedState => TransactionEntry.Committed, _ => null };
+        if (value.Length < PathOffset || value[0] is not (PreparedState or DecidedState)) return null;
+        if (value.Length != PathOffset + BinaryPrimitives.ReadUInt16LittleEndian(value[PathLengthOffset..])) return null;
+        return new(TransactionState.Prepared, new(TransactionId.ReadFrom(value[CommitOffset..]),
+            new(Encoding.UTF8.GetString(value[PathOffset..]), TransactionLogFormat.ReadIdentity(value[DirectoryOffset..])), value[0] == DecidedState));
+    }
 
     /// <summary>An UNDO value of a record holding: the before-image <paramref name="frame"/>, or the absent marker
     /// (null: the transaction created the record).</summary>
@@ -114,6 +125,55 @@ internal static class TransactionKeys
 
     /// <summary>The before-image an UNDO value holds: the frame, or null for the absent marker.</summary>
     public static byte[]? ImageOf(byte[] value) => value.Length > 0 && value[0] == Present ? value[1..] : null;
+}
+
+/// <summary>What has become of a transaction that is in the file.</summary>
+internal enum TransactionState
+{
+    /// <summary>Its owner changes records; a dead owner's is rolled back.</summary>
+    Open,
+
+    /// <summary>It is prepared for a COMMIT over several files, whose first file says what becomes of it.</summary>
+    Prepared,
+
+    /// <summary>It is committed, and what it held is being given back in more than one statement of the store.</summary>
+    Committed,
+}
+
+/// <summary>What the file says of a transaction. <paramref name="Prepared"/>: the COMMIT it is prepared for.</summary>
+internal sealed record TransactionEntry(TransactionState State, PreparedCommit? Prepared = null)
+{
+    public static readonly TransactionEntry Open = new(TransactionState.Open), Committed = new(TransactionState.Committed);
+
+    /// <summary>What <paramref name="file"/> says of transaction <paramref name="id"/>; null when it is not there. '30' for an entry this build cannot read.</summary>
+    public static StoreStatus Of(PagedFile file, ulong id, out TransactionEntry? entry)
+    {
+        entry = null;
+        var status = file.Tree(TreeId.Transactions).TryGet(TransactionKeys.Transaction(id), out var value);
+        if (status != StoreStatus.Ok || value is null) return status;
+        entry = TransactionKeys.EntryOf(value);
+        return entry is null ? StoreStatus.PermanentError : StoreStatus.Ok;
+    }
+
+    /// <summary>Put into <paramref name="edits"/> that this is what the file says of transaction <paramref name="id"/>.</summary>
+    public void PutInto(StatementEdits edits, ulong id) => edits.Put(TreeId.Transactions, TransactionKeys.Transaction(id), TransactionKeys.Entry(this));
+}
+
+/// <summary>The COMMIT over several files that a keyed store's transaction is prepared for (§2023:14.9.7.4 GR3): the transaction's id, the same in every
+/// file of the COMMIT, and the file whose log says how the COMMIT went. <paramref name="IsDecided"/>: that it was decided is known, and nobody has to ask any more.</summary>
+internal sealed record PreparedCommit(TransactionId Id, FirstParticipant First, bool IsDecided = false);
+
+/// <summary>What is known of a <see cref="PreparedCommit"/> whose run unit has died.</summary>
+internal enum CommitDecision
+{
+    /// <summary>The log of the first file says so: every file of the COMMIT is committed.</summary>
+    Committed,
+
+    /// <summary>The place of that log can be reached, and no log there says so: the COMMIT was never decided, and no file of it is committed.</summary>
+    NotCommitted,
+
+    /// <summary>The place cannot be reached, or a log there cannot be read. A volume that is not mounted looks like an empty directory, which is another one, and nobody here can know.</summary>
+    Unknown,
 }
 
 /// <summary>The order of the UNDO and HOLDINGS trees' keys: a
@@ -213,8 +273,8 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
 /// while its owner lived and none after its death without this rollback having run first.</summary>
 internal delegate StoreStatus RestoreRecord(PagedFile file, StatementEdits edits, byte[] identity, byte[]? image);
 
-/// <summary>What a COMMIT did on a file: it committed, was refused with the transaction intact, had its decision
-/// refused and reversed, or its outcome is not known.</summary>
+/// <summary>What a COMMIT did on a file: it committed, was refused with the transaction intact, or its outcome is not
+/// known.</summary>
 internal enum CommitOutcome
 {
     /// <summary>The decision is durable.</summary>
@@ -222,9 +282,6 @@ internal enum CommitOutcome
 
     /// <summary>Refused before the decision was written: the transaction is intact.</summary>
     Refused,
-
-    /// <summary>The sync of the decision was refused and the transaction was rolled back: every future reads it as not committed.</summary>
-    Reversed,
 
     /// <summary>The sync of the decision was refused: whether the transaction is committed is what the next OPEN finds.</summary>
     Unacknowledged,

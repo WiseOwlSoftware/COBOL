@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// ('51', DOC-A.1-152); and 2.2.1.10's COMMIT — decided by its record in the file's log, answered by the sync after it.</para>
 /// </summary>
 [Trait("Host", "ReFS")]
-public sealed class TransactionFaultMatrixTests
+public sealed partial class TransactionFaultMatrixTests
 {
     public static TheoryData<FileOrg> Orgs() => [.. KeyedOrgs];
 
@@ -38,7 +38,13 @@ public sealed class TransactionFaultMatrixTests
     /// <summary>One run unit: a registry with connector <c>F</c> (and <c>G</c> for a second physical file) and its seams.</summary>
     private sealed class Unit(FileOrg org)
     {
-        public FileRegistry Reg { get; } = new();
+        public FileRegistry Reg => field ??= new() { Medium = new FaultHostMedium { BeforeOperation = _ => ThrowIfDead() } };
+
+        /// <summary>A run unit that died at a page write writes no other file either.</summary>
+        private void ThrowIfDead()
+        {
+            if (Media.Any(medium => medium.Dead)) throw new IOException("the run unit is dead");
+        }
 
         /// <summary>The run unit's handle onto each physical file it opened, through which it dies.</summary>
         public List<DyingPageMedium> Media { get; } = [];
@@ -72,6 +78,9 @@ public sealed class TransactionFaultMatrixTests
             if (Closed) return;
             (Refuse, AtOperation) = (null, null);
             foreach (var medium in Media) medium.DieAfter = medium.Writes;
+            // A COMMIT that a test has decided beside the coordinator, which would leave it alone at the end of the run unit.
+            foreach (var store in Reg.Connectors.Values.OfType<KeyedConnector>().Select(static c => c.TransactionStore))
+                if (store is { CommitOwed: true }) store.ForgetTransaction();
             Reg.CloseAll();
             Closed = true;
         }
@@ -111,11 +120,13 @@ public sealed class TransactionFaultMatrixTests
 
         /// <summary>Open connector <paramref name="name"/> on this file in a new run unit, or in <paramref name="into"/>'s.
         /// Under <paramref name="commit"/> an active APPLY COMMIT clause names it (2.2.1.10's implicit posture). An INDEXED
-        /// file has an alternate key WITHOUT DUPLICATES over positions 5-8.</summary>
-        public Unit Open(string unit, bool commit, FileOpenMode mode = FileOpenMode.IO, string name = "F", Unit? into = null)
+        /// file has an alternate key WITHOUT DUPLICATES over positions 5-8. The run unit dies after its
+        /// <paramref name="diesAfter"/>-th page write.</summary>
+        public Unit Open(string unit, bool commit, FileOpenMode mode = FileOpenMode.IO, string name = "F", Unit? into = null,
+            int diesAfter = int.MaxValue)
         {
             var handle = Memory.Open(unit);
-            var dying = new DyingPageMedium(handle);
+            var dying = new DyingPageMedium(handle) { DieAfter = diesAfter };
             var u = into ?? new Unit(org);
             u.Media.Add(dying);
             PageMediumObserver.Value = _ => new RefusingPageMedium(dying,
@@ -136,7 +147,7 @@ public sealed class TransactionFaultMatrixTests
                 u.Reg.OpenStatic(name, mode);
             }
             finally { PageMediumObserver.Value = null; }
-            Assert.Equal("00", u.Reg.Status(name));
+            Assert.True(dying.Dead || u.Reg.Status(name) == "00", $"{name}: {u.Reg.Status(name)}");
             if (into is null) _units.Add(u);
             return u;
         }
@@ -275,6 +286,51 @@ public sealed class TransactionFaultMatrixTests
             }
             if (continuation == "power-loss") w.PowerLoss();
             AssertReopened(w, expected);
+        }
+    }
+
+    /// <summary>The run unit of a COMMIT dies once the medium has it, before or after its program was answered, and the next one dies at every write of its OPEN and of its CLOSE, which makes a
+    /// checkpoint of what it found in the log: the changes are <i>"permanently"</i> applied (§2023:14.9.7.4 GR3), so whoever comes third finds them.</summary>
+    [Theory]
+    [MemberData(nameof(OrgsByContinuation))]
+    public void A_commit_that_the_medium_has_survives_a_death_in_the_next_open(FileOrg org, string continuation)
+    {
+        int writes;
+        using (var m = new World("measure-second-death", org).Seeded())
+        {
+            var a = m.Open("A", commit: true);
+            Change(a);
+            writes = Measure(a, () => Assert.Null(a.Reg.Transactions.Commit())).Count(op => op[0] == 'W');
+        }
+        // The last three writes are the COMMIT's record, the word that a sync begins and the word that it went well: from the record on it survives a death, from the sync on the power's loss.
+        for (int k = continuation == "power-loss" ? writes : writes - 2; k <= writes; k++)
+        {
+            bool died = true;
+            int deaths = 0;
+            for (int j = 0; died; j++)
+            {
+                using var w = new World($"second-death-{k}-{j}", org).Seeded();
+                var a = w.Open("A", commit: true);
+                var b = continuation == "writer" ? w.Open("B", commit: false) : null;
+                Change(a);
+                a.Dying.DieAfter = a.Dying.Writes + k;
+                _ = a.Reg.Transactions.Commit();
+                if (continuation == "power-loss") w.PowerLoss();
+                else a.Kill();
+                var c = w.Open("C", commit: false, diesAfter: j);
+                c.End();
+                died = c.Dying.Dead;
+                if (died) deaths++;
+                if (continuation == "power-loss") w.PowerLoss();
+                if (b is null) AssertReopened(w, Committed());
+                else
+                {
+                    Assert.Equal("00", b.Write(9, "B009"));
+                    Assert.Equal(With(Committed(), 9, "B009"), b.Contents());
+                    AssertNoTransactionLeft(b.Reg);
+                }
+            }
+            Assert.True(deaths > 3, "the next run unit writes its checkpoint");
         }
     }
 
@@ -758,12 +814,10 @@ public sealed class TransactionFaultMatrixTests
         }
     }
 
-    /// <summary>2.2.1.10's per-file COMMIT (kb/Work PB3454, the owner's "Per file"): one run unit's COMMIT over two
-    /// physical files, refused at the second file's record, answers '30' on THAT file; the first is committed — it
-    /// survives a power loss — and the second is at the previous COMMIT once item 8's unconditional ROLLBACK has run.</summary>
+    /// <summary>One run unit's COMMIT over two physical files, refused at the second sync of a preparation, answers '30' and commits neither (kb/Work PB3454): after the ROLLBACK both are at the previous COMMIT, a power loss included.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void A_commit_over_two_files_refused_at_the_second_leaves_the_first_committed(FileOrg org)
+    public void A_commit_over_two_files_refused_at_the_second_commits_neither(FileOrg org)
     {
         using var f = new World("two-files-f", org).Seeded();
         using var g = new World("two-files-g", org).Seeded();
@@ -771,23 +825,16 @@ public sealed class TransactionFaultMatrixTests
         g.Open("A", commit: true, name: "G", into: a);
         Change(a);
         Assert.Equal("00", a.Rewrite(2, "G002", "G"));
-        // F is committed first (the order of the run unit's open stores), so what is written behind F's sync is G's.
-        bool synced = false;
-        a.Refuse = (_, op) =>
-        {
-            synced |= op == "S";
-            return synced && op[0] == 'W' ? Refusal : null;
-        };
-        Assert.Equal("G", a.Reg.Transactions.Commit());
+        int syncs = 0;
+        a.Refuse = (_, op) => op == "S" && Interlocked.Increment(ref syncs) == 2 ? Refusal : null;   // the two are prepared side by side: either may be the second
+        string? refused = a.Reg.Transactions.Commit();
         a.Refuse = null;
-        Assert.Equal("30", a.Reg.Status("G"));
-        Assert.Equal(0ul, a.Transaction("F"));
-        Assert.NotEqual(0ul, a.Transaction("G"));
+        Assert.True(refused is "F" or "G", refused);
+        Assert.Equal("30", a.Reg.Status(refused));
         Assert.Null(a.Reg.Transactions.Rollback());
-        AssertReopened(g, Seed());   // G's connector replays its '30' until its CLOSE (DOC-A.1-105)
         f.PowerLoss();
         g.PowerLoss();
-        AssertReopened(f, Committed());
+        AssertReopened(f, Seed());
         AssertReopened(g, Seed());
     }
 }

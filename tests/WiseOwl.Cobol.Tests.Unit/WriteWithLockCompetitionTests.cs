@@ -142,7 +142,7 @@ public sealed class WriteWithLockCompetitionTests
             medium.BeforeNextRecordLock = () => competing = Task.Run(() => Read(reader, FileRecordLock.WithLock, out _));
             Assert.Equal("00", writer.WriteShared("F", TransferRecord.Undivided("RECORD-2"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
             Assert.NotNull(competing);
-            Assert.Equal("51", await competing);   // it waited for the WRITE to end: the record is there, and locked
+            Assert.Contains(await competing, (string[])["10", "51"]);   // the record is not there yet, or it is there and locked: never had
 
             var third = Sequential(host, lines, FileOpenMode.Input);
             Assert.Equal("00", Read(third, FileRecordLock.None, out _));
@@ -158,7 +158,7 @@ public sealed class WriteWithLockCompetitionTests
 
     /// <summary>§2023:9.1.16 locks records: a READ at the end of the file finds none, so it asks neither for a lock nor whether one is set, and the WRITE of another run unit
     /// that brings the next record is never refused for it, however long the READ stands still between any two of its steps. The READ is halted at each step in turn, for as long as
-    /// the WRITE runs; a READ halted with the entry mutex goes on when the WRITE has come to wait for the mutex. The lock a third run unit holds on the record that is there makes even
+    /// the WRITE runs. The lock a third run unit holds on the record that is there makes even
     /// a READ that sets none ask about its record.</summary>
     [Theory]
     [InlineData(false, true)]
@@ -167,7 +167,7 @@ public sealed class WriteWithLockCompetitionTests
     [InlineData(true, false)]
     public async Task Write_WhileAnotherRunUnitsReadIsHaltedAtTheEndOfTheFile_IsSuccessful(bool lines, bool readLocks)
     {
-        int halts = 0, haltsOutsideTheMutex = 0;
+        int halts = 0;
         for (int step = 0; ; step++)
         {
             string host = FileHarness.Tmp("halted");
@@ -177,20 +177,9 @@ public sealed class WriteWithLockCompetitionTests
                 Seed(host, lines);
                 using var halted = new ManualResetEventSlim();
                 using var goOn = new ManualResetEventSlim();
-                bool holdsTheMutex = false, haltedWithTheMutex = false;
                 int left = step, recordQuestions = 0;
-                FileRegistry writer = Sequential(host, lines, FileOpenMode.Extend, medium: new FaultHostMedium
-                    {
-                        OnEntryMutexMoment = moment => { if (moment == EntryMutex.Moment.Asked && haltedWithTheMutex) goOn.Set(); },
-                    }),
-                    reader = Sequential(host, lines, FileOpenMode.Input, medium: new FaultHostMedium
-                    {
-                        OnEntryMutexMoment = moment =>
-                        {
-                            holdsTheMutex = moment == EntryMutex.Moment.Granted;
-                            Step();
-                        },
-                    }),
+                FileRegistry writer = Sequential(host, lines, FileOpenMode.Extend),
+                    reader = Sequential(host, lines, FileOpenMode.Input),
                     third = Sequential(host, lines, FileOpenMode.Input);
                 Assert.Equal("00", Read(reader, FileRecordLock.None, out _));
                 Assert.Equal("00", Read(third, FileRecordLock.WithLock, out _));
@@ -199,7 +188,7 @@ public sealed class WriteWithLockCompetitionTests
                     CompetingHost.OnThisFlow.Value = offset =>
                     {
                         if (HostRegionLocks.IsRecordLockByte(offset)) recordQuestions++;
-                        Step();
+                        Step(offset);
                     };
                     return Read(reader, readLocks ? FileRecordLock.WithLock : FileRecordLock.None, out _);
                 });
@@ -219,19 +208,17 @@ public sealed class WriteWithLockCompetitionTests
                 third.Close("F");
                 if (!stopped) break;
                 halts++;
-                if (!haltedWithTheMutex) haltsOutsideTheMutex++;
 
-                void Step()
+                void Step(long offset)
                 {
-                    if (CompetingHost.OnThisFlow.Value is null || left-- != 0) return;
-                    haltedWithTheMutex = holdsTheMutex;
+                    if (CompetingHost.OnThisFlow.Value is null || offset == HostRegionLocks.AppendByte || left-- != 0) return;   // what holds the end of the file lets it go in time
                     halted.Set();
                     goOn.Wait();
                 }
             }
             finally { FileHarness.TryDelete(host); }
         }
-        Assert.True(haltsOutsideTheMutex > 1 && halts > haltsOutsideTheMutex, $"the READ was halted {halts} times, {haltsOutsideTheMutex} of them without the entry mutex");
+        if (readLocks) Assert.Equal(0, halts); else Assert.NotEqual(0, halts);   // a READ WITH LOCK that finds no record asks the host for nothing; the other asks whether anybody has locks
     }
 
     [Theory]
@@ -429,6 +416,38 @@ public sealed class WriteWithLockCompetitionTests
             Assert.Equal("00", Read(last, FileRecordLock.WithLock, out _));
             Assert.Equal("10", Read(last, FileRecordLock.WithLock, out _));
             last.Close("F");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>COBOL-85 has no record locks: its READ makes the record available that a later program has locked, and asks the host about no lock at all. The READ of a later edition asks
+    /// once, because a locked record is not available to it (§2023:14.9.30.4 GR9), and one that ignores locks does not (GR12).</summary>
+    [Theory]
+    [InlineData(85, false, "00")]
+    [InlineData(2023, true, "00")]
+    [InlineData(2023, false, "51")]
+    public void A_read_that_no_lock_can_refuse_asks_about_none(int edition, bool ignoring, string expected)
+    {
+        string host = FileHarness.Tmp("nolock");
+        using var forced = HostRegionLocks.Forcing(new CompetingHost());
+        try
+        {
+            Seed(host, lines: false);
+            var holder = Sequential(host, lines: false, FileOpenMode.IO);
+            Assert.Equal("00", Read(holder, FileRecordLock.WithLock, out _));
+            var reader = new FileRegistry();
+            reader.Registration.Register("F", host, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: edition);
+            if (edition != 85) reader.Sharing.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            reader.OpenStatic("F", FileOpenMode.Input);
+            Assert.Equal("00", reader.Status("F"));
+            int questions = 0;
+            CompetingHost.OnThisFlow.Value = offset => { if (offset != HostRegionLocks.AppendByte) questions++; };   // a fill holds the end of the file, whoever locks what
+            Assert.Equal(expected, reader.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoring, FileRetryKind.None, 0, out string image));
+            CompetingHost.OnThisFlow.Value = null;
+            Assert.Equal(expected == "00" ? "RECORD-1" : "", image);
+            if (expected == "00") Assert.Equal(0, questions); else Assert.NotEqual(0, questions);
+            reader.Close("F");
+            holder.Close("F");
         }
         finally { FileHarness.TryDelete(host); }
     }

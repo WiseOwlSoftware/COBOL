@@ -12,7 +12,7 @@ internal sealed class SharedLogView : ILogView
 {
     private readonly MemoryMappedViewAccessor _view;
     private readonly ulong _start;
-    private bool _stored;
+    private volatile bool _stored;
 
     private SharedLogView(MemoryMappedViewAccessor view) => (_view, _start) = (view, (ulong)view.PointerOffset);
 
@@ -41,12 +41,19 @@ internal sealed class SharedLogView : ILogView
 
     /// <inheritdoc/>
     /// <remarks>Windows writes a file's cached pages at its flush but not what views changed, which <c>FlushViewOfFile</c> hands over. Linux keeps one copy of
-    /// both, and its <c>msync</c> would be a second wait for the disk.</remarks>
+    /// both, and its <c>msync</c> would be a second wait for the disk. A checkpoint flushes on the thread that waits for the disk while statements store records here: the mark goes before the flush, so
+    /// that one stored meanwhile has its own.</remarks>
     public void Flush()
     {
         if (!_stored) return;
-        if (OperatingSystem.IsWindows()) _view.Flush();
         _stored = false;
+        Interlocked.MemoryBarrier();
+        try { if (OperatingSystem.IsWindows()) _view.Flush(); }
+        catch
+        {
+            _stored = true;
+            throw;
+        }
     }
 
     /// <inheritdoc/>

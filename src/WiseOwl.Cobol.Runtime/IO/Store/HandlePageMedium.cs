@@ -11,7 +11,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// connector's own handle (<see cref="RandomAccess"/>), so the store travels through the §2023:9.1.15 file lock and no second
 /// handle is ever taken. It owns nothing: the connector opened
 /// the handle and closes it.</summary>
-internal sealed class HandlePageMedium(SafeFileHandle handle) : IPageMedium
+/// <param name="handle">The connector's handle.</param>
+/// <param name="othersToo">Whether another run unit may have the file open.</param>
+internal sealed class HandlePageMedium(SafeFileHandle handle, bool othersToo = false) : IPageMedium
 {
     /// <inheritdoc/>
     public long Length => RandomAccess.GetLength(handle);
@@ -93,11 +95,13 @@ internal sealed class HandlePageMedium(SafeFileHandle handle) : IPageMedium
     private HostSpace.MappedWrites? _mapped;
 
     /// <inheritdoc/>
-    /// <remarks>The one place the form is chosen. When the disk is too full to give the file blocks of its own, the log is written: a write answers a full disk with a
+    /// <remarks>The one place the form is chosen. On Windows nothing says that <c>FlushFileBuffers</c> writes what another process stored through a view of its own, nor that a view shows what another
+    /// process wrote with a call; so the log of a file others may have open is written and read with calls there, and only a file held alone is mapped. When the disk is too full to give the file blocks of its own, the log is written: a write answers a full disk with a
     /// status.</remarks>
     public ILogView? Map(long offset, int length, int? storedFrom)
     {
         _mapped ??= string.Equals(Environment.GetEnvironmentVariable(LogFormVariable), "WRITTEN", StringComparison.OrdinalIgnoreCase)
+            || othersToo && OperatingSystem.IsWindows()
             ? HostSpace.MappedWrites.Unsafe : HostSpace.WritesThroughMapping(handle);
         if (_mapped == HostSpace.MappedWrites.SafeOnceWritten && storedFrom is { } from && from < length)
             try

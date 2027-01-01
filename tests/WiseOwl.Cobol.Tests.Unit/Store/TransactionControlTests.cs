@@ -312,13 +312,11 @@ public sealed class TransactionControlTests
         public void CloseFiles() { }
     }
 
-    /// <summary>A COMMIT over two files is refused at the SECOND (files commit one at a time, in the order of the run
-    /// unit's open stores: the per-file decision of kb/Work PB3454, docs/CONFORMANCE.md A.4.3): the
-    /// first file stays committed, the second is at the previous COMMIT once item 8's ROLLBACK has run, and the items,
-    /// which the refused COMMIT never saved, are restored.</summary>
+    /// <summary>A COMMIT over two files that is refused at the second commits neither (kb/Work PB3454, docs/conformance A.4.3 (b)): both are at the previous COMMIT once item 8's ROLLBACK has
+    /// run, and the items, which the refused COMMIT never saved, are restored. The refusal is told through the refused file alone.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void A_two_file_commit_refused_at_the_second_file_leaves_the_first_committed(FileOrg org)
+    public void A_two_file_commit_refused_at_the_second_file_commits_neither(FileOrg org)
     {
         using var r = new Run(org);
         r.Declare("F");
@@ -338,7 +336,7 @@ public sealed class TransactionControlTests
         Assert.Equal("30", clause.StatusItems["G"]);
         Item8(r, "G");
         Assert.Equal("INITIAL", clause.Item);
-        Assert.Equal(Changed(), r.Contents("F"));
+        Assert.Equal(Seeded(), r.Contents("F"));
         Assert.Equal(Seeded(), r.Contents("G"));
     }
 

@@ -15,8 +15,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// uncommitted change is not in the file once the locks are not. A writable connector rolls the owner back at its OPEN and at
 /// every statement's entry (<c>KeyedConnector.Enter</c>, <see cref="KeyedStore.RollBackDeadOwners"/>); an INPUT connector's
 /// handle is read-only and its entry holds the mutex shared (Linux refuses an exclusive lock through a read-only descriptor),
-/// so it settles through a handle of its own, opened for the purpose and closed with the settle: the keyed counterpart of
-/// <see cref="FileJournal.AuxiliaryData"/>, which a sequential file's settle uses. When the connector
+/// so it settles through a handle of its own, opened for the purpose and closed with the settle. When the connector
 /// settles, at its OPEN (<c>KeyedConnector.SettleDeadOwnersOfTheOpen</c>) and at a statement's entry (<c>KeyedConnector.Enter</c>),
 /// is the connector's; this type is the settle itself.
 /// </summary>
@@ -36,7 +35,7 @@ internal static class DeadOwnerSettle
     /// mutex wait is the mutex's: a live writer's statement is one step and ends.</summary>
     /// <exception cref="IOException">The host refused the handle, or the medium refused a page of the settle.</exception>
     internal static void Settle(string hostPath, Func<KeyedStore> newStore, int cachePages, FixedFileAttributes declared,
-        StoreOrders orders, RestoreRecord restoring)
+        StoreOrders orders, RestoreRecord restoring, IHostMedium host)
     {
         var settling = StoreHandle.Take(hostPath, FileMode.Open, FileAccess.ReadWrite, FileLockPosture.ForSettling);
         StoreStatus status;
@@ -45,10 +44,11 @@ internal static class DeadOwnerSettle
             var regions = settling.Regions;
             var scratch = newStore();
             scratch.AttachHandle(settling.Handle, writable: true, cachePages);
+            scratch.EnterThrough(regions);
             status = HostRegionLocks.InStoreMutex(regions, () =>
             {
                 var settled = scratch.Open(writable: true, coherent: true, declared, orders);
-                if (settled == StoreStatus.Ok) settled = scratch.RollBackDeadOwners(regions, restoring);
+                if (settled == StoreStatus.Ok) settled = scratch.RollBackDeadOwners(regions, restoring, host);
                 if (settled == StoreStatus.Ok && scratch.File is { Writable: true } file) settled = file.Close();
                 scratch.DetachHandle(settling.Handle);
                 return settled;

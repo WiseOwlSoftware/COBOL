@@ -392,6 +392,37 @@ internal static class RecordFraming
 
     // ── The frame head: one encoder, one decoder, for both media ────────────────────────────
 
+    /// <summary>Where the frame that begins at <paramref name="at"/> of <paramref name="data"/> ends as its head has it, which can be behind the end of the data; null when there is no whole
+    /// head.</summary>
+    internal static long? EndOfFrame(Sharing.RecordForm.ReadAt data, long at)
+    {
+        var medium = new PlacedMedium(data) { At = at };
+        return ReadFrame(ref medium, 0, out _) ? medium.At : null;
+    }
+
+    /// <summary>Data that is read by place, for whoever asks only where a frame ends.</summary>
+    private struct PlacedMedium(Sharing.RecordForm.ReadAt data) : IFrameMedium
+    {
+        internal long At;
+
+        public bool Fill(Span<byte> into)
+        {
+            if (data(At, into) < into.Length) return false;
+            At += into.Length;
+            return true;
+        }
+
+        public bool TakePayload(int length)
+        {
+            At += length;
+            return true;
+        }
+
+        public readonly bool Holds(long bytes) => true;
+
+        public readonly bool AtEnd => false;
+    }
+
     /// <summary>The one frame decoder. Reads the frame at <paramref name="medium"/>'s position (its length word,
     /// its extent table when bit 31 says one follows, <paramref name="ordinalSlots"/> release ordinals, and its
     /// payload) and answers true for a record's frame. It alone decides what a damaged file means, so no reader can

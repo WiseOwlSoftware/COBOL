@@ -62,7 +62,7 @@ public abstract class KeyedStorePerformanceWitnessTests
     /// <summary>What an OPEN after a CLOSE reads, in pages and reads of the log: the metas, the two lists of free pages, and the log's end.</summary>
     private protected const int OpenReads = 12;
 
-    /// <summary>The pages of a checkpoint beside the changed ones: the meta, the lists and the head facts.</summary>
+    /// <summary>The pages of a checkpoint beside the changed ones: the meta and the lists.</summary>
     private protected const int CheckpointPages = 8;
 
     /// <summary>One physical file: its host path (the connectors' handles and locks), its pages, its shape, the order its

@@ -113,7 +113,7 @@ internal static class FormatSix
 
     /// <summary><paramref name="state"/> as a meta of today: numbered 0, with no log.</summary>
     private static MetaPage AsToday(MetaSlots slots, Meta state) => new(state.Kind, Guid.Empty, 0, (ulong)(slots.Length / PageHeader.PageSize), state.ReleaseMint,
-        state.TransactionMint, state.PrimeRoot, PagePointer.None, PagePointer.None, PagePointer.None, PagePointer.None, PagePointer.None, PagePointer.None,
+        state.TransactionMint, state.PrimeRoot, PagePointer.None, PagePointer.None, PagePointer.None, PagePointer.None, PagePointer.None,
         LogState.None, state.AlternateRoots);
 
     /// <summary>The file's state as a meta of today, for an OPEN that writes nothing. <see cref="StoreStatus.UnfinishedTransaction"/> when a transaction is open in it: its before-images are in

@@ -320,7 +320,7 @@ public sealed class SharedExtendOpenDriftTests
                 reg.WriteShared("P", TransferRecord.Undivided("AAAA"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
             Assert.True(reg.IsLockedByOther("Q", "1"),
                 "The connector was a §2023:9.1.15 participant before this OPEN, so the OPEN had to seed its write "
-                + "base; an unseeded base (−1) leaves LastWrittenRecordId empty and nothing is locked.");
+                + "base, or nothing is locked.");
             reg.Close("P");
         }
         finally { FileHarness.TryDelete(host); }
