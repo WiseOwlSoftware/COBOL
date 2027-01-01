@@ -18,13 +18,13 @@ public sealed class RecordSlotsTests
 
     private static PagedFile Created(MemoryPageMedium.Handle handle, int longest = Longest, int cachePages = 4096)
     {
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, Kind(longest), coherent: false, Orders, out var store, out _, cachePages));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, Kind(longest), coherent: false, Orders, out var store, out _, new(cachePages)));
         return store!;
     }
 
     private static PagedFile Opened(MemoryPageMedium.Handle handle, bool writable = true, int cachePages = 4096)
     {
-        Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable, coherent: false, Orders, out var store, cachePages));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable, coherent: false, Orders, out var store, new(cachePages)));
         return store!;
     }
 

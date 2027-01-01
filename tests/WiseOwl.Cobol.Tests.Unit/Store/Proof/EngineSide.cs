@@ -66,7 +66,7 @@ internal sealed class EngineSide(Scenario scenario, string host, Func<int, IPage
         int unit = scenario.RunUnits[step.Connector];
         string name = NameOf(step.Connector);
         if (medium is not null) PageMediumObserver.Value = inner => medium(unit, inner);
-        PageMediumObserver.CachePages = cachePages;
+        PageMediumObserver.Memory = cachePages is { } pages ? new(pages) : null;
         try
         {
             var registry = Unit(unit);
@@ -101,7 +101,7 @@ internal sealed class EngineSide(Scenario scenario, string host, Func<int, IPage
                 && (step.Reads || step.Verb is Verb.Write && scenario.Connectors[step.Connector].Access is FileAccessMode.Sequential);
             return new Answer(status, step.Reads && successful ? image[..registry.LastReadLength(name)] : null, numbered ? registry.RelativeSlot(name) : 0);
         }
-        finally { (PageMediumObserver.Value, PageMediumObserver.CachePages) = (null, null); }
+        finally { (PageMediumObserver.Value, PageMediumObserver.Memory) = (null, null); }
     }
 
     private int LengthOf(Step step) => scenario.Shape.Varying ? step.Area.Length : -1;

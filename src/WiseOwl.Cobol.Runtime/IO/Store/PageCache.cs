@@ -14,10 +14,12 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// later read through the same stamp is served that node, with no page buffer and no key array allocated. The node is the
 /// page's at its generation and is never changed (<see cref="BTreeNode"/>: an edit copies it), so it leaves with its bytes,
 /// replaced when the page is written again and evicted with it.</para>
-/// <para>Its capacity is §2023:12.4.5.14.3 GR1's floor, <i>"If the RESERVE clause is specified, the number of input-output
-/// areas allocated is equal to the value of integer-1"</i>, at least one page per input-output area of the attached
-/// connectors, and never below <see cref="DefaultPages"/>, the run unit's default. A checkpoint is due when half as many nodes as this are changed, so it also says how much a run unit
-/// holds that has no page.</para>
+/// <para><b>Its size.</b> It has pages from the memory all stores of the process share (<see cref="StoreMemory"/>). It starts with room for <see cref="StartPages"/>, taken as pages are read, and grows
+/// beyond only when that saves reads: when a page is read again that left not long ago (<see cref="_gone"/>). One pass over a large file so leaves the cache small, and keys all over it make it grow
+/// until the pages in use fit. The nodes that are changed and on no page count as its pages. Its floor is §2023:12.4.5.14.3 GR1's, <i>"If the RESERVE clause is specified, the number of input-output
+/// areas allocated is equal to the value of integer-1"</i>, at least one page per input-output area of the attached connectors.</para>
+/// <para>Another store's thread can take pages away (<see cref="GiveUp"/>), so the pages and their order are read and changed under a lock. The arrays of pages taken away so are not used again: an
+/// operation of this store can be reading them.</para>
 /// <para><b>Arrays are used again.</b> A page's array lives as long as the cache holds the page, long enough to be moved by a garbage collection and moved again, and a store that is larger than the
 /// cache needs one at every miss and at every first change of a node. An array has one owner, its cached page. When that page leaves the cache the array waits (<see cref="_left"/>), because the
 /// operation under way can still read it; <see cref="Recycle"/>, at the start of the next operation, takes it from the node that was on it and hands it out again (<see cref="TakeArray"/>). So
@@ -25,10 +27,18 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// (<see cref="BTreeNode.Hold"/>), and the path of a tree's last search is walked again when one of its nodes is gone.</para></summary>
 internal sealed class PageCache
 {
-    /// <summary>The run unit's default capacity, in pages: 4 096 pages of 4 096 bytes, 16 MiB.</summary>
-    public const int DefaultPages = 4096;
+    /// <summary>The pages a cache may have without having shown that it needs them: 4 MiB.</summary>
+    public const int StartPages = 1024;
 
+    /// <summary>The pages a store keeps when all the memory is wanted elsewhere: a path of each of its trees.</summary>
+    private const int FloorPages = 16;
+
+    private readonly StoreMemory _memory;
+    private readonly Lock _gate = new();
     private readonly Dictionary<uint, CachedPage> _byPage = [];
+
+    /// <summary>The numbers of the pages that left last, and of those that left before them: as many as the memory has pages, for one that left longer ago would not be here with all of it either.</summary>
+    private HashSet<uint> _gone = [], _goneBefore = [];
 
     /// <summary>The pages that left the cache since the last <see cref="Recycle"/>, and the arrays nobody has.</summary>
     private readonly List<CachedPage> _left = [];
@@ -37,54 +47,156 @@ internal sealed class PageCache
     /// <summary>The most and the least recently used page.</summary>
     private CachedPage? _newest, _oldest;
 
-    /// <summary>A cache of <paramref name="capacity"/> pages.</summary>
-    public PageCache(int capacity = DefaultPages) => Capacity = capacity;
+    private int _floor, _changed;
 
-    /// <summary>The pages the cache holds at most.</summary>
+    /// <summary>How many pages more would have saved reads, by the pages that came back; and how many pages are put before the memory is asked again after a no.</summary>
+    private int _missed, _waits;
+
+    /// <summary>A cache in <paramref name="memory"/>.</summary>
+    public PageCache(StoreMemory memory) => (_memory, _floor) = (memory, Math.Min(FloorPages, memory.Limit));
+
+    /// <summary>What the cache has of the memory; null while it has nothing.</summary>
+    internal StoreMemory.Share? Share { get; set; }
+
+    /// <summary>The pages and changed nodes the cache has room for.</summary>
     public int Capacity { get; private set; }
 
-    /// <summary>Raise the capacity to at least <paramref name="pages"/> (a connector attached with a larger RESERVE).</summary>
-    public void Reserve(int pages) => Capacity = Math.Max(Capacity, pages);
+    /// <summary>Keep at least <paramref name="pages"/> pages (a connector attached with a larger RESERVE).</summary>
+    public void Reserve(int pages) => _floor = Math.Max(_floor, pages);
+
+    /// <summary>The store has <paramref name="nodes"/> changed nodes, which are in memory and on no page.</summary>
+    public void HoldChanged(int nodes)
+    {
+        bool isFewer = nodes < _changed;
+        _changed = nodes;
+        if (Needed > Capacity) Grow();
+        else if (isFewer && _memory.IsOver && Share is { } share && Math.Min(Capacity - Needed, _memory.Used - _memory.Limit) is > 0 and int spare)
+        {
+            lock (_gate)
+            {
+                Capacity -= spare;
+                Shrink(mine: true);
+            }
+            _memory.TakeBack(share, spare);
+        }
+    }
+
+    /// <summary>What the cache cannot do without: the changed nodes, and its floor.</summary>
+    private int Needed => Math.Min(_byPage.Count, _floor) + _changed;
 
     /// <summary>The cached page <paramref name="page"/>, made the most recently used; null when not cached.</summary>
     public CachedPage? Get(uint page)
     {
-        if (!_byPage.TryGetValue(page, out var entry)) return null;
-        if (!ReferenceEquals(entry, _newest))
+        lock (_gate)
         {
-            Unlink(entry);
-            LinkNewest(entry);
+            if (!_byPage.TryGetValue(page, out var entry)) return null;
+            entry.UsedAt = _memory.Now;
+            if (!ReferenceEquals(entry, _newest))
+            {
+                Unlink(entry);
+                LinkNewest(entry);
+            }
+            return entry;
         }
-        return entry;
     }
 
     /// <summary>Hold <paramref name="bytes"/> (owned by the cache from now on) as page <paramref name="page"/>, with no
     /// decoded node yet; the entry.</summary>
     public CachedPage Put(uint page, byte[] bytes)
     {
-        if (_byPage.TryGetValue(page, out var replaced)) Leave(replaced);
-        var entry = new CachedPage(page, bytes);
-        LinkNewest(entry);
-        _byPage[page] = entry;
-        while (_byPage.Count > Capacity)
+        var entry = new CachedPage(page, bytes) { UsedAt = _memory.Tick() };
+        bool isFull;
+        lock (_gate)
+        {
+            if (_byPage.TryGetValue(page, out var replaced)) Leave(replaced, mine: true);
+            else if (_gone.Remove(page) || _goneBefore.Remove(page)) _missed += 8;
+            LinkNewest(entry);
+            _byPage[page] = entry;
+            isFull = _byPage.Count + _changed > Capacity;
+        }
+        if (!isFull) return entry;
+        if (Needed > Capacity || _waits == 0 && (Capacity < StartPages + _changed || _missed >= StoreMemory.Step)) Grow();
+        else if (_waits > 0) _waits--;
+        lock (_gate) Shrink(mine: true);
+        return entry;
+    }
+
+    /// <summary>Hold <paramref name="bytes"/> as <see cref="Put"/> does: the page a changed node was written to, which is one or the other and is counted once.</summary>
+    public CachedPage PutChanged(uint page, byte[] bytes)
+    {
+        _changed = Math.Max(0, _changed - 1);
+        return Put(page, bytes);
+    }
+
+    /// <summary>Ask the memory for more pages.</summary>
+    private void Grow()
+    {
+        int got = _memory.Grow(this, Needed - Capacity, starts: Capacity < StartPages);
+        lock (_gate) Capacity += got;
+        if (got == 0) _waits = StoreMemory.Step;
+        _missed = 0;
+    }
+
+    /// <summary>The pages beyond the room leave, the one used longest ago first. Not <paramref name="mine"/>: another store wants the room, and this one may be in an operation.</summary>
+    private void Shrink(bool mine)
+    {
+        int room = Math.Max(_floor, Capacity - _changed);
+        while (_byPage.Count > room)
         {
             var oldest = _oldest!;
-            Leave(oldest);
+            Leave(oldest, mine);
             _byPage.Remove(oldest.Page);
+            if (_gone.Count > _memory.Limit / 2)
+            {
+                (_gone, _goneBefore) = (_goneBefore, _gone);
+                _gone.Clear();
+            }
+            _gone.Add(oldest.Page);
         }
-        return entry;
+    }
+
+    /// <summary>When the page that would leave next was used last; before every other when the cache has room it does not use, never when it has nothing to give.</summary>
+    internal long OldestUse
+    {
+        get
+        {
+            lock (_gate) return Capacity <= Needed ? long.MaxValue : _byPage.Count + _changed < Capacity ? -1 : _oldest!.UsedAt;
+        }
+    }
+
+    /// <summary>Another store wants <paramref name="pages"/> pages; how many this one gives.</summary>
+    internal int GiveUp(int pages)
+    {
+        lock (_gate)
+        {
+            int given = Math.Clamp(Capacity - Needed, 0, pages);
+            Capacity -= given;
+            Shrink(mine: false);
+            return given;
+        }
+    }
+
+    /// <summary>The store is closed: its pages go, and the others can have the room.</summary>
+    public void Close()
+    {
+        Clear();
+        _arrays.Clear();
+        lock (_gate) Capacity = 0;
+        if (Share is { } share) _memory.Leave(share);
+        Share = null;
     }
 
     /// <summary>Forget <paramref name="page"/>, which no tree leads to any more: it would take the place of one that is read.</summary>
     public void Forget(uint page)
     {
-        if (_byPage.Remove(page, out var entry)) Leave(entry);
+        lock (_gate)
+            if (_byPage.Remove(page, out var entry)) Leave(entry, mine: true);
     }
 
-    private void Leave(CachedPage entry)
+    private void Leave(CachedPage entry, bool mine)
     {
         Unlink(entry);
-        _left.Add(entry);
+        if (mine) _left.Add(entry);
     }
 
     /// <summary>An array for a whole page, whatever is in it.</summary>
@@ -95,7 +207,7 @@ internal sealed class PageCache
     {
         if (_left.Count == 0) return;
         foreach (var entry in _left)
-            if (_arrays.Count < Capacity && entry.GiveArray() is { } array)
+            if ((_arrays.Count < StoreMemory.Step || _byPage.Count + _changed + _arrays.Count < Capacity) && entry.GiveArray() is { } array)
             {
 #if DEBUG
                 Array.Fill(array, (byte)0xDB);   // a late reader finds no record
@@ -124,9 +236,12 @@ internal sealed class PageCache
     /// <summary>Forget every page (a witness asks for a cold cache).</summary>
     public void Clear()
     {
-        _byPage.Clear();
+        lock (_gate)
+        {
+            _byPage.Clear();
+            _newest = _oldest = null;
+        }
         _left.Clear();
-        _newest = _oldest = null;
     }
 }
 
@@ -149,6 +264,9 @@ internal sealed class CachedPage(uint page, byte[] bytes)
         Bytes = null!;
         return array;
     }
+
+    /// <summary>When the page was used last (<see cref="StoreMemory.Now"/>).</summary>
+    public long UsedAt { get; set; }
 
     /// <summary>The page used next after this one, and the one used last before it (<see cref="PageCache"/>'s order of recency).</summary>
     public CachedPage? Newer { get; set; }

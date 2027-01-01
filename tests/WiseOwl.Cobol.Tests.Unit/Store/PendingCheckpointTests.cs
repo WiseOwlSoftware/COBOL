@@ -13,14 +13,14 @@ public sealed class PendingCheckpointTests
 
     private static PagedFile Created(MemoryPageMedium.Handle handle, int cachePages = SmallCache)
     {
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, out _, cachePages));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, out _, new(cachePages)));
         Assert.Equal(StoreStatus.Ok, store!.Close());   // the creation's own checkpoint, and the file's name
         return Opened(handle, cachePages);
     }
 
     private static PagedFile Opened(MemoryPageMedium.Handle handle, int cachePages = SmallCache)
     {
-        Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable: true, coherent: false, StoreKit.Orders, out var store, cachePages));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable: true, coherent: false, StoreKit.Orders, out var store, new(cachePages)));
         return store!;
     }
 
