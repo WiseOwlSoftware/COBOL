@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
@@ -260,7 +261,7 @@ internal static class SidecarLockFiles
 
     /// <summary>Remove the empty lock directory <paramref name="directory"/> so that no publisher or tester ever meets
     /// it DELETE-PENDING (class remarks): where share modes are mandatory it is renamed to
-    /// <c>.wolk-gone-&lt;guid&gt;</c> first, a name no one enters, and the retired name is then deleted; elsewhere it is
+    /// <c>.wolk-gone-&lt;number&gt;</c> first, a name no one enters, and the retired name is then deleted; elsewhere it is
     /// deleted, an unlink being atomic. A retired name in it is what a process that was killed between a rename and the deletion left, and a pending file whose lock
     /// nobody holds what one left that was killed as it published; both are deleted first. A
     /// directory with any other entry is another holder's and is left standing, and so is
@@ -274,16 +275,23 @@ internal static class SidecarLockFiles
             if (!TryDeleteDirectory(directory) && RemovesWhatTheKilledLeft(directory)) TryDeleteDirectory(directory);
             return;
         }
-        string retired = Path.Combine(Path.GetDirectoryName(directory)!, DirectoryPrefix + RetiredPrefix + Guid.NewGuid().ToString("N"));
-        try
+        if (!RemovesWhatTheKilledLeft(directory)) return;
+        string beside = Path.Combine(Path.GetDirectoryName(directory)!, DirectoryPrefix + RetiredPrefix);
+        for (int number = 0; number < RetiredNames && Directory.Exists(directory); number++)   // gone: a sibling's CLOSE won
         {
-            if (!RemovesWhatTheKilledLeft(directory)) return;
-            Directory.Move(directory, retired);
+            string retired = beside + number.ToString(CultureInfo.InvariantCulture);
+            if (Directory.Exists(retired)) DeleteRetiredDirectory(retired);   // of a process that was killed here, or that is at it now
+            try { Directory.Move(directory, retired); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }   // the name is on its way out, or a holder is publishing into the directory
+            DeleteRetiredDirectory(retired);
+            while (++number < RetiredNames && Directory.Exists(beside + number.ToString(CultureInfo.InvariantCulture))) DeleteRetiredDirectory(beside + number.ToString(CultureInfo.InvariantCulture));
+            return;
         }
-        catch (IOException) { return; }                    // gone already (a sibling's CLOSE won), or a holder is publishing into it
-        catch (UnauthorizedAccessException) { return; }    // not ours to rename: left for the last holder's CLOSE
-        DeleteRetiredDirectory(retired);
     }
+
+    /// <summary>How many names a lock directory that is on its way out can have. They are few, and the same for all, so what a process leaves that is killed between the rename and the deletion is met,
+    /// and deleted, by the next one that removes a lock directory there, and nobody has to look for it. One that gets none of them leaves its directory to the next holder's CLOSE.</summary>
+    private const int RetiredNames = 8;
 
     /// <summary>Delete a directory that has its retired name, which nobody enters. It can have something in it: a holder that was publishing made its file between the look
     /// at the directory and its new name, and publishes again under the old one. The host gives no new name to

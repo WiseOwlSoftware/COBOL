@@ -25,9 +25,11 @@ public sealed class UnfinishedRecordTests
 
     private static readonly string[] Texts = ["FIRST.....", "SECOND....", "THIRD.....", "FOURTH....", "FIFTH....."];
 
-    private static FileRegistry RunUnit(string host, Form form, bool isCovered, FileSharing sharing = FileSharing.AllOther, params string[] names)
+    private static FileRegistry RunUnit(string host, Form form, bool isCovered, FileSharing sharing = FileSharing.AllOther, params string[] names) =>
+        Register(new FileRegistry(), host, form, isCovered, sharing, names);
+
+    private static FileRegistry Register(FileRegistry registry, string host, Form form, bool isCovered, FileSharing sharing, string[] names)
     {
-        var registry = new FileRegistry();
         foreach (string name in names.Length == 0 ? ["F"] : names)
         {
             bool isFramed = form is Form.Varying or Form.VaryingWithTable;
@@ -220,6 +222,43 @@ public sealed class UnfinishedRecordTests
         Assert.Null(registry.Transactions.Commit());
         Assert.Equal(Written(Form.Varying, "ADDED....."), CompilationInputs.ReadShared(host));
     });
+
+    /// <summary>The power fails at each operation of a COMMIT whose record is shorter than the unfinished one that it takes the place of. What was cut off does not come back behind it.</summary>
+    [Theory]
+    [InlineData(FaultHostMedium.Fault.Power, 0)]
+    [InlineData(FaultHostMedium.Fault.PowerKeepingData, 0)]
+    [InlineData(FaultHostMedium.Fault.PowerKeepingSome, 1)]
+    [InlineData(FaultHostMedium.Fault.PowerKeepingSome, 2)]
+    [InlineData(FaultHostMedium.Fault.Die, 0)]
+    public void A_power_failure_does_not_bring_the_unfinished_record_back(object fault, int seed)
+    {
+        bool hasFired = true;
+        for (int at = 1; hasFired; at++)
+            InAFile(host =>
+            {
+                File.WriteAllBytes(host, [.. Written(Form.Varying, Texts[0]), .. Last(Form.Varying)[..^1]]);
+                var medium = new FaultHostMedium((FaultHostMedium.Fault)fault, at) { Seed = seed };
+                var registry = Register(new FileRegistry { Medium = medium }, host, Form.Varying, isCovered: true, FileSharing.AllOther, []);
+                bool isAnswered = false;
+                try
+                {
+                    Assert.Equal("00", Open(registry, FileOpenMode.Extend));
+                    Assert.Equal("00", Write(registry, "B", Form.Varying));
+                    isAnswered = registry.Transactions.Commit() is null;
+                    Assert.Equal("00", Write(registry, "C", Form.Varying));
+                    registry.CloseAll();
+                }
+                catch (FaultHostMedium.Death) { }
+                hasFired = medium.Fired;
+                var next = RunUnit(host, Form.Varying, isCovered: false);
+                Assert.Equal("00", Open(next, FileOpenMode.Input));
+                var records = new List<string>();
+                for (string record; (record = Read(next)).Length != 2; ) records.Add(record);
+                Assert.Equal("10", next.Status("F"));
+                next.CloseAll();
+                Assert.Equal([Texts[0], .. new[] { "B", "C" }.Take(Math.Max(records.Count - 1, isAnswered ? 1 : 0))], records);
+            });
+    }
 
     /// <summary>A damaged length word with whole records behind it is the permanent error of the READ that meets it (§2023:9.1.13.6 GR1) and of an OPEN EXTEND, and the file stays as it is: for each
     /// of its bytes, every value.</summary>

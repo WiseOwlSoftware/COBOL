@@ -50,9 +50,9 @@ internal static class LostRecords
         RunUnitReport.Write($"Wise Owl COBOL: the implicit CLOSE of file {fileName} ('{hostPath}') failed with I-O status "
             + $"{status}: records the program wrote may be missing from the file ({RunUnit.Current.Exceptions.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2")})");
 
-    /// <summary>The implicit commit was refused with <paramref name="status"/> and the changes were rolled back.</summary>
-    public static void ReportCommit(string status) =>
-        RunUnitReport.Write($"Wise Owl COBOL: the implicit COMMIT at the end of the run unit failed with I-O status {status}: the changes since the last "
+    /// <summary>The implicit commit was refused for the file <paramref name="fileName"/> with <paramref name="status"/>, and the changes were rolled back.</summary>
+    public static void ReportCommit(string fileName, string status) =>
+        RunUnitReport.Write($"Wise Owl COBOL: the implicit COMMIT at the end of the run unit failed with I-O status {status} on file {fileName}: the changes since the last "
             + "COMMIT to the files of the APPLY COMMIT clauses are rolled back (ISO §2023:9.1.18.5)");
 
     /// <summary>The process is ending without a CLOSE and the host refused the records that waited for the file at <paramref name="hostPath"/>.</summary>
