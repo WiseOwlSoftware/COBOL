@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// operation of this store can be reading them.</para>
 /// <para><b>Arrays are used again.</b> A page's array lives as long as the cache holds the page, long enough to be moved by a garbage collection and moved again, and a store that is larger than the
 /// cache needs one at every miss and at every first change of a node. An array has one owner, its cached page. When that page leaves the cache the array waits (<see cref="_left"/>), because the
-/// operation under way can still read it; <see cref="Recycle"/>, at the start of the next operation, takes it from the node that was on it and hands it out again (<see cref="TakeArray"/>). So
+/// operation under way can still read it; <see cref="Recycle"/>, at the start of the next operation, takes it from the node that was on it and hands it out again (<see cref="TakeArray"/>); what this cache does not need soon goes to the memory, for any store (<see cref="StoreMemory.GiveArray"/>). So
 /// a node has its bytes or none, and never those of another page. What outlives an operation is not on an array that comes back: a node a cursor stands on and the root of a tree are held
 /// (<see cref="BTreeNode.Hold"/>), and the path of a tree's last search is walked again when one of its nodes is gone.</para></summary>
 internal sealed class PageCache
@@ -43,6 +43,10 @@ internal sealed class PageCache
     /// <summary>The pages that left the cache since the last <see cref="Recycle"/>, and the arrays nobody has.</summary>
     private readonly List<CachedPage> _left = [];
     private readonly Stack<byte[]> _arrays = [];
+
+    /// <summary>The arrays that nodes left while they were edited since the last <see cref="Recycle"/>, and one that is longer than a page.</summary>
+    private readonly List<byte[]> _leftArrays = [];
+    private byte[]? _wide;
 
     /// <summary>The most and the least recently used page.</summary>
     private CachedPage? _newest, _oldest;
@@ -183,11 +187,17 @@ internal sealed class PageCache
     /// <summary>The store is closed: its pages go, and the others can have the room.</summary>
     public void Close()
     {
-        Clear();
-        _arrays.Clear();
-        lock (_gate) Capacity = 0;
+        lock (_gate)
+        {
+            _left.AddRange(_byPage.Values);
+            _byPage.Clear();
+            _newest = _oldest = null;
+            Capacity = 0;
+        }
         if (Share is { } share) _memory.Leave(share);
         Share = null;
+        Recycle();
+        while (_arrays.TryPop(out byte[]? array)) _memory.GiveArray(array);
     }
 
     /// <summary>Forget <paramref name="page"/>, which no tree leads to any more: it would take the place of one that is read.</summary>
@@ -204,21 +214,39 @@ internal sealed class PageCache
     }
 
     /// <summary>An array for a whole page, whatever is in it.</summary>
-    public byte[] TakeArray() => _arrays.TryPop(out byte[]? array) ? array : new byte[PageHeader.PageSize];
+    public byte[] TakeArray() => _arrays.TryPop(out byte[]? array) ? array : _memory.TakeArray();
+
+    /// <summary>An array for a node that an edit made longer than a page, of <paramref name="length"/> bytes or more, whatever is in it.</summary>
+    public byte[] TakeWide(int length)
+    {
+        byte[]? wide = _wide;
+        _wide = null;
+        return wide is not null && wide.Length >= length ? wide : new byte[Math.Max(length, 2 * PageHeader.PageSize)];
+    }
+
+    /// <summary>A node that is being edited goes on in another array than <paramref name="array"/>. The operation under way can still read it.</summary>
+    public void GiveArray(byte[] array) => _leftArrays.Add(array);
 
     /// <summary>An operation on the store begins, so nothing reads the pages that left the cache in those before it: their arrays are free, but for the ones of nodes that are held.</summary>
     public void Recycle()
     {
-        if (_left.Count == 0) return;
+        if (_left.Count == 0 && _leftArrays.Count == 0) return;
         foreach (var entry in _left)
-            if ((_arrays.Count < StoreMemory.Step || _byPage.Count + _changed + _arrays.Count < Capacity) && entry.GiveArray() is { } array)
-            {
-#if DEBUG
-                Array.Fill(array, (byte)0xDB);   // a late reader finds no record
-#endif
-                _arrays.Push(array);
-            }
+            if (entry.GiveArray() is { } array) Keep(array);
         _left.Clear();
+        foreach (byte[] array in _leftArrays) Keep(array);
+        _leftArrays.Clear();
+    }
+
+    /// <summary>Nobody reads <paramref name="array"/> any more.</summary>
+    private void Keep(byte[] array)
+    {
+#if DEBUG
+        Array.Fill(array, (byte)0xDB);   // a late reader finds no record
+#endif
+        if (array.Length != PageHeader.PageSize) _wide = array;
+        else if (_arrays.Count < StoreMemory.Step) _arrays.Push(array);
+        else _memory.GiveArray(array);
     }
 
     private void LinkNewest(CachedPage entry)

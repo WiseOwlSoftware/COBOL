@@ -170,8 +170,14 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
 
     private int MostChanged => Math.Min(2048, memory.Limit / 2);
 
-    /// <summary>With more changed nodes than this a statement waits for the checkpoint that is on its way.</summary>
-    public int ChangedForWaiting => Math.Min(16384, 4 * memory.Limit);
+    /// <summary>With more changed nodes than this a statement waits for the checkpoint that is on its way: twice what makes one due. A checkpoint writes the changed nodes to free pages, and the pages
+    /// they were on are free after the next one, so the file has room for three times as many beside its trees. That, and not a large memory, sets the
+    /// number. Where the changed nodes of all stores are more than the memory the statement waits sooner, but not before it has <see cref="WorthAWait"/>: when many files are open at a small limit the pages each
+    /// store keeps are more than it, and every statement would wait for the medium.</summary>
+    public int ChangedForWaiting => memory.IsOver ? WorthAWait : Math.Max(WorthAWait, 2 * MostChanged);
+
+    /// <summary>A store may have 1 MiB of changed nodes, whatever the others have.</summary>
+    private const int WorthAWait = 256;
 
     /// <inheritdoc cref="PageCache.HoldChanged"/>
     public void HoldChanged(int nodes) => _cache.HoldChanged(nodes);
@@ -261,8 +267,8 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         _cache.Put(number, copy);
     }
 
-    /// <inheritdoc cref="PageCache.TakeArray"/>
-    public byte[] TakeArray() => _cache.TakeArray();
+    /// <summary>The cache, for its arrays (<see cref="PageCache.TakeArray"/>).</summary>
+    public PageCache Arrays => _cache;
 
     /// <inheritdoc cref="PageCache.Recycle"/>
     public void Recycle() => _cache.Recycle();
