@@ -24,6 +24,9 @@ internal sealed class FileChanges(IHostMedium medium, string hostPath, long orde
     /// <summary>The absolute paths by which the run unit came to the file in this transaction, <see cref="HostPath"/> first.</summary>
     internal List<string> Names { get; } = [];
 
+    /// <summary>Where the run unit finds the file by another path of its name, and, unless it has the file at <see cref="HostPath"/> made, by another name (<see cref="RunUnitChanges.OfFull"/>).</summary>
+    internal (LogLockPlace Place, PhysicalFileIdentity? Identity) FoundAt { get; init; }
+
     /// <summary>What is to be done to the file.</summary>
     internal LoggedChanges Changes => Log.Changes;
 

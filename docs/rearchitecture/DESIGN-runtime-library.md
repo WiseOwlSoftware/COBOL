@@ -741,7 +741,7 @@ fork and exec interleaving, the probe's transient answers, a live owner never ro
 disposal that unlocks nothing, the close before the disposal, an interrupted or transiently refused probe read as unavailable,
 an unknowable owner read as dead) each RED on the row it names. The region map: `RegionBase` = 2^62; the five
 Table 19 column bytes at +0..+4 (`RunUnitFileLock`); the store mutex at +0x100; the APPEND BYTE at +0x109, held on a
-sequential file while somebody adds at its end; the LOG LOCK at +0x10A, a byte of the file `turn` beside the data file, and the byte of a log's users at +0x10B (2.2.2.10); the LOCK-PRESENCE byte at +0x101,
+sequential file while somebody adds at its end; the LOG LOCK at +0x10A and its line from +0x111 on, bytes of the file `turn` beside the data file, and the byte of a log's users at +0x10B (2.2.2.10); the LOCK-PRESENCE byte at +0x101,
 held shared by every handle that holds at least one published record lock, so a statement asks that one byte
 (`RecordLockTable.AnotherRunUnitHoldsLocks`) before it pays for a record identity, a SHA-256 and a record byte; the
 record region at 2^62 + 2^60 for 2^60 bytes. On macOS the same bytes are lock files (`SidecarRegionLocks`; the five Table 19 column bytes likewise, `SidecarColumnLockHost`): a byte offset cannot be
@@ -2908,8 +2908,15 @@ of the file. The log of a file whose section asks another file's log takes that 
 waits a tenth of a second, and the question stays open until the next time (`LogLockTimeoutException`). Whoever takes `turn`
 looks whether the name still leads to the file that he has (`HostFile.LeadsTo`), because its last user removes it. Record locks and the use of a whole file are
 asked for with a bounded wait, so they are in no circle. None of the two is held while the program does something else: a run unit
-waits for one COMMIT of another, never for its transaction. The locks are asked for again and again with pauses, in no queue, so a
-program that commits without a pause can make another one miss several turns.
+waits for one COMMIT of another, never for its transaction. 
+The log lock is given in turns. Who cannot have it at once stands in a line of 16 bytes of `turn` (`LogLineByte`, +0x111 to
++0x120): it takes the last place, and gives a place back when it has the next one, until it has the lock. It can have a place only
+after the one behind it, so nobody in the line is overtaken. With N programs, up to 17, at most N - 1 COMMITs on the file go ahead
+of one that stands in the line. With more, those that find the last place taken ask for it with equal pauses, and chance decides.
+Who waits writes a byte into `turn`. While the file is empty the lock is asked for directly, without the line; afterwards everybody
+joins it, also the one who has just given the lock back. Who read the empty file just before that byte can still come first, once.
+The line costs about 10 microseconds. Who asks against the order of the locks takes no place. The places of a dead program are
+free. `CommitOverManyFilesTests.Who_waits_for_a_lock_is_overtaken_by_nobody` counts.
 
 A READ on a file that others may write holds the append byte, shared, from the first byte of the record to its last
 (`FileViewStream.HoldForARecord`). So it gives the record as it was before a COMMIT or as it is after it, also WITH NO LOCK or
@@ -2937,6 +2944,9 @@ print file's line ends, form feeds and LINAGE margins are added bytes.
   since and opens what was closed since, in the order of the OPENs, an OUTPUT file as EXTEND (`OpenStatement.MakeAgain`). A reader
   keeps its position. These steps run outside the program and leave no I-O status, except that of an OPEN that could not be made
   again. An abnormal termination opens nothing. `RollbackOpenStateTests` holds it.
+- The transaction finds its changes of a file by any path that leads there (`RunUnitChanges.OfFull`): the same name in the same
+  directory, whatever link or junction the path goes through, or another hard link. So every connector of the run unit sees them.
+  Of a file that the transaction removes or creates, another hard link is another file: it is there after the COMMIT as before.
 - A DELETE FILE gives both back for its attempt (`FileConnector.GiveBackForRemoval`, `KeptHandleGiveBack`) and takes them again
   unless it succeeds.
 - A ROLLBACK closes the connectors of a file it removes. A connector that no APPLY COMMIT clause names is not closed: it goes on

@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
@@ -52,19 +51,6 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         string[] files = [.. Enumerable.Range(0, count).Select(i => Path.Combine(directory, $"f{i}.dat"))];
         foreach (string file in files) File.WriteAllBytes(file, []);
         return files;
-    }
-
-    /// <summary>A second name for a directory: a junction on Windows, which needs no right, and a symbolic link elsewhere.</summary>
-    private static void LinkDirectory(string name, string target)
-    {
-        if (!OperatingSystem.IsWindows())
-        {
-            Directory.CreateSymbolicLink(name, target);
-            return;
-        }
-        using var made = Process.Start(new ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", name, target]) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
-        made.WaitForExit();
-        Assert.Equal(0, made.ExitCode);
     }
 
     private static void InADirectory(Action<string> test)
