@@ -290,6 +290,33 @@ public sealed class TransactionLogTests : IDisposable
         Assert.Equal("aaaaZZZZddddeeeeffff", Contents());
     }
 
+    /// <summary>After a power failure a record of the COMMIT is missing in its place, and behind it stands another program's, so that the COMMIT's later records move. The power fails a second time,
+    /// anywhere in what the next program does about that: the record that was completed in its place is there as the moved ones are (§2023:9.1.18.3).</summary>
+    [Fact]
+    public void A_record_that_was_completed_survives_a_power_failure_while_others_move()
+    {
+        bool isOver = false;
+        for (int at = 1; !isOver; at++)
+        {
+            File.WriteAllText(DataFile, "aaaa");
+            var medium = new FaultHostMedium { LosesPower = true, On = new(), WhenOperated = static o => { if (o == "write DATA") throw new FaultHostMedium.Death(); } };
+            Assert.Throws<FaultHostMedium.Death>(() => new OneFileRunUnit(DataFile, medium).Commit("dddd", "eeee", "ffff"));
+            medium.FailPower();
+            File.WriteAllText(DataFile, "aaaa\0\0\0\0ZZZZ");
+            medium.Synced(DataFile, File.ReadAllBytes(DataFile));
+            var next = new FaultHostMedium(FaultHostMedium.Fault.Power, at) { On = medium.On };
+            try
+            {
+                Assert.Equal(PendingCommit.None, PendingCommits.Enter(next, DataFile));
+                isOver = !next.Fired;
+            }
+            catch (FaultHostMedium.Death) { }
+            next.Kill();
+            Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium { On = medium.On }, DataFile));
+            Assert.True(Contents() == "aaaaddddZZZZeeeeffff", $"the power failed at {at}: {Contents()}");
+        }
+    }
+
     /// <summary>A run unit is killed before the sync that decides its COMMIT, and the next program finds the COMMIT in the operating system's memory only. The power fails anywhere in what that program does:
     /// the file has the whole COMMIT or nothing of it (§2023:9.1.18.3).</summary>
     [Theory]
