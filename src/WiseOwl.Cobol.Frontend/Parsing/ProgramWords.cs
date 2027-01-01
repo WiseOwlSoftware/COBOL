@@ -43,10 +43,37 @@ internal sealed class ProgramWords
     /// <summary>Where each element's text begins, or goes on after an element it holds, in the order of the text.</summary>
     private readonly List<(int Start, Element Element)> _extents = [];
 
+    /// <summary>The index-names after the first of an INDEXED BY phrase that other compilers read as a clause of the entry (<see cref="VendorWordRewriter.BeginsAnEntrysClause"/>), and that
+    /// nothing in the source element refers to: a program written for those compilers may mean the clause.</summary>
+    internal IReadOnlyList<IToken> UnusedIndexNamesLikeClauses { get; }
+
+    private readonly List<(IToken Word, Element Element)> _indexNamesLikeClauses = [];
+
     internal ProgramWords(ITokenStream stream, EditionInfo edition)
     {
         _edition = edition;
-        Read(TokenSpan.DefaultChannelTokens(stream));
+        var tokens = TokenSpan.DefaultChannelTokens(stream);
+        Read(tokens);
+        UnusedIndexNamesLikeClauses = _indexNamesLikeClauses.Count == 0 ? [] : [.. _indexNamesLikeClauses.Where(index => !IsReferredTo(index.Word, index.Element, tokens)).Select(index => index.Word)];
+    }
+
+    /// <summary>Does the procedure division of <paramref name="element"/> or of an element in it, or a subscript, write the index-name <paramref name="index"/>?</summary>
+    private bool IsReferredTo(IToken index, Element element, List<IToken> tokens)
+    {
+        bool procedure = false;
+        int depth = 0;
+        for (int i = 0; i < tokens.Count; i++)
+        {
+            var token = tokens[i];
+            if (token.Type == CobolLexer.DIVISION) procedure = i > 0 && tokens[i - 1].Type == CobolLexer.PROCEDURE;
+            else if (token.Type == CobolLexer.DOT) depth = 0;
+            else if (TokenSpan.IsLeftParenthesis(token.Type)) depth++;
+            else if (TokenSpan.IsRightParenthesis(token.Type)) depth--;
+            else if ((procedure || depth > 0) && token != index && CobolNames.Comparer.Equals(token.Text, index.Text))
+                for (var around = At(token.StartIndex); around is not null; around = around.Around)
+                    if (around == element) return true;
+        }
+        return false;
     }
 
     /// <summary>Does the source element that holds <paramref name="word"/> name something with it, or an element around it whose name reaches it?</summary>
@@ -224,7 +251,11 @@ internal sealed class ProgramWords
                 case Part.Data or Part.Reports when token.Type == CobolLexer.INDEXED:
                     // Every word that can be a name is an index-name, one a vendor has for a usage too: the clause after the list begins with a word that cannot.
                     if (next == CobolLexer.BY) i++;
-                    while (i + 1 < tokens.Count && (tokens[i + 1].Type == CobolLexer.COMMA || CanBeAName(tokens[i + 1]))) DeclareInRecord(tokens[++i]);
+                    for (bool first = true; i + 1 < tokens.Count && (tokens[i + 1].Type == CobolLexer.COMMA || CanBeAName(tokens[i + 1])); first = false)
+                    {
+                        DeclareInRecord(tokens[++i]);
+                        if (!first && VendorWordRewriter.BeginsAnEntrysClause(tokens[i].Text)) _indexNamesLikeClauses.Add((tokens[i], element));
+                    }
                     break;
                 case Part.Procedure when begins && next is CobolLexer.DOT or CobolLexer.SECTION:
                     Declare(token, reaching: false);

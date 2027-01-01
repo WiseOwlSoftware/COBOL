@@ -9838,6 +9838,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol9853_1",
+      "page": "docs/manual/reference/diagnostics/cobol9853.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IXWORD.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 CODE-TABLE.\n          05 CODE-VALUE COMP-X OCCURS 3 INDEXED BY CX PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET CX TO 2.\n           MOVE 7 TO CODE-VALUE (CX).\n           DISPLAY CODE-VALUE (CX).\n           STOP RUN.\n",
+      "expected": "07\n",
+      "clean": true
+    },
+    {
       "name": "reference_language_compiler-directing_call-convention-directive_0",
       "page": "docs/manual/reference/language/compiler-directing/call-convention-directive.md",
       "edition": 2023,
@@ -25116,6 +25125,19 @@
         {
           "code": "COBOL9852",
           "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9853_0",
+      "page": "docs/manual/reference/diagnostics/cobol9853.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IXWORD.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 CODE-TABLE.\n          05 CODE-VALUE OCCURS 3 INDEXED BY CX COMP-X PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET CX TO 2.\n           MOVE 7 TO CODE-VALUE (CX).\n           DISPLAY CODE-VALUE (CX).\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9853",
+          "severity": "warning"
         }
       ]
     }

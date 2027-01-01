@@ -199,6 +199,10 @@ standard form. [Editions](../user-guide/editions/#nonstandard-extensions) lists 
 | `PROCEDURE-POINTER` | `PROGRAM-POINTER` | 2002 |
 | `TALLY` as a special register | declare it: `01 TALLY PIC 9(5) BINARY VALUE 0.` | 85 |
 
+Write such a usage, or `SYNCHRONISED`, before the OCCURS clause of its entry. In `OCCURS 3 INDEXED BY IX COMP-X` the word is a
+second index-name, as the standard has it, and the compiler warns if nothing refers to that index
+([COBOL9853](../reference/diagnostics/cobol9853/)).
+
 ## Vendor words that have a standard form
 
 These are common in programs for other compilers. Each is an error here, because the standard does not define it. Most of the

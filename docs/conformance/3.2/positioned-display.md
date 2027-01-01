@@ -16,7 +16,7 @@ what happens without a terminal. With standard output redirected nothing of the 
 - **What is shown** of an operand is what DISPLAY without a position shows of it, for a number too. GnuCOBOL shows the digits of a number without its sign and decimal point.
 
 No word is reserved for the statement. A word above that the program declares as anything at all (an item, a paragraph, a mnemonic-name, a function, class or property of the REPOSITORY paragraph, a report), or that a program around it
-declares GLOBAL, is the program's, so `DISPLAY A HIGHLIGHT` with an item of that name displays two items; so is a word before or after OF or IN. A word that begins its line, no further to the right than the line the statement begins on, and has a
+declares GLOBAL, is the program's, so `DISPLAY A HIGHLIGHT` with an item of that name displays two items; so is a word before or after OF or IN. A word that does not follow WITH, begins its line, no further to the right than the line the statement begins on, and has a
 period after it is the header of a paragraph, and the period before it is missing. A statement whose first operand is a screen-name is the
 standard's. A position that is no position (three digits, two positions for one operand, an item that is no integer) and a color that is none are COBOL9851. Not supported, and refused: `COLOR n`, `SIZE`, `UPPER`, `LOWER` and the positions
 relative to the cursor (`LINE PLUS n`).

@@ -1095,5 +1095,6 @@ public static partial class DiagnosticCatalog
         SourceFormatDetected,
         PositionedScreenOperand,
         CallGivingReceiver,
+        IndexNameLikeAClause,
     ];
 }

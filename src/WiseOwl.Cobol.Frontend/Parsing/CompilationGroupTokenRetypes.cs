@@ -24,5 +24,9 @@ public partial class CobolParserCore
 
         /// <summary>The words TALLY of this tree's text (<see cref="Parsing.TallyWords"/>). Set by <c>GroupParse.LexAndParse</c>.</summary>
         public TallyWords? TallyWords { get; set; }
+
+        /// <summary>The index-names of this tree's text that other compilers read as a clause and that nothing refers to (<see cref="ProgramWords.UnusedIndexNamesLikeClauses"/>). Set by
+        /// <c>GroupParse.LexAndParse</c>.</summary>
+        public IReadOnlyList<Antlr4.Runtime.IToken> UnusedIndexNamesLikeClauses { get; set; } = [];
     }
 }
