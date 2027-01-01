@@ -27,6 +27,7 @@ public sealed class WriteWithLockCompetitionTests
         public HoldCost HoldCost => HostRegionLocks.HostOfThisProcess.HoldCost;
 
         internal Action? BeforeNextRecordLock;
+        internal Action? AfterNextRecordLock;
         internal bool RefuseRecordLocks;
         internal Action? AfterNextQuestion;
         internal bool QuestionIsAboutARecord;
@@ -77,7 +78,11 @@ public sealed class WriteWithLockCompetitionTests
                     if (Interlocked.Exchange(ref host.BeforeNextRecordLock, null) is { } compete) compete();
                 }
                 var answer = inner.Hold(offset, exclusive, wait);
-                if (IsRecordByte(offset) && answer == RegionLockResult.Ok) host.RecordLockTaken.Set();
+                if (IsRecordByte(offset) && answer == RegionLockResult.Ok)
+                {
+                    host.RecordLockTaken.Set();
+                    if (Interlocked.Exchange(ref host.AfterNextRecordLock, null) is { } follow) follow();
+                }
                 OnThisFlow.Value?.Invoke(offset);
                 return answer;
             }
@@ -309,7 +314,7 @@ public sealed class WriteWithLockCompetitionTests
             Assert.Equal("00", Read(one, FileRecordLock.None, out _));
             Assert.Equal("00", Read(two, FileRecordLock.None, out _));
             Task<string>? second = null;
-            medium.BeforeNextRecordLock = () =>
+            medium.AfterNextRecordLock = () =>   // the first has the record, so the second's change comes after it
                 second = Task.Run(() => two.RewriteShared("F", TransferRecord.Undivided("REWRITE2"), -1, FileRecordLock.None, FileRetryKind.None, 0));
             Assert.Equal("00", one.RewriteShared("F", TransferRecord.Undivided("REWRITE1"), -1, FileRecordLock.None, FileRetryKind.None, 0));
             Assert.NotNull(second);   // the first statement held the record for its change
