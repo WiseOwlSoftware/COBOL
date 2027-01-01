@@ -88,8 +88,8 @@ internal sealed class LoggedChanges(ITransactionLogBytes bytes)
     /// <summary>The file, or the symbolic link that leads to it, is removed; null while it is not.</summary>
     internal LoggedFile? Removed { get; private set; }
 
-    /// <summary>The COMMIT leaves another file or none at the path of the file.</summary>
-    internal bool IsFileGone => Removed is { Link: null } || NewFile is not null;
+    /// <summary>The COMMIT leaves another file or none at the path of the file. One that the transaction created itself does not stay when a link to it is removed: the last COMMIT left none.</summary>
+    internal bool IsFileGone => NewFile is not null || (Removed is { } removed && (removed.Link is null || Created is not null));
 
     /// <summary>What takes the place of the removed file; null when nothing does.</summary>
     internal LoggedNewFile? NewFile { get; private set; }

@@ -197,8 +197,9 @@ public sealed class LinkedFileTests
         }
         finally
         {
-            Directory.Delete(one);
-            Directory.Delete(two);
+            foreach (string link in new[] { one, two })
+                if (OperatingSystem.IsWindows()) Directory.Delete(link);
+                else File.Delete(link);
             ScratchDirectory.Remove(dir);
         }
     }
@@ -252,6 +253,32 @@ public sealed class LinkedFileTests
             });
     }
 
+    /// <summary>The same with a program that has the file open by its own name all the while, and adds a record after the death.</summary>
+    [Theory]
+    [InlineData(By.Link)]
+    [InlineData(By.DirectoryLink)]
+    public void A_living_program_by_the_other_name_goes_on_behind_what_the_dead_one_left(By by)
+    {
+        const FileOrg org = FileOrg.Sequential;
+        FileRegistry? lives = null;
+        Sweep(by, place => Seed(place.Target, org, ["one1"]), (place, dies) =>
+        {
+            lives = Unit(place.Target, org, isCovered: true);
+            Assert.Equal("00", OpenAs(lives, FileOpenMode.Extend));
+            Unit(place.Link, org, isCovered: true, into: dies);
+            Assert.Equal("00", OpenAs(dies, FileOpenMode.Extend));
+            Assert.Equal("00", Write(dies, Name, org, 2, "one2"));
+            Assert.Equal("00", Write(dies, Name, org, 3, "one3"));
+        }, (place, isDecided) =>
+        {
+            Assert.Equal("00", Write(lives!, Name, org, 4, "liv4"));
+            Assert.Null(lives!.Transactions.Commit());
+            lives.CloseAll();
+            string found = Found(place.Link, org);
+            Assert.True(found == "one1 one2 one3 liv4" || (!isDecided && found == "one1 liv4"), found);
+        }, Fault.Die);
+    }
+
     /// <summary>The same for a COMMIT that makes the file, through a link that leads to none: the file is there whole, or it is not there and the link is.</summary>
     [Theory]
     [MemberData(nameof(OrgsBy))]
@@ -274,9 +301,10 @@ public sealed class LinkedFileTests
     /// <param name="prepare">Makes what is there before.</param>
     /// <param name="act">The transaction up to its COMMIT.</param>
     /// <param name="check">Looks at what is left, told whether the COMMIT was successful.</param>
-    private static void Sweep(By by, Action<Place> prepare, Action<Place, FileRegistry> act, Action<Place, bool> check)
+    /// <param name="faults">The faults; none given: all three.</param>
+    private static void Sweep(By by, Action<Place> prepare, Action<Place, FileRegistry> act, Action<Place, bool> check, params Fault[] faults)
     {
-        foreach (var fault in new[] { Fault.Die, Fault.Power, Fault.PowerKeepingData })
+        foreach (var fault in faults is [] ? [Fault.Die, Fault.Power, Fault.PowerKeepingData] : faults)
         {
             int operations = 1;
             for (int at = 1; at <= operations; at++)
@@ -432,6 +460,22 @@ public sealed class LinkedFileTests
         if (isCommitted && by is By.DirectoryLink) Assert.False(File.Exists(place.Target));
         else if (isOfAnotherKind) Assert.Equal(Text, File.ReadAllText(place.Target));
         else Assert.Equal("old1 old2", Found(place.Target, org));
+    });
+
+    /// <summary>A file that the transaction made through a link and removed by it was never there for anybody: the COMMIT leaves neither, and the ROLLBACK the link (§2023:14.9.36.4 GR3).</summary>
+    [Theory]
+    [MemberData(nameof(Deletions))]
+    public void A_file_that_is_made_and_deleted_through_the_link_is_not_there(FileOrg org, By by, bool isCommitted) => In(by, place =>
+    {
+        var reg = Unit(place.Link, org, isCovered: true);
+        Assert.Equal("00", OpenAs(reg, FileOpenMode.Output));
+        Assert.Equal("00", Write(reg, Name, org, 1, "one1"));
+        reg.Close(Name);
+        Assert.Equal("00", reg.DeleteFile(Name));
+        Assert.Null(isCommitted ? reg.Transactions.Commit() : reg.Transactions.Rollback());
+        reg.CloseAll();
+        Assert.False(File.Exists(place.Target));
+        Assert.Equal(!isCommitted || by is By.DirectoryLink, place.IsLinkThere);
     });
 
     /// <summary>The COMMIT of a DELETE FILE dies at each of its operations, and the next program comes by the file's own name or by the link. The file that the link led to is never touched; the link is

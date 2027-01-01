@@ -141,7 +141,7 @@ internal sealed class LogKeeper : IDisposable
         {
             if (!BringTheNewFile(newFile, replaced.Identity)) result = ApplyResult.LeftAlone;
         }
-        else if (changes.Removed is { } removed) Remove(removed);
+        else if (changes.Removed is { } removed) Remove(removed, changes.IsFileGone);
         else if (changes.Form is not null)
             using (File.HoldTheEnd())
             {
@@ -188,13 +188,10 @@ internal sealed class LogKeeper : IDisposable
     }
 
     /// <summary>Remove the file, or the symbolic link by which the DELETE FILE came to it. What another program has put at the path since stays.</summary>
-    private void Remove(LoggedFile removed)
+    private void Remove(LoggedFile removed, bool isFileGone)
     {
-        if (removed.Link is { } link)
-        {
-            if (HostLinks.IsThere(link.Path, link.Identity)) _medium.DeleteFile(link.Path);
-        }
-        else if (HostFile.IdentityAt(_hostPath) is { } there && (removed.Identity is null || there == removed.Identity)) _medium.DeleteFile(_hostPath);
+        if (removed.Link is { } link && HostLinks.IsThere(link.Path, link.Identity)) _medium.DeleteFile(link.Path);
+        if (isFileGone && HostFile.IdentityAt(_hostPath) is { } there && (removed.Identity is null || there == removed.Identity)) _medium.DeleteFile(_hostPath);
     }
 
     // ── Forgetting ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -207,7 +204,7 @@ internal sealed class LogKeeper : IDisposable
         var done = Log.Last is { IsNotCommitted: false } last ? last.Changes : null;
         bool isRemoved = done is { IsFileGone: true };
         if (isRemoved) _medium.SyncDirectory(_directory);
-        else if (done?.Removed?.Link is { } link) _medium.SyncDirectory(Path.GetDirectoryName(link.Path)!);
+        if (done?.Removed?.Link is { } link) _medium.SyncDirectory(Path.GetDirectoryName(link.Path)!);
         if (done?.NewFile is not null) _medium.SyncDirectory(Path.GetDirectoryName(Log.Path)!);   // behind the other: it must not forget the file before that one has it
         if (isRemoved || !IsOfTheFile) NoteTheCheckpoint(0, unsettled);
         else if (HasRecords || hasTheFileChanged)
