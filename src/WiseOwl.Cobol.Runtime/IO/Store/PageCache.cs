@@ -186,6 +186,15 @@ internal sealed class PageCache
         }
     }
 
+    /// <summary>Whether <paramref name="pages"/> pages more find room without putting another out: what is free here, or what the memory has that no store uses.</summary>
+    public bool HasRoomFor(int pages)
+    {
+        if (_byPage.Count + _changed + pages <= Capacity) return true;
+        if (_waits > 0 || !_memory.HasUnused(StoreMemory.Step)) return false;
+        Grow();
+        return _byPage.Count + _changed + pages <= Capacity;
+    }
+
     /// <summary>When the page that would leave next was used last; before every other when the cache has room it does not use, never when it has nothing to give.</summary>
     internal long OldestUse
     {

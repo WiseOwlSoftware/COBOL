@@ -325,7 +325,7 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
     private byte[]? _run, _slot;
 
     /// <summary>The <paramref name="length"/> bytes from byte <paramref name="at"/> of <paramref name="extent"/> on, from the cache where it has their pages. What it has not is read with one call: with
-    /// <paramref name="whole"/> all of the extent, otherwise the pages of these bytes where it pays to keep them (<see cref="PageCache.IsWorthAPlace"/>), and these bytes alone where it does not. They can be
+    /// <paramref name="whole"/>, and where the extent was read from before and the cache has room (<see cref="IsAskedAgain"/>), all of the extent, otherwise the pages of these bytes where it pays to keep them (<see cref="PageCache.IsWorthAPlace"/>), and these bytes alone where it does not. They can be
     /// read until the next operation on the store. False when the medium refused.</summary>
     public bool TryReadSlot(PageRun extent, int at, int length, bool whole, out ReadOnlySpan<byte> bytes)
     {
@@ -339,6 +339,7 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
             return true;
         }
         if (_slot is null || _slot.Length < length) _slot = new byte[length];
+        whole = whole || IsAskedAgain(extent) && _cache.HasRoomFor((int)extent.Pages);
         if (!whole && ((on is null && !_cache.IsWorthAPlace(page)) | (page != last && SlotsOn(last) is null && !_cache.IsWorthAPlace(last))))
         {
             try { medium.ReadAt((long)extent.First * PageHeader.PageSize + at, _slot.AsSpan(0, length)); }
@@ -374,6 +375,18 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         return bytes;
     }
 
+    /// <summary>The extents the medium was asked for a part of, by their first pages; forgotten when they are many.</summary>
+    private readonly HashSet<uint> _asked = [];
+    private const int MostAsked = 1 << 16;
+
+    /// <summary>Whether the medium was asked for a part of <paramref name="extent"/> before. Who reads at random comes back to an extent for each of its pages, and the host takes about four times as long for
+    /// all sixteen as for one; who reads a few records of a large file finds no extent twice, and reads no more than the pages of those.</summary>
+    private bool IsAskedAgain(PageRun extent)
+    {
+        if (_asked.Count >= MostAsked) _asked.Clear();
+        return !_asked.Add(extent.First) && extent.Pages > 1;
+    }
+
     private byte[]? SlotsOn(uint page) => _cache.Get(page) is { HoldsSlots: true } cached ? cached.Bytes : null;
 
     /// <summary>Read the pages of <paramref name="run"/> with one call and keep them; the bytes of <paramref name="wanted"/>, null when the medium refused.</summary>
@@ -387,6 +400,7 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         byte[]? found = null;
         for (uint page = run.First; page < run.End; page++, read = read[PageHeader.PageSize..])
         {
+            if (page != wanted && SlotsOn(page) is not null) continue;
             byte[] bytes = _cache.TakeArray();
             read[..PageHeader.PageSize].CopyTo(bytes);
             _cache.Put(page, bytes, holdsSlots: true);
