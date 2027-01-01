@@ -709,7 +709,7 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   because nothing has moved. `HolderOf` before it is a test only: on a connector with no store statement (the sequential
   organization) another run unit can lock the record between the two. A retrieval that then makes no record available
   gives the grant back (`ReleaseUnusedReadLockGrant`). A sequential READ asks for no lock, and whether none is set, before it knows that the record is there to stay
-  (2.2.2.15, rule 8). Only GR22's ADVANCING ON LOCK skip-scan grants after its retrieval,
+  (2.2.2.10). Only GR22's ADVANCING ON LOCK skip-scan grants after its retrieval,
   by its own model, and a refusal there is a locked record it skips.
 
 **The host primitive is the `RegionLocks` endpoint (`IO/Host/`), and the byte map in `HostRegionLocks` is its one
@@ -740,9 +740,8 @@ reason. The model is `scripts/models/kept_liveness_model.py` (a hand-run model):
 fork and exec interleaving, the probe's transient answers, a live owner never rolled back, and a watchdog of mutations (the
 disposal that unlocks nothing, the close before the disposal, an interrupted or transiently refused probe read as unavailable,
 an unknowable owner read as dead) each RED on the row it names. The region map: `RegionBase` = 2^62; the five
-Table 19 column bytes at +0..+4 (`RunUnitFileLock`); the store mutex at +0x100; a sequential file's ENTRY MUTEX at +0x102
-(2.2.2.4, a byte of a lock file of its own: the file it guards may not exist), with the byte of a change that waits for it at +0x106 and that of an
-endpoint that has the lock file open at +0x107, and that of a connector with unsent records at +0x108; the end of a sequential file, held on the file itself while a connector adds to it (`SharedAppendStream`), at +0x109; the LOCK-PRESENCE byte at +0x101,
+Table 19 column bytes at +0..+4 (`RunUnitFileLock`); the store mutex at +0x100; the APPEND BYTE at +0x109, held on a
+sequential file while somebody adds at its end; the LOG LOCK at +0x10A, a byte of the file `turn` beside the data file, and the byte of a log's users at +0x10B (2.2.2.10); the LOCK-PRESENCE byte at +0x101,
 held shared by every handle that holds at least one published record lock, so a statement asks that one byte
 (`RecordLockTable.AnotherRunUnitHoldsLocks`) before it pays for a record identity, a SHA-256 and a record byte; the
 record region at 2^62 + 2^60 for 2^60 bytes. On macOS the same bytes are lock files (`SidecarRegionLocks`; the five Table 19 column bytes likewise, `SidecarColumnLockHost`): a byte offset cannot be
@@ -771,9 +770,9 @@ says what the hold is. For a statement that sets a new lock it is that lock, kep
 does not. For any other REWRITE or DELETE whose file another run unit can have open it is the record's byte alone
 (`RecordLockTable.HoldForChange`), given back when the change is made: no lock, no ceiling, no presence byte. A WRITE that sets no lock takes
 none, because no connector can have locked a record that does not exist. A keyed statement is inside the store mutex, which a RETRY wait lets go
-of: a statement that waited evaluates its conditions again and the hold is its last test. A sequential change takes the hold in its journal step
-(`SequentialConnector.EnterChange`), which keeps every other run unit's sharing writer out, so the ordinal of a record a WRITE appends is known
-before the record is in the file and two writers of one record wait for each other. The interleavings are `WriteWithLockCompetitionTests`
+of: a statement that waited evaluates its conditions again and the hold is its last test. A sequential WRITE that shares its file takes the hold
+with the end of the file held (`SequentialConnector.HoldTheRecord`, the append byte of 2.2.2.10), so the ordinal of the record it adds is known
+before the record is in the file, and no other writer takes the place meanwhile. The interleavings are `WriteWithLockCompetitionTests`
 and `CommitRollbackRuntimeTests.A_record_locked_while_the_statement_waits_for_a_holding_is_not_changed`.
 
 **The SEQUENTIAL organization publishes its record locks the same way.** Its `RecordLocks` endpoint is made for
@@ -858,7 +857,7 @@ through the fault-injecting medium of 2.2.1.12 in `tests/WiseOwl.Cobol.Tests.Uni
 (the process death, the refusal and the power loss at every point of COMMIT, its reversal, ROLLBACK, the dead-owner step
 and a first change, and a holder's death at every point of another run unit's statement), and witness (e) of 2.2.1.11 in
 `KeyedStorePerformanceWitnessTests`. The APPLY COMMIT clause is accepted and COMMIT and ROLLBACK are emitted as the registry's
-calls; the sequential journal (2.2.2) and the keyed CAPTURE of a replaced, removed or created file (2.2.2.14) are built. The
+calls; a COMMIT over several files, and a file that a transaction creates, replaces or removes, are 2.2.2's. The
 paragraphs above and the two `docs/CONFORMANCE.md` rows (DOC-A.1-107, DOC-A.1-75) describe the engine, and the performance
 witnesses (a) to (d) of 2.2.1.11 hold it to its bounds. The engine meets this bar: no statement reads or writes the whole file; OPEN
 reads the header; a keyed statement touches O(log n) pages; the size limit is the host's; a statement's change reaches the
@@ -1590,8 +1589,8 @@ under the rule (R1, R2, R3, R5, R6 and 2.2.1.7).
 - **Published record locks**: 2.2.1.8.
 
 **2.2.1.8 Where the locks live.** In the region map of `HostRegionLocks` — the five Table 19 column
-bytes at 2^62, the store mutex at 2^62 + 0x100, the lock-presence byte at 2^62 + 0x101, a sequential file's entry mutex at
-2^62 + 0x102 (2.2.2.4; `HostRegionLocks.EntryMutexByte`, a byte of the mutex's own lock file), the hashed record region at 2^62 + 2^60
+bytes at 2^62, the store mutex at 2^62 + 0x100, the lock-presence byte at 2^62 + 0x101, the append byte, the log lock and the byte of a
+log's users at 2^62 + 0x109 to + 0x10B (2.2.2.10), the hashed record region at 2^62 + 2^60
 — held through the connector's own handle (`HandleRegionLocks`: Windows `LockFileEx`, Linux OFD locks) or the lock files
 of `SidecarRegionLocks` on every other host, and the Windows locks are harmless because every one lies beyond 2^44, the format's largest file
 (`PagedFile.FormatPages` pages of 4 096 bytes, which the comment on
@@ -1604,9 +1603,9 @@ tables only those. **The TRANSACTION-LIVENESS region at 2^62 + 2^61, one byte pe
 operating environment releases it with the handle when the owner dies, and the lock-file host already deletes a dead holder's
 file (`SidecarLockFiles`: *"delete it when its holder is dead"*), so "is this transaction's owner alive" is one test of one
 byte on every host, by the same primitive and with the same liveness the record locks have. **On Windows, the Table 19 COLUMN region at `ColumnRegionBase` = 2^62 + 2^61 + 2^60, one 2^32-byte range per column (`ColumnRangeStart`: base + wire
-number × 2^32), the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`), a range that nothing takes at base + 6 × 2^32 (`UnusedRangeStart`), and the two ranges of the claims on the end of a sequential file from base + 7 × 2^32 (`EndClaimsStart`, 2.2.2.3),** each published as one random exclusive byte of
+number × 2^32), the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`), and a range that nothing takes at base + 6 × 2^32 (`UnusedRangeStart`),** each published as one random exclusive byte of
 its range through the holder's own read handle (`HandleColumnLockHost`; the owed-writes byte only by an INPUT opener that holds a handle open
-for writing, 2.2.1.10 As built (3)). **For the sequential organization (2.2.2.4), the ENTRY MUTEX byte, `EntryMutexByte` at 2^62 + 0x102, of a lock file in the lock directory (`EntryMutex`)** — so it exists whether or not the physical file does, which a byte of the file's region cannot (a DELETE FILE removes the file; a creation precedes it); for the same reason a sequential transaction's liveness is its holder file `txn-<id>.live`, not a byte of the file's region, and `OwnerLivenessByte` stays the keyed engine's. `PhysicalFileTable` (the run
+for writing, 2.2.1.10 As built (3)). A sequential file's transaction has no liveness byte (2.2.2.6): `OwnerLivenessByte` is the keyed engine's. `PhysicalFileTable` (the run
 unit's lock table, `LockRecord`/`HolderOf`/`Unlock`, the ceilings 54 and 53), the presence-byte shortcut, the publish-then-test
 discipline for a reader on Linux, `RetryAttempt.HolderOutsideRunUnit` and the wait outside the mutex (`WaitOutsideStatement`)
 have their witnesses (`StoreCoherenceTests` holds the adoption cases of 2.2.1.7 and 2.2.1.12, and `ReadOnlyKeyedWriterStoreMutexTests` the rule that a
@@ -1977,8 +1976,8 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   the next attempt's entry settles it. The host's refusal of the new handle (the file is read-only to this process, a handle with
   an incompatible share mode is open, the medium refuses a page) is what any host open's refusal is: '37' at an OPEN for the
   authority the process lacks (§2023:14.9.27.4 GR3), '61' for a share mode another run unit's handle refuses, '30' otherwise and at a
-  statement's entry (§2023:9.1.13.6 GR1) — the reader is refused, never shown the dead change. The SEQUENTIAL organization needs no
-  new step, only to ask it of every reader (2.2.2.8): its settle already writes through the entering run unit's own handle.
+  statement's entry (§2023:9.1.13.6 GR1) — the reader is refused, never shown the dead change. The SEQUENTIAL organization asks
+  the same of every reader (2.2.2.6).
 - **CLOSE under commit control promotes like any CLOSE** (R5) and keeps the handle.
 - **As built, where the text above left the shape open.** (1) The holdings test of REWRITE and DELETE is
   made where WRITE's is, after the statement's invalid key condition ('23') and before the record is touched
@@ -2176,8 +2175,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   normally, is refused before it touches the medium and its caller rolls back again, so the abnormal ending's refused
   file-only ROLLBACK is retried by the implicit CLOSE and, still refused, left to the dead-owner step; a store left with no
   writable handle refuses COMMIT and ROLLBACK ('30') rather than answering them. The rule is the run unit's registry's, ONE
-  place for every storage engine (`TransactionCoordinator.CommitHolder` over the set of owed transactions; the sequential journal's
-  too, 2.2.2.7): a refused ROLLBACK, and a COMMIT that left the transaction
+  place for every storage engine (`TransactionCoordinator.CommitHolder` over the set of owed transactions): a refused ROLLBACK, and a COMMIT that left the transaction
   UNACKNOWLEDGED or reversed and not yet rolled back, each make it owed, and what a CLOSE kept of a keyed file stays with it, for the
   ROLLBACK that completes restores the file through it (`TransactionCoordinator.ReleaseAllKept`; a COMMIT refused before its decision
   does not: the transaction is intact, and a declarative's retry may commit it); only a ROLLBACK that completes, or the transaction's
@@ -2214,7 +2212,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   lock posture): the file's later changes are no ROLLBACK's and item 8 does not apply to it. COMMIT and ROLLBACK
   are run-unit calls (`CobolFile.Commit` / `Rollback`, named by their full name, since a statement's element need
   describe no file); a refused file is answered by name with '30' in its status, or the I-O status of the OPEN a ROLLBACK could not
-  make again (2.2.2.7), stored into the FILE STATUS item by
+  make again (2.2.2.12), stored into the FILE STATUS item by
   the element that describes it, and handed to that file's exception processing. §2023:14.6.13.1.3 GR8's ROLLBACK is ONE
   rule (`SequentialIoEmitter.Item8Applies`), which every hook arm consumes: it is asked at the
   raise (`CobolFile.RollbackDueOnFatal`: checking for the raised condition not enabled, the status fatal, the file under
@@ -2243,7 +2241,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   hook as an own file's (`SequentialIoEmitter.EmitPlainIoCheck`: the question, `__IoCheck`, item 8's ROLLBACK, the RESUME
   transfer), and the run unit then continues when a declarative ran or an element gives the file a FILE STATUS item; with
   no declarative qualifying DOC-A.1-103 decides (`CobolFile.TerminateOnRefusalWithoutStatusItem`). A refused COMMIT leaves the connector in permanent error until its
-  CLOSE; a refused ROLLBACK closes the file if it was opened since the last COMMIT (2.2.2.7). A refused COMMIT saves no data item; a refused ROLLBACK still restores them. GR1 is asked before GR2: with no active clause both
+  CLOSE; a refused ROLLBACK closes the file if it was opened since the last COMMIT (2.2.2.12). A refused COMMIT saves no data item; a refused ROLLBACK still restores them. GR1 is asked before GR2: with no active clause both
   statements are CONTINUE wherever they run. EC-FLOW-COMMIT and EC-FLOW-ROLLBACK are read at the statement's entry;
   EC-FLOW-APPLY-COMMIT (§2023:12.4.6.3.4 GR3/GR4, Table 13's *"Invocation of a runtime element with an APPLY COMMIT clause in
   effect by a runtime element for which commit and rollback is not permitted"*) is the ACTIVATING element's: the CALL
@@ -2259,8 +2257,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   the foreign arm's open-mode and file-name format 1 declaratives with checking off and on, and item 8 after an
   ordinary statement's fatal status), the `pb3338_ec_flow_apply_commit_under_*` goldens (the
   activation latch through compiled CALLs) and the `pb3338_apply_commit_*` goldens. Sequential files under APPLY COMMIT (§2023:9.1.18.2 admits *"any type of file on a mass
-  storage device"*) are the sequential journal's (2.2.2): the sequential organization has no ledger, and its commit facility is a separate design
-  that gives a sequential transaction the same scope — 2.2.2, the transaction journal.
+  storage device"*) have a log beside the file instead of pages in it: 2.2.2.
 
 **2.2.1.11 Performance targets, and how a test measures them without a clock.** `PagedFile` counts its page reads, page
 writes and syncs (`PagedFile.Counters`, cumulative: a witness takes the difference across a statement), and every witness asserts COUNTS, because a wall-clock test is a flake
@@ -2457,8 +2454,8 @@ refusal scenario is deterministic and runs on every host without a VM:
 **2.2.1.13 The coherence predicate, the codecs and the page cache.** The keyed connector's coherence
 (`StoreHandle.Coherent`) asks `HostFile.AdmitsAnotherRunUnit` (2.2.1.7). `HostFile.AdmitsAnotherWriter` is the sequential
 organization's question, "may another WRITER exist": `HostFile.OpenConnectorWriteStream` (the unbuffered shared append stream),
-`EnsureReaderCoherent` (the reader's re-seek), `ReleaseRecord`'s ordinal (counted off the medium), the
-EXTEND's mint seed and the journal's lock tests (2.2.2.4) ask it.
+`EnsureReaderCoherent` (the reader's re-seek), `ReleaseRecord`'s ordinal (counted off the medium)
+and the EXTEND's mint seed ask it.
 `SequentialConnector.ReleaseRecord`'s per-record flush is NOT among them: it asks `AdmitsAnotherRunUnit`, because the INPUT reader §2023:9.1.15 GR2 admits beside a `SHARING WITH READ ONLY`
 writer must find in the physical file every record a WRITE answered '00' for (§2023:14.9.51.4 GR12), exactly as it does beside
 a RELATIVE writer; a flush per record for such a writer is the price of that, and `SHARING WITH NO OTHER` keeps its
@@ -2717,795 +2714,231 @@ writes nothing); a writable reopen promotes above the stamp and retires, so its 
 equality at every refusal point, refused before and after the write); `PagedFileCrashMatrixTests`, `TransactionFaultMatrixTests` and
 the keyed stores' tests.
 
-#### 2.2.2 The sequential organization under APPLY COMMIT — the transaction journal
+#### 2.2.2 Plain files under APPLY COMMIT — the transaction log
 
-⛔ **STATUS.** IMPLEMENTED: the journal is `IO/Sharing/FileJournal.cs`, the
-run unit's transactions `IO/Sharing/FileJournals.cs` (owned by `FileRegistry`), the covered connector
-`IO/SequentialConnector.CommitControl.cs`, the entry step `FileConnector.EnterPhysicalFile`, the seam `IO/Host/IHostMedium.cs`, and
-its rows run over real bytes in `SequentialJournalTests` and `SequentialCommitControlTests` through the fault-injecting medium
-(`FaultHostMedium`, 2.2.2.12). The protocol below is
-EXECUTED by `scripts/models/sequential_journal_model.py` (2.2.2.12), a hand-run model, over every program of
-up to four statements, every fault at every operation, every power-loss outcome and a second run unit at every operation
-boundary. The section gives a SEQUENTIAL file under an active APPLY COMMIT
-clause the same transaction as 2.2.1.10 gives a keyed file — the same scope, the same three COMMIT regions, the same dead-owner
-rollback — over a format that has no ledger. **The
-journal's home is the owner's decision ("option a approved"):** it lives in TRANSIENT files
-beside the physical file (2.2.2.4); kb/Work PB802's "no sidecar of any type" refused a persistent
-fixed-file-attribute catalog consulted at every OPEN and does not cover a journal that exists only while a transaction is
-open, as the lock files of `SidecarLockFiles` exist only while a holder lives. The shapes the owner rejected are kept in
-2.2.2.11 with what each loses.
+A PLAIN file is a sequential file: fixed-length records, records with a length word, lines, a print stream. This section is the
+transaction on such a file (`IO/Sharing/`: `RunUnitChanges`, `RunUnitCommit`, `TransactionLog`, `PlainFileCommit`,
+`PendingCommits`, `PowerFailureRedo`; `IO/TransactionCoordinator.cs`; `IO/SequentialConnector.CommitControl.cs`) and the one
+COMMIT over every file of a run unit, keyed files included. What happens inside a keyed file's own pages is 2.2.1.
 
-**2.2.2.1 What the standard requires, and what it leaves to the implementor.** §2023:9.1.18.2: *"Apart from sort-merge files and
-report writer files, any type of file on a mass storage device may be specified"* — and §2023:12.4.5.9.3 SR1 names the organization
-outright: the implicit lock posture of a file under APPLY COMMIT applies *"including for sequential files"*. So a SEQUENTIAL
-file (record sequential, fixed or RECORD VARYING; line sequential; a print file written with ADVANCING or under a LINAGE
-clause) named in an APPLY COMMIT clause is subject to everything 2.2.1.10 derived for a keyed file: COMMIT makes its changes
-permanent *"so that they will remain in that state even in the event of subsequent abnormal termination"* (§2023:9.1.18.3) and
-*"permanently applies any changes made to the files specified in all the active APPLY COMMIT clauses and releases all record
-locks associated with those files"* (§2023:14.9.7.4 GR3); ROLLBACK restores it *"to the state they were in at the execution of the
-last COMMIT statement or the start of the run unit if no COMMIT statements had previously been executed"* and *"This includes
-the setting of all file and record locks on those files"* (§2023:14.9.36.4 GR3); abnormal termination rolls back *"all file changes
-made since the previous commit or, if none, the beginning of the run unit"* (§2023:9.1.18.5) and normal termination commits them
-(§2023:14.6.11 GR1: *"An implicit COMMIT statement is executed for the files specified in all active APPLY COMMIT clauses in the run
-unit"*); the CLOSE keeps the file lock (§2023:14.9.6.4 GR9: *"Except when the file is specified in an APPLY COMMIT clause, the file
-lock and any record locks associated with the file connector referenced by file-name-1 are released by the execution of the
-CLOSE statement"*) until the COMMIT (§2023:14.9.7.4 GR4: *"For files specified in active APPLY COMMIT clauses that have been closed
-and not reopened prior to the COMMIT statement, the file locks are released"*; §2023:9.1.15: *"where a file has been closed and not
-reopened prior to a commit, the file lock is removed by the COMMIT statement"*) or the ROLLBACK (§2023:9.1.15's last sentence); the
-OPEN's SHARING phrase is forbidden (§2023:14.9.27.3 SR7: *"The sharing phrase shall not be specified for a file subject to an APPLY
-COMMIT clause"*), so the posture is the file control entry's SHARING clause or the implementor's default; a DELETE FILE of
-such a file is allowed and undone by a rollback (§2023:14.9.10.4, the NOTE under GR15: *"Such files can still be deleted, however
-if they are, then in the event of a rollback they will be restored to the state they were in at the last commit or, if none,
-the start of the run unit"*); and a fatal condition on it runs item 8's unconditional ROLLBACK (§2023:14.6.13.1.3 GR8: *"a ROLLBACK
-statement is executed unconditionally"*). The scope is 2.2.1.10's, derived there from §2023:9.1.17, §2023:9.1.16 and Annex D.2.5 and
-settled by the precedence survey: the RUN UNIT's own changes through its covered connectors, and nothing of another run unit's
-is committed, restored or discarded by this one. What the standard leaves to the implementor, and this section decides: where
-the before-state is kept (§2023:9.1.7.2 lets the implementor add *"information ... to the record on the physical storage medium"*
-and 2.2 chose to add none to a sequential file — it is plain bytes, or plain text, for interchange), what a sequential
-transaction locks (§2023:9.1.16: *"The implementor may specify circumstances other than a locked logical record that result in the
-return of a locked record status"*), what a connector sees of its own file after a rollback that removed it (GR3 restores the
-file and its locks and says nothing of the connector's open mode), and when a dead run unit's transaction is rolled back
-(2.2.1.10's survey: at the first contending access, Micro Focus; retained until backout, IBM; GnuCOBOL has no commit control).
+`scripts/models/commit_model.py` executes the protocol: every order of steps, with two to four faults (a kill, a refusal, a
+power failure) and the steps of other programs at any operation. The tests run the real code over the fault-injecting medium
+(`FaultHostMedium`) in the same way.
 
-**2.2.2.2 What a sequential file's changes are — the whole list, and the composition derived from their ORDER.** A
-sequential connector changes a physical file in exactly five ways, each a verb arm of `SequentialConnector`: (a) a
-WRITE under OPEN OUTPUT or EXTEND APPENDS bytes at the end — a fixed-width block, a length-framed VARYING frame, a delimited
-line, or the print-control stream's record with its line ends, form feeds and LINAGE margins (`WriteRecord`,
-`WriteAdvancingRecord`, through `ReleaseRecord`); (b) a REWRITE under OPEN I-O OVERWRITES one record IN PLACE and at its own
-size — §2023:14.9.35.4 GR16 refuses a record sequential replacement whose byte count *"is not equal to the number of bytes in the
-record being replaced"* with '44', and GR17 c) space-fills a shorter line sequential record to the replaced line's length
-(`OverwriteInPlace`, the ONE in-place overwrite); (c) an OPEN OUTPUT of an EXISTING file TRUNCATES it to nothing (§2023:14.9.27.4
-GR18: *"After the creation of the file, the file contains no records"*; `OpenWriter(FileMode.Create)`); (d) a DELETE FILE
-(§2023:14.9.10 format 2) REMOVES a closed file; (e) a CREATION — an OPEN OUTPUT of an ABSENT file (GR18: *"the successful execution
-of the OPEN statement creates the file"*), and an OPEN EXTEND or I-O of an absent OPTIONAL file (GR17: *"the OPEN statement
-creates the file. This creation takes place as if the following statements were executed in the order shown"* — an OPEN
-OUTPUT and a CLOSE — and *"the I-O status value associated with file-name-1 is set to '05'"*; `OpenWriter(FileMode.Append)`,
-`HostFile.OpenAuxiliary(FileMode.Create)`). There is no DELETE of a record, no key, no reordering, and no change to a byte
-before the record being rewritten. **The composition is derived from the ORDER the changes run in, and it has two phases.**
-In the BASE phase the file is the committed file with (a) appended past its committed length and (b) overwritten below it,
-in any interleaving: the state at the last COMMIT is **L, the committed length** — the byte length of the file at the
-transaction's FIRST APPEND, read at that statement and never at its begin (2.2.2.3 says why: at an append no other transaction
-lives, so the length then is the committed one; at the begin it may count another transaction's uncommitted appends, present
-or still in flight), to which a rollback TRUNCATES, undoing every append whatever its framing; a
-transaction that never appended has no L and truncates nothing — and **the before-images of the records REWRITTEN that are
-not its own appends** — (ordinal, byte offset, length, the bytes), the FIRST image of each ordinal only (a second REWRITE of
-the same record adds nothing, as 2.2.1.10's "the first image is the one to restore"; a REWRITE of a record the transaction
-itself appended lies at or past L and needs none, the truncation removes it). The first (c) or (d) ENDS the base phase: it CAPTURES the
-file as it then stands — the committed file with the base phase's appends and overwrites in it — as **the before file**, and
-from that point the file is REPLACED: every byte of it is the transaction's own, and every later verb, (a) to (e) alike (a
-second OPEN OUTPUT, a DELETE FILE after an OPEN OUTPUT, an OPEN OUTPUT that creates the file again after a DELETE FILE, a
-REWRITE of a record written since the capture), changes nothing the rollback needs to know, because the rollback discards the
-replaced file whole and restores the before file, then re-applies the base phase's images to it and truncates it to L when
-it has one. A transaction whose first change is (e) is REPLACED from the start with NO before file: the state at the last COMMIT is "no
-file", and its rollback REMOVES the file. **Why by phase and not by a list of entries in time order:** an image taken after
-the capture describes the REPLACED file, not the committed one — an OPEN OUTPUT, three WRITEs, a
-CLOSE, an OPEN I-O, a READ and a REWRITE, journaled after the capture, would roll back to the committed file with the
-replaced file's first record written over its first record — so the design journals nothing after a capture, and the
-executable model (2.2.2.12) holds that composition for every order of the five verbs up to six statements deep.
+**The idea.** Until the COMMIT nobody else sees a change and nothing is written to the file. The COMMIT writes all changes of one
+file as one section into a log beside the file and syncs the log. That sync is the decision, and the only one an ordinary COMMIT
+waits for. Then it writes the changes into the file without a sync. Whoever comes next finishes what a dead run unit left, and
+after a power failure he compares the file with the log place by place.
 
-**2.2.2.3 The transaction, and what it holds.** A TRANSACTION is one run unit's open unit of work on one physical file,
-exactly as in 2.2.1.10: it begins at the first change — the first WRITE, REWRITE, OPEN OUTPUT, DELETE FILE or creation the
-run unit executes through a connector under commit control on that file; a run unit that only reads has nothing to undo and
-no transaction (it keeps its handle, 2.2.2.9, since GR9 keeps its file lock). Its HOLDINGS, the locks that outlive its
-statement and that every other connector's lock test meets, are: (R) every ORDINAL it rewrote that is not its own append (the
-record's §2023:9.1.16 identity on this organization, `LastReadRecordId`; the image's ordinal), (END) the APPEND POINT and, once it
-has appended, every ordinal at or past n(L), the record count at L — the records it appended — and, once REPLACED, (ALL) the
-whole file. **Why the end of the file is a
-holding (the determination §2023:9.1.16's latitude grants):** a sequential record's identity is its ordinal, and a record removed
-from the MIDDLE of a sequential file renumbers every record after it, so the only rollback that keeps every other connector's
-record identities true is a TRUNCATION, and a truncation is only the undo of the transaction's appends if no other connector's
-record lies past L. Holding the append point makes that so: a WRITE through any other connector — another run unit's under
-`SHARING WITH ALL OTHER` (§2023:14.9.51.4 GR19's concurrent extenders), or this run unit's through a connector no APPLY COMMIT
-names — answers '51' while ANY transaction on the file lives, with the RETRY phrase applying as GR16 provides *"for the case
-where resources needed to write a record are locked by another run unit"*; GR19's own *"otherwise in an undefined order"*
-is what makes this a scheduling of the appends and not a change to any record. **Why every live transaction holds the end,
-not only the one that appended — and why L is read at the first append, never at the begin:** an appending transaction's
-rollback truncates to ITS L, so an append by another transaction after that L was read would be cut by it. So two
-transactions never append to one file at once, and a transaction that only rewrites blocks another's appends until its COMMIT
-— a coarser lock than the records it touched, stated as the determination it is; a transaction that rewrites a record the
-other neither rewrote nor appended proceeds beside it (2.2.1.10's scope: its change is its own, outside the other's rollback).
-That second transaction's L, were it read at its BEGIN, would count the first's uncommitted appends: those already in the file,
-which the first's ROLLBACK then removes — a rollback truncating to that L after it would EXTEND the file with zero bytes, a
-garbage record in a fixed-length file, NULs in a line sequential one, a misframed length word in a VARYING one — and the one still IN FLIGHT between the first's begin (under the entry mutex) and its write (outside it),
-which that L would not count, so a rollback truncating to it would cut the first's record, committed or not. Read at the
-first append, under the lock test that found no other live transaction, L is the committed length and nothing of anyone
-else's can lie at or past it; a transaction that never appends has no L and never truncates; the model's interleavings
-hold both cases (2.2.2.12). A READ not IGNORING LOCK of a held ordinal, and a
-REWRITE of one, answer '51' as a region lock answers them. **(ALL):** a REPLACED transaction holds every byte: another
-run unit's writable OPEN of the file answers '61' until the COMMIT or ROLLBACK, and an OPEN OUTPUT or a DELETE FILE by anyone
-also needs no other connector's handle on the file (Table 19's OUTPUT rows and DOC-A.1-75's exclusive request),
-which is what lets a capture copy the file with no one writing it (invariant I4 of the model). The transaction's READ locks
-(the implicit AUTOMATIC posture's, §2023:12.4.5.9.4 GR4, on records a covered I-O connector READ) stay region locks as in 2.2.1.10,
-released by COMMIT, ROLLBACK and termination. **The lock test** of READ (not IGNORING LOCK), WRITE and REWRITE, at
-DOC-A.1-104's point of their order, under a posture that admits another writer (`HostFile.AdmitsAnotherWriter`, `SHARING
-WITH ALL OTHER`; under `NO OTHER` and `READ ONLY` the host refuses the other connector's handle and no test is needed), lists
-the file's open journals (2.2.2.4): this run unit's own transaction through a covered connector proceeds; any other
-transaction's holdings — another run unit's, or this run unit's through an uncovered connector — are READ FROM ITS JOURNAL
-(the journal of a live transaction is readable; its holder is not) and its owner's HOLDER is probed AT THE TEST: held, '51'
-(RETRY applies); free, the owner died and the transaction is settled THERE (2.2.2.8), under the entry mutex the tester takes
-for it, before the tester's own change, and the statement's conditions are evaluated again. The reasoning is 2.2.1.10's: no probe closes a window between itself and a test of a different lock, so the holding and the
-liveness probe are read in the same step, and the holding is a durable record, never a region byte the operating environment
-releases with a dead handle. A WRITE's first change — the test, the drawing of the journal, the reading of L and its record
-— runs under the entry mutex as ONE step, so no other transaction begins on the file between the test and the header (the
-model's interleavings at every operation boundary are what hold this). **So does the change of a connector no APPLY COMMIT
-names** under a posture that admits another writer: its
-lock test and its WRITE or REWRITE, through the RELEASE of the record to the operating environment, are one step under the
-entry mutex. Tested outside it, another run unit's covered WRITE could begin and read its L between the test and the write,
-so the uncovered record would land at or past L, outside every holding, and that transaction's ROLLBACK (or the settle after its
-death) would cut it — a record GR19 and GR12 keep; under it a transaction begins either before the test, which meets its END
-holding ('51'), or after the release, whose bytes its L counts (and its image of a rewritten record holds the uncovered
-bytes). Where this host cannot hold the mutex (a lock directory the process may not create), the uncovered statement
-proceeds without it, DOC-A.1-75's rule for a waiting hold; a covered first change there is refused '30', so no transaction
-of this process begins beside it either. The price is the mutex held per such statement, serializing the WRITEs of
-the uncovered writers that share one file across run units (`unit:SequentialCommitControlTests`
-`An_uncovered_writers_record_is_never_cut_by_a_transaction_that_begins_during_its_write`: the covered WRITE run at the
-uncovered one's release, through the fault-injecting medium's `BeforeOperation` seam). **⛔ A STATEMENT NEVER MAKES,
-RENAMES, LISTS OR OPENS ANYTHING FOR THE MUTEX.** The connector owns ONE endpoint for its life (`EntryMutex`, from `IHostMedium.EntryMutex`: made by
-its first statement that needs it, disposed at the CLOSE or the abandonment of its OPEN, `SequentialConnector.GiveUpEntryMutex`), and the endpoint
-keeps the mutex's lock file open. A hold is one lock call of the host (Windows `LockFileEx`, Linux an open-file-description lock, elsewhere `flock`),
-exclusive for a change and shared for a retrieval.
-*The listing* is spared by a COUNT: the length of the lock file is twice the number of transactions that have begun on the physical file, or were refused its end because of unsent
-records (below), since the lock file was made. `FileJournal.Begin` raises it under the exclusive hold before it makes any file of the transaction
-(`EntryMutex.AnnounceTransaction`). An endpoint that listed the lock directory under a hold and met no transaction remembers the count
-(`NoteNoTransaction`), and while the count stands no transaction has begun, so the directory is not listed again (`NoTransactionSince`). The count is in the file and
-not in a lock, because a transaction whose owner died holds no lock and must be found all the same. It is remembered only from a listing made
-under a hold: outside one, a transaction may have been counted whose files are not there yet.
-*What needs the hold is a transfer to or from the file.* At COBOL-85, where no other connector is owed a record at once
-(`OtherConnectorsMayShare`), a WRITE that leaves its record in the connector's areas changes nothing in the file: it asks the count alone, meets a transaction with '51' like any other
-WRITE. A WRITE that sends the areas holds the mutex and has made the test.
-*No transaction takes the end of the file over unsent records.* A transaction's L is the length of the file at its first append, and a ROLLBACK cuts the file back to it, so a record
-sent behind L would go with the transaction though its WRITE answered '00' (§2023:14.9.51.4 GR12). The connector whose WRITE leaves the first record in empty areas
-therefore takes the UNSENT byte of the lock file (`EntryMutex.HoldUnsent`), shared, under the hold of the mutex with which it found no transaction, and gives it back when
-the areas are sent: a cost per area and not per record. A transaction asks for the byte before it reads L (`SequentialConnector.UnsentKeepsTheEnd`), under the exclusive hold, so no record comes to wait
-between the question and L. The unsent records of its own run unit are sent first, before it takes the mutex (`FileJournals.SendUnsent`). Those of another run unit are a record operation conflict: '51', the RETRY phrase
-applying (§2023:9.1.13.8 GR1). A transaction that only rewrites records does not ask until its first append.
-So whoever has unsent records may send them at any moment and asks nobody: the CLOSE, the points where the run unit waits, and the signal thread at the end of
-the process never meet a transaction that could take them back, and never wait for one. Each send holds the mutex exclusively, as a WRITE's does (`HoldToSend`), so a READ of another run unit
-finds all of it or nothing. The signal thread has an endpoint of its own for it, because the connector's belongs to the run unit's thread, and tries a bounded number of times. A killed run unit's byte goes with its process. Where the host does not give the byte
-(no mutex, 2.2.2.3's refusals) the record does not wait: its WRITE sends it. A record for a device waits without the byte, because no ROLLBACK could cut a device back.
-*Nobody waits with unsent records in hand.* A statement that waits under its RETRY phrase sends the run unit's records first (`RetryDiscipline.RetryLoop`), and so does a WRITE that
-answers '51', because the holder may be waiting for them. With the points of `FileRegistry.ReleaseWaitingRecords` (an OPEN, a DELETE FILE, an ACCEPT from the console or the screen, a CONTINUE AFTER, a
-RECEIVE) a covered program is kept out only while the other one computes or writes.
-*A program that goes on writing lets a refused transaction in* (`UnsentRest`). Its areas never become empty by themselves, because the WRITE that fills them sends the earlier records and leaves its own. So a transaction that is
-refused because of unsent records leaves a sign: it raises the count (`EntryMutex.AnnounceRefusal`), at most once in half a RETRY interval for one connector. Every WRITE reads the count for its own question, so the connector that
-holds the unsent byte finds the sign with no further call to the host (`EntryMutex.UnsentIsAwaited`). It sends its areas with its own record, gives the byte back, and begins a rest: for ten RETRY intervals (one second) nothing stays in
-its areas and each WRITE sends its record under the mutex. A transaction that waits under its RETRY phrase asks ten times in that time. A program without the phrase may ask again later than that: a sign that comes after a rest begins
-one of twice the time since the last rest began, at most a minute, so a program that asks at least once a minute is let in at its third try at the latest. The rest ends by itself, so a refused run unit that was killed leaves nothing to
-clear, and the areas are then used as before. Several writers each find the sign, and several refused transactions each leave one.
-*A program that computes lets a refused transaction in* as well, though it executes no statement that would find the sign. While a connector of the run unit has unsent records a timer (`FileJournals.NoteUnsent`) looks at the
-count of its lock file once in a RETRY interval, and where a transaction was refused it sends the areas and gives the byte back, as the next WRITE would have (`SequentialConnector.SendIfAwaited`). It does so only between two
-statements: each statement that can find or leave records in the areas (WRITE, CLOSE, an OPEN that is abandoned, one that sends them) holds the connector's own lock, the timer's thread takes that lock only when it is free, and it does not wait
-for the mutex, so it is in no cycle. With no refused transaction it sends nothing, and with no unsent records it does not run.
-*A file has more than one name.* The lock directory belongs to the file's name, so a connector that came through a hard link has another mutex, and one whose user may make no file in the directory has none. What the two sides
-of a ROLLBACK have to know of each other is therefore said on the data file too, by a CLAIM (`EndClaim`): a byte of a range of the region map, chosen at random and held exclusively on the connector's own handle, as a Windows column is.
-There are two. A connector claims that it has UNSENT RECORDS while it holds the unsent byte. A transaction claims the END OF THE FILE from its first append, or from the OPEN that created or replaced the file, until its COMMIT is
-done or its ROLLBACK has cut the file; it claims through the connector's kept handle, so a CLOSE leaves the claim, and a handle that an OPEN takes in its place claims again (`ClaimWhatTheTransactionHas`). Each side asks for the other's
-claim under the end of the file (`AppendByte`) and keeps that until its own claim is made or its record is written: a WRITE that sends (`AddAtTheEnd`), the first record that is to wait (`FirstRecordInTheAreas`), and a transaction before
-it reads L (`TakeTheEnd`). A claim that stands is the conflict '51', and the RETRY phrase applies. A run unit that has the file by two names does not wait for itself: its own transaction is told by the identity of the
-physical file (`FileJournals.ClaimsTheEndOf`), and its own unsent records are sent first.
-*What a claim does not reach.* It goes with its handle, so a transaction whose run unit was killed claims nothing until somebody who has the first name settles it, and records that are added by another name meanwhile lie behind its L (PB11869). A host without byte-range locks (macOS) has no claims.
-*A file with more than one name leaves nothing in the areas.* The sign of a refusal is in the lock file, so a connector by another name would not find it and would keep the transaction out until its CLOSE. `TakeUnsent` therefore asks
-the host for the number of the file's names (`HostFileIdentity.HasAnotherName`) before a record comes to wait, and begins a rest when there is more than one: that is one question for each filling of the areas, and one for each rest. The timer
-asks it too, for a name that the file gets while records wait. A sign beside the claim, on the data file, was not chosen: it would be a lock and go with its handle, so a program that closes the file after a '51' and tries again later
-would take its sign away each time. A name that the host does not count (a single file mounted into a container) still meets the claims, and loses no record; it waits until the areas are sent.
-*A transaction has its claim or does not begin.* Another program's lock on the whole file covers the claims' bytes. `TakeTheEnd` answers '51' then, although the mutex would let the write through, because a connector by another name would see
-nothing of the transaction and its ROLLBACK would take that connector's records. An OPEN OUTPUT claims before it captures the file (`BeginCoveredOpen`) and is unsuccessful without the claim. A handle that an OPEN took while such a
-lock stood owes its claim, and the transaction's next statement that changes the file makes it or answers '51' (`ClaimIsOwed`).
-*The open line of a print file* is in the file already; only its end is not, and it can stay open for as long as the file does, so it keeps nobody out. Who appends a record behind a line that
-another connector left open ends that line first (`EndTheLineTheFileEndsIn`), a transaction before it reads L, so the line stays ended after a ROLLBACK; the first line of the
-appending WRITE's own advance is then behind it. The CLOSE ends the line only while the file still ends in it (`EndIsMine`), in one step under the mutex. A connector under commit control
-whose line the last COMMIT left open begins a transaction for the line end, which its ROLLBACK takes back; when it meets a conflict it ends the line outside one.
-*Two connectors never add at one place* (§2023:14.9.51.4 GR19), whoever holds the mutex. The look for the end of the file and the write are one step under a lock on the data file's own
-handle, `HostRegionLocks.AppendByte`. `SharedAppendStream.Write` takes it, the one place where the end is found, so every send has it: the WRITE that fills the areas, the CLOSE and the
-implicit CLOSE of a STOP RUN, the points where the run unit waits, an append and a COMMIT under commit control (which hold no mutex: their transaction holds the end), a second try after
-a refused write, and the signal thread. It needs no lock directory, so it is there where the mutex cannot be had. It is the innermost lock: nothing is asked for under it, so it is in no cycle.
-A host without byte-range locks (macOS) does not have it, and there the mutex alone keeps two writers, and a writer and a ROLLBACK, apart; a WRITE that has neither the byte nor the mutex nor a transaction is unsuccessful ('30') on every host. A device has no end to look for and takes no lock.
-*Another program's lock is not waited for.* A backup or a `lockf` locks the whole file, this byte with it, for as long as it likes. So the byte is never waited for in the host. One that is held is
-asked for again after a pause, for as long as a connector holds it, which is one write. A lock that also covers a byte no connector takes is another program's
-(`HostRegionLocks.HoldTheEnd`, `IsLockedWhole`). Then, and where the file system has no locks, the write goes on at once if the connector has the mutex or its run unit's transaction holds the end. Else, and on Windows
-whatever else is held, because Windows refuses the write itself under such a lock, the byte is asked for again for about half a second, because such a lock usually goes away; after that a record whose WRITE is in progress is not written and the statement answers '30', and records whose
-WRITE was successful are sent all the same (`SharedAppendStream.HoldTheEnd`): kept back they would be lost for certain. While a process is being ended a connector's hold has the same bound.
-The lock file of the mutex is treated alike: where another program has locked the whole of it, this process has no mutex (`EntryMutex.Ask`), and nothing is read as a connector's byte.
-What depends on the end is decided under the same hold. A line sequential WRITE beside another writer holds the end from the look for a line that is still open to the end of its own
-record, and the CLOSE of a print file from the question whether the file ends in its line to the line end. A transaction reads L under the hold, because a host may show a part of a write in progress. The ROLLBACK restores the file and cuts it back under the hold too
-(`FileJournal.RollBack`), because a connector that cannot have the mutex would write at the old end and leave zero bytes before its record. An OPEN that finds the file ending inside a record asks once more under a shared
-hold of it (`SequentialConnector.IsSoBetweenWrites`), because a host may show the length of a file before all of a write is in it.
-A READ whose record is whole in the areas takes it and then asks the
-count: the areas were filled under a hold that met no transaction, so they hold committed records (`FrameInTheAreas`). Areas that were filled while a
-transaction lived are filled again before the next READ, because a ROLLBACK may have taken back what is in them.
-*Making and removing the lock file* is safe once per endpoint and not once per statement. Every endpoint holds the USE byte shared for its life. The one that
-closes gives it back and asks for it exclusively without waiting; the one that gets it is the last: it makes the length odd, removes the file and
-retires the directories. What processes left there that were killed as they published or removed a name goes first (`SidecarLockFiles.RetireDirectory`). An endpoint that opened the file in between has the lock of a file nobody else will open. So once it has the lock it opens the name again and asks the host whether both handles
-are on one file (`HostFileIdentity.AreOneFile`: device and inode, or volume and file id). A lock that is met under the name proves nothing about that, because it may be another endpoint's on the
-new file. When they are one file, the lock asked for through the second handle is refused, which proves that this host carries it on this file system.
-A race that is lost is no finding about the host: the endpoint tries again, with growing pauses. A try that waited for another endpoint (for the lock, or for one taking the file away) starts the count of the lost ones again, on every kind of host;
-`EntryMutex.LostTries` in a row that waited for nobody are a finding, because a name that leads nowhere, or a file that another program has open and does not share, loses every one of them. `Unavailable` is said then, and of
-a lock file the host refuses, of a name that is no regular file's, of a lock that is not met on the one file, and of a host that does not tell which file a handle is on (a Unix for which the runtime has no binding of
-`statx` or `fstat`): there an endpoint cannot tell its own lock from another's, so none holds the mutex, no transaction begins ('30' for the OPEN under commit control), and two never hold it. Windows needs
-no telling, because it lets no name be taken from an open file. The endpoint remembers a refusal only to spare the pauses that tell a denial from a name whose removal is under
-way: every later hold tries once, so the first one after a denial was lifted has the mutex. A killed run unit leaves the file behind with no lock on it: the next endpoint uses it and takes it away, and
-so does an OPEN that finds it in its listing (`EntryMutex.RetireUnused`). On Windows a name is changed to `gone-<guid>` before it is deleted; one that a killed process left in between is
-deleted by the next endpoint that takes the directory away (`SidecarLockFiles.RetireDirectory`). An operator who removes the directory under an endpoint makes it join again
-at its next statement; Windows refuses that removal.
-*A waiting change is let in before new retrievals*: a request for the exclusive hold that is refused holds the TURN byte while it waits, and a retrieval that finds the
-turn taken waits for it first. On a host that locks whole files the turn is a `flock` on the lock directory.
-*Another version of the runtime.* The lock file is `.wolk-<id>/txn-0.live/mutex`. Previews 1 and 2 hold the mutex through one file per endpoint
-(`r…0102-…`) and list the directory for `txn-*` at every statement; the directory `txn-0.live` is to them the holder of a transaction that they cannot observe,
-which holds the whole file. So while an endpoint of this version stands, and after a kill until this version opens the file again, a statement of theirs that would have to agree with it is refused, '51' for a record, '61'
-for a writable OPEN, '62' for a DELETE FILE; none goes on beside it unseen. An endpoint of this version waits, when it joins, for a statement of
-theirs that is under way (`AwaitOlderHolders`), and the settle of a dead transaction takes their form of the mutex too. A transaction has the same files in
-every version, so each meets the other's holdings.
-`unit:EntryMutexTests` holds the exclusion, the order, the life of the file and the count, with the host's lock and with the whole-file lock; and the cost by structure: for every organization, no WRITE, READ or REWRITE after a
-connector's first makes or removes a name, lists the lock directory or opens the lock file. `unit:SharedFileRaceProcessTests` runs the
-races between processes. **The RETRY phrase (§2023:14.7.9.3 GR4b, as built in
-`SequentialConnector.JournalLockTest`):** every journal arm of the test — WRITE, REWRITE and READ, covered or not — is ONE
-attempt function under `RetryDiscipline.RetryLoop` with the statement's phrase, so a statement that meets a holding waits and
-attempts again exactly as one that meets a region lock does. Each attempt is a whole entry step (a dead owner met on a later
-attempt is settled there); an attempt that needs the entry mutex (a covered connector's first change) takes it for that
-attempt alone and gives it back before the wait, so a waiting statement never keeps another run unit's entry step — or the
-holder's own retirement — out. An attempt that finds a dead owner settles it through the endpoint it holds the mutex with (`FileJournal.Enter`): a shared
-hold is given back and asked for again exclusively, so no statement waits for its own hold, and the directory is listed again under it. A holding of the tester's OWN run unit's transaction (met through a connector no APPLY COMMIT
-names) cannot end while the statement runs, so the attempt is `RetryAttempt.InRunUnit`: no wait, and RETRY FOREVER ends
-with '52' (A.1 item 109) — the region lock's rule for a holder inside the run unit (`unit:SequentialCommitControlTests`
-`A_statement_meeting_another_run_units_journal_holding_retries_under_its_retry_phrase` and
-`A_holding_of_this_run_units_own_transaction_is_not_waited_for`).
+**2.2.2.1 What the standard requires, and what it leaves to the implementor.** §2023:9.1.18.2 admits every file but these:
+*"Apart from sort-merge files and report writer files, any type of file on a mass storage device may be specified"*.
 
-**2.2.2.4 The journal: where it lives, what it holds, and why nowhere else will do.** The journal of a transaction on physical
-file F is THREE transient files in F's lock directory — `.wolk-<16 hex>/` beside F, named by `HostFile.PhysicalFileKey`
-exactly as `SidecarLockFiles.LockDirectoryOf` names it, created on every host with the permissions `HostFile.CreateLockDirectory`
-gives it (on macOS the directory already exists while any holder lives; on Linux and Windows it is created for the journal
-and retired with its last file by `SidecarLockFiles.RetireDirectory`'s rule): **`txn-<id>.live`, the HOLDER** — a lock file in
-`SidecarLockFiles`' sense on EVERY host, published pending-then-renamed and held open with the exclusive advisory lock
-`HostFile.OpenLockHolder` takes for the life of the transaction, probed shared by `HostFile.ProbeLockFile` and refused exactly
-while its owner lives, so "is this transaction's owner alive" is the one test the lock-file primitive already answers, with
-the liveness the kernel gives a descriptor (a killed run unit holds nothing); **`txn-<id>.journal`, the RECORD** — opened by
-everyone with read and write sharing, readable while its owner lives, which is what lets another run unit's lock test read
-the holdings (2.2.2.3) and the entry step read a dead owner's decision; and **`txn-<id>.before`, the BEFORE FILE** — F's bytes
-copied whole at the capture, with no header, present only once a transaction has captured. *Why not inside F:* 2.2 made a
-record sequential file plain bytes and a line sequential file plain text on purpose (*"a header would stop a record
-sequential file being plain bytes and a line sequential file being plain text, which is the interchange property those shapes
-exist for"*, `RecordFraming`), and a fixed-length file has nowhere to put a byte that is not a record; the keyed engine keeps
-its UNDO in the file only because its format is its own. *Why not in the run unit's memory alone:* §2023:9.1.18.5 rolls back the
-changes of a run unit that terminates abnormally, and 2.2.1's bar — "crash-consistent in the same sense
-as 2.2.1" — includes the terminations the runtime cannot see (a kill, a power loss); an UNDO that dies with the process leaves
-a killed run unit's uncommitted appends in the file for ever and makes "restored at the next entry" a promise the keyed
-organization keeps and the sequential one breaks. §2023:14.6.12's *"The circumstances of abnormal termination may be such that
-execution of some or all of these operations is not possible"* licenses the runtime to do less when it CANNOT; it does not
-license a design that cannot. *Why the lock directory:* it is the one place beside a physical file this runtime already owns,
-keyed by the same name rule two spellings of one file share, created and retired by rules already measured for races
-(`SidecarLockFiles`); a journal is as transient as a lock file — it exists from the transaction's first
-change to its retirement, and a leftover is consumed by the next entry (2.2.2.8) — and it describes no attribute of F that a
-program reading F without this runtime would need: a copy of F taken without its journal is F as it stands, committed. That
-transience, and that F stays byte-identical to what a program with no transactions would write, is what distinguishes it from
-the catalog kb/Work PB802 refused ("no sidecar of any type": a `.cbattr` file describing every data file for ever,
-consulted at every OPEN); the owner decided that those words do not cover it ("option a approved"; kb/Work PB802
-carries the clarification), and 2.2.2.11 keeps the rejected shapes. *Why the liveness is a holder file and not a byte of F's region* (2.2.1.10's `OwnerLivenessByte`,
-which stays the keyed engine's): a byte of F's region is held through a handle on F, and this transaction's F may be DELETED
-(a DELETE FILE under commit control removes the physical file, and its kept handle with it) or not yet EXIST (a creation's
-first change precedes the file); a holder in the lock directory is independent of F's existence, and the one primitive gives
-it the same liveness on every host. *Why the record is not the holder:* a live holder's content cannot be read by another
-process (Windows' mandatory share modes; .NET's exclusive advisory lock on Unix refuses a reader's shared one), and the
-holdings must be readable while their owner lives. **The ENTRY MUTEX** (`EntryMutex`) — one per physical file, `EntryMutexByte`
-(2^62 + 0x102, a byte kind of 2.2.1.8's map) of a lock file in the lock directory and not of F, because the file it guards may not exist —
-is taken for: every
-writable OPEN (the entry step through the host open or creation), every DELETE FILE, every first change, every capture and
-every rollback. An ordinary WRITE or REWRITE of a covered connector takes it for its first change only; a READ under `SHARING WITH ALL
-OTHER` holds it shared for its one record (2.2.2.15, rule 5). **The format of the record** (little-endian, like 2.2.1.4's): a
-HEADER of 24 bytes — magic `WOLJ`, format 1, the transaction id (8), the START (`P`, the file was present, or `A`, absent), a
-CRC-32 of the header — written and synced once, with the lock directory synced after it, before the first byte of F changes;
-then RECORDS, each with a CRC-32 and each appended and synced before the change it precedes: `L` (the length 8), at most one,
-the transaction's first append (R3); `R` (ordinal 8, offset 8, length 4, the bytes), one per rewritten ordinal of the base
-phase that is not the transaction's own append; `K` (the kind, `O` for an OPEN OUTPUT or `D` for a DELETE
-FILE, and the before file's length 8), at most one, the capture; and `D` (the decision, `C` committed, `O` open again after a
-reversal, `R` rolled back), the LAST whole one of which is the transaction's decision, and none is `O`. A torn tail (a short
-record, a failed CRC, an `R` length word the rest of the record file cannot hold — judged in 64-bit arithmetic and against the largest array before anything is allocated) ENDS the records, exactly as a torn frame ends a stream file's data: the record's step had not changed F
-when the death fell (2.2.2.5), so F is as the records before it say. **The transaction id** is DRAWN under the entry mutex:
-a random non-negative 63-bit integer with neither a holder nor a record file in the directory. No mint is needed because the
-files ARE the transaction's entry, their names carry the id, and no name is used for a second transaction (2.2.2.15, rule 2). **The handle that holds the §2023:9.1.15
-file lock across the CLOSE.** A covered sequential connector takes its host handle at its first OPEN after the last COMMIT or
-ROLLBACK and KEEPS it — across its CLOSE (§2023:14.9.6.4 GR9) and across a re-OPEN in the same transaction, whose reader or writer
-is rebuilt over the kept handle (an OUTPUT re-open truncates it after the capture, an EXTEND re-open seeks to its end, an INPUT
-or I-O re-open seeks to its start) — until the COMMIT (§2023:14.9.7.4 GR4) or ROLLBACK (§2023:9.1.15's last sentence) releases it, as
-`KeyedConnector` keeps its handle in its `KeptFile`; the two exceptions are a DELETE FILE, which closes it
-before the physical file is removed (a Windows handle not opened for deletion blocks the removal, and after it there is no
-file to lock: the (ALL) holding is what refuses the next opener), and a creation, which opens it. It is opened READ-WRITE
-where the host grants it (every mode of the transaction must be servable through it; a host that refuses the write grants a
-read-only handle, and a later OPEN OUTPUT through it is the '37' §2023:14.9.27.4 GR3 gives a file the run unit may not write),
-with the posture's share mode, and it is the data handle too: the capture reads F through it, the restore writes F through it.
-*Why the capture is a COPY and not a rename:* a handle follows the file it was opened on, so a rename of F to the before file
-would leave the kept handle — the file lock — on the before file and F's name unguarded until a second handle took it, which
-is the gap 2.2.1.10 forbids; and Windows refuses the rename of a file whose handle was not opened for it. The copy costs F's
-size once per transaction, at the first OPEN OUTPUT of an existing file or DELETE FILE under commit control — the keyed store
-pays the same through its UNDO pages for the same verbs — and nothing for a transaction that only appends and rewrites.
-**The posture of a covered connector with no SHARING clause** is the implementor's (§2023:9.1.15): `SHARING WITH NO OTHER` for
-every open mode, including INPUT — the one handle serves every mode of the transaction, and the stricter of the two defaults
-(`FileLockPosture`: READ ONLY for INPUT, NO OTHER otherwise) is the only one that serves OUTPUT. A program that
-wants concurrent readers of a file under commit control writes `SHARING WITH READ ONLY` or `ALL OTHER` in the file control
-entry (SR7 forbids it on the OPEN).
+| The rule | What it asks |
+|---|---|
+| §2023:14.9.7.4 GR3 | COMMIT *"permanently applies any changes made to the files specified in all the active APPLY COMMIT clauses and releases all record locks associated with those files"* |
+| §2023:9.1.18.3 | the changes *"will remain in that state even in the event of subsequent abnormal termination"* |
+| §2023:14.9.36.4 GR3 | ROLLBACK restores the files *"to the state they were in at the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements had previously been executed"* |
+| §2023:9.1.18.5, §2023:14.6.11 GR1 | abnormal termination rolls back, normal termination commits |
+| §2023:14.9.6.4 GR9, §2023:14.9.7.4 GR4, §2023:9.1.15 | a CLOSE keeps the file lock until the COMMIT or the ROLLBACK |
+| §2023:14.9.10.4 GR15, its NOTE | a DELETE FILE is allowed, and a rollback undoes it |
+| §2023:14.9.51.4 GR19 | records added through several connectors in extend mode all stay, in an order the implementor defines |
+| §2023:14.6.13.1.3 GR8 | a fatal condition on such a file executes a ROLLBACK |
 
-**2.2.2.5 The write-ahead rules — five, each held by the model at every operation.** **R1 — the
-header before the first change.** Under the entry mutex: the holder published, the record created, the header (START) written
-and SYNCED, the lock directory synced — all before the first byte of F changes or the file is created. A holder that cannot be
-published refuses the statement ('30', §2023:9.1.13.6 GR1; an OPEN leaves the file unaffected, §2023:14.9.27.4 GR25) for either of two
-causes the medium's `PublishHolder` answers with the publication's `RegionLockResult`: `Unavailable`, the host
-takes no lock here, and `Held`, every try lost its race to another run unit (a failure to publish, not a finding about the
-host): `SidecarLockFiles.Publish` counts three ways to lose a try, the unit removed the lock directory, or reaped the pending
-holder file, or held it as it was locked or renamed; `Begin`'s refusal names the cause that happened. The model's mutation
-`R1`, the header not synced, is RED on its witness row (2.2.2.12: "first WRITE under EXTEND"): a power loss after an append
-with no durable header leaves the append in F for ever.
-**R2 — the image before the overwrite.** A covered REWRITE in the base phase of a record that is not the transaction's own
-append (every ordinal before its first append; one below n(L) after it) appends its `R` record and SYNCS it before
-`OverwriteInPlace` writes F; the first record for an ordinal is the only one written (the connector keeps the set of ordinals
-it has journaled in this transaction; a run unit that rewrites a million distinct records holds a million ordinals, as the
-keyed transaction holds a million holdings — D.2.5's deferred commits make it unbounded by design). The data write itself is
-not synced at the statement: a power loss that loses it leaves the record as its image, which the rollback re-applies anyway
-(idempotent), and the COMMIT syncs F once. A REWRITE in the REPLACED phase, or of an ordinal at or past n(L), writes no record
-(2.2.2.2). **R3 — the first append writes L; no append writes more.** The transaction's FIRST append reads F's length through
-the kept handle after its lock test, which found no other live transaction (2.2.2.3), so that length is the committed one;
-it appends the `L` record and SYNCS it before the record is written (for a first change that is a WRITE, under the same hold
-of the entry mutex as the header). Every later append, and an append in the REPLACED phase, writes nothing: the committed
-length is the undo of every append, so a WRITE under commit control pays nothing at the statement beyond what its posture
-already pays (`ReleaseRecord`'s flush under a sharing posture, nothing under `NO OTHER`). The model's mutation `R3`, the
-record not synced, is RED on the same witness row: a power loss that drops it keeps the append for ever. **R4 — the capture's order.** Under the entry mutex, with no other connector's handle on F: the
-before file created and F's bytes written into it through the kept handle, the before file SYNCED, the lock directory synced,
-THEN the `K` record appended and SYNCED, and only then F truncated (an OPEN OUTPUT) or removed (a DELETE FILE). So every death
-leaves one of two states the settle reads unambiguously: no whole `K` — F is intact and a before file, if any, is litter
-(deleted); a whole `K` — the before file is whole (its sync preceded the record's) and F is restored from it whatever F now
-holds. The model's mutation `R4`, the `K` synced before the before file, is RED on its witness row ("DELETE FILE then COMMIT"):
-a power loss between the two leaves a capture naming a before file that does not exist. **R5 — a refused sync of the record is fatal.** A record handed to the operating environment
-whose sync is refused (the `L` of a first append, the `R` of a REWRITE, the `K` of a capture) may or may not be on the medium,
-and the run unit cannot know which; the statement answers '30' (EC-I-O-PERMANENT-ERROR), item 8's unconditional ROLLBACK follows (§2023:14.6.13.1.3 GR8,
-and nothing more changes through the transaction: the rollback reads the record as the operating environment shows it (the
-handed-over `K` present: the before file holds what F still holds, since F was not yet truncated; the `R` present: the image
-is F's record, since the overwrite never ran; the `L` present or absent: the append never ran, so F is right either way), and
-a power loss that drops the handed-over record drops nothing F needed. So a capture so refused
-keeps its before file: deleting it would leave the cached `K` naming a file that is gone. Scenarios: R1 by a journal medium that dies before the header's sync at a first WRITE (F intact, no journal), R2
-by a death between the record's sync and the overwrite and between the overwrite and the next statement (both restore the
-image), R3 by one record and one sync on a transaction's first WRITE and no journal write on its later ones (the medium's
-write log) and by a death between the record's sync and the append (F at L), R4 by a death between the before
-file's sync and the `K`'s (F intact, the before file reaped) and after the `K`'s (F restored), R5 by a refused sync of a `K`
-whose write succeeded (item 8's rollback, F intact, no litter).
+The scope is the run unit's own changes through the connectors that an APPLY COMMIT clause names. Left to the implementor and
+decided here: where the changes wait, what others see of them (nothing), what they lock (a rewritten record, §2023:9.1.16),
+whether a COMMIT over several files is one decision (it is: kb/Work PB3454), and who finishes the work of a dead run unit (the
+next to come).
 
-**2.2.2.6 COMMIT — decided by one durable write, answered by its sync, in 2.2.1.10's three regions.** For every physical file
-on which the run unit has a transaction, sequential and keyed alike in the one order of the run unit's open files
-(`TransactionCoordinator.Commit`): (1) F is synced through the kept handle (the writer's buffer flushed, `FlushFileBuffers` /
-`fsync`), so every append and overwrite since the last COMMIT is durable, and F's DIRECTORY is synced, so a file the
-transaction created or removed is created or removed on the medium too (a created file whose directory entry was never synced
-is absent after a power loss, and a removed one is back); (2) THE DECISION: the record `D C` is appended and the journal
-synced — one durable write, which is what 2.2.1.10's slot write is; (3) THE RETIREMENT: the before file (if any), the record
-and the holder are deleted in that order and the lock directory synced (the directory retired with its last file), the
-connector's READ locks released (`RecordLockTable.ReleaseAll`), the kept handle of a connector CLOSEd since the
-last COMMIT released (GR4). The regions: **(1) refused before the decision's sync** — F's sync, the directory's, the `D C`
-write itself refused: the journal still reads open, the transaction is intact, the COMMIT is unsuccessful — 2.2.1.10's
-determination (the commit row): the fatal EC-I-O-PERMANENT-ERROR for F with '30' in F's status item, so §2023:14.6.13.1.3 item
-8's unconditional ROLLBACK follows and restores from the intact journal. **(2) the decision synced:** committed, and the COMMIT
-answers success whatever becomes of the retirement — a journal left reading `C` is completed (deleted) by the next entry
-(2.2.2.8), and by its own holder's next entry step while that holder lives (to every other run unit its holder is alive, so
-only the owner can finish it before it exits). **(3) the decision's write handed to the operating environment and its sync
-REFUSED — the unacknowledged COMMIT.** Every live process reads `C` through the operating environment while the medium holds
-open or `C`. As in 2.2.1.10 the COMMIT makes "not committed" true before it answers: under the entry mutex it REVERSES —
-appends `D O` and syncs, then runs the rollback of 2.2.2.7 (whose material is intact: no retirement ran) — and answers
-unsuccessful, so item 8's ROLLBACK finds no transaction on F. When the reversal is refused too (the `D O` write or its sync),
-the transaction's fate on the medium is unknown: the registry MARKS F unacknowledged in the run unit's memory, the COMMIT
-answers unsuccessful with '30', and the only statements this run unit then runs on F are item 8's ROLLBACK and the
-termination path's file-only rollback, each of which repeats the reversal under the mutex and touches F only once its own
-sync succeeds; a later entry settles the medium's state (a `C` is completed, an open journal is rolled back), and the model's
-invariant for the row is that F then holds exactly one of the two states and never a third. A journal whose header the next
-entry finds torn is litter with nothing to undo (the header's CRC is checked before its decision is believed: a torn header
-preceded the first change, R1). **What the program is told** is 2.2.1.10's determination, and
-so is a COMMIT of several files: all or nothing.
+**2.2.2.2 Before the COMMIT.** `FileChanges` holds a transaction's changes of one file: the records it adds, the records it
+rewrote with their bytes before and after, and whether it created, replaced or deleted the file. They are in memory; over 1 MiB
+they go into a private file (`spill-`). `FileViewStream` gives the run unit its own view: the file with the changes laid over it.
 
-**2.2.2.7 ROLLBACK — one idempotent sequence under the entry mutex, run by whoever settles the journal.** For every physical
-file on which the run unit has a transaction (the ROLLBACK statement, §2023:14.9.36.4 GR3; item 8's unconditional one; §2023:14.6.12's
-file-only one at abnormal termination; and the entry step for a transaction of a run unit that died, 2.2.2.8), under the
-entry mutex, from what the record says: (1) a whole `K`: F is REPLACED by the before file — created if absent, truncated to
-nothing if present, the before file's bytes written in through the writer's handle (the owner's kept handle; the entering run
-unit's own writable handle, opened for the purpose, when the owner is dead) — and a before file with no whole `K` is deleted
-(litter: F was never truncated, R4); (2) START `P`: every `R` record's bytes are written at its offset (one below F's current
-length; an offset at or past it is left to the truncation), F is truncated to L (`SetLength`) when the journal has an `L`
-record — F is never shorter than that L, because only an appending transaction's rollback truncates, to its own L, and two
-transactions never append at once (2.2.2.3), which the model asserts at every rollback and reaches only under its mutation
-`J3`, on the witness row 2.2.2.12 names for it; a journal with no `L` record truncates
-nothing (an L read at the begin would count another transaction's appends, and a
-`SetLength` to it after that transaction's own rollback would EXTEND F with zero bytes) — F is synced and its
-directory synced; START `A`: F is removed (the owner closes its kept handle first) and its directory synced — the state at the last
-COMMIT had no file, so a later OPEN INPUT answers '35', or '05' for an OPTIONAL file (GR17's creation undone: the file is removed, never truncated to an empty file where the standard requires none); (3) the record `D R` is
-appended and synced, so a journal found with it is retired and never rolled back again — in particular one that a power loss
-resurrects after its before file was deleted (the deletions of step 4 reach the medium only with the directory's sync, and a
-resurrected `K` with no before file would otherwise name a restore that cannot run); (4) the retirement of 2.2.2.6 (3): the
-before file, the record, the holder, the directory sync, the READ locks, the kept handles of connectors CLOSEd since the last
-COMMIT (§2023:9.1.16, §2023:9.1.15's last sentence). Every step is idempotent and every death between steps leaves the journal present
-and reading open (or `R`, retired by the next settle), so the next entry runs the same sequence again from step 1; the model
-executes a refusal, a death and a power loss at every one of these operations and reads F equal to the state at the last
-COMMIT after each. A rollback the OWNER runs that is refused midway is OWED: the transaction stays open, its holder held, and
-the owner's next ROLLBACK, and its termination path, run the sequence again, what a CLOSE kept of a keyed file staying for it, and a COMMIT — the
-program's, or the implicit one of a normal termination — is REFUSED ('30', item 8's ROLLBACK following), never applied: the
-half-run restore a refused step leaves (F truncated by a capture's restore, images written back without the truncation to L)
-is never made permanent, and the before file is never retired under it (the keyed rule of 2.2.1.10 (5), held in the one
-place, `TransactionCoordinator.CommitHolder`; witness `unit:SequentialCommitControlTests`
-`A_transaction_whose_rollback_the_medium_refused_is_never_committed`). A handle the owner's rollback opened for the purpose
-(no covered connector holds F) is closed whatever the rollback did, so a refused rollback never leaves one to refuse its own
-retry's START `A` removal; a kill leaves it to the next entry. **F shorter than L**: in a run of the protocol it cannot be, but L is read from the operating environment's view of F, which counts another
-connector's appends that were released and never synced (an uncovered writer's CLOSE flushes; it does not sync), and a power
-loss takes them; then none of the transaction's appends survived (they all lie past L), so step (2) truncates nothing and
-leaves F as it stands — a truncation would extend F with zero bytes, and a refusal left the dead transaction unsettled, every
-later writable OPEN answering '30' until an administrator removed the directory (witness
-`A_dead_transaction_whose_file_is_shorter_than_its_committed_length_is_settled`). **Whether a file is open is part of the state** (GR3 restores the file *"to
-the state they were in at the execution of the last COMMIT statement"* with *"the setting of all file and record locks on those
-files"*, and §2023:9.1.15 releases the file lock of a file not open then; for every organization). `FileConnector.Committed`
-(`CommittedState`) holds what a ROLLBACK restores of the connector: whether a CLOSE WITH LOCK locks it, and the OPEN that
-stood (its number, the physical file, the open and sharing modes, an OPTIONAL file's absence, the position and WRITE anchor of its
-organization). `TransactionCoordinator.Commit` takes it for every covered connector once the COMMIT succeeded, and the clause's
-activation (`TransactionCoordinator.RegisterCommitControl`) takes the first; the end of the runtime element that owns an internal
-connector drops it (`TransactionCoordinator.EndWithItsElement`: §2023:14.9.5.4 GR9 closed the file, and there is no connector to restore), and an external one keeps it. The
-number of the OPEN (`FileConnector.OpenNumber`) tells the same OPEN from a CLOSE and OPEN since. `TransactionCoordinator.Rollback`
-then runs in this order: (i) a file with a journal: its connectors opened since are CLOSED before step 1, so what the CLOSE
-writes (a print file's last line end, `SequentialConnector.EndTheOpenLine`, a journaled change) goes with the transaction and no
-handle keeps a file step 2 removes; a keyed file without one: its transaction rolled back (2.2.1.10), then its connectors
-closed, the CLOSE promoting the restored store; (ii) every other file opened since closed (`CloseOpenedSince`); (iii) every kept
-state given back, except what the CLOSE of the COMMIT's own OPEN kept, which the OPEN takes over, and what is kept of a file a
-ROLLBACK is still owed; (iv) every file open at the COMMIT and closed now opened again in the order of the OPENs
-(`ReopenClosedSince`, `OpenStatement.MakeAgain`: the one Table 19 arbitration, an OUTPUT file opened as EXTEND opens it so
-that its records stay, then put in the OUTPUT mode), its organization's state put back (`ResumeAsCommitted`). The connector that
-stayed open: an OUTPUT or EXTEND writer's stream is repositioned at the restored end, and every WRITE anchor (a print file's
-LINAGE page and device line, a relative file's last released record number, an indexed file's last prime key) is the COMMIT's
-(`RestoreWriteAnchor`), since the records released after it are gone; its file position indicator is unchanged (§2023:9.1.11), so a
-REWRITE after the ROLLBACK targets the record the last READ made available and a position past the restored end reads AT END. The
-data items of the LINAGE and RECORD clauses and the file status items are the compiler's (§2023:14.9.7.4 GR5). The CLOSE and OPEN run
-outside the program (`FileConnector.OutsideTheProgram`): no I-O status is left by them, except the status of an OPEN that is
-refused, which is told as a refused ROLLBACK is (2.2.1.10), the file closed and the next ROLLBACK attempting it again. The refused
-file keeps the mode it was closed in or was to be opened in until the statement ends, for the USE procedure of §2023:14.9.49.4 GR6b to GR6e
-(`OpenModeMachine`). An abnormal termination closes and rolls back and opens nothing. **The dead-owner rollback is this same
-sequence** run by the entering connector of ANY run unit through ITS writable handle, which is why a leftover journal must be
-readable and F writable by that run unit: a journal this process may not read is a holder it cannot observe (the
-determination of DOC-A.1-75 for a lock file applies): the statement's lock test answers '51' and a writable OPEN of F answers
-'61', loudly, until the owner or an administrator removes the `.wolk-*` directory — a refusal, where a silent grant would lose
-a dead run unit's rollback. A lock directory this process may not even LIST (on Linux, the directory of F at mode 000 hides
-it, and F with it) is no holder known to conflict: the entry step lacks the authority it needs, so a writable OPEN answers
-'37' (§2023:9.1.13.6 GR6b, *"insufficient authority exists to access the file"*) and a covered DELETE FILE '37' (§2023:14.9.10.4 GR16)
-— the answer the OPEN's own presence probe gives such a file (`Holdings.Unlistable`; `FileAuthorityPresenceTests`).
-
-**2.2.2.8 The entry step, and what a file not under APPLY COMMIT pays.** At every WRITABLE OPEN of a sequential file (OUTPUT,
-EXTEND, I-O; any posture, any run unit, covered or not), at every DELETE FILE, and at a covered connector's first change —
-under the entry mutex, which the statement then keeps through its own host open, creation, capture or drawing — the
-connector lists F's lock directory for `txn-*` names and, for each transaction id: its holder held → a live transaction,
-whose holdings the entering statement's test then meets (a REPLACED one: '61' to a writable OPEN and '62' to a DELETE FILE,
-§2023:9.1.13.9 GR2's file sharing conflict of that statement; a base one:
-'51' to a WRITE, to a READ or REWRITE of a held ordinal, and '61' to an OPEN OUTPUT or '62' to a DELETE FILE, which need no other
-transaction on the file at all); its holder free → SETTLED, from the record: no record, or a torn header → litter (the holder,
-a before file, the record: deleted); the decision `C` or `R` → the retirement completed; open → the rollback of 2.2.2.7. At the
-entry of every WRITE, READ not IGNORING LOCK and REWRITE through a connector whose file lock admits another run unit's writer
-(`HostFile.AdmitsAnotherWriter`, `SHARING WITH ALL OTHER` only — the one posture under which a transaction can begin and
-its owner die between two of this connector's statements), the same listing and probes run WITHOUT the mutex (a live
-transaction's holdings are read from its record; a dead one is settled under the mutex, taken for that alone, before the
-statement proceeds). The cost to a file NOT under APPLY COMMIT: ONE directory listing per writable OPEN and DELETE FILE (the
-price §2023:9.1.18.5 exacts from every writer so that a killed run unit's transaction is rolled back by the next writer of the
-file — the keyed engine pays a page-2 read for the same promise; a directory that does not exist is the common answer and
-costs one failed open), and under `ALL OTHER` one listing per changing statement, beside the seek and the count that posture
-already pays per release; no mutex, no journal, no holder, no sync. A connector opened INPUT runs the entry step at its OPEN
-and settles (§2023:9.1.18.5 rolls the changes back before it releases the dead run unit's locks, so a reader that
-opens after the death never meets them): the rollback writes through the entering run unit's own short-lived writable handle
-(2.2.2.7), never the reader's read-only one, and a live transaction's holdings refuse nothing at an OPEN INPUT. A lock directory
-the process cannot list is '37' there too. Its READ of a held ordinal not IGNORING LOCK answers '51', and every READ of a
-reader whose share mode admits another run unit's writer (`SHARING WITH ALL OTHER`) settles the dead transactions before it
-reads, IGNORING LOCK and ADVANCING ON LOCK included (`SequentialConnector.ReadHoldingsGate(previous)` before the retrieval, and
-`NextFrameNotHeld` settles again with the record's bytes in hand): the lock-ignoring phrases ignore a live owner's holdings
-(§2023:14.9.30.4 GR12, GR22), not a rollback that is owed. ADVANCING ON LOCK passes over a record another transaction holds, as it passes
-over a locked one. A settle the host refuses is an I-O status, never an escaping exception: '37' at the OPEN when the
-refusal is the authority the process lacks (§2023:14.9.27.4 GR3; the keyed reader's answer too), '30' otherwise and at a READ's entry
-(§2023:9.1.13.6 GR1; a permanent error, as `KeyedConnector.Enter` gives); a file-system root named by a dynamic target (a directory
-with no lock directory beside it) lists no transactions, so its OPEN is answered by the probe (`FileJournal.Enter`).
-
-**2.2.2.9 CLOSE, re-OPEN, DELETE FILE and termination under commit control.** A covered connector's CLOSE releases its records
-(the writer's buffer flushed, an open print line ended), disposes its reader or writer, and KEEPS the host
-handle with its region endpoint — the §2023:9.1.15 file lock and the transaction's READ locks — as a `KeptFile`
-does for the keyed organizations; the holder file is the REGISTRY's, held from the first change to the retirement
-whatever the connector does. A re-OPEN before the next COMMIT or ROLLBACK rebuilds the reader or writer over the kept handle
-(2.2.2.4), and an OPEN INPUT of the file by the same run unit in that interval reads its own uncommitted changes (D.2.5; the
-one handle sees its own writes). A DELETE FILE under commit control captures (R4) when the transaction is in its base phase,
-closes the kept handle, removes the physical file and syncs its directory; the (ALL) holding refuses every other opener until
-the COMMIT or ROLLBACK, and the run unit's own OPEN OUTPUT of the name in the same transaction creates the file again (a new
-kept handle; REPLACED already, so nothing is journaled), its OPEN INPUT answers '35' (or '05' if OPTIONAL) and its OPEN EXTEND
-'35' (or creates, if OPTIONAL), as the standard's file-not-present rules say of a file that is not there. Normal termination
-commits every transaction (§2023:14.6.11 GR1, then closes; the runtime's abnormal-termination path runs the file-only rollback of
-2.2.2.7 before the process exits, retrying one that is owed; a kill is the entry step's. A SORT or MERGE
-whose GIVING file is a covered connector writes through that connector under its transaction (the sort's OPEN OUTPUT is a
-capture, its WRITEs are appends); the EC-FLOW conditions of §2023:9.1.18.7 are the compiler's.
-
-**2.2.2.10 LINE SEQUENTIAL and the print stream are COVERED, with the same journal** (an explicit decision;
-`docs/CONFORMANCE.md`'s commit row states it). §2023:12.4.5.10.3 GR2 makes a line sequential record *"terminated
-by an implementor-defined line delimiter"* and nothing else, so its two changes are the two the journal already undoes: an
-append (truncated by L) and an in-place same-span overwrite (GR17 c), the image of the line's bytes at its anchor
-`LineRecordCodec.LastStart`, length `LineRecordCodec.LastBytes`). A print file's WRITE ADVANCING arm and a LINAGE file's margins and form feeds are
-appends. The byte-order mark of a UTF-8 line sequential file (DOC-A.1-115) is written at creation and is part of the before
-file or lies below L, never inside a record. Nothing in the journal is organization-specific but the ordinal a record names
-(a line's ordinal is its line number, as `_readOrdinal` counts it), which is why one journal serves the three framings and the
-print stream.
-
-**2.2.2.11 The shapes the owner rejected ("option a approved"), kept with what each loses
-so they are not re-asked.** The owner was shown four, with the costs of 2.2.2.13 and the losses below, and chose (A), this
-section. **(B) Memory-only undo:** the same transaction, holdings and lock test (2.2.2.3) with the record kept in the run
-unit's memory (`FileRegistry`), the before file replaced by an in-memory copy of F (O(file) memory at an OPEN OUTPUT of an
-existing file or a DELETE FILE), and the COMMIT reduced to F's sync. What it loses: a run unit that is KILLED or loses power
-under an open transaction leaves its uncommitted appends and overwrites in F for ever (no entry can roll them back: nothing
-durable says what they were), other run units' lock tests cannot see a dead owner's holdings (they died with its memory),
-and the keyed organization's §2023:9.1.18.5 promise does not hold for the sequential one — a program's indexed file rolls back
-after a crash and its sequential file beside it does not; `docs/CONFORMANCE.md` would record it under §2023:9.1.18.5 as a
-documented determination with the cause, and the crash rows for the kill and the power loss would be witnesses
-of that determination rather than of a restoration. The runtime's own abnormal-termination path (a fatal exception
-condition, §2023:14.6.12) still restores under it, since the process still runs it. It is cheaper by one directory listing per
-writable OPEN and one sync per covered REWRITE, and by every line of 2.2.2.4 to 2.2.2.8 that touches a file; the model of
-2.2.2.12 would still apply to it with the medium's "die" and "power" modes re-read as witnesses of the determination.
-**(C) The journal elsewhere** — a per-machine or per-user directory keyed by the file's physical name: nothing beside the
-data file and no write permission needed there, but the crash promise holds only when the next entry runs on the same
-machine as the same user; two machines sharing a file, or two users on one machine, silently get (B)'s behaviour, a reader
-cannot tell which case it is in, and the lock directory's measured rules (`SidecarLockFiles`) give
-way to a new location rule. **(D) A header inside the file:** rejected in 2.2.2.4 — it stops a record sequential file being
-plain bytes and a line sequential file being plain text, the interchange property 2.2's shapes exist for. **Why (A):**
-PB802's words targeted a persistent catalog consulted at every OPEN; the journal has none of the properties that made the
-catalog objectionable (it is transient, consumed by the next entry, and describes no attribute of F, which stays byte-identical
-to what a program without transactions would write), its mechanism already exists in the runtime, and (B) is the only shape
-honest about what it gives up, which is the one promise a transaction exists to keep.
-
-**2.2.2.12 Every crash point and every interleaving, executed — the model, and the rows it names.** The owner's rule for a
-concurrent design is an executable model, reviewed only
-once it passes. The model of this section is **`scripts/models/sequential_journal_model.py`**, a hand-run model: it runs the protocol of 2.2.2.4–2.2.2.9 — the three files, the entry mutex, the kept
-handle, the region READ locks, the holder's liveness, every write, sync, directory sync, create and delete in the order the
-rules state — over a medium that REFUSES any one operation (the process continues), KILLS the run unit at any operation (its
-locks and handles go, its unsynced writes stay in the operating environment's cache), or LOSES POWER at any operation (every
-file keeps a prefix of its unsynced writes, a file created without a directory sync vanishes, a file deleted without one
-returns), with a second run unit — outside commit control, and under its own: committed, rolled back, and left open across
-the rest of the first's program and then committed, rolled back, killed, or appending first — run at every interleaving
-point of the first: before every medium operation, and before every statement, where a ROLLBACK, a writable OPEN, a DELETE
-FILE or a COMMIT takes the entry mutex as its first act (offered the points before medium operations only, the second run
-unit could never begin between an append and the ROLLBACK that undid it, and the row named for J3 would be a dead witness) — and after "the next entry" (a fresh run unit's writable OPEN) asserts four invariants: **I1** F holds exactly the state at the
-last COMMIT (the journal open, or torn) or exactly the state the COMMIT made durable (its decision synced), never a third, and
-the program was told success only in the second case; **I2** nothing another run unit changed is undone, and a record another
-run unit holds a lock on is never written by a rollback; **I3** no holder, record, before file or lock directory is left
-behind; **I4** a capture or a DELETE FILE never runs while another connector holds the file. A run sweeps the named
-rows below and every legal program of up to four statements over an absent and a present file, OPTIONAL and not — 333,000
-runs in about twenty seconds; a hand run (`--depth 5`) sweeps 684,000. **Its worth is proved in the same run**: the model applies each named MUTATION of the protocol — each composition error put in (`J1`, an `R`
-record journaled after a capture; `J2`, a creation journaled as a truncation to nothing; `J3`, L read at the begin) and
-R1's, R3's and R4's write-ahead order broken — each naming the rows below that must catch it, its WITNESSES, and requires
-each witness RED under its mutation on its own (a RED from some other row proves nothing about the row named for the
-finding), so a change that weakens the oracle, the fault injector or a row shows as a
-watchdog that does not bite (`--mutations` runs that arm alone, `--mutation <name>` applies one to a hand sweep). It models the PROTOCOL, not the bytes (a record is a token,
-L a count, a checksum "the record is whole or it is not"); the bytes are the runtime's, whose **`IHostMedium` seam** (`IO/Host/IHostMedium.cs`) — `HostFile`'s
-roles that change a file or a name (`OpenConnectorStream`, `OpenConnectorWriteStream`, `OpenAuxiliary`, `OpenTransient` for the
-journal's files, `OpenRerunDevice` for a RERUN clause's device (§2.2.4), `OpenMessageDevice` for a message device (DESIGN-communication-facility §6 "Devices"), the removal of a file, `SyncDirectory`, the lock-directory listing, the holder's publication and probe, the
-retirement of a name and of the directory, the entry mutex) made instance-scoped on the run unit (`FileRegistry.Medium`, handed
-to every sequential connector and journal through `FileJournals`; the production implementation is
-`HostMedium.Production`, which is `HostFile` and nothing else, as `RunUnitPageMedium` is the production `IPageMedium`), with a
-test medium (`FaultHostMedium`, the unit tests') that logs every operation, REFUSES the n-th, DIES at it (the run unit's handles
-and holders closed as a killed process's, its unsynced writes kept), or LOSES POWER at it (every file keeps its last synced
-bytes and, only when a directory sync made it durable, its name — or, in the adversarial mode, every physical file keeps what
-the operating environment was handed while the journal's files keep only what was synced), and no host change past the medium in
-the connector and the journal, making the seam complete — re-runs the same rows over real files, framings and CRCs. The
-keyed organizations keep their own seam (`IPageMedium`, 2.2.1.12). The
-rows, each a named scenario of the model and each run there in the refusal, death and power-loss modes at every operation and
-with the second run unit at every boundary; the expected state in every row is I1's:
-
-| row (the model's name) | the program | what it holds |
+| Statement | What it does to the file before the COMMIT | What others see |
 |---|---|---|
-| J1 capture then REWRITE | F = C1 C2 C3; OPEN OUTPUT, WRITE X1 X2, CLOSE, OPEN I-O, READ, REWRITE Y1, ROLLBACK | nothing after the capture is journaled; F = C1 C2 C3 (the mutation `J1` gives X1 C2 C3) |
-| J1 append then capture | F = C1 C2; OPEN EXTEND, WRITE X1, CLOSE, OPEN OUTPUT, WRITE X2, ROLLBACK | the before file holds C1 C2 X1; truncated to L after the restore: C1 C2 |
-| REWRITE then capture | F = C1 C2; OPEN I-O, READ, REWRITE Y1, CLOSE, OPEN OUTPUT, WRITE X1, ROLLBACK | the base phase's image applies to the restored file: C1 C2 |
-| J2 OPTIONAL created by OPEN EXTEND | F absent, OPTIONAL; OPEN EXTEND ('05'), WRITE X1, ROLLBACK, CLOSE, OPEN INPUT | the file removed; the OPEN INPUT answers '05' (the mutation `J2` leaves an empty file: '00') |
-| J2 created by OPEN OUTPUT | F absent; OPEN OUTPUT, WRITE X1, ROLLBACK, CLOSE, OPEN INPUT | removed; '35' |
-| DELETE FILE then re-create then ROLLBACK | F = C1 C2; DELETE FILE, OPEN OUTPUT, WRITE X1, CLOSE, ROLLBACK, OPEN INPUT | the re-creation is REPLACED-phase and unjournaled; the before file restores C1 C2 |
-| DELETE FILE then COMMIT | F = C1 C2; DELETE FILE, COMMIT, OPEN INPUT | absent, durably (the directory synced before the decision); '35' |
-| create, DELETE FILE, re-create, COMMIT | F absent; OPEN OUTPUT, WRITE X1, CLOSE, DELETE FILE, OPEN OUTPUT, WRITE X2, COMMIT | X2; a refusal or death anywhere before the decision: absent |
-| first WRITE under EXTEND | F = C1 C2; OPEN EXTEND, WRITE X1, COMMIT | no journal and F intact / header torn: nothing to undo / F at L after the entry's rollback / committed only after the decision |
-| REWRITE twice, ROLLBACK | F = C1 C2; OPEN I-O, READ, REWRITE Y1, REWRITE Y2, ROLLBACK | one image (C1); the record torn → ignored and F's record as it was |
-| COMMIT then more, ROLLBACK | F = C1; OPEN EXTEND, WRITE X1, COMMIT, WRITE X2, ROLLBACK | C1 X1: the second transaction's L is the first's committed length |
-| CLOSE under commit, then COMMIT | F = C1; OPEN EXTEND, WRITE X1, CLOSE, COMMIT | the handle kept through the CLOSE (another run unit's `NO OTHER` OPEN '61' until the COMMIT), released by the COMMIT |
-| J3 a transaction begun beside another's append, undone | F = C1 C2; the first: OPEN EXTEND, WRITE X1, CLOSE, ROLLBACK; the second, covered, at every point of the first: OPEN I-O, READ, REWRITE BY1, CLOSE, left open, and after the first's program ROLLBACK · dies · OPEN EXTEND, WRITE B2, ROLLBACK or COMMIT | the second's journal has no L until its own first append, so after the first's ROLLBACK its rollback restores C1 and truncates nothing — C1 C2, never C1 C2 and zero bytes (what an L = 3, read at a begin between the first's append and its ROLLBACK, would give: the mutation `J3`'s first witness, a point only the statement boundary reaches); its own append after the first's ROLLBACK writes L = 2 and is undone to C1 C2, committed to BY1 C2 B2 |
-| J3 a transaction begun beside another's append, committed | F = C1 C2; the first: OPEN EXTEND, WRITE X1, CLOSE, COMMIT; the second as above | after the first's COMMIT the second's rollback cuts nothing of X1, even begun between the first's begin and its write (an L = 2 read at the begin would cut it: the in-flight twin, the mutation's second witness) — C1 C2 X1 after its rollback, BY1 C2 X1 after its commit |
-| every row × the COMMIT's regions | F synced · directory synced · `D C` written · `D C` synced · the retirement's deletes | region 1: unsuccessful, F at the previous COMMIT after item 8's rollback; region 2: success, the retirement completed by the next entry or the holder's own; region 3: reversed and rolled back, or marked and settled by the next entry — never a third state |
-| every row × the second run unit | append · rewrite of ordinal 0 · rewrite of ordinal 1 · truncate · DELETE FILE · read; plain, and covered with COMMIT, with ROLLBACK, and left open across the rest of the first's program and then committed, rolled back, killed, or appending and then committed or rolled back; at every medium operation and every statement boundary of the first | '51' to a WRITE while any transaction lives; '51' to a REWRITE of a held ordinal and '00' to one below L the first did not touch, which the first's ROLLBACK leaves (I2); '61' to an OPEN OUTPUT, a DELETE FILE and every writable OPEN of a REPLACED file; a read sees F as it stands; the first run unit's death after the second's statement is settled before the second's next change |
-| a journal this process may not read | B's WRITE entry · B's OPEN EXTEND | '51' / '61', never a silent proceed (the `IHostMedium` rows; the model has no permissions) |
-| a lock directory this process may not list | a writable OPEN · a covered DELETE FILE | '37', F unchanged (`unit:SequentialCommitControlTests.A_lock_directory_this_process_may_not_list_is_the_authority_an_open_or_delete_file_lacks`) |
-| a lock directory the process may not create | the first covered change | '30' at that statement (R1 refused), F unchanged |
+| WRITE | nothing | nothing. They add records beside it and never wait; their records keep their place, and the transaction's come behind them |
+| REWRITE | nothing; the record stays locked until the COMMIT or the ROLLBACK | the committed record when they ignore the lock, else '51' |
+| OPEN OUTPUT of a file that exists | nothing; a note `out-` says that a replacement waits | the old content, in which they read, rewrite and add, as the OPEN's sharing allows |
+| OPEN that creates the file | the empty file, then a note `made-` with its identity | an empty file |
+| DELETE FILE | nothing; the transaction has the file alone | '61' |
 
-**2.2.2.13 What the journal is made of, and what it costs.** Every file an APPLY COMMIT clause names is under commit control, whatever its organization.
-The verb arms are `SequentialConnector`'s own, with `OverwriteInPlace` the one in-place overwrite,
-`ReleaseRecord` the one release and `SharedAppendStream` beneath them; the entry mutex is `EntryMutexByte` of 2.2.1.8's
-map, expressed by `SidecarRegionLocks` on every host; the holder file follows `SidecarLockFiles`' holder, probe and retirement
-rules. The journal's own parts are `IO/Sharing/FileJournal.cs` (the three files, the drawing of the id, the
-five rules, the settle), the kept handle under commit control, the entry step, the lock test's journal arm, the `IHostMedium`
-seam and its simulator, and the model `scripts/models/sequential_journal_model.py`, which holds a row for every case the
-implementation has. Measured without a clock, through the medium's
-operation log: a covered WRITE adds zero journal operations after the transaction's first, which adds one append and one
-sync (R3); a covered REWRITE in the base phase adds one append and one sync; a capture adds one copy of F, two syncs and one directory sync; a COMMIT adds one sync of F, one directory sync, one
-write and one sync of the record, and the retirement's three deletes and directory sync; a writable OPEN of an uncovered file
-adds one directory listing and nothing else, and its WRITE nothing under a posture that admits no other writer (under
-`SHARING WITH ALL OTHER`, one hold of the entry mutex and one question for its count, 2.2.2.3's uncovered change); a rollback of a transaction with m rewritten records and a appended ones writes
-m records, one truncation when a > 0 and one sync, never a byte of another connector's record.
+So a ROLLBACK drops the changes and writes nothing. It removes a file that the transaction created, when the file at the path is
+still that one, is empty, and nobody has it open. A run unit that dies leaves its notes and its spill file, which the next one
+removes. A run unit that reads a file whose content another COMMIT replaces goes on by record number (§2023:9.1.11). Its REWRITE
+of a record of the old content is '00' and writes nothing, as if it had come a moment before the COMMIT.
 
-**2.2.2.14 The keyed organizations' two CAPTURE verbs, and their creation, ride the same journal (`KeyedConnector.JournalCapture`/`JournalCreation`, `DeleteFileStatement.DeleteCovered`/`CommitKeyed`/`RollbackKeyed`,
-`KeyedStore.AdoptRestored`).** 2.2.2.2's (c) and (d) are not sequential verbs: an OPEN OUTPUT of an EXISTING
-relative or indexed file (§2023:14.9.27.4 GR18: *"After the creation of the file, the file contains no records"*) and a DELETE FILE
-of one (§2023:14.9.10 format 2) replace or remove the whole physical file, and 2.2.1.10's transaction cannot undo either, because
-its before-images live IN the file the verb replaces, and §2023:14.9.36.4 GR3 restores the file *"to the state they were in at the
-execution of the last COMMIT statement"* (the creation's `Recreate` ends the kept state when it lands, above, so the store
-alone has nothing left to roll back); and a DELETE FILE after the CLOSE must not read its own kept handle as another
-holder's, where the NOTE under §2023:14.9.10.4 GR15 says *"Such files can still be deleted, however if they are, then in the event of a
-rollback they will be restored to the state they were in at the last commit or, if none, the start of the run unit"* and GR15's
-own conflict is a file *"locked by another file connector"*, which the connector's own kept handle is not. **The NOTE settles
-what the DELETE FILE does** (refuse, roll back and delete, or delete and keep the transaction): the delete
-proceeds and the transaction stands, so a ROLLBACK restores the file and a COMMIT keeps it deleted. **The shape:** both verbs CAPTURE exactly as R4 orders it for a sequential file: under the entry mutex the journal is
-begun (START `P`, `FileJournal.OfKeyedFile` set in the owner's memory), the physical file's bytes are copied — through
-the OPEN OUTPUT's own read-write handle (`KeyedConnector.JournalCapture`), or, for a DELETE FILE, through a short-lived read
-handle once the kept one is given back (`DeleteFileStatement.DeleteCovered`, the sequential file's code) — into `txn-<id>.before`
-and synced, the lock directory synced, the `K` record (`O` or `D`, the length) appended and synced, and only then the keyed
-creation (`Attach`, `Recreate`) runs or the file is removed. The kept state ends with the creation (its handle, its
-liveness byte, its locks), but its transaction does not: the before file holds the file AS IT STOOD, the run unit's
-uncommitted changes and their UNDO pages included. **ROLLBACK** (`TransactionCoordinator.RollbackKeyed`, under the entry mutex)
-restores the before file (2.2.2.7 step 1) through a writable handle the run unit already holds on the file (a host with
-mandatory share modes refuses any other beside it, so a covered re-OPEN takes a read-write handle while a replaced journal
-stands, `KeyedConnector.HandleAccess`), else one opened for the purpose; then, BEFORE the journal's `D R` (the
-`Rollback(data, restored)` hook), every store of the run unit on the file adopts the restored file (`KeyedStore.AdoptRestored`:
-its in-memory transaction forgotten, the file adopted again through a writable handle) and runs 2.2.1.10's DEAD-OWNER step
-on it, which rolls back the captured transaction: its liveness byte went with the handle the verb gave back, so its owner
-reads as dead, exactly as a dead run unit's does (a death before the `D R` leaves the journal open, and the next settle and
-the next writable OPEN's dead-owner step do the same); a file no store of the run unit holds is adopted through a store made
-for that alone. **COMMIT** (`TransactionCoordinator.CommitKeyed`) first promotes the run unit's keyed transaction in the file as it
-stands now — a transaction that lived in a file the capture removed ended with the removal (`KeyedStore.ForgetTransaction`,
-run when the DELETE FILE's removal lands, `KeptHandleGiveBack.Removed`), and a store left with no writable file is REFUSED, never
-forgotten (a store without its handle is not a removed file) — and only then decides the journal (2.2.2.6), so a death between the two leaves the journal
-open and the next entry restores the last COMMIT; the decision `D C` makes the replacement permanent, the captured
-transaction going with the before file. The keyed transaction and the journal are ONE holder of `TransactionCoordinator.TransactionHolders`
-(the journal's), in the journal's place in the order of the open files. **A CREATION** (2.2.2.2 (e): an OPEN OUTPUT of an
-absent relative or indexed file, an OPEN I-O or EXTEND of an absent OPTIONAL one) begins the journal with START `A` before the
-handle creates the file (`KeyedConnector.JournalCreation`, R1), so its ROLLBACK removes the file. Every covered
-connector that opened it was opened since the last COMMIT and is closed first (2.2.2.7), and every handle of the run unit on it is
-given back (`TransactionCoordinator.KeyedJournalData.Release`, the sequential twin's `SequentialJournalData.Release`), the Table 19
-column with it, which on Windows is a handle on the file that would refuse the removal (witness
-`unit:SequentialCommitControlTests`' `A_file_under_all_other_a_rollback_removed_is_closed_and_an_open_output_creates_it_again`). The
-file is created again by an OPEN and by nothing else: a file another run unit makes at the path meanwhile is that run unit's
-(witnesses `A_file_another_run_unit_makes_after_a_rollback_removed_this_ones_is_untouched` and its keyed twin). A keyed connector
-of the run unit that no APPLY COMMIT clause names and that is open on the file is no file of an active clause, so GR3 does not
-close it: it leaves the file (`KeyedConnector.LeaveTheRemovedFile`: the store left, the handle given back, the Table 19 column
-suspended) and stays open on no file, holding the absent OPTIONAL file's placeholder store: a READ or START answers as for an
-absent OPTIONAL file ('10', '23'), a REWRITE or DELETE finds no record, and a WRITE is '30'.
-**An unsuccessful OPEN** that began the journal and did not affect the file — refused before its handle
-created the file, a capture refused before its `K`, a creation refused and undone (`KeyedStore.FileReplaced` false) —
-WITHDRAWS it (`FileJournal.Withdraw`: `D R` and the retirement; §2023:14.9.27.4 GR25, *"the file is not affected"*), so the
-kept transaction stands as the CLOSE left it; one that did affect it leaves the journal for item 8's ROLLBACK (both organizations,
-one rule: `FileConnector.WithdrawWhatTheOpenBegan`, over `_begunByOpen` and `_openChangedFile`; the sequential connector sets
-the first in `BeginCoveredOpen` and the second where its handle creates the file or truncates it). **An OPEN that creates the
-file**: OUTPUT of an absent file and I-O or EXTEND of an
-absent OPTIONAL one (§2023:14.9.27.4 GR17, GR18) take the handle `FileMode.CreateNew` when the one presence probe said Absent (not when
-it said Unauthorized: the file may be there and OUTPUT replaces it) — `SequentialConnector.OpenCore` / `HeldWriteStream` /
-`OpenReader(creates)`, `KeyedConnector.LockCreating(FileTaking)`. A file another run unit's OPEN OUTPUT made between the probe and
-the handle is refused (`HostFile.IsAlreadyExists(e, path)`: the host's EEXIST on a path that names no directory; a directory at the
-path, which the probe answers Absent for, is `HostFile.IsDirectoryInTheWay` and '37' on every host), and `FileConnector.Open` makes
-the OPEN again from its entry step (at most two such retries, counted apart from the one share-mode retry): the unsuccessful attempt withdrew its journal, the new probe finds the
-file, and the OPEN is that of an EXISTING file — OUTPUT captures and replaces it, I-O and EXTEND open it ('00', not '05'); the
-attempts running out answer '30'. Witnesses `unit:SequentialCommitControlTests`' `An_open_creating_the_optional_file_meets_*`,
-`A_covered_open_output_meets_*`, `An_open_whose_creation_is_met_by_a_new_file_at_every_attempt_*` and
-`unit:CommitRollbackRuntimeTests`' `A_keyed_open_creating_the_file_meets_*` interleave the second run unit through the test
-medium's `BeforeOperation` seam. **The opposite direction is the same decision**: an OPEN that found the
-file PRESENT takes the handle `FileMode.Open` in every organization and never a creating mode (`KeyedConnector.FileTaking`:
-`Existing` and `Replacing` are `Open`, `Creating` is `CreateNew`, and only an OUTPUT whose presence the host could not tell is
-`OpenOrCreate`; `OpenReader(creates)`; `HeldWriteStream`, where `Append` is the EXTEND of a file found present; `HostFile.WriteStreamOf`,
-whose `Append` is host mode `Open` plus a seek to the end), so a file another run unit REMOVED between the probe and the handle is
-refused (`HostFaultClassifier.IsRemoved`: `FileNotFoundException` / `DirectoryNotFoundException`) instead of being created empty and adopted,
-and `FileConnector.Open` makes the OPEN again (`OpenAgain.FileRemovedMeanwhile`, one bound with the made-meanwhile retry,
-`MaxPathChangedRetries`): the new probe finds the file gone, and the OPEN answers what the removal, run first, would have given —
-'35' for a non-optional INPUT / I-O / EXTEND, '05' for an OPTIONAL file (a creation for I-O and EXTEND), an OUTPUT's creation
-journaled with no file at its start. Witness `unit:FileRemovedMeanwhileTests` (every organization, covered and uncovered, through the
-host's column request, which runs between the probe and the body). **A file that was REPLACED is the third case**: the association
-with the physical file, its file lock and the connector's handle are each had by the path, so the OPEN that has all three asks whether they are
-of one file and the path still leads to it (`FileConnector.IsOfOneFile`, by `HostFile.IdentityOf` and `HostFile.LeadsTo`), and is made again from the
-association on when not (`OpenAgain.AnotherFileMeanwhile`, the same bound, then '30'). An OUTPUT asks before it takes a record out (`RequireOneFile`):
-the file that came to the path may be another run unit's. An association whose file is gone starts again at the probe, before
-anything is created, so that an OPTIONAL file is '05'. A host that gives files no identity is not asked. The COMMIT of new content for a relative or
-indexed file asks `HostFile.LeadsTo` before its decision, because the connector goes on at the path after it; changes in a store's own pages are committed in the
-file that has them, wherever it is named (2.2.1.10). Witness `unit:FileReplacedMeanwhileTests` (the replacement before and after the lock). **The entry
-step of 2.2.2.8** runs at every writable OPEN of either organization (`FileConnector.EnterPhysicalFile`, one listing) and at
-every DELETE FILE, a covered one's and an uncovered one's (`DeleteFileStatement.JournalHoldsAgainstDelete`), so a dead owner's
-capture is settled before 2.2.1.10's dead-owner step reads the restored store and before an uncovered DELETE FILE removes a
-file a later settle would otherwise bring back. **The removal gives the Table 19 file lock back with the kept handle**
-(`GiveBackForRemoval`, both organizations): where the host publishes the column through a handle on the file
-(`HandleColumnLockHost`, a covered connector under `SHARING WITH READ ONLY` or `ALL OTHER`, or a keyed INPUT re-OPEN's READ ONLY
-default) that handle refused the removal, and from the removal on the journal's (ALL) holding is the lock. **What the DELETE
-FILE gives back it TAKES BACK unless the removal lands** (`FileConnector.GiveBackForRemoval` returns a `KeptHandleGiveBack`, whose base owns the file-lock half over the
-`KeptFileLockSlot` and whose organization's subclass only the handle half): the kept handle goes for each attempt's probe of GR15's conflict and the file lock is suspended
-(`RunUnitFileLock.Suspend`) just before the capture, and an attempt answered '62', GR14's '05', or a capture or removal the
-medium refuses ('30', '37') retakes the handle — for a keyed file the transaction's liveness byte with it — and resumes the
-file lock, under the entry mutex, so an unsuccessful DELETE FILE leaves the file and the transaction on it as the CLOSE left
-them: the COMMIT promotes it and no dead-owner step reads it as a dead one's (witnesses `unit:CommitRollbackRuntimeTests`'
-`A_refused_delete_file_after_a_close_leaves_the_transaction_for_the_commit`, `unit:SequentialCommitControlTests`'
-`A_refused_delete_file_after_a_close_keeps_the_file_lock_until_the_commit`). Witnesses:
-`conformance:cases/14.9.36-ROLLBACK/pb3492_keyed_file_replaced_or_removed` and `unit:CommitRollbackRuntimeTests`'
-`A_keyed_capture_or_creation_refused_at_every_journal_operation_leaves_the_last_commit_or_the_committed_change` (every
-operation of the journal's medium refused), `A_delete_file_after_a_close_is_not_refused_by_the_kept_handle_and_holds_the_file_until_the_rollback`,
-`A_dead_run_units_keyed_capture_is_settled_by_the_next_entry` and `A_keyed_file_created_since_the_last_commit_is_removed_by_the_rollback`;
-a death and a power loss at every journal operation are `unit:SequentialJournalTests`' sweep of the same `Capture`, `Rollback`
-and `Settle`. The journal's types keep their first client's names (`FileJournal`, `FileJournals`). **The DIRECTORY SYNC** (2.2.2.5 R1 and R4, 2.2.2.6 (1) and (3), 2.2.2.7 (2)) is `HostFile.SyncDirectory`, one role of the
-`IHostMedium` seam, since .NET has no API for it: on Linux and macOS it is `open(dir,
-O_RDONLY)` and `fsync` (the two-argument `open` is safe to declare, since the mode argument is read only with `O_CREAT`; on
-macOS `fsync` orders the directory's metadata without forcing the drive's cache, because `F_FULLFSYNC` goes through the variadic
-`fcntl` that `SidecarLockFiles` avoids for Apple's arm64 ABI), and on Windows there is nothing to call: NTFS and ReFS journal every
-creation and removal of a name, and the next `FlushFileBuffers` of any file on the volume carries it. The determination per host is
-recorded in DOC-A.1-75.
+**2.2.2.3 What is beside the file.** The directory `D(F)` = `.wolk-` and 16 hex digits, hidden, made when it is first needed and
+removed when it is empty.
 
-**2.2.2.15 The protocol between run units, one for every organization.** The two engines keep a transaction in different places, a
-sequential file and a captured keyed one in the journal beside the file, a keyed file in its own pages. What one run unit may conclude about
-another is the same in both. ENTRY MUTEX below is `EntryMutexByte` for a journal and the store mutex for a keyed file; LIVENESS is the
-holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
+| Name | What it is | How long it lives |
+|---|---|---|
+| `turn` | the file that the log lock is taken on | as long as the directory |
+| `log-<volume>.<file>.<birth>` | the log of one physical file, for all run units that commit to it. Its name is the file's identity, so a file that another tool puts at the path has a log of its own | to the last CLOSE |
+| `made-<id>`, `out-<id>` | the notes of an open transaction: it created the file, it will replace the content | to the COMMIT or the ROLLBACK; `made-` to the log's removal |
+| `new-<id>` | the new content of a relative or indexed file that an OPEN OUTPUT replaces; the COMMIT puts it in the file's place | the same |
+| `spill-...` | changes of an open transaction that are too long for memory | the same |
+| `orphan-...` | the log of a file that is gone and that nobody can finish, kept for the user; a message names it | until the user removes it |
 
-1. **Who may recover, and when.** A transaction is rolled back or completed for its owner only by a run unit that (a) holds the entry
-   mutex exclusively, (b) has read the state of the file AFTER it got the mutex, the directory listing and the record for a journal, page 2 for a
-   store, and (c) finds in that state an entry whose liveness is free at that moment. A liveness that cannot be asked is held. State read
-   before the hold proves nothing: the owner may have committed since and others may have built on its pages. So every entry of a store, an OPEN that finds
-   the store live in its run unit included, reads page 2 again (`KeyedStore.Open` enters as a statement does) before the dead-owner step.
-2. **A name belongs to one transaction for ever.** COMMIT removes the files of its own journal without the entry mutex, and a prober
-   removes the files of a dead one, so a removal can come late. It must then find no other transaction: a journal's id is a random 63-bit number,
-   never a number that became free, and a keyed id comes from the mint of page 2, which only rises. A lock holder removes its name once
-   (`SidecarLockFiles.LockFileHolder`), and again only when the first removal did not take the name.
-3. **How an owner proves it lives.** Its liveness is taken before the first page or record of the transaction is written and given back
-   after the last one is retired. In between it is held through a handle that stays: the holder file for a journal, and for a store the handle of the
-   covered connector that made the first change, which a CLOSE keeps until COMMIT or ROLLBACK. It moves only to the handle that takes the place of
-   that one (a re-OPEN of the same connector) and never to the handle of another connector of the run unit that opens the file, whose CLOSE would end it.
-4. **What a record keeps from its first change to COMMIT or ROLLBACK.** The transaction holds it, by what identifies the record and not by where its bytes
-   are: the ordinal for a sequential file, whatever its framing, the prime key or the relative record number for a keyed one. It holds with it every record it appended
-   (all from L on), every unique alternate value it freed, and the whole file once replaced. The holding is written before the change is. A COMMIT ends it and with
-   it the locks of the READs, so a record that is rewritten after a COMMIT is held by the REWRITE alone, and every later test must find it there.
-   A journal whose holder lives and whose record is not there, or has no complete header, holds nothing: its transaction has changed nothing yet, because the record is on the
-   medium before the first change, or it has ended, because the record goes before the holder does. That is true however long its run unit takes between the two steps (a
-   directory sync on a loaded disk, a stopped process), so nobody waits for it and an OPEN that shares the file is not refused '61'.
-5. **A test and the act it permits are one step.** A change tests the holdings and begins its transaction, or makes its record, under one hold of the entry
-   mutex. A covered REWRITE whose transaction stands takes the record's lock and asks the holdings again with the lock held, before it takes the image. A READ of a
-   sequential file under `SHARING WITH ALL OTHER` holds the entry mutex SHARED from the listing to the last byte of its record, so no transaction begins, rolls back or
-   is settled in between and readers do not wait for each other; a transaction that was there before can still write, so its holdings are read again after
-   the bytes, and what it announced in between is not delivered. A keyed READ holds the store mutex shared for the same span. A run unit that waits for the entry
-   mutex exclusively is let in before new readers. A record that is in the connector's areas already needs no hold (2.2.2.3).
-6. **What a connector may assume of the other connectors of its run unit.** They share the run unit's transaction on the file and, for a keyed file, the store
-   object. That object is never known to be current, because another run unit can have written since its last statement. Their handles are their
-   own: closing one ends nothing of the transaction. A connector that no APPLY COMMIT clause names meets the run unit's own transaction as any other.
-7. **The order of the locks, and who waits for what.** ENTRY MUTEX (the journal's), then STORE MUTEX, then RECORD LOCK, then the journal's own files. A run unit waits
-   without a time limit for the two mutexes alone; it asks for a record lock without waiting whenever it holds a mutex. So a record lock may be held while a mutex is
-   waited for (a sequential READ has its record's lock before its retrieval takes the entry mutex shared, and a transaction holds the locks of all its READs), and
-   no second endpoint of the run unit asks for a mutex that one of its endpoints holds, because a step is given the endpoint its caller holds the mutex with.
-   This closes no circle: whoever holds a mutex waits for no record lock and gives the mutex back at the end of the attempt. A record operation or
-   file sharing conflict ends the attempt, and every mutex goes back BEFORE the statement's RETRY phrase waits: `RetryLoop` waits outside
-   `EnterChange`'s and `JournalLockTest`'s step, `DeleteCovered`'s attempt and the keyed statement (`WaitOutsideStatement`). A REWRITE ... RETRY FOREVER whose record another
-   run unit has locked therefore leaves the entry mutex free, and the holder's READ, REWRITE, UNLOCK, COMMIT, ROLLBACK and CLOSE proceed. A wait for a mutex ends with the
-   attempt of the run unit that has it (at the longest the copy of a file that is replaced, or a dead transaction's rollback) or with that run unit, so a READ without a RETRY
-   phrase ends with its status. While a mutex is held, the only waits are the bounded one of rule 4 and the instant in which another run unit asks about an announcement
-   byte.
-8. **A lock is asked for, and asked about, only for a record that is there.** A sequential READ at the end of the file names a record that the next WRITE brings; a lock on it, held for the
-   length of the READ, would refuse that WRITE with a '51' that depends on the moment. So the READ first asks, under one shared hold of the entry mutex, whether the file has data where
-   the record starts and whether a live transaction holds it (`ReadHoldingsGate`). A record that is there and held by none stays: only its own transaction could take it away. When
-   there is none, the READ asks nothing about a lock, and if the retrieval then finds one that has come since, the READ runs again. A keyed READ and a keyed WRITE exclude each other by the
-   store mutex. The question whether a record is locked takes nothing on any host: Linux asks with `F_OFD_GETLK`, the lock files are listed, and Windows reads the byte, which a mandatory
-   lock refuses.
+**2.2.2.4 What is in the log** (`TransactionLogFormat`, version 2). A row of units: kind, length, payload, CRC-32C. Each check sum
+starts from the one before, so the log ends at the first unit that is not whole.
 
-`unit:SequentialJournalTests`, `unit:SequentialCommitControlTests` and `unit:CommitRollbackRuntimeTests` hold the rules one by one with two owners in one process; the race of
-rule 2 and the readers of rule 5 need two processes that run freely. `unit:WriteWithLockCompetitionTests` holds rule 7: the competing READ runs in a thread of its own, as in another
-run unit, because on the statement's own thread it would wait for the mutex its caller holds, which no other process can bring about.
+| Unit | Meaning |
+|---|---|
+| `G` | the first unit: magic `WOLT`, version, a random name, the file's identity, and how much of the file was on the medium when the log was begun |
+| `A`, `W` | records that the transaction adds; a record it rewrote: place, record number, bytes before, bytes after |
+| `Z` | closes the section of ONE COMMIT: the transaction's id, the machine's boot id, the place of the added records and their tag, a creation, replacement or removal, and the other files |
+| `O` | records of others that were found behind replaced content |
+| `X`, `V`, `v`, `S` | the space for the added records: was made; is given back; is given back and cut on the medium; has a new place |
+| `m` | the mark behind the old content is on the medium (OPEN OUTPUT) |
+| `C`, `U` | the answer of the file that decides: committed, not committed (several files) |
+| `Y` | everything of this section is in the file |
+| `?` | somebody's sync was refused |
+| `K` | the CHECKPOINT: everything before it is on the medium and is never done again |
+
+A section also repeats what others added since the last one. A power failure can take their records and leave ours, and a hole
+before our records would damage them. With more than 1 MiB of them the COMMIT makes a checkpoint instead.
+
+**2.2.2.5 The COMMIT of one file** (`LoggedCommitPart`, `PlainFileCommit`). Under the log lock, then the append byte:
+
+1. Finish what the last section left without `Y` (2.2.2.6).
+2. No log yet: sync the data, make the log, sync its directory. The file is shorter than the last section left it: checkpoint
+   first.
+3. The changes hold a REWRITE and others may write to the file (`SHARING WITH ALL OTHER`): sync the data, because the "before"
+   bytes can be what another run unit wrote.
+4. Measure the end of the file and what its last record lacks (a line end; zeros up to a whole fixed-length record), write the
+   section and **sync the log. This is the decision.**
+5. Apply. One write makes the space for the added records: a tag of up to 17 bytes at its end. The records are filled in from the
+   front and the tag's place last, so what stands there says at any time whether the space is there and whether it is full. A
+   rewritten record is written where its "before" bytes stand, and left where another program has changed it. Then `Y`. No sync.
+
+*Refused before the decision:* the section is cut off again, the COMMIT is '30' and the transaction is rolled back. *Refused after
+it:* the transaction is committed and the rest is OWED. The COMMIT is '30' with a message that says so, and each later statement
+on the file, by any run unit, tries again. Nothing is taken back.
+
+*A refused sync.* After it the host may count the bytes as written, and the next sync says "done" for bytes that are nowhere. So
+the run unit writes them again before its next sync, and `?` tells the others to.
+
+*The checkpoint:* sync the data, then `K`. It is made at the last CLOSE, at the end of the run unit, when the log is over 16 MiB,
+and after a COMMIT that created, replaced or removed the file. On a volume of another machine, and on a host that gives no boot
+id, it is made at every COMMIT, because nobody here would notice that machine's restart.
+
+*New content (OPEN OUTPUT).* The records that others added since the OPEN join the transaction's. A random mark goes behind the
+old content and is synced, then `m`. The file is cut to 0 and synced, then filled as above. The mark tells a later run unit
+whether the cut was made. *DELETE FILE* removes the file at the COMMIT, when the one at the path still has the log's identity.
+
+**2.2.2.6 The entry step: the next one finishes** (`PendingCommits.Enter`, called by `FileConnector.EnterPhysicalFile`). Every
+OPEN and DELETE FILE of a file that has a directory `D(F)`, and every fill of a file that others may write, looks at the log
+first. A COMMIT holds the log lock from its section to its `Y`. So a section without `Y` that is found under the lock belongs to a
+dead run unit, or to one whose write was refused, and nobody has to be asked whether he lives.
+
+| The last section | What the entry step does |
+|---|---|
+| has `Y`, this boot | nothing |
+| no `Y`, this boot | applies it again. A record that is there is left, and so is one that another program has rewritten since |
+| from another boot | 2.2.2.7 |
+| names a first file that decides, and has no answer | asks that file's log (2.2.2.8) |
+
+It removes the notes of dead run units, and a created file whose transaction never committed. When nobody uses the log it makes
+the checkpoint and removes the log and the directory. It answers `None`; `Held`, when another run unit keeps the lock for more
+than one minute ('61'); or `CannotBeFinished` ('30', and the message names the file), which loses nothing: the log stays. A
+program that may not write to the file reads it as long as nothing has to be finished.
+
+A WRITE in extend mode outside a transaction does the same when it finds the last record incomplete (`LastRecord`): it finishes a
+dead run unit's COMMIT first, and then ends the record with a line end or with zeros.
+
+**2.2.2.7 After a power failure** (`PowerFailureRedo`). The section's boot id is not this one's, so any write since the last
+checkpoint may be missing. The log knows the place of each record since then. In pieces of 512 bytes, the unit that a medium
+writes whole:
+
+1. A place that is empty, or holds one of the values the log has for it, gets its last value. Empty is zeros or a tag's bytes.
+2. Any other bytes are another program's. If records of ours follow behind them, somebody rewrote that record after the COMMIT,
+   and it stays.
+3. If none follow, somebody appended there while the file was short, and his record stays. Ours from that place on move behind
+   the end: they go into a new section that stands for all sections before it and is synced before it is applied.
+4. Checkpoint.
+
+A failure in the middle begins the work again from the start, or from the new section.
+
+**2.2.2.8 Several files, one decision** (`RunUnitCommit`, `CommitAnswers`). The first plain file in the order of the paths
+decides, and its section lists the others. Each other plain file writes its section with the path of the first one; each keyed
+file brings its transaction to PREPARED (2.2.1.10). All of them are synced, then the first file's section. Its sync commits every
+file, and before it none. With keyed files alone the deciding log stands beside the first of them. One keyed file alone commits in
+its own pages.
+
+After a death, a file that was prepared asks: is this transaction's section in the first file's log? Found: committed. Not found,
+and the directory of the first file is the one the section was written for: not committed. Cannot be reached (an unmounted
+volume): '30', and everything stays until it can. So the first file's log is kept until every other file has the answer on its own
+medium.
+
+**2.2.2.9 What each COMMIT costs.** In syncs, which `SharedLogTests`, `RunUnitCommitTests` and `ReplacedContentTests` count. None
+is for a kill, because what is written is in the host's cache. All are for a power failure.
+
+| COMMIT | Syncs |
+|---|---|
+| one plain file, the second COMMIT and later | 1 |
+| the same with a REWRITE, on a file that others may write | 2 |
+| the first COMMIT on a file | 2, and 2 directories on Linux and macOS |
+| the last CLOSE | 2 |
+| k plain files and m keyed files | (k − 1) + m, then 1 |
+| m keyed files, m > 1 | m, then 1 |
+| one keyed file | the store's own (2.2.1.10) |
+| after an OPEN OUTPUT of a file with records | the log, 4 more, and the checkpoint |
+| after a creation | 1, the directory, and 1 for the data |
+
+A program that names no file in an APPLY COMMIT clause pays one look for the directory at each OPEN, DELETE FILE and fill of a
+shared file. `HostFile.SyncDirectory` is the directory sync: `fsync` of the directory on Linux and macOS; nothing on Windows, where
+NTFS and ReFS journal a name and the next flush of any file of the volume carries it (DOC-A.1-75).
+
+**2.2.2.10 The locks.** The LOG LOCK is a byte of `turn`, which a run unit waits for at most one minute. The APPEND BYTE is a byte
+of the data file past its contents: whoever adds at the end, in a transaction or not, holds it from the measure of the end to his
+last byte. Every run unit that commits to a file holds a shared byte of the log, which says that the log is in use. The order is
+the log locks of all files by path, then the append byte of each in the same order. Record locks and the use of a whole file are
+asked for with a bounded wait, so they are in no circle. None of the two is held while the program does something else: a run unit
+waits for one COMMIT of another, never for its transaction.
+
+A record lock is asked for only for a record that is there. A READ at the end names the record that the next WRITE brings, and a
+lock on it would refuse that WRITE. So the READ first looks whether the file has data there (`ReadHoldingsGate`).
+
+**2.2.2.11 Every framing.** Nothing above depends on the organization but the form of a record (`RecordForm`): its length, its
+length word or its line end, and what completes a torn one. The record number of a line sequential file is its line number. A
+print file's line ends, form feeds and LINAGE margins are added bytes.
+
+**2.2.2.12 CLOSE, a new OPEN, and a file that changes under the path.** One rule for every organization.
+
+- A CLOSE under commit control keeps the handle and the file lock (`KeptFile`). The next OPEN of the connector takes them over,
+  and the COMMIT or the ROLLBACK gives them back.
+- Whether a file is open is part of what a ROLLBACK restores (§2023:14.9.36.4 GR3, §2023:9.1.15). `FileConnector.Committed` keeps
+  what stood at the last COMMIT: the OPEN with its modes, its position and its WRITE anchor. The ROLLBACK closes what was opened
+  since and opens what was closed since, in the order of the OPENs, an OUTPUT file as EXTEND (`OpenStatement.MakeAgain`). A reader
+  keeps its position. These steps run outside the program and leave no I-O status, except that of an OPEN that could not be made
+  again. An abnormal termination opens nothing. `RollbackOpenStateTests` holds it.
+- A DELETE FILE gives both back for its attempt (`FileConnector.GiveBackForRemoval`, `KeptHandleGiveBack`) and takes them again
+  unless it succeeds.
+- A ROLLBACK closes the connectors of a file it removes. A connector that no APPLY COMMIT clause names is not closed: it goes on
+  with no file (`KeyedConnector.LeaveTheRemovedFile`), as one on an absent OPTIONAL file, and its WRITE is '30'.
+- An OPEN looks for the file, then takes its handle, and another run unit can come between the two. An OPEN that found no file
+  creates it only if it still is not there; one that found a file never creates one. When the file was made, removed or replaced
+  meanwhile (`OpenAgain.FileMadeMeanwhile`, `FileRemovedMeanwhile`, `AnotherFileMeanwhile`), the OPEN begins again and answers
+  what it would have answered had it come later. `MaxPathChangedRetries` bounds that, then '30'. Handle, file lock and path must
+  lead to one file (`FileConnector.IsOfOneFile`, by identity), and an OUTPUT asks this before it takes a record out.
+  `FileRemovedMeanwhileTests` and `FileReplacedMeanwhileTests` run each case.
+
+**2.2.2.13 The accepted limits.** Each is a case that the model finds, or has its reason here. "By another name" is a hard link or
+any second path that does not lead to the same `D(F)`. The manual's rule for the user is: let all programs open a shared file by
+the same name.
+
+| It needs | What can happen | Who can meet it |
+|---|---|---|
+| a kill between the creation in an OPEN and its note | an empty file stays | a program that creates a file |
+| a kill in the microseconds of a COMMIT, and a program by another name | one empty line too many; a record that it rewrote to exactly the old value gets the transaction's value; zero or tag bytes as a record, when the one write that makes the space was cut at a block's border | hard links |
+| a refused write or a full disk, and another fault | a record twice, after a tool cut the file in that moment; an added record behind a torn length word that cannot be found | a tool, hard links |
+| a power failure, and a program by another name before the first OPEN | its record is taken for ours when it is equal or differs in zeros only; a half line stays as a line of its own; a record behind a torn length word cannot be found | hard links |
+| a refusal, a kill and a power failure, one after the other | a record in the space that was being given back is missing or damaged | any program |
+| a power failure | a record that was rewritten outside a transaction since the last checkpoint stands beside the committed one; rewritten back to an older value, it has the last committed value | programs that rewrite a file both in and out of transactions |
+| no fault | a program that has a file open by another name while an OPEN OUTPUT replaces it reads on at the same byte | hard links |
+| a power failure | bytes that a tool wrote INTO the file since the last checkpoint are taken for a record of the log | editors and scripts beside running programs |
+
+A host without byte locks (macOS) has no append byte. There a plain file under commit control is held against every other writer
+as long as the transaction and its handles live.
 
 #### 2.2.3 The sequential frame index — bounded memory for the backward READ and a count that stores nothing
 

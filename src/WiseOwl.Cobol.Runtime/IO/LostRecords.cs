@@ -41,6 +41,11 @@ internal static class LostRecords
         RunUnitReport.Write($"Wise Owl COBOL: I-O status {status} on file {fileName} is a fatal exception condition for a file under APPLY COMMIT, so a ROLLBACK is executed: the "
             + "changes since the last COMMIT are taken back, and the FILE STATUS items are as they were then (ISO §2023:14.6.13.1.3 GR8, §2023:14.9.36.4 GR3)");
 
+    /// <summary>The same ROLLBACK when the last COMMIT is decided and not yet in every file (<see cref="ReportOwed"/>) and nothing was changed after it: it takes nothing back.</summary>
+    public static void ReportRollbackOfNothing(string fileName, string status) =>
+        RunUnitReport.Write($"Wise Owl COBOL: I-O status {status} on file {fileName} is a fatal exception condition for a file under APPLY COMMIT, so a ROLLBACK is executed: the "
+            + "last COMMIT stands, nothing was changed after it, and the FILE STATUS items are as they were at that COMMIT (ISO §2023:14.6.13.1.3 GR8, §2023:14.9.36.4 GR3)");
+
     /// <summary>The implicit CLOSE of the file at <paramref name="hostPath"/> answered <paramref name="status"/>.</summary>
     public static void ReportClose(string fileName, string hostPath, string status) =>
         RunUnitReport.Write($"Wise Owl COBOL: the implicit CLOSE of file {fileName} ('{hostPath}') failed with I-O status "

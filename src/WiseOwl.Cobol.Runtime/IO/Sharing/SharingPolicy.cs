@@ -93,12 +93,14 @@ internal sealed class SharingPolicy(FileRegistry registry)
 
     /// <summary>Give a connector the posture of a file under commit control: record locking AUTOMATIC on MULTIPLE records
     /// (§2023:9.1.16), keeping the file control entry's SHARING; a SEQUENTIAL connector with no SHARING clause is
-    /// <c>SHARING WITH NO OTHER</c> for every open mode.</summary>
+    /// <c>SHARING WITH NO OTHER</c> for every open mode. Where the host cannot hold the end of a file (<see cref="HostRegionLocks.CanHoldTheEnd"/>) another program's record could come where a COMMIT
+    /// writes its own, so there a SEQUENTIAL connector with <c>SHARING WITH ALL OTHER</c> admits readers only (docs/conformance DOC-A.1-75).</summary>
     public void PutUnderCommitControl(string name, FileConnector c)
     {
         _shareBeforeCommitControl.TryAdd(name, _connectorShares.TryGetValue(name, out var declared) ? declared : null);
         var share = ShareOf(name) with { LockMode = FileLockMode.Automatic, Multiple = true };
-        if (c is SequentialConnector) share = share with { Sharing = share.Sharing ?? FileSharing.NoOther };
+        if (c is SequentialConnector)
+            share = share with { Sharing = share.Sharing is FileSharing.AllOther && !HostRegionLocks.CanHoldTheEnd ? FileSharing.ReadOnly : share.Sharing ?? FileSharing.NoOther };
         _connectorShares[name] = share;
     }
 

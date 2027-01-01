@@ -628,6 +628,35 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Where_nothing_holds_the_end_of_a_file_no_other_writer_comes_beside_a_transaction(bool hasLockFilesAlone)
+    {
+        // A COMMIT writes its records from the place where it found the end, and §2023:14.9.51.4 GR19 keeps the records of both writers. A host without byte locks (macOS) cannot hold the
+        // end, so the file admits readers only there: the other writer's OPEN is '61' (§2023:9.1.13.9 GR1), and a reader's is not.
+        string dir = ScratchDirectory.Create("scc-");
+        string f = Path.Combine(dir, "f.dat");
+        using var host = hasLockFilesAlone ? HostRegionLocks.Forcing(SidecarRegionLocks.Host) : null;
+        try
+        {
+            File.WriteAllText(f, "C1C2", Encoding.Latin1);
+            var a = new Unit(f, covered: true, sharing: FileSharing.AllOther);
+            Ok(a.Open(FileOpenMode.Extend));
+            Ok(a.Write("X1"));
+            var b = new Unit(f, covered: false, sharing: FileSharing.AllOther);
+            string writer = b.Open(FileOpenMode.Extend);
+            Assert.Equal(HostRegionLocks.CanHoldTheEnd ? "00" : "61", writer);
+            if (writer == "00") Ok(b.Close());
+            Ok(b.Open(FileOpenMode.Input));
+            OkCommit(a);
+            b.Reg.CloseAll();
+            a.Reg.CloseAll();
+            Assert.Equal("C1C2X1", File.ReadAllText(f, Encoding.Latin1));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     [Fact]
     public void The_records_a_transaction_added_are_not_there_for_another_run_unit_until_the_commit()
     {

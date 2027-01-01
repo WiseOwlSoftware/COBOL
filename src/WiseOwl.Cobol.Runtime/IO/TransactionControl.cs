@@ -195,7 +195,11 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// status of <paramref name="name"/> it follows, so standard error says that it is executed (<see cref="LostRecords.ReportRollback"/>).</para></summary>
     public void RollbackOnFatal(string name, string status)
     {
-        if (AnyActive && !FlowForbidden(out _)) LostRecords.ReportRollback(CobolFile.SelectNameOf(name), status);
+        if (AnyActive && !FlowForbidden(out _))
+        {
+            if (files.Transactions.HasNothingButADecidedCommit) LostRecords.ReportRollbackOfNothing(CobolFile.SelectNameOf(name), status);
+            else LostRecords.ReportRollback(CobolFile.SelectNameOf(name), status);
+        }
         if (Execute() is { } refused) files.EndModeScope(refused);   // no exception processing follows, so nothing selects by its mode
     }
 
