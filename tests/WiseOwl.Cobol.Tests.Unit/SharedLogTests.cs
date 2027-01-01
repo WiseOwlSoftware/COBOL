@@ -56,7 +56,7 @@ public sealed class SharedLogTests
             RewriteRecord(file.Log, now, 1, $"R{number:000}");
             if (now.IndexOf($"{number - 1}000", StringComparison.Ordinal) is > 0 and var earlier) RewriteRecord(file.Log, now, earlier / 4, $"{number - 1}00R");
             for (int i = 0; i < RecordsEach; i++) file.Log.Appended(Bytes($"{number}{i:000}"));
-            var part = new LoggedCommitPart(medium ?? _medium, file, () => null, () => null, () => { });
+            var part = new LoggedCommitPart(medium ?? _medium, file, () => null, () => { });
             Assert.Equal(CommitProgress.Committed, new RunUnitCommit(medium ?? _medium, _transaction.Logs, _transaction.Id, [part]).Run());
             _transaction.End(file);
             _transaction.NextTransaction();

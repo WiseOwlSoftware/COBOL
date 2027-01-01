@@ -84,7 +84,7 @@ public sealed class StoreContentTests
 
     private static PagedFile Created(MemoryPageMedium.Handle handle, int cachePages)
     {
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, Kinds[0], coherent: false, Orders, out var store, out _, cachePages));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, Kinds[0], coherent: false, Orders, out var store, cachePages));
         return store!;
     }
 

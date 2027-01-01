@@ -48,7 +48,7 @@ public sealed class PageLayoutGoldenTests
     public void An_empty_two_key_indexed_store_records_both_descriptors_and_the_alternate_root()
     {
         var medium = new MemoryPageMedium();
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), StoreKind.Of(StoreKit.TwoKeyIndexed), coherent: true, StoreOrders.RecordNumbers, out _, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), StoreKind.Of(StoreKit.TwoKeyIndexed), coherent: true, StoreOrders.RecordNumbers, out _));
         var page = AssertEmptyStore(medium);
         AssertMetaFixedPart(page, organization: 'I', recordType: 'V', min: 10, max: 120, keys: 2);
         // From the end of the log's table: the prime key's descriptor (the whole-store header's encoding), then the alternate key's
@@ -151,7 +151,7 @@ public sealed class PageLayoutGoldenTests
             Assert.Equal(StoreFormat.Foreign, StoreKit.DescribesAt(path, out _));
 
             using (var handle = File.OpenHandle(path, FileMode.Create, FileAccess.ReadWrite))
-                Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(handle), StoreKind.Of(StoreKit.TwoKeyIndexed), true, StoreOrders.RecordNumbers, out _, out _));
+                Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(handle), StoreKind.Of(StoreKit.TwoKeyIndexed), true, StoreOrders.RecordNumbers, out _));
             Assert.Equal(StoreFormat.Described, StoreKit.DescribesAt(path, out var recorded));
             Assert.False(recorded!.Conflicts(StoreKit.TwoKeyIndexed));
 
@@ -180,7 +180,7 @@ public sealed class PageLayoutGoldenTests
         {
             using (SafeFileHandle handle = File.OpenHandle(path, FileMode.Create, FileAccess.ReadWrite))
             {
-                Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(handle), StoreKind.Of(StoreKit.Relative), true, StoreOrders.RecordNumbers, out var store, out _));
+                Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(handle), StoreKind.Of(StoreKit.Relative), true, StoreOrders.RecordNumbers, out var store));
                 Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, 1, "one"));
                 Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, 2, "two", blobPages: 3));
                 Assert.Equal(StoreStatus.Ok, store!.Close());
@@ -278,7 +278,7 @@ public sealed class PageLayoutGoldenTests
             }
             Assert.Equal(previous, File.ReadAllBytes(path));
             using (var handle = File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite))
-                Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(handle), StoreKind.Of(StoreKit.Relative), true, StoreOrders.RecordNumbers, out _, out _));
+                Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(handle), StoreKind.Of(StoreKit.Relative), true, StoreOrders.RecordNumbers, out _));
             Assert.Equal((long)EmptyStorePages * PageHeader.PageSize, new FileInfo(path).Length);
             Assert.Equal(StoreFormat.Described, StoreKit.DescribesAt(path, out _));
         }

@@ -48,7 +48,7 @@ internal static class DeadOwnerSettle
             status = HostRegionLocks.InStoreMutex(regions, () =>
             {
                 var settled = scratch.Open(writable: true, coherent: true, declared, orders);
-                if (settled == StoreStatus.Ok) settled = scratch.RollBackDeadOwners(regions, restoring, host);
+                if (settled == StoreStatus.Ok) settled = scratch.RollBackDeadOwners(regions, scratch.Describes(orders) ? restoring : null, host);
                 if (settled == StoreStatus.Ok && scratch.File is { Writable: true } file) settled = file.Close();
                 scratch.DetachHandle(settling.Handle);
                 return settled;

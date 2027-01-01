@@ -1292,7 +1292,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     }
 
     /// <summary>§2023:14.9.27.4 GR25, <i>"If the execution of the OPEN statement is unsuccessful, the file is not affected"</i>, for a re-OPEN OUTPUT of a file under commit control: A changes
-    /// record 7 and is CLOSEd; its OPEN OUTPUT makes the new content beside the file, and the medium refuses each write and each sync of that in turn, once alone and once with everything after it.
+    /// record 7 and is CLOSEd; its OPEN OUTPUT gives the file new content, one record of its statement log, and the medium refuses each write and each sync of that in turn, once alone and once with everything after it.
     /// The OPEN answers '30' and what the CLOSE kept stands: the transaction with its record 7 ('51' to another run unit), the file lock (a NO OTHER OPEN is '61'), the other records, and the
     /// COMMIT that makes record 7 permanent (§2023:14.9.7.4 GR3).</summary>
     [Theory]
@@ -1308,21 +1308,25 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             try
             {
                 Seed(host, org);
-                var a = Open(host, org, commit: true, sharing: FileSharing.AllOther);
+                int operations = 0;
+                bool isArmed = false;
+                IOException? Refusal() => isArmed && (++operations == refused || (andAllAfterIt && operations > refused)) ? new IOException("refused by the host") : null;
+                FileRegistry a;
+                PageMediumObserver.Value = inner => new RefusingPageMedium(inner, write: _ => Refusal(), sync: Refusal);   // the OPEN OUTPUT goes on with the handle of this OPEN
+                try { a = Open(host, org, commit: true, sharing: FileSharing.AllOther); }
+                finally { PageMediumObserver.Value = null; }
                 Assert.Equal("00", Write(a, org, 7, "A007"));
                 ulong id = a.TransactionOf("F");
                 Assert.NotEqual(0ul, id);
                 a.Close("F");
                 Assert.Equal("00", a.Status("F"));
-                int operations = 0;
-                IOException? Refusal() => ++operations == refused || (andAllAfterIt && operations > refused) ? new IOException("refused by the host") : null;
-                PageMediumObserver.Value = inner => new RefusingPageMedium(inner, write: _ => Refusal(), sync: Refusal);
-                try { a.OpenStatic("F", FileOpenMode.Output); }
-                finally { PageMediumObserver.Value = null; }
+                isArmed = true;
+                a.OpenStatic("F", FileOpenMode.Output);
+                isArmed = false;
                 if (operations < refused)
                 {
                     Assert.Equal("00", a.Status("F"));
-                    Assert.True(refused > 2, "the creation writes and syncs");
+                    Assert.True(refused > 1, "the new content is written");
                     a.CloseAll();
                     return;
                 }
@@ -1348,12 +1352,12 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         }
     }
 
-    /// <summary>An OPEN OUTPUT under commit control ends what the CLOSE kept of the file as it was (§2023:14.9.27.4 GR18): the transaction with record 7 and the lock of record 1. The file has its
-    /// new content at the COMMIT (§2023:9.1.18.1) and is held until then, so another run unit's OPEN is '61' (§2023:9.1.13.9 GR1); after it that run unit finds record 2 and no record
-    /// 1.</summary>
+    /// <summary>An OPEN OUTPUT under commit control goes on with the transaction that the CLOSE kept. The file has its new content at the COMMIT (§2023:9.1.18.1); until then another run unit, which Table 19
+    /// (§2023:14.9.27.4 GR4) admits beside an OUTPUT with SHARING WITH ALL OTHER, finds the records of before: record 1 is locked ('51'), for the COMMIT is what releases the locks (§2023:14.9.7.4 GR3),
+    /// record 2 is there and record 7 is the transaction's ('51'). After the COMMIT it finds the new record 2, and no record 1 or 7.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void A_reopen_output_that_lands_ends_what_the_close_kept(FileOrg org)
+    public void A_reopen_output_goes_on_with_what_the_close_kept(FileOrg org)
     {
         string host = Tmp($"pb3493-landed-{org}");
         try
@@ -1362,22 +1366,27 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             var a = Open(host, org, commit: true, sharing: FileSharing.AllOther);
             Assert.Equal("00", Read(a, org, 1, out _));
             Assert.Equal("00", Write(a, org, 7, "A007"));
+            ulong id = a.TransactionOf("F");
+            Assert.NotEqual(0ul, id);
             a.Close("F");
             a.OpenStatic("F", FileOpenMode.Output);
             Assert.Equal("00", a.Status("F"));
-            Assert.Equal(0ul, a.TransactionOf("F"));
-            var refused = new FileRegistry();
-            Declare(refused, host, org, commit: false, name: "B", sharing: FileSharing.AllOther);
-            refused.OpenStatic("B", FileOpenMode.IO);
-            Assert.Equal("61", refused.Status("B"));
-            Assert.Equal("00", Write(a, org, 2, "A002"));
-            Assert.Null(a.Transactions.Commit());
+            Assert.Equal(id, a.TransactionOf("F"));
             var b = Open(host, org, commit: false, name: "B", sharing: FileSharing.AllOther);
+            Assert.Equal("00", Write(a, org, 2, "N002"));
+            Assert.Equal("51", Read(b, org, 1, out _, name: "B"));
+            Assert.Equal("00", Read(b, org, 2, out var old, name: "B"));
+            Assert.Equal(Seeded()[2], old);
+            Assert.Equal("51", Read(b, org, 7, out _, name: "B"));
+            Assert.Null(a.Transactions.Commit());
             Assert.Equal("23", Read(b, org, 1, out _, name: "B"));
+            Assert.Equal("00", Read(b, org, 2, out var committed, name: "B"));
+            Assert.Equal(Rec(2, "N002"), committed);
+            Assert.Equal("23", Read(b, org, 7, out _, name: "B"));
             b.CloseAll();
             a.CloseAll();
             var expected = new string?[10];
-            expected[2] = Rec(2, "A002");
+            expected[2] = Rec(2, "N002");
             Assert.Equal(expected, Contents(host, org));
         }
         finally { TryDelete(host); }
@@ -1420,8 +1429,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
     /// <summary>A run unit under commit control changes record 7 of the committed file and CLOSEs it, then gives it new content (OPEN OUTPUT, WRITE record 2) or removes it (DELETE FILE), or, with no
     /// file, creates it (OPEN OUTPUT, WRITE record 2), and COMMITs.</summary>
     public static TheoryData<FileOrg, string> CaptureRows() =>
-        new() { { FileOrg.Relative, "output" }, { FileOrg.Indexed, "output" }, { FileOrg.Relative, "delete" },
-            { FileOrg.Indexed, "delete" }, { FileOrg.Relative, "create" }, { FileOrg.Indexed, "create" } };
+        new() { { FileOrg.Relative, "delete" }, { FileOrg.Indexed, "delete" }, { FileOrg.Relative, "create" }, { FileOrg.Indexed, "create" } };
 
     /// <summary>One row's program through <paramref name="a"/>: '30' (or a refused COMMIT) is the fatal condition, whose item 8
     /// ROLLBACK (§2023:14.6.13.1.3 GR8) the caller runs. Returns whether the COMMIT answered success.</summary>
@@ -1451,7 +1459,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         return a.Transactions.Commit(out isDecided) is null;
     }
 
-    /// <summary>The removal, the creation and the new content of a keyed file, fault-free and refused at every operation of the medium. Fault-free the COMMIT makes the row permanent (§2023:14.9.7.4 GR3)
+    /// <summary>The removal and the creation of a keyed file, fault-free and refused at every operation of the medium. Fault-free the COMMIT makes the row permanent (§2023:14.9.7.4 GR3)
     /// and record 7 is gone with the content it was in. Refused before the COMMIT is decided, the statement or the COMMIT answers '30' and after the ROLLBACK the file is as at the last COMMIT
     /// (§2023:14.9.36.4 GR3); refused after it, the COMMIT stands, says '30' for the file, and what it owes is done by the run unit's end. Never a third state, and nothing is left behind.</summary>
     [Theory]
@@ -1504,6 +1512,55 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
                 medium.Kill();
                 TryDelete(host);
             }
+        }
+    }
+
+    /// <summary>The new content of a keyed file is its store's alone: nothing beside the file is touched, and the COMMIT is one record of its statement log. The store's medium refuses each write and each sync from
+    /// the first OPEN to the COMMIT in turn, once alone and once with all that follow. A COMMIT that answers success has made the new content permanent (§2023:14.9.7.4 GR3); after a statement or a COMMIT
+    /// that was refused the file is as at the last COMMIT when the ROLLBACK (§2023:14.9.36.4 GR3) is told success; a ROLLBACK that is refused as well may leave the COMMIT, whose sync was refused, in the file.
+    /// Never a third state, and nothing is left behind.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, false)]
+    [InlineData(FileOrg.Relative, true)]
+    [InlineData(FileOrg.Indexed, false)]
+    [InlineData(FileOrg.Indexed, true)]
+    public void New_content_refused_at_every_operation_of_the_store_leaves_the_last_commit_or_the_new_content(FileOrg org, bool andAllAfterIt)
+    {
+        string?[] after = new string?[10];
+        after[2] = Rec(2, "B002");
+        for (int refused = 1; ; refused++)
+        {
+            string host = Tmp($"new-content-refused-{org}-{andAllAfterIt}-{refused}");
+            try
+            {
+                Seed(host, org);
+                int operations = 0;
+                bool isCounting = true;
+                IOException? Refusal() => isCounting && (++operations == refused || (andAllAfterIt && operations > refused)) ? new IOException("refused by the host") : null;
+                var beside = new FaultHostMedium();
+                var a = new FileRegistry { Medium = beside };
+                Declare(a, host, org, commit: true, sharing: FileSharing.NoOther);
+                PageMediumObserver.Value = inner => new RefusingPageMedium(inner, write: _ => Refusal(), sync: Refusal);
+                bool told;
+                try { told = CaptureRow(a, org, "output", out _); }
+                finally { PageMediumObserver.Value = null; }
+                isCounting = false;
+                bool isRolledBack = !told && a.Transactions.Rollback() is null;
+                a.Transactions.EndTransactions(abnormal: !told);
+                a.CloseAll();
+                NextEntry(host, org);
+                var found = StateOf(host, org);
+                string where = $"refused at operation {refused}: told {told}, rolled back {isRolledBack}";
+                if (told) Assert.True(Same(after, found), where);
+                else Assert.True(Same(Seeded(), found) || (!isRolledBack && Same(after, found)), where);
+                AssertNoJournalLeft(host);
+                if (operations >= refused) continue;
+                Assert.True(told, "the fault-free row is told success");
+                Assert.Equal(0, beside.Operations);
+                Assert.True(refused > 3, "the OPEN, the WRITE and the COMMIT write");
+                return;
+            }
+            finally { TryDelete(host); }
         }
     }
 
@@ -3793,16 +3850,15 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A KEPT STATE THAT ENDS INSIDE THE CONNECTOR GIVES BACK THE RECORD LOCKS THE HOST COULD NOT PUBLISH TOO (
+    /// <summary>⛔ A COMMIT GIVES BACK THE RECORD LOCKS THE HOST COULD NOT PUBLISH TOO, AFTER AN OPEN OUTPUT (
     /// §2023:14.9.27.4 GR18, <i>"the successful execution of the OPEN statement creates the file"</i>; §2023:9.1.16): on a host whose
     /// region locks answer unavailable for record bytes, connector F, under commit control, READs record 2 (the lock is in this run
-    /// unit's table alone), is CLOSEd (the CLOSE keeps it, §2023:14.9.6.4 GR9: one lock held) and re-OPENed OUTPUT, which creates the file
-    /// anew and ends what the CLOSE kept (the transaction ends with the file it was in). Nothing of the old file is held by
-    /// F any more: no lock stays in the table for a connector with nothing left to release it. A
-    /// <c>KeyedConnector.ReleaseKept</c> that releases only the locks its endpoint published would leave the unpublished one.</summary>
+    /// unit's table alone), is CLOSEd (the CLOSE keeps it, §2023:14.9.6.4 GR9: one lock held) and re-OPENed OUTPUT, which goes on with what
+    /// the CLOSE kept: the COMMIT is what releases the record locks (§2023:14.9.7.4 GR3). After it no lock stays in the table for a
+    /// connector with nothing left to release it.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void An_open_output_over_the_kept_file_gives_back_the_record_locks_the_host_could_not_publish(FileOrg org)
+    public void A_commit_after_an_open_output_over_the_kept_file_gives_back_the_record_locks_the_host_could_not_publish(FileOrg org)
     {
         string host = Tmp($"pb3578-output-{org}");
         try
@@ -3822,6 +3878,8 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal(1, a.RecordLocksHeldBy("F"));   // §2023:14.9.6.4 GR9: the CLOSE under commit control keeps it
             a.OpenStatic("F", FileOpenMode.Output);
             Assert.Equal("00", a.Status("F"));
+            Assert.Equal(1, a.RecordLocksHeldBy("F"));
+            Assert.Null(a.Transactions.Commit());
             Assert.Equal(0, a.RecordLocksHeldBy("F"));
             a.CloseAll();
         }

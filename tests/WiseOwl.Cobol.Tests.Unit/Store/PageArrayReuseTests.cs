@@ -22,7 +22,7 @@ public sealed class PageArrayReuseTests
         var random = new Random(seed);
         var medium = new MemoryPageMedium();
         var handle = medium.Open("A");
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var made, out _, cachePages));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var made, cachePages));
         Assert.Equal(StoreStatus.Ok, made!.Close());
         var store = Opened();
         var model = new SortedDictionary<int, byte[]>();
@@ -137,7 +137,7 @@ public sealed class PageArrayReuseTests
     public void A_record_is_changed_after_a_walk_that_took_the_pages_of_its_path_out_of_the_cache()
     {
         var handle = new MemoryPageMedium().Open("A");
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var made, out _, cachePages: 4));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var made, cachePages: 4));
         var store = made!;
         for (int i = 0; i < 2_000; i++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, i, $"record {i}"));
         Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());

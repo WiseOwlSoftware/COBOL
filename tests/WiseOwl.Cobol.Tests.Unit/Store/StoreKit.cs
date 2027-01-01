@@ -58,7 +58,7 @@ internal static class StoreKit
     {
         var medium = new MemoryPageMedium();
         var handle = medium.Open(unit);
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(Relative), coherent, orders ?? Orders, out var store, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(Relative), coherent, orders ?? Orders, out var store));
         return (medium, handle, store!);
     }
 

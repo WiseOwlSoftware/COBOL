@@ -14,11 +14,9 @@ internal interface ITransactionLogBytes
 /// <summary>The file a transaction created, or removes. The identity is null where the host does not tell it.</summary>
 internal sealed record LoggedFile(PhysicalFileIdentity? Identity);
 
-/// <summary>An OPEN OUTPUT of the transaction has replaced the content of the file: how much that was, and where the new content is.</summary>
-/// <param name="Organization">The organization of the new content.</param>
+/// <summary>An OPEN OUTPUT of the transaction has replaced the content of the file: how much that was.</summary>
 /// <param name="Length">The length of the file at the OPEN. What came behind that since, other programs have appended, and it is not replaced.</param>
-/// <param name="NewContentName">The name, in the log's directory, of the paged store that a relative or indexed file will consist of; null for a plain file.</param>
-internal sealed record LoggedReplacement(LoggedOrganization Organization, long Length, string? NewContentName);
+internal sealed record LoggedReplacement(long Length);
 
 /// <summary>A place in the file that a transaction rewrote: <paramref name="Length"/> bytes at <paramref name="Offset"/>. The bytes the file holds there are kept at
 /// <paramref name="At"/>, and the ones that replace them behind those. <paramref name="Ordinal"/> is the number of the record in the file, from 1, by which it is locked
@@ -190,15 +188,18 @@ internal sealed class LoggedChanges(ITransactionLogBytes bytes)
         (Replaced, Removed) = (replacement, null);
     }
 
-    /// <summary>The same, as a section of a log says it, which has only the changes made since.</summary>
-    internal void NoteReplacedHere(LoggedReplacement replacement) => Replaced = replacement;
-
     /// <summary>The file is removed: every change of its content before is void.</summary>
     internal void NoteRemoved(LoggedFile removed)
     {
         VoidTheContent();
         (Replaced, Removed) = (null, removed);
     }
+
+    /// <summary>The file is not removed after all, and how the records lay in what it held counts no more.</summary>
+    internal void NoteNotRemoved() => (Removed, Form) = (null, null);
+
+    /// <summary>The created file is gone again.</summary>
+    internal void NoteNotCreated() => Created = null;
 
     /// <summary>Another run unit has replaced the content in which the places are.</summary>
     internal void VoidTheRewrites() => _rewrites.Clear();

@@ -56,8 +56,14 @@ internal sealed class StoreContent
     /// <summary>How many alternate trees it has.</summary>
     public int Alternates => _alternates.Length;
 
+    /// <summary>The orders of its trees; null when nobody in reach knows them.</summary>
+    public StoreOrders? Orders => _orders;
+
     /// <summary>A statement changed it and the orders of its trees are not known: what the trees hold is not what is in memory.</summary>
     public bool IsBehind { get; private set; }
+
+    /// <summary>Nothing was ever written to it. Asked of a content whose orders are not known.</summary>
+    public bool IsUntouched => _from.Prime.IsNone && !IsBehind;
 
     /// <summary>The tree <paramref name="id"/>; null when it has none, or nobody has said its order.</summary>
     public BTree? Find(byte id) => id switch

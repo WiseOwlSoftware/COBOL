@@ -100,7 +100,7 @@ internal sealed class LogKeeper : IDisposable
 
     /// <summary>Whether the COMMIT removed the file or replaced its content and did not come to an end: what is to be done is seen in the file itself.</summary>
     private bool IsDoneByLooking(LogSection section) =>
-        !section.IsNotCommitted && (section.Changes.Removed is not null || section.Changes.Replaced is not null || (section.Mark is not null && !PlainFileCommit.IsTheOldContentCut(section, File)));
+        !section.IsNotCommitted && (section.Changes.Removed is not null || (section.Mark is not null && !PlainFileCommit.IsTheOldContentCut(section, File)));
 
     /// <summary>The file that the log is of is not at the path any more. A removal that the COMMIT owed is done. Anything else goes into the file by another name that it has (a hard link), where one is
     /// found; where none is, it was done to a file that is gone, and the user is told where it is kept.</summary>
@@ -125,7 +125,6 @@ internal sealed class LogKeeper : IDisposable
         var changes = section.Changes;
         var result = ApplyResult.Done;
         if (changes.Removed is { } removed) RemoveTheFile(removed.Identity);
-        else if (changes.Replaced?.NewContentName is { } content) result = BringTheNewContent(Path.Combine(Path.GetDirectoryName(Log.Path)!, content));
         else if (changes.Form is not null)
             using (File.HoldTheEnd())
             {
@@ -139,21 +138,12 @@ internal sealed class LogKeeper : IDisposable
             if (_borrowed is null) LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
         }
         Log.Append(TransactionLogFormat.Unit.Applied);
-        if (changes.Replaced?.NewContentName is not null) Log.Sync();   // the new content is removed after this, and without it nobody could tell that the file has it
         return result;
     }
 
     private void RemoveTheFile(PhysicalFileIdentity? identity)
     {
         if (HostFile.IdentityAt(_hostPath) is { } there && (identity is null || there == identity)) _medium.DeleteFile(_hostPath);
-    }
-
-    private ApplyResult BringTheNewContent(string content)
-    {
-        if (!System.IO.File.Exists(content)) return ApplyResult.LeftAlone;   // it is removed after the log says that the COMMIT is over
-        using var opened = _borrowed is null ? _medium.OpenConnectorStream(_hostPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None, FileOptions.None) : null;
-        NewContentCommit.Apply(_medium, content, _borrowed ?? opened!);
-        return ApplyResult.Done;
     }
 
     // ── Forgetting ────────────────────────────────────────────────────────────────────────────────────────────────

@@ -163,7 +163,7 @@ internal sealed class McsStore : IDisposable
         var medium = Medium();
         if (!PagedFile.TryAskWhetherNeverMade(medium, out bool never)) return false;
         var status = never
-            ? PagedFile.Create(medium, StoreKind.Message, coherent: true, StoreOrders.Messages, out var opened, out _)
+            ? PagedFile.Create(medium, StoreKind.Message, coherent: true, StoreOrders.Messages, out var opened)
             : PagedFile.Open(medium, writable: true, coherent: true, StoreOrders.Messages, out opened, messageStore: true);
         _file = status == StoreStatus.Ok ? opened : null;
         return _file is not null;

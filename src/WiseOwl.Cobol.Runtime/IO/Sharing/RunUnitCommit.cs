@@ -52,9 +52,8 @@ internal abstract class CommitPart(string hostPath)
 /// <param name="medium">The run unit's host medium.</param>
 /// <param name="changes">The changes.</param>
 /// <param name="handle">A handle of the run unit on the file that reads and writes; null when it has none. It stays its connector's.</param>
-/// <param name="promoteNewContent">Makes the new content of a relative or indexed file ready to be read by another program, and gives a handle of the run unit on it that writes, or null.</param>
 /// <param name="releaseHandles">Gives back every handle of the run unit on the file, which is to be removed.</param>
-internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Func<FileStream?> promoteNewContent, Action releaseHandles) : CommitPart(changes.HostPath)
+internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Action releaseHandles) : CommitPart(changes.HostPath)
 {
     /// <summary>What the COMMIT holds of the file, from <see cref="Enter"/> to <see cref="LetGo"/>.</summary>
     private LogKeeper? _keeper;
@@ -80,8 +79,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     /// <summary>The lock of the directory is held: take the log, and finish what somebody has left in it. <paramref name="again"/>: the COMMIT is decided and was refused, and this finishes it.</summary>
     internal void Enter(LogLocks locks, RunUnitLogs logs, bool again = false)
     {
-        var own = Changes.Removed is not null ? null : changes.NewContentPath is not null ? changes.HoldAlone(medium, FileMode.Open, FileAccess.ReadWrite)
-            : IsPlain && handle() is { CanRead: true, CanWrite: true } open ? open : null;
+        var own = Changes.Removed is null && IsPlain && handle() is { CanRead: true, CanWrite: true } open ? open : null;
         _identity = Changes.Removed is { } removed ? removed.Identity : own is not null ? HostFile.IdentityOf(own.SafeFileHandle) : HostFile.IdentityAt(HostPath);
         var log = logs.Of(HostPath, _identity, out _wasKept);
         _keeper = new(medium, HostPath, locks, log, own);
@@ -110,7 +108,6 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         else if (IsPlain && (Changes.HasRewrites ? changes.AdmitsAnotherWriter || !_wasKept : Changes.Replaced is { Length: > 0 }))
             keeper.File.Sync(log);   // what is there may be what others wrote; and after a power failure nobody may find the end of the file before the place of the mark, for what he adds is cut off then
         if (Changes.Created is not null) medium.SyncDirectory(Path.GetDirectoryName(HostPath)!);
-        if (changes.NewContentPath is { } newContent) NewContentCommit.Sync(medium, newContent, promoteNewContent());
         if (!log.HasHadSections) log.SyncNames();
     }
 
@@ -279,7 +276,6 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     {
         changes.LetGo();
         if (Changes.Created is { } created) CreatedFile.Remove(medium, HostPath, created.Identity);
-        changes.RemoveNewContent(medium);
         changes.RemoveTheNote();
         IsFinished = true;
     }
@@ -362,7 +358,7 @@ internal sealed class RunUnitCommit
         if (_logged.Count == 0 && !_isAlone)
         {
             string beside = parts.Select(static p => p.HostPath).Order(HostFile.PhysicalFileComparer).First();
-            _logged.Add(new(medium, new(medium, beside, 0), static () => null, static () => null, static () => { }));
+            _logged.Add(new(medium, new(medium, beside, 0), static () => null, static () => { }));
         }
         _logged.Sort((a, b) => HostFile.PhysicalFileComparer.Compare(a.HostPath, b.HostPath));
     }

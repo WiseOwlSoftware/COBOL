@@ -81,7 +81,7 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
     // ── The payload ───────────────────────────────────────────────────────────────────────────────────────────────
 
     [Flags]
-    private enum Parts : ushort { None = 0, NewContent = 1, Removed = 2, Created = 4, Space = 8, Before = 16, LineEnd = 32, First = 64, Form = 128, Mark = 256 }
+    private enum Parts : ushort { None = 0, Removed = 2, Created = 4, Space = 8, Before = 16, LineEnd = 32, First = 64, Form = 128, Mark = 256 }
 
     /// <summary>The payload of the unit that closes the section of <paramref name="changes"/>, whose records and rewrites are in the units before it.</summary>
     internal static byte[] Encode(TransactionId id, Guid? boot, LoggedChanges changes, long beforeOffset, byte[] before, LoggedSpace? space, FirstParticipant? first,
@@ -93,9 +93,8 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
         id.WriteTo(name);
         writer.Write(name);
         writer.Write((boot ?? Guid.Empty).ToByteArray());
-        writer.Write((ushort)((changes.Replaced?.NewContentName is null ? 0 : Parts.NewContent) | (mark is null ? 0 : Parts.Mark) | (changes.Removed is null ? 0 : Parts.Removed) | (changes.Created is null ? 0 : Parts.Created)
+        writer.Write((ushort)((mark is null ? 0 : Parts.Mark) | (changes.Removed is null ? 0 : Parts.Removed) | (changes.Created is null ? 0 : Parts.Created)
             | (space is null ? 0 : Parts.Space) | (before.Length == 0 ? 0 : Parts.Before) | (changes.LineEnd is null ? 0 : Parts.LineEnd) | (first is null ? 0 : Parts.First) | (changes.Form is null ? 0 : Parts.Form)));
-        if (changes.Replaced?.NewContentName is { } newContent) writer.Write(newContent);
         if (mark is not null)
         {
             writer.Write(mark.At);
@@ -148,7 +147,6 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
             var id = TransactionId.ReadFrom(reader.ReadBytes(TransactionId.Bytes));
             var boot = new Guid(reader.ReadBytes(16));
             var parts = (Parts)reader.ReadUInt16();
-            if (parts.HasFlag(Parts.NewContent)) changes.NoteReplacedHere(new(LoggedOrganization.Keyed, 0, reader.ReadString()));
             var mark = parts.HasFlag(Parts.Mark) ? new OldContentMark(reader.ReadInt64(), reader.ReadBytes(OldContentMark.RandomBytes)) : null;
             if (parts.HasFlag(Parts.Removed)) changes.NoteRemoved(new(ReadIdentity(reader)));
             if (parts.HasFlag(Parts.Created)) changes.NoteCreated(new(ReadIdentity(reader)));

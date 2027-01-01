@@ -26,7 +26,7 @@ public sealed class KeyedStoreStatementCostTests(ITestOutputHelper output)
         {
             using var handle = File.OpenHandle(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
             var medium = new HandlePageMedium(handle);
-            Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium, StoreKind.Of(StoreKit.Relative), false, StoreOrders.RecordNumbers, out var made, out _));
+            Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium, StoreKind.Of(StoreKit.Relative), false, StoreOrders.RecordNumbers, out var made));
             Measure(made!);
             Assert.Equal(StoreStatus.Ok, made!.Close());
         }

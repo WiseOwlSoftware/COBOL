@@ -52,7 +52,7 @@ public sealed class StatementStoreTests
     {
         Assert.True(PagedFile.TryAskWhetherNeverMade(handle, out bool never));
         return never
-            ? PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: true, StoreKit.Orders, out store, out _, cachePages)
+            ? PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: true, StoreKit.Orders, out store, cachePages)
             : PagedFile.Open(handle, writable: true, coherent: true, StoreKit.Orders, out store, cachePages);
     }
 
@@ -342,7 +342,7 @@ public sealed class StatementStoreTests
         var medium = new MemoryPageMedium();
         var handle = medium.Open("A");
         handle.Maps = true;
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store));
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, 0, "first"));
         int silent = 0;
         for (int i = 1; i <= 1000; i++)
