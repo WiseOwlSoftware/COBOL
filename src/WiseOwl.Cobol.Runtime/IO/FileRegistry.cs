@@ -767,11 +767,10 @@ internal sealed class FileRegistry
 
     // ── Internals ────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The connector's live §2023:12.4.5.3 GR3 association: the resolved host path it is associated with
-    /// right now (an unknown name answers with the key itself, which the physical-file table treats as its own
-    /// bucket). Public because the association is a queryable property of the connector, not registry-private
-    /// state: it changes at every OPEN/SORT/MERGE, so nothing may cache it.</summary>
-    public string HostPathOf(string name) => _files.TryGetValue(name, out var c) ? c.HostPath : name;
+    /// <summary>The path that the connector's ASSIGN specification named at its last §2023:12.4.5.3 GR3 association (an unknown name answers
+    /// with the key itself, which the physical-file table treats as its own bucket). It changes at every OPEN/SORT/MERGE, so
+    /// nothing may cache it.</summary>
+    public string HostPathOf(string name) => _files.TryGetValue(name, out var c) ? c.NamedPath : name;
 
     /// <summary>The physical-file state a connector's RECORD statements and locks are over: the one its last OPEN
     /// arbitrated (<see cref="FileConnector.AssociatePhysical"/>), which stays the connector's while the file at its path is

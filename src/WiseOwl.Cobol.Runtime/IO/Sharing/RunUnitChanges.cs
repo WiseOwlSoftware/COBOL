@@ -74,6 +74,10 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     private FileChanges? OfIdentity(PhysicalFileIdentity? identity) =>
         identity is { } file && _byIdentity.TryGetValue(file, out var changes) && changes.Changes.Removed is null && HostFile.IdentityAt(changes.HostPath) == file ? changes : null;
 
+    /// <summary>Whether the transaction removes the name of a file that is at <paramref name="hostPath"/> too (a hard link), and holds the file alone until then.</summary>
+    internal bool HoldsByAnotherName(string hostPath) =>
+        _byIdentity.Count > 0 && HostFile.IdentityAt(hostPath) is { } file && _byIdentity.TryGetValue(file, out var changes) && changes.ExcludesOthers;
+
     /// <summary>The changes to the physical file at <paramref name="hostPath"/>, begun when there are none. A file that the transaction already changes by another name is that file.</summary>
     /// <param name="hostPath">The physical file's path as the connector has it.</param>
     /// <param name="identity">The identity of the file now; null when it is not there, or the host does not tell.</param>

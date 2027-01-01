@@ -23,7 +23,7 @@ internal abstract class FileConnector
 {
     protected FileConnector(string hostPath, int recordWidth, int varyMin, int varyMax)
     {
-        _named = HostPath = hostPath;
+        NamedPath = HostPath = hostPath;
         Area = new RecordArea(recordWidth, varyMin, varyMax);
     }
 
@@ -86,29 +86,32 @@ internal abstract class FileConnector
     {
         if (Modes.IsOpen) return null;                           // §2023:14.9.27.4 GR2/GR25: an already-open connector is untouched
         if (AssociationFailure(spec, dynamic, out string? hostPath) is { } failed) return failed;
-        if (hostPath is not null) _named = hostPath;
-        try { Follow(); }
-        catch (IOException) { (HostPath, Link) = (_named, null); }   // links in a circle: the host refuses the path as it is
-        return null;
+        if (hostPath is not null) NamedPath = hostPath;
+        return Follow();
     }
 
     /// <summary>The absolute path that the ASSIGN specification of the last association names, which may lead to <see cref="HostPath"/> by links.</summary>
-    private string _named;
+    internal string NamedPath { get; private set; }
 
     /// <summary>The symbolic link by which the connector came to <see cref="HostPath"/>, when the name of the file itself is one: a DELETE FILE removes the link and not the file it leads to. Null when
     /// it is none.</summary>
     internal string? Link { get; private set; }
 
-    /// <summary>Associate the connector with the file that its name leads to now: every link on the way can have another target than before. Throws an <see cref="IOException"/> for links in a
-    /// circle.</summary>
-    internal void Follow()
+    /// <summary>Associate the connector with the file that its name leads to now: every link on the way can have another target than before. Returns null, or '30' (§2023:9.1.13.6 GR1) for links in a
+    /// circle, which lead to no file that could be there or be made.</summary>
+    internal string? Follow()
     {
-        HostPath = HostLinks.Follow(_named, out string? link);
-        Link = link;
+        try { (HostPath, Link) = (HostLinks.Follow(NamedPath, out string? link), link); }
+        catch (IOException)
+        {
+            (HostPath, Link) = (NamedPath, null);
+            return FileStatusCode.PermanentError;
+        }
+        return null;
     }
 
     /// <summary>Whether the name leads to another file than <see cref="HostPath"/> now, because what a dead run unit left to do was done: the removal of a link.</summary>
-    private bool LeadsElsewhere => Link is not null && HostLinks.Follow(_named, out _) != HostPath;
+    private bool LeadsElsewhere => Link is not null && HostLinks.Follow(NamedPath, out _) != HostPath;
 
     /// <summary>The one rule for whether an ASSIGN specification can be associated (§2023:12.4.5.3 GR3 / GR4; Annex A.1
     /// items 10 and 73, docs/conformance DOC-A.1-73), a pure function of the specification, so the OPEN
@@ -1266,7 +1269,7 @@ internal abstract class FileConnector
     /// <summary>Note the state a ROLLBACK restores: the connector's own now, at a COMMIT or when an APPLY COMMIT clause puts it
     /// under commit control. <paramref name="closedWithLock"/> is the registry's (<c>CloseStatement.ExecuteWithLock</c>).</summary>
     internal void NoteCommitted(bool closedWithLock) => Committed = new CommittedState(closedWithLock, Modes.IsOpen
-        ? new CommittedOpen(OpenNumber, _named, HostPath, Modes.Mode, HostSharing, OptionalAbsent, LastReadUnsuccessful, SaveOrganizationState())
+        ? new CommittedOpen(OpenNumber, NamedPath, HostPath, Modes.Mode, HostSharing, OptionalAbsent, LastReadUnsuccessful, SaveOrganizationState())
         : null);
 
     /// <summary>An input-output statement has been executed for the connector since the last COMMIT, so its state may be another than <see cref="Committed"/>, and it may hold locks. Recorded with the I-O
@@ -1288,7 +1291,7 @@ internal abstract class FileConnector
     internal bool KeptIsTheCommitsOwn => ClosedSinceTheCommit is { } open && open.Number == OpenNumber;
 
     /// <summary>Associate the connector with the physical file of the OPEN a ROLLBACK makes again.</summary>
-    internal void AssociateAsCommitted(CommittedOpen open) => (_named, HostPath, Link) = (open.Named, open.HostPath, null);
+    internal void AssociateAsCommitted(CommittedOpen open) => (NamedPath, HostPath, Link) = (open.Named, open.HostPath, null);
 
     /// <summary>The OPEN a ROLLBACK made again is the one that stood at the COMMIT: its mode (an OUTPUT file is opened as EXTEND opens
     /// it, which keeps the committed records), whether the file was there, and the organization's position and WRITE anchor. The

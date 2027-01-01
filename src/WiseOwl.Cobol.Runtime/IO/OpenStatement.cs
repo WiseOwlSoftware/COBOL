@@ -227,9 +227,9 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
 
         string? AssociateAgain()
         {
-            c.Follow();
+            var refused = c.Follow();
             registry.Transactions.RetireWhatIsOfAnotherPath(name, c);
-            var refused = Admit(c, sharing, posture);
+            refused ??= Admit(c, sharing, posture);
             isRefusedHere = refused is not null;
             return refused;
         }

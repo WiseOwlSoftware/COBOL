@@ -95,10 +95,9 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     /// what is removed is the name, so of a symbolic link (<see cref="FileConnector.Link"/>) the link. '30' (§2023:9.1.13.6 GR1) for links in a circle; null to go on.</summary>
     private string? CannotBeFollowed(FileConnector c)
     {
-        try { c.Follow(); }
-        catch (IOException ex) { return HostFaultStatus.DeleteFileStatus(ex); }
+        string? nowhere = c.Follow();
         registry.Transactions.RetireWhatIsOfAnotherPath(name, c);
-        return null;
+        return nowhere;
     }
 
     /// <summary>The entry step (<see cref="PendingCommits"/>), as at an OPEN: what a run unit that died left of a transaction is ended first, so the file this statement deletes is the one the
@@ -220,7 +219,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     /// it holds the file through what a CLOSE under commit control kept or through its own transaction, no RETRY wait releases
     /// that (DOC-A.1-109), otherwise another run unit, which can.</summary>
     private RetryAttempt DeleteFileHeld(FileConnector c) =>
-        registry.Sharing.RunUnitHoldsAgainst(name, c.HostPath, static _ => true) || registry.Sharing.OwnTransactionRefuses(c, exclusive: true)
+        registry.Sharing.IsHeldAlone(c) || registry.Sharing.RunUnitHoldsAgainst(name, c.HostPath, static _ => true) || registry.Sharing.OwnTransactionRefuses(c, exclusive: true)
             ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
             : RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);
 }
