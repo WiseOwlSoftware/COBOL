@@ -939,6 +939,11 @@ another.
    Where the file cannot grow, a statement makes up to two checkpoints to get back what was given up, before it is refused (rule 9).
 5. **Three sets of pages.** FREE may be written. WAIT was given up by the newest checkpoint and is still needed by the meta before it. GIVEN was given up since. A checkpoint makes WAIT free and GIVEN waiting. It is the next
    checkpoint's sync that proves this one's meta, so a page is free one checkpoint after it was given up, and so is a segment of the log. One sync for each checkpoint is enough.
+   `PageSpace` holds these sets, the spare extents (2.2.1.20) and the count of the pages, and a page is in one state and no more: every way into a state first takes the page out of the one it has. A recovery
+   needs that. A power failure can take the newest meta and leave the log behind it, and the log then puts pages in use of which the older meta says that they wait. A run of pages that the log puts in use
+   behind the counted ones is remembered until the count has passed its end.
+   A checkpoint that statements run beside makes room ahead for the pages they can change until it ends: three times the nodes changed now and 64 more, at most the 4,096 of point 4 and, in a small file, half as many as it has pages. So the
+   file of a program that changes the same few records again and again has little more than its log.
 6. **The file's length says what it grew to.** Growing is in no record: whoever grows the file asks for its length under the mutex, and at an OPEN the pages behind the meta's count that are no segment are free.
 7. **After a refused sync the store is given up** by its run unit: every later statement answers '30' until the file is opened again, because a host may forget what it did not write and then say "done".
    Whoever finds a `C` without `F`, or a `B` without its meta, is IN DOUBT: before its own next sync it writes the meta it stands on and the log since the last `F` again, the same bytes.
@@ -1087,8 +1092,9 @@ eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE
 - *A cache grows with need.* It takes pages as it reads them, up to 1,024 (4 MiB). Beyond that it grows only when a page is read again that left the cache recently, for only then does more memory save reads: a pass over a large file
   leaves it as small as it was. Under memory pressure (`GCMemoryInfo.HighMemoryLoadThresholdBytes`) nothing grows beyond the 1,024. At the limit 64 pages at a time come from the store whose oldest page was used longest ago, which is the least
   recently used page of all stores. Each open store keeps 16 pages and the connectors' areas, whatever the limit.
-- *The pages with slots of a relative file* (2.2.1.20) are pages of the same cache. While a cache may not grow, a page with slots that is read for the first time is not kept: the READ takes the one slot from
-  the medium and the page is remembered, and a second use soon brings it in. So a random pass over a file larger than the memory costs one short read a record and displaces nothing. A page moves to the front of the
+- *The pages with slots of a relative file* (2.2.1.20) are pages of the same cache. A READ at random takes the one slot from the medium. An extent that more than eight such READs came to, or as many
+  as have its bytes together, is read whole with one call when the cache has room for it under the process's limit without pushing anything out (`PageIo.TryReadSlot`). Fewer do not pay: to fill new pages for an
+  extent costs more time than the few calls it saves. While a cache may not grow, only a page that left it recently and is asked for again is kept. So a random pass over a file larger than the memory costs one short read a record and displaces nothing. A page moves to the front of the
   order of use only when an eighth of the cache has been used since it did, which saves a hit three writes to memory.
 - *Changed nodes* make a checkpoint due at 2,048 (8 MiB), or at a quarter of a smaller memory. The number grows neither with the cache nor with the file: a checkpoint's length is what a statement and the OPEN after a failure wait for, and
   a share of the file (a sixteenth, and a sixth for the wait) made files of 1,000,000 records half as large again and no statement faster. A statement waits at 4,096, or at three quarters of a smaller memory, or when the changed nodes of all
@@ -1108,7 +1114,7 @@ eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE
 with 256 MiB, half of the time 134 and 237 to 325. What is beside the limit is mostly that generation, which comes and goes.
 
 **2.2.1.14 Where the engine lives.** `src/WiseOwl.Cobol.Runtime/IO/Store/`, which uses the host adapter `IO/Host/` and no type of `IO/`: `PagedFile` (the statement, the checkpoint, OPEN and recovery), `StatementLog` with `LogRecord` and `SharedLogView` (the log in both forms), `Checkpoint` and `CheckpointTurn`,
-`MetaPage` and `MetaSlots`, `PageSet` (the sets of pages), `BTree`, `BTreeNode`, `BTreeCursor`, `KeyOrders` and `OverflowChain` (the trees), `PageIo`, `PageCache` and `StoreMemory` (2.2.1.13), `SlotLayout`, `RecordSlots`, `ChangedSlots` and `SlotWrites` (2.2.1.20), `StoreContent`, `ContentPage` and
+`MetaPage` and `MetaSlots`, `PageSet` and `PageSpace` (the sets of pages, and which one a page is in), `BTree`, `BTreeNode`, `BTreeCursor`, `KeyOrders` and `OverflowChain` (the trees), `PageIo`, `PageCache` and `StoreMemory` (2.2.1.13), `SlotLayout`, `RecordSlots`, `ChangedSlots` and `SlotWrites` (2.2.1.20), `StoreContent`, `ContentPage` and
 `DroppedTrees` (2.2.1.21), `Transactions` and `DecidedTransactions` (2.2.1.10), `FormatSix` (the conversion). The organizations are `RelativeConnector` and `IndexedConnector` over `KeyedStore`, and their life is written once in `KeyedConnector`. `RunUnitPageMedium` is the medium of a run unit, `PageMediumObserver` the tests' way into it.
 
 **2.2.1.15 Who writes what.**
@@ -1207,6 +1213,8 @@ slot, a change is one record of the log.
   therefore has two places in the log: `SlotState.From`, from where a recovery takes the edits of slots alone, and `LogState.Start`, from
   where it takes all. An OPEN after a CLOSE reads what is between them: at most what makes one checkpoint due, 32,768 slots or 8 MiB of
   log, whatever the size of the file.
+  This is also why a busy file with few records keeps a log of about three and a half times what makes a checkpoint due: the log of two intervals, because slots are written one checkpoint after their records are
+  proven, the segment in use and the one made ready. Less log would mean more checkpoints, and so more syncs for the same statements.
 - **An extent that is emptied** is given up like the pages of a tree when a meta can lead to it: one on the medium, or the one of a checkpoint on its way, whichever run unit makes it. Its birth says so, a
   number below the log's place where the newest checkpoint began (`PagedFile.GiveUp`). An extent made since then is in no meta and no slot of it was ever written, so it is spare at once and the next record that
   needs an extent gets it. A program that fills and empties a file again and again therefore stays in the same few extents, and a window of records that moves through the numbers has the room of the window.
