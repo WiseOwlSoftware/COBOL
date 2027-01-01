@@ -116,4 +116,35 @@ public sealed class LinkedFileCreationTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    /// <summary>A connector whose OPEN found an optional file absent is associated with no file (§2023:14.9.27.4 GR4), so it refuses nobody: another connector makes the file, by the same path or through
+    /// another path to its directory, and has the answer of a file that was absent.</summary>
+    [Theory]
+    [InlineData(FileOrg.Sequential, false)]
+    [InlineData(FileOrg.Sequential, true)]
+    [InlineData(FileOrg.Relative, false)]
+    [InlineData(FileOrg.Relative, true)]
+    [InlineData(FileOrg.Indexed, false)]
+    [InlineData(FileOrg.Indexed, true)]
+    public void A_connector_without_a_file_keeps_nobody_from_making_it_by_another_path(FileOrg org, bool isAnotherPath)
+    {
+        string dir = ScratchDirectory.Create("twopaths-"), own = Path.Combine(dir, "own"), other = Path.Combine(dir, "other");
+        try
+        {
+            Directory.CreateDirectory(own);
+            Directory.CreateSymbolicLink(other, own);
+            var reg = new FileRegistry();
+            FileHarness.Register(reg, "F", Path.Combine(own, "F.dat"), org, sharing: null, optional: true);
+            FileHarness.Register(reg, "G", Path.Combine(isAnotherPath ? other : own, "F.dat"), org, sharing: null, optional: true);
+            Assert.Equal("05", Open(reg, FileOpenMode.Input));
+            reg.OpenStatic("G", FileOpenMode.IO);
+            Assert.Equal("05", reg.Status("G"));
+            reg.CloseAll();
+        }
+        finally
+        {
+            Directory.Delete(other);
+            ScratchDirectory.Remove(dir);
+        }
+    }
 }
