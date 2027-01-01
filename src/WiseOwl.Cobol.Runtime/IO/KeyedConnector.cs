@@ -84,15 +84,19 @@ internal abstract partial class KeyedConnector : FileConnector
             _ => true,   // Foreign (not a store this build can interpret) or Message (no file of §2023:9.1.6's organizations)
         };
 
-    /// <summary><see cref="PagedFile.HasContentOf"/> of the physical file at <paramref name="path"/> for this connector's description, through a handle of its own; false when the host refuses it.</summary>
+    /// <summary><see cref="PagedFile.HasContentOf"/> of the physical file at <paramref name="path"/> for this connector's description.</summary>
     private bool HasContentOf(string path) => Asks(path, PagedFile.HasContentOf);
 
+    /// <summary>What the store in the physical file at <paramref name="path"/> answers to <paramref name="question"/>, through a handle of its own; false when the host refuses it. It is asked inside the store
+    /// mutex, as every statement: the log is read behind a meta, and the next checkpoints of another run unit use both again.</summary>
     private bool Asks(string path, Func<IPageMedium, FixedFileAttributes, bool, bool> question)
     {
         try
         {
             using var file = HostFile.OpenAuxiliary(path, FileMode.Open, FileAccess.Read);
-            return question(new HandlePageMedium(file.SafeFileHandle), DeclaredAttributes, KeyCheck);
+            using var regions = HostRegionLocks.Open(file.SafeFileHandle, path, writable: false);
+            var pages = PageMediumObserver.AtPath?.Invoke(path) ?? new HandlePageMedium(file.SafeFileHandle);
+            return HostRegionLocks.InStoreMutex(regions, () => question(pages, DeclaredAttributes, KeyCheck));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }

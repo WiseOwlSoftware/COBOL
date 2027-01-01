@@ -692,6 +692,7 @@ internal closed class KeyedStore
         if (Transaction == 0) return CommitOutcome.Committed;
         // A transaction a ROLLBACK is owed never reaches this: the registry refuses its COMMIT for every storage engine in one place (TransactionCoordinator.CommitHolder).
         if (Ready(orders, out var file) != StoreStatus.Ok) return Unacknowledged ? CommitOutcome.Unacknowledged : CommitOutcome.Refused;
+        if (!Unacknowledged && !Stands(file!)) return CommitOutcome.Refused;
         if (Settle(Transaction, restoring: null) != StoreStatus.Ok && !file!.IsLost && (HasEnded(file, out bool ended) != StoreStatus.Ok || !ended)) return CommitOutcome.Refused;
         if (file!.Sync() == StoreStatus.Ok)
         {
@@ -713,6 +714,7 @@ internal closed class KeyedStore
         if (Transaction == 0) return StoreStatus.Ok;
         var status = Ready(orders, out var file);
         if (status != StoreStatus.Ok) return status;
+        if (!Stands(file!)) return StoreStatus.PermanentError;
         var edits = NewStatement(file!);
         new TransactionEntry(TransactionState.Prepared, commit, _replaces).PutInto(edits, Transaction);
         status = file!.Execute(edits, out _, ends: true);
@@ -762,6 +764,10 @@ internal closed class KeyedStore
         file = writable;
         return file.Enter();
     }
+
+    /// <summary>Whether <paramref name="file"/> has this run unit's transaction. Its liveness byte goes for a moment when a re-OPEN gives the handle back that a CLOSE kept (<see cref="LivenessGoneWith"/>), and who
+    /// enters the file then rolls the transaction back: there is nothing to commit, and only the ROLLBACK ends it. What the file will not say is no yes.</summary>
+    private bool Stands(PagedFile file) => TransactionEntry.Of(file, Transaction, out var entry) == StoreStatus.Ok && entry is not null;
 
     /// <summary>Whether <paramref name="file"/> has this run unit's transaction as committed: its entry says so, or is gone. Nobody else ends it, for its liveness byte is held.</summary>
     private StoreStatus HasEnded(PagedFile file, out bool ended)

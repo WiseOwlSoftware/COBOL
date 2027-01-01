@@ -14,25 +14,38 @@ internal static class CreatedFile
     internal static void Remove(IHostMedium medium, string hostPath, PhysicalFileIdentity? identity)
     {
         if (HostFile.IdentityAt(hostPath) is not { } there || (identity is not null && there != identity)) return;
+        if (HostFile.ShareModesAreMandatory)
+        {
+            // A handle that refuses every other one and admits the removal: nobody opens the file between the question and the removal.
+            try
+            {
+                using var alone = HostFile.OpenHeldFile(hostPath, FileAccess.Read);
+                if (!HasNoRecord(medium, hostPath, alone)) return;
+                medium.DeleteFile(hostPath);
+            }
+            catch (FileNotFoundException) { return; }   // another program removed it
+            catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return; }
+            medium.SyncDirectory(Path.GetDirectoryName(hostPath)!);
+            return;
+        }
         // The lock of a DELETE FILE: whoever has the file open refuses this.
         if (RunUnitFileLock.Take(hostPath, FileSharing.NoOther, FileOpenMode.IO, out var held) is RunUnitFileLock.Outcome.Refused) return;
         try
         {
-            if (!HasNoRecord(medium, hostPath) || HostFile.IsWrittenOrExcludedByAnother(hostPath)) return;
-            if (!OperatingSystem.IsWindows()) medium.DeleteFile(hostPath);
+            using (var file = HostFile.OpenAuxiliary(hostPath, FileMode.Open, FileAccess.Read))
+                if (!HasNoRecord(medium, hostPath, file)) return;
+            if (HostFile.IsWrittenOrExcludedByAnother(hostPath)) return;
+            medium.DeleteFile(hostPath);
         }
         catch (FileNotFoundException) { return; }   // another program removed it
         finally { held?.Dispose(); }
-        try { if (OperatingSystem.IsWindows()) medium.DeleteFile(hostPath); }   // the lock is a handle there, which refuses the removal
-        catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return; }   // opened in between
         medium.SyncDirectory(Path.GetDirectoryName(hostPath)!);
     }
 
     /// <summary>A relative or indexed file has pages all the same; whether others have written to it while the transaction had it is asked of its store, and whether the COMMIT of the transaction, over several
     /// files, was decided and has not come to this one.</summary>
-    private static bool HasNoRecord(IHostMedium medium, string hostPath)
+    private static bool HasNoRecord(IHostMedium medium, string hostPath, FileStream file)
     {
-        using var file = HostFile.OpenAuxiliary(hostPath, FileMode.Open, FileAccess.Read);
         var pages = PageMediumObserver.AtPath?.Invoke(hostPath);
         if (pages is null && file.Length == 0) return true;
         pages ??= new HandlePageMedium(file.SafeFileHandle);

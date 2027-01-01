@@ -1008,7 +1008,7 @@ record. What a checkpoint needs was taken by the statements before it, so a CLOS
 table of extents would hold numbers of 63 bits, but the number is the §2023:12.4.5.13 key item's domain, a determination apart from the
 format. The meta page's kind and key descriptors are the file's §2023:9.1.6 fixed
 file attributes (*"A physical file has several attributes that apply to the file at the time it is created and cannot be changed
-throughout the lifetime of the file"*), read by `FixedAttributeConflict` from the committed meta through `HostFile.OpenAuxiliary`,
+throughout the lifetime of the file"*), read by `FixedAttributeConflict` from the committed meta through `HostFile.OpenAuxiliary`; where that says something else than the program, the log is asked too, inside the store mutex (`KeyedConnector.Asks`),
 and `SequentialConnector` asks the same reader whether the file is a keyed store: an OPEN I-O or EXTEND of one through a
 sequential description is the conflict '39', an OPEN INPUT is not validated.
 
@@ -1039,6 +1039,8 @@ sequential description is the conflict '39', an OPEN INPUT is not validated.
 - **A CLOSE under commit control** keeps the connector's handle and locks until COMMIT or ROLLBACK (§2023:14.9.7.4 GR4): the transaction has still to be written, and its liveness byte is held through the handle. The run unit's next OPEN of the file takes a new handle first
   and gives the kept one back then, so the file lock is never free between them; where the share mode of the kept handle refuses the new one (Windows), the kept one is given back first and taken again if the OPEN is refused. While a transaction stands, the new handle is open for writing also when
   the OPEN is INPUT, and the connector publishes that it OWES WRITES (2.2.1.8).
+  Between the two handles nobody holds the liveness byte, and another run unit that enters the file then rolls the transaction back. So a COMMIT, and its preparation over several files, first looks for the
+  transaction's entry: one that is not there is refused, never taken for a COMMIT that was made.
 - **Abnormal termination** (§2023:9.1.18.5) rolls back where the runtime still runs, and by the dead owner's rule where it does not.
 
 **2.2.1.11 Performance targets, and how a test measures them without a clock.** `IoCounters` counts a store's reads and writes of pages, syncs, log records and cached reads; a test asks those, not the time (`CostProofTests`, `KeyedStorePerformanceWitnessTests`, `KeyedStoreStatementCostTests`):
@@ -1432,7 +1434,8 @@ dead run unit, or to one whose write was refused, and nobody has to be asked whe
 | from another boot | 2.2.2.7 |
 | names a first file that decides, and has no answer | asks that file's log (2.2.2.8) |
 
-It removes the notes of dead run units, and a created file whose transaction never committed. When nobody uses the log it makes
+It removes the notes of dead run units, and a created file whose transaction never committed: one that still has no record, under a lock or a handle that lets nobody open it
+between the question and the removal (`CreatedFile.Remove`). When nobody uses the log it makes
 the checkpoint and removes the log and the directory. It answers `None`; `Held`, when another run unit keeps the lock for more
 than one minute ('61'); or `CannotBeFinished` ('30', and the message names the file), which loses nothing: the log stays. A
 program that may not write to the file reads it as long as nothing has to be finished.
