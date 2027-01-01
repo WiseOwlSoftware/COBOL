@@ -1,0 +1,371 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Store;
+using WiseOwl.Cobol.Tests.Shared;
+using Xunit;
+using static WiseOwl.Cobol.Tests.Shared.FileHarness;
+
+namespace WiseOwl.Cobol.Tests.Unit.Store;
+
+/// <summary>OPEN OUTPUT of a relative or indexed file under commit control while other run units use the file. Table 19 (§2023:14.9.27.4 GR4) admits them beside an OUTPUT with SHARING WITH ALL OTHER; until the
+/// COMMIT they have the file as it was (§2023:9.1.18.1), and a ROLLBACK gives the file back as it was at the last COMMIT (§2023:14.9.36.4 GR3). What the others write meanwhile is theirs, whatever becomes of the
+/// transaction.</summary>
+public sealed class KeyedReplacementTests : CommitRollbackRuntimeHarness
+{
+    private static void On(FileOrg org, bool seeded, Action<string> body)
+    {
+        string host = Path.Combine(Path.GetTempPath(), $"replacement-{Guid.NewGuid():N}.dat");
+        try
+        {
+            if (seeded) Seed(host, org);
+            body(host);
+        }
+        finally
+        {
+            try { File.Delete(host); }
+            catch (IOException) { }
+        }
+    }
+
+    /// <summary>What a run unit reads of records 1 to 9 when the file has <paramref name="records"/>.</summary>
+    private static string?[] Records(params (int Number, string Tail)[] records)
+    {
+        var all = new string?[10];
+        foreach (var (number, tail) in records) all[number] = Rec(number, tail);
+        return all;
+    }
+
+    private static FileRegistry Replacing(string host, FileOrg org) => Open(host, org, commit: true, FileOpenMode.Output);
+
+    private static FileRegistry Other(string host, FileOrg org, bool commit = false) => Open(host, org, commit, name: "B");
+
+    /// <summary>The run unit is gone as a killed one is: its liveness byte is free, and nothing of its transaction is settled.</summary>
+    private static void Die(FileRegistry registry)
+    {
+        foreach (var connector in registry.Connectors.Values.OfType<KeyedConnector>()) connector.ReleaseLivenessForWitness();
+    }
+
+    /// <summary>A file with five records. The transaction gives it record 2 and 3; the other run unit adds 8, rewrites 3 and deletes 4. It sees the file as it was, with its own changes, until the transaction ends.
+    /// After the COMMIT the file has what the transaction wrote, and 8; after the ROLLBACK, or the death of the run unit, it has the old records, with the other's changes.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, "commit")]
+    [InlineData(FileOrg.Relative, "rollback")]
+    [InlineData(FileOrg.Relative, "death")]
+    [InlineData(FileOrg.Indexed, "commit")]
+    [InlineData(FileOrg.Indexed, "rollback")]
+    [InlineData(FileOrg.Indexed, "death")]
+    public void What_another_run_unit_writes_beside_the_new_content_stays(FileOrg org, string ending) => On(org, seeded: true, host =>
+    {
+        var own = Replacing(host, org);
+        var other = Other(host, org);
+        Assert.Equal("00", Write(own, org, 2, "N002"));
+        Assert.Equal("00", Write(other, org, 8, "B008", "B"));
+        Assert.Equal("00", Rewrite(other, org, 3, "B003", "B"));
+        Assert.Equal("00", Write(own, org, 3, "N003"));
+        Assert.Equal("00", Delete(other, org, 4, "B"));
+        Assert.Equal("00", Read(other, org, 2, out string second, name: "B"));
+        Assert.Equal(Rec(2, "A002"), second);
+        Assert.Equal("00", Read(other, org, 3, out string third, name: "B"));
+        Assert.Equal(Rec(3, "B003"), third);
+        if (ending == "commit") Assert.Null(own.Transactions.Commit());
+        else if (ending == "rollback") Assert.Null(own.Transactions.Rollback());
+        else Die(own);
+        var expected = ending == "commit" ? Records((2, "N002"), (3, "N003"), (8, "B008")) : Records((1, "A001"), (2, "A002"), (3, "B003"), (5, "A005"), (8, "B008"));
+        for (int n = 1; n <= 9; n++)
+        {
+            string status = Read(other, org, n, out string record, name: "B");
+            Assert.Equal(expected[n] is null ? "23" : "00", status);
+            if (expected[n] is { } there) Assert.Equal(there, record);
+        }
+        other.CloseAll();
+        own.CloseAll();
+        Assert.Equal(expected, Settled(host, org));
+    });
+
+    /// <summary>§2023:14.9.51.4 GR33 and GR42: a record number or prime key that is there is the invalid key condition '22', for a record of the transaction and for one of the other run unit alike, in both
+    /// directions.</summary>
+    [Theory]
+    [MemberData(nameof(Orgs))]
+    public void A_key_that_is_in_the_new_content_is_a_duplicate_for_both(FileOrg org) => On(org, seeded: true, host =>
+    {
+        var own = Replacing(host, org);
+        var other = Other(host, org);
+        Assert.Equal("00", Write(own, org, 7, "N007"));
+        Assert.Equal("22", Write(other, org, 7, "B007", "B"));
+        Assert.Equal("23", Read(other, org, 7, out _, name: "B"));   // the record of the transaction is not in the file before the COMMIT
+        Assert.Equal("00", Write(other, org, 8, "B008", "B"));
+        Assert.Equal("22", Write(own, org, 8, "N008"));
+        Assert.Equal("22", Write(other, org, 1, "B001", "B"));
+        Assert.Null(own.Transactions.Commit());
+        other.CloseAll();
+        own.CloseAll();
+        Assert.Equal(Records((7, "N007"), (8, "B008")), Settled(host, org));
+    });
+
+    /// <summary>An alternate key without DUPLICATES is unique in the file, and after the COMMIT the file has the records of both.</summary>
+    [Fact]
+    public void An_alternate_key_that_is_in_the_new_content_is_a_duplicate_for_both() => On(FileOrg.Indexed, seeded: true, host =>
+    {
+        var own = Replacing(host, FileOrg.Indexed);
+        var other = Other(host, FileOrg.Indexed);
+        Assert.Equal("00", Write(own, FileOrg.Indexed, 7, "N007"));
+        Assert.Equal("22", Write(other, FileOrg.Indexed, 8, "N007", "B"));
+        Assert.Equal("00", Write(other, FileOrg.Indexed, 8, "B008", "B"));
+        Assert.Equal("22", Write(own, FileOrg.Indexed, 9, "B008"));
+        Assert.Equal("00", Write(own, FileOrg.Indexed, 9, "A001"));   // record 1 of the old file is not in the new content
+        Assert.Null(own.Transactions.Commit());
+        other.CloseAll();
+        own.CloseAll();
+        Assert.Equal(Records((7, "N007"), (8, "B008"), (9, "A001")), Settled(host, FileOrg.Indexed));
+    });
+
+    /// <summary>The transaction opens its new content I-O and changes the record that the other run unit has added: from then on the transaction holds it, and the other's READ and REWRITE are '51' (§2023:9.1.16,
+    /// DOC-A.1-152). The ROLLBACK gives the record back as the other wrote it.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, true)]
+    [InlineData(FileOrg.Relative, false)]
+    [InlineData(FileOrg.Indexed, true)]
+    [InlineData(FileOrg.Indexed, false)]
+    public void A_record_of_another_run_unit_that_the_transaction_changes_is_held(FileOrg org, bool commits) => On(org, seeded: true, host =>
+    {
+        var own = Replacing(host, org);
+        var other = Other(host, org);
+        Assert.Equal("00", Write(other, org, 8, "B008", "B"));
+        own.Close("F");
+        own.OpenStatic("F", FileOpenMode.IO);
+        Assert.Equal("00", own.Status("F"));
+        Assert.Equal("23", Read(own, org, 1, out _));
+        Assert.Equal("00", Rewrite(own, org, 8, "N008"));
+        Assert.Equal("51", Read(other, org, 8, out _, name: "B"));
+        Assert.Equal("51", Rewrite(other, org, 8, "C008", "B"));
+        Assert.Null(commits ? own.Transactions.Commit() : own.Transactions.Rollback());
+        Assert.Equal("00", Read(other, org, 8, out string record, name: "B"));
+        Assert.Equal(Rec(8, commits ? "N008" : "B008"), record);
+        other.CloseAll();
+        own.CloseAll();
+        Assert.Equal(commits ? Records((8, "N008")) : Records((1, "A001"), (2, "A002"), (3, "A003"), (4, "A004"), (5, "A005"), (8, "B008")), Settled(host, org));
+    });
+
+    /// <summary>The other run unit's own transaction goes across the COMMIT of the new content: what it added is its own to commit or to take back, and the old records that it changed are gone.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, true)]
+    [InlineData(FileOrg.Relative, false)]
+    [InlineData(FileOrg.Indexed, true)]
+    [InlineData(FileOrg.Indexed, false)]
+    public void Another_transaction_goes_on_across_the_commit(FileOrg org, bool commits) => On(org, seeded: true, host =>
+    {
+        var own = Replacing(host, org);
+        var other = Other(host, org, commit: true);
+        Assert.Equal("00", Write(other, org, 8, "B008", "B"));
+        Assert.Equal("00", Rewrite(other, org, 1, "B001", "B"));
+        Assert.Equal("00", Write(own, org, 2, "N002"));
+        Assert.Null(own.Transactions.Commit());
+        Assert.Equal("23", Read(other, org, 1, out _, name: "B"));
+        Assert.Null(commits ? other.Transactions.Commit() : other.Transactions.Rollback());
+        other.CloseAll();
+        own.CloseAll();
+        Assert.Equal(commits ? Records((2, "N002"), (8, "B008")) : Records((2, "N002")), Settled(host, org));
+    });
+
+    /// <summary>A second OPEN OUTPUT in the transaction creates the file once more (§2023:14.9.27.4 GR18): what the transaction wrote after the first is gone.</summary>
+    [Theory]
+    [MemberData(nameof(Orgs))]
+    public void The_last_open_output_of_the_transaction_counts(FileOrg org) => On(org, seeded: true, host =>
+    {
+        var own = Replacing(host, org);
+        Assert.Equal("00", Write(own, org, 6, "N006"));
+        own.Close("F");
+        own.OpenStatic("F", FileOpenMode.Output);
+        Assert.Equal("00", own.Status("F"));
+        Assert.Equal("00", Write(own, org, 7, "N007"));
+        Assert.Null(own.Transactions.Commit());
+        own.CloseAll();
+        Assert.Equal(Records((7, "N007")), Settled(host, org));
+    });
+
+    /// <summary>Nobody is beside the OPEN OUTPUT itself: another run unit that has the file open, or keeps it after its CLOSE until its COMMIT, refuses it with '61' (§2023:9.1.13.9 GR1), and the file is not affected
+    /// (§2023:14.9.27.4 GR25).</summary>
+    [Theory]
+    [MemberData(nameof(Orgs))]
+    public void An_open_output_beside_another_transaction_is_refused(FileOrg org) => On(org, seeded: true, host =>
+    {
+        var other = Other(host, org, commit: true);
+        Assert.Equal("00", Write(other, org, 8, "B008", "B"));
+        var own = new FileRegistry();
+        Declare(own, host, org, commit: true);
+        own.OpenStatic("F", FileOpenMode.Output);
+        Assert.Equal("61", own.Status("F"));
+        other.Close("B");
+        own.OpenStatic("F", FileOpenMode.Output);
+        Assert.Equal("61", own.Status("F"));
+        Assert.Null(other.Transactions.Commit());
+        own.OpenStatic("F", FileOpenMode.Output);
+        Assert.Equal("00", own.Status("F"));
+        Assert.Null(own.Transactions.Rollback());
+        own.CloseAll();
+        other.CloseAll();
+        Assert.Equal(Records((1, "A001"), (2, "A002"), (3, "A003"), (4, "A004"), (5, "A005"), (8, "B008")), Settled(host, org));
+    });
+
+    /// <summary>A file that the OPEN OUTPUT of the transaction creates is gone after a ROLLBACK, unless another run unit has written a record to it, which stays; after the COMMIT it has the records of
+    /// both.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, true, false)]
+    [InlineData(FileOrg.Relative, true, true)]
+    [InlineData(FileOrg.Relative, false, false)]
+    [InlineData(FileOrg.Relative, false, true)]
+    [InlineData(FileOrg.Indexed, true, false)]
+    [InlineData(FileOrg.Indexed, true, true)]
+    [InlineData(FileOrg.Indexed, false, false)]
+    [InlineData(FileOrg.Indexed, false, true)]
+    public void A_file_that_the_transaction_creates(FileOrg org, bool commits, bool othersWrite) => On(org, seeded: false, host =>
+    {
+        var own = Replacing(host, org);
+        Assert.Equal("00", Write(own, org, 2, "N002"));
+        if (othersWrite)
+        {
+            var other = Other(host, org);
+            Assert.Equal("23", Read(other, org, 2, out _, name: "B"));
+            Assert.Equal("00", Write(other, org, 8, "B008", "B"));
+            other.CloseAll();
+        }
+        Assert.Null(commits ? own.Transactions.Commit() : own.Transactions.Rollback());
+        own.CloseAll();
+        if (!commits && !othersWrite)
+        {
+            Assert.False(File.Exists(host));
+            return;
+        }
+        Assert.Equal(!commits ? Records((8, "B008")) : othersWrite ? Records((2, "N002"), (8, "B008")) : Records((2, "N002")), Settled(host, org));
+    });
+
+    /// <summary>A DELETE FILE and an OPEN OUTPUT in one transaction: the COMMIT leaves the new file, the ROLLBACK the old one.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, true)]
+    [InlineData(FileOrg.Relative, false)]
+    [InlineData(FileOrg.Indexed, true)]
+    [InlineData(FileOrg.Indexed, false)]
+    public void A_deleted_file_that_the_transaction_creates_again(FileOrg org, bool commits) => On(org, seeded: true, host =>
+    {
+        var own = new FileRegistry();
+        Declare(own, host, org, commit: true);
+        Assert.Equal("00", own.DeleteFile("F"));
+        own.OpenStatic("F", FileOpenMode.Output);
+        Assert.Equal("00", own.Status("F"));
+        Assert.Equal("00", Write(own, org, 2, "N002"));
+        Assert.Null(commits ? own.Transactions.Commit() : own.Transactions.Rollback());
+        own.CloseAll();
+        Assert.Equal(commits ? Records((2, "N002")) : Seeded(), Settled(host, org));
+    });
+
+    // ── Other fixed attributes ──
+
+    /// <summary>The same file with records of twelve characters, and for an indexed file with its keys at other places.</summary>
+    private static void DeclareWider(FileRegistry registry, string host, FileOrg org, bool commit, string name)
+    {
+        if (org is FileOrg.Relative)
+            registry.Registration.RegisterRelative(name, host, recordWidth: 12, optional: false, accessMode: FileAccessMode.Dynamic, relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
+        else
+        {
+            registry.Registration.RegisterIndexed(name, host, recordWidth: 12, optional: false, accessMode: FileAccessMode.Dynamic, primeKey: [new(4, 4)], varyMin: -1, varyMax: -1);
+            registry.Registration.AddAlternateKey(name, [new(8, 4)], duplicates: false);
+        }
+        registry.Sharing.RegisterSharing(name, FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);
+        if (commit) registry.Transactions.RegisterCommitControl(name);
+    }
+
+    private static string StatusOfOpen(FileRegistry registry, string name, FileOpenMode mode)
+    {
+        registry.OpenStatic(name, mode);
+        string status = registry.Status(name);
+        if (registry.Connectors[name].Modes.IsOpen) registry.Close(name);
+        return status;
+    }
+
+    /// <summary>§2023:14.9.27.4 GR18 lets OPEN OUTPUT give the file other fixed attributes. Before the transaction ends nobody else can use the file, whatever his description (GR10, '39'); the transaction itself opens it with
+    /// the new one. After the COMMIT the file has the new attributes, after the ROLLBACK or the death of the run unit the old ones and its records.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, "commit")]
+    [InlineData(FileOrg.Relative, "rollback")]
+    [InlineData(FileOrg.Relative, "death")]
+    [InlineData(FileOrg.Indexed, "commit")]
+    [InlineData(FileOrg.Indexed, "rollback")]
+    [InlineData(FileOrg.Indexed, "death")]
+    public void New_content_with_other_attributes(FileOrg org, string ending) => On(org, seeded: true, host =>
+    {
+        var own = new FileRegistry();
+        Declare(own, host, org, commit: true);
+        DeclareWider(own, host, org, commit: true, "W");
+        own.OpenStatic("W", FileOpenMode.Output);
+        Assert.Equal("00", own.Status("W"));
+        own.Close("W");
+        Assert.Equal("39", StatusOfOpen(own, "F", FileOpenMode.IO));
+        Assert.Equal("00", StatusOfOpen(own, "W", FileOpenMode.IO));
+        var other = new FileRegistry();
+        Declare(other, host, org, commit: false, name: "B");
+        DeclareWider(other, host, org, commit: false, "V");
+        foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO })
+        {
+            Assert.Equal("39", StatusOfOpen(other, "B", mode));
+            Assert.Equal("39", StatusOfOpen(other, "V", mode));
+        }
+        if (ending == "commit") Assert.Null(own.Transactions.Commit());
+        else if (ending == "rollback") Assert.Null(own.Transactions.Rollback());
+        else Die(own);
+        foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO })
+        {
+            Assert.Equal(ending == "commit" ? "00" : "39", StatusOfOpen(other, "V", mode));
+            Assert.Equal(ending == "commit" ? "39" : "00", StatusOfOpen(other, "B", mode));
+        }
+        other.CloseAll();
+        own.CloseAll();
+        if (ending != "commit") Assert.Equal(Seeded(), Settled(host, org));
+    });
+
+    /// <summary>The COMMIT of a content with other attributes is one record of the file's statement log. Whoever opens the file beside the connector that is still open, when no meta page tells of it yet, finds the
+    /// new attributes.</summary>
+    [Theory]
+    [MemberData(nameof(Orgs))]
+    public void The_attributes_are_the_new_ones_from_the_commit_on(FileOrg org) => On(org, seeded: true, host =>
+    {
+        var own = new FileRegistry();
+        DeclareWider(own, host, org, commit: true, "W");
+        own.OpenStatic("W", FileOpenMode.Output);
+        Assert.Equal("00", own.Status("W"));
+        Assert.Null(own.Transactions.Commit());
+        var other = new FileRegistry();
+        Declare(other, host, org, commit: false, name: "B");
+        DeclareWider(other, host, org, commit: false, "V");
+        foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO })
+        {
+            Assert.Equal("39", StatusOfOpen(other, "B", mode));
+            Assert.Equal("00", StatusOfOpen(other, "V", mode));
+        }
+        own.CloseAll();
+        other.CloseAll();
+    });
+
+    /// <summary>What the removal of a created file asks (<see cref="PagedFile.HasNoRecords"/>), of the file as a killed run unit leaves it: a record that only the statement log has is a record, one of the
+    /// transaction's new content is none.</summary>
+    [Theory]
+    [MemberData(nameof(Orgs))]
+    public void A_record_that_only_the_log_has_keeps_a_created_file(FileOrg org) => On(org, seeded: false, host =>
+    {
+        bool HasNoRecords()
+        {
+            using var file = HostFile.OpenAuxiliary(host, FileMode.Open, FileAccess.Read);
+            return PagedFile.HasNoRecords(new HandlePageMedium(file.SafeFileHandle));
+        }
+        var own = Replacing(host, org);
+        Assert.Equal("00", Write(own, org, 2, "N002"));
+        var other = Other(host, org);
+        Assert.True(HasNoRecords());
+        Assert.Equal("00", Write(other, org, 8, "B008", "B"));
+        Assert.False(HasNoRecords());
+        Assert.Null(own.Transactions.Commit());
+        other.CloseAll();
+        own.CloseAll();
+    });
+}

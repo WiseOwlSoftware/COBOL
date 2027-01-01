@@ -65,7 +65,7 @@ public static class McsOperator
                 if (held != RegionLockResult.Ok) return Answer(held == RegionLockResult.Held ? McsResetOutcome.InUse : McsResetOutcome.LocksUnavailable);
             }
             var bells = LeftoverBells(stream, mcs);   // read before the store that names them goes
-            if (PagedFile.Create(Medium(stream), StoreKind.Message, coherent: true, StoreOrders.Messages, out var store, out _) != StoreStatus.Ok || store!.Close() != StoreStatus.Ok)
+            if (PagedFile.Create(Medium(stream), StoreKind.Message, coherent: true, StoreOrders.Messages, out var store) != StoreStatus.Ok || store!.Close() != StoreStatus.Ok)
                 return Answer(McsResetOutcome.Refused, problem: $"the host refused to write '{stream.Name}'");
             int deleted = bells.Count(DeleteBell);
             Sockets(mcs)?.RetireEmptyFolders();

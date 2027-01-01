@@ -48,7 +48,7 @@ internal sealed class OneFileRunUnit
     {
         var file = Begin();
         file.NoteTheReplacement(_changes.Id);
-        file.Log.Replaced(new(LoggedOrganization.Plain, new FileInfo(_path).Length, NewContentName: null));
+        file.Log.Replaced(new(new FileInfo(_path).Length));
         Begin();
     }
 
@@ -64,7 +64,7 @@ internal sealed class OneFileRunUnit
         var file = Begin();
         more(file.Log);
         Write(records);
-        var commit = new RunUnitCommit(Medium, _changes.Logs, _changes.Id, [new LoggedCommitPart(Medium, file, () => null, () => null, () => { })]);
+        var commit = new RunUnitCommit(Medium, _changes.Logs, _changes.Id, [new LoggedCommitPart(Medium, file, () => null, () => { })]);
         var progress = commit.Run();
         for (int again = 0; again < 3 && progress is CommitProgress.Unknown or CommitProgress.Owed; again++) progress = commit.Continue();
         if (progress is CommitProgress.Refused) file.RemoveTheNote();

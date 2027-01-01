@@ -89,11 +89,11 @@ public sealed class RunUnitCommitTests
             {
                 string path = FilePath(i);
                 if (_changes[i] is Change.Create)
-                    using (_transaction.Create(path, LoggedOrganization.Plain, () => Medium.OpenAuxiliary(path, FileMode.CreateNew, FileAccess.ReadWrite))) { }
+                    using (_transaction.Create(path, () => Medium.OpenAuxiliary(path, FileMode.CreateNew, FileAccess.ReadWrite))) { }
                 var file = _transaction.Begin(path, HostFile.IdentityAt(path));
                 file.AdmitsAnotherWriter = true;
                 Record(file.Log, _changes[i], path);
-                parts.Add(new LoggedCommitPart(Medium, file, () => null, () => null, () => { }));
+                parts.Add(new LoggedCommitPart(Medium, file, () => null, () => { }));
             }
             return parts;
         }
@@ -116,7 +116,7 @@ public sealed class RunUnitCommitTests
                 case Change.Create: log.Appended("dddd"u8); break;
                 case Change.Delete: log.Removed(HostFile.IdentityAt(path)); break;
                 case Change.Replace or Change.ReplaceByNothing:
-                    log.Replaced(new(LoggedOrganization.Plain, new FileInfo(path).Length, null));
+                    log.Replaced(new(new FileInfo(path).Length));
                     if (change is Change.Replace) { log.Appended("NEW1"u8); log.Appended("new2"u8); }
                     break;
             }

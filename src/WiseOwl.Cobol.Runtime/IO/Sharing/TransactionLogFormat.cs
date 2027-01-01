@@ -18,9 +18,6 @@ internal static class TransactionLogFormat
     /// <summary>What every name of a log begins with; the identity of the physical file follows.</summary>
     internal const string LogPrefix = "log-";
 
-    /// <summary>The paged store that a relative or indexed file will consist of when the transaction that replaced its content is committed.</summary>
-    internal const string NewContentPrefix = "new-";
-
     /// <summary>The note of a transaction that created F, or gives it new content: held while the transaction is open (<see cref="TransactionNote"/>).</summary>
     internal const string NotePrefix = "made-";
 
@@ -94,9 +91,6 @@ internal static class TransactionLogFormat
     internal static string LogName(PhysicalFileIdentity? identity) =>
         identity is { } known ? $"{LogPrefix}{known.Volume:x}.{known.File:x}.{known.Birth:x}" : LogPrefix + "unknown";
 
-    /// <summary>The name of the paged store that a relative or indexed file will consist of when transaction <paramref name="id"/>, which replaced its content, is committed.</summary>
-    internal static string NewContentName(TransactionId id) => NewContentPrefix + id;
-
     /// <summary>The name of the note of transaction <paramref name="id"/>.</summary>
     internal static string NoteName(TransactionId id) => NotePrefix + id;
 
@@ -118,15 +112,4 @@ internal static class TransactionLogFormat
     internal static PhysicalFileIdentity? ReadIdentity(ReadOnlySpan<byte> from) =>
         from[0] is NoIdentity || from[0] != IdentityKindOfThisHost ? null
             : new(BinaryPrimitives.ReadUInt64LittleEndian(from[1..]), BinaryPrimitives.ReadUInt128LittleEndian(from[9..]), BinaryPrimitives.ReadInt64LittleEndian(from[25..]));
-}
-
-/// <summary>A WIRE VALUE: the organization of a file whose content a transaction replaced, which says where the new content is: in the log's own appended records, or in a paged store
-/// beside it (<see cref="TransactionLogFormat.NewContentName"/>).</summary>
-internal enum LoggedOrganization : byte
-{
-    /// <summary>A plain file: sequential, line sequential, print.</summary>
-    Plain = 0,
-
-    /// <summary>A relative or indexed file.</summary>
-    Keyed = 1,
 }

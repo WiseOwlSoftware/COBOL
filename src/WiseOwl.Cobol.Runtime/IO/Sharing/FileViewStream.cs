@@ -244,7 +244,7 @@ internal sealed class FileViewStream : Stream
             _runUnit!.End(changes);
             throw;
         }
-        changes.Log.Replaced(new(LoggedOrganization.Plain, File.Length, NewContentName: null));
+        changes.Log.Replaced(new(File.Length));
     }
 
     /// <summary>Add <paramref name="record"/> behind the last record. Of a connector under commit control: the file gets it at the COMMIT.</summary>

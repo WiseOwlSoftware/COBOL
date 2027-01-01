@@ -118,7 +118,7 @@ public sealed class CheckpointBetweenRunUnitsTests
             _regions ??= locks.Open();
             Assert.True(PagedFile.TryAskWhetherNeverMade(Handle, out bool never));
             var status = never
-                ? PagedFile.Create(Handle, StoreKind.Of(StoreKit.Relative), coherent: true, StoreKit.Orders, out var store, out _, new(6))
+                ? PagedFile.Create(Handle, StoreKind.Of(StoreKit.Relative), coherent: true, StoreKit.Orders, out var store, new(6))
                 : PagedFile.Open(Handle, writable: true, coherent: true, StoreKit.Orders, out store, new(6));
             if (status != StoreStatus.Ok) return status;
             Store = store;

@@ -30,15 +30,6 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     string HostPath, PhysicalFileIdentity? Identity, PhysicalFileTable.State? Physical, string LockOwner, KeyedStore Store,
     StoreTable? Table, RestoreRecord Restoring, StoreOrders Orders)
 {
-    /// <summary>The path at which <see cref="Table"/> knows <see cref="Store"/>: the physical file's, or that of the new content which the transaction gives it (<see cref="FileChanges.NewContentPath"/>).</summary>
-    internal required string StorePath { get; init; }
-
-    /// <summary>The kept handle on the new content, when it writes.</summary>
-    internal FileStream? NewContentHandle => Handle is { IsNewContent: true, Stream.CanWrite: true } own ? own.Stream : null;
-
-    /// <summary>Make what the statements wrote to the new content its committed state, as a CLOSE does (<see cref="PagedFile.Close"/>).</summary>
-    internal StoreStatus PromoteNewContent() => Inside(() => Store.File?.Close() ?? StoreStatus.Ok);
-
     /// <summary>Whether <paramref name="hostPath"/> names the physical file this state was kept on, now: the same
     /// path (<see cref="HostFile.PhysicalFileComparer"/>) and, where the host can tell, the same file
     /// (<see cref="HostFile.IdentityAt"/>), false for a file made at the path after the kept one was removed or renamed away outside
@@ -126,7 +117,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
         finally
         {
             try { FileLock.Release(); }
-            finally { Table?.Detach(StorePath, Store); }
+            finally { Table?.Detach(HostPath, Store); }
         }
     }
 }

@@ -16,11 +16,23 @@ internal sealed record StoreOrders(IKeyOrder Prime, IReadOnlyList<IKeyOrder> Alt
     /// contents the orders are of.</summary>
     public FixedFileAttributes? For { get; init; }
 
+    /// <summary>Whether the keys of <see cref="For"/> tell one file from another as well (<see cref="FixedFileAttributes.Conflicts"/>).</summary>
+    public bool AreKeysValidated { get; init; } = true;
+
+    /// <summary>Whether they are the orders of the trees of a content that is <paramref name="kind"/>.</summary>
+    public bool AreOf(StoreKind kind) => !AreUnknown && (For is not { } attributes || !kind.RequireAttributes().Conflicts(attributes, AreKeysValidated));
+
+    /// <summary>Who opens the store knows the orders of no content: he asks what the store has, not for records.</summary>
+    public bool AreUnknown { get; private init; }
+
     /// <summary>The store is opened for its TRANSACTIONS tree alone, by who does not know the orders of the others: what the log says of those is passed over, and no checkpoint is made.</summary>
     public bool TransactionsAlone { get; private init; }
 
     /// <summary>The orders of the one tree that is ordered alike in every file.</summary>
-    public static StoreOrders OfTransactions { get; } = new(KeyOrders.Ordinal, [], KeyOrders.Ordinal) { TransactionsAlone = true };
+    public static StoreOrders OfTransactions { get; } = new(KeyOrders.Ordinal, [], KeyOrders.Ordinal) { TransactionsAlone = true, AreUnknown = true };
+
+    /// <summary>For who asks a store what it has (<see cref="AreUnknown"/>).</summary>
+    public static StoreOrders Unknown { get; } = new(KeyOrders.Ordinal, [], KeyOrders.Ordinal) { AreUnknown = true };
 
     /// <summary>The orders of a relative file: record numbers.</summary>
     public static StoreOrders RecordNumbers { get; } = new(KeyOrders.Ordinal, [], HoldingsKeyOrder.RecordNumbers);

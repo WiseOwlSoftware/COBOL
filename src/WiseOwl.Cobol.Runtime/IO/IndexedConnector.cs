@@ -275,15 +275,11 @@ internal sealed class IndexedConnector : KeyedConnector
     /// <inheritdoc/>
     private protected override KeyedStore AttachStore(bool create) =>
         _st = SharedStores is { } table
-            ? create ? table.AttachCreated(StorePath, HandleIdentity, new IndexedStore()) : table.Attach<IndexedStore>(StorePath, HandleIdentity)
+            ? create ? table.AttachCreated(HostPath, HandleIdentity, new IndexedStore()) : table.Attach<IndexedStore>(HostPath, HandleIdentity)
             : new IndexedStore();
 
     /// <inheritdoc/>
     private protected override KeyedStore NewStore() => new IndexedStore();
-
-    /// <inheritdoc/>
-    private protected override void AttachCreated(KeyedStore created) =>
-        _st = SharedStores is { } table ? table.AttachCreated(StorePath, HandleIdentity, (IndexedStore)created) : (IndexedStore)created;
 
     /// <inheritdoc/>
     private protected override void ForgetStore() => _st = new IndexedStore();
@@ -304,7 +300,7 @@ internal sealed class IndexedConnector : KeyedConnector
     private protected override RestoreRecord Restoring => IndexedStore.Restoring(AlternateEntries);
 
     /// <inheritdoc/>
-    private protected override StoreOrders Orders => new(_orders.Prime, _orders.Trees, new HoldingsKeyOrder(_orders.Prime, _orders.Alternates));
+    private protected override StoreOrders Orders => new(_orders.Prime, _orders.Trees, new HoldingsKeyOrder(_orders.Prime, _orders.Alternates)) { For = DeclaredAttributes, AreKeysValidated = KeyCheck };
 
     /// <inheritdoc/>
     private protected override byte[]? IdentityOf(string recordId) => recordId.Length == 0 ? null : KeyBytes(recordId);

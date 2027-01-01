@@ -25,7 +25,7 @@ public sealed class StoreKindTests
     {
         var medium = new MemoryPageMedium();
         var handle = medium.Open("A");
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Message, coherent: true, Order, out var store, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Message, coherent: true, Order, out var store));
         return (medium, handle, store!);
     }
 
@@ -67,7 +67,7 @@ public sealed class StoreKindTests
         Assert.Equal((byte)'R', medium.Snapshot(MetaPage.SlotA)[40]);
         Assert.False(MetaPage.Decode(medium.Snapshot(MetaPage.SlotA), MetaPage.SlotA)!.Kind.IsMessage);
         var indexed = new MemoryPageMedium();
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(indexed.Open("A"), StoreKind.Of(StoreKit.TwoKeyIndexed), true, Order, out _, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(indexed.Open("A"), StoreKind.Of(StoreKit.TwoKeyIndexed), true, Order, out _));
         Assert.Equal((byte)'I', indexed.Snapshot(MetaPage.SlotA)[40]);
     }
 
@@ -151,7 +151,7 @@ public sealed class StoreKindTests
         {
             var medium = new MemoryPageMedium();
             var host = new RefusingLog(medium.Open("A")) { TakesIt = tookIt };
-            Assert.Equal(StoreStatus.Ok, PagedFile.Create(host, StoreKind.Message, true, Order, out var store, out _));
+            Assert.Equal(StoreStatus.Ok, PagedFile.Create(host, StoreKind.Message, true, Order, out var store));
             Assert.Equal(StoreStatus.Ok, Statement(store!, 1, "one"));
             host.Armed = true;
             Assert.Equal(tookIt ? StoreStatus.Ok : StoreStatus.PermanentError, Statement(store!, 2, "two"));
@@ -176,7 +176,7 @@ public sealed class StoreKindTests
     {
         var medium = new MemoryPageMedium();
         var host = new RefusingLog(medium.Open("A")) { TakesIt = tookIt, RefusesReads = true };
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(host, StoreKind.Message, true, Order, out var store, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(host, StoreKind.Message, true, Order, out var store));
         Assert.Equal(StoreStatus.Ok, Statement(store!, 1, "one"));
         host.Armed = true;
         Assert.Equal(StoreStatus.PermanentError, Statement(store!, 2, "two"));

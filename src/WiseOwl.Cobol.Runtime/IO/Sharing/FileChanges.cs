@@ -104,10 +104,10 @@ internal sealed class FileChanges(IHostMedium medium, string hostPath, long orde
     /// <summary>The handle by which the transaction holds the physical file alone (<see cref="HoldAlone"/>); null when it does not.</summary>
     internal FileStream? Alone { get; private set; }
 
-    /// <summary>Whether no file connector outside the transaction may have the file open until the transaction is over: it removes the file, or gives a relative or indexed file new content.</summary>
-    internal bool ExcludesOthers => Changes.Removed is not null || NewContentPath is not null;
+    /// <summary>Whether no file connector outside the transaction may have the file open until the transaction is over: it removes the file.</summary>
+    internal bool ExcludesOthers => Changes.Removed is not null;
 
-    /// <summary>Hold the physical file, which the transaction removes or gives new content, against every other file connector until the transaction is over (§2023:14.9.10.4 GR15's NOTE: <i>"file and record
+    /// <summary>Hold the physical file, which the transaction removes, against every other file connector until the transaction is over (§2023:14.9.10.4 GR15's NOTE: <i>"file and record
     /// locking persists"</i>). Throws the host's sharing refusal (<see cref="HostFaultClassifier.IsSharingRefusal"/>) when another handle is on it.</summary>
     internal FileStream HoldAlone(IHostMedium medium, FileMode mode = FileMode.Open, FileAccess access = FileAccess.Read) =>
         Alone ??= medium.OpenConnectorStream(HostPath, mode, access, FileShare.None, FileOptions.None);
@@ -121,23 +121,6 @@ internal sealed class FileChanges(IHostMedium medium, string hostPath, long orde
 
     /// <summary>Whether a connector under commit control finds the file there, which the host answers with <paramref name="isThere"/>.</summary>
     internal bool FindsTheFile(bool isThere) => isThere && Changes.Removed is null;
-
-    /// <summary>The path of the paged store that a relative or indexed file consists of in the run unit's view; null while its own content stands.</summary>
-    internal string? NewContentPath =>
-        Changes.Replaced?.NewContentName is { } name ? Path.Combine(SidecarLockFiles.LockDirectoryOf(HostPath), name) : null;
-
-    /// <summary>The paged store with the new content is needed no more: remove it. One that the host does not give up is the entry step's (<see cref="PendingCommits"/>).</summary>
-    internal void RemoveNewContent(IHostMedium medium)
-    {
-        if (NewContentPath is { } path) RemoveNewContent(medium, path);
-    }
-
-    /// <summary>Remove the store with new content at <paramref name="path"/>, which nothing needs.</summary>
-    internal static void RemoveNewContent(IHostMedium medium, string path)
-    {
-        try { medium.DeleteFile(path); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-    }
 
     /// <summary>The transaction is over, or its run unit is. A note that still says something stays beside the file.</summary>
     public void Dispose()
