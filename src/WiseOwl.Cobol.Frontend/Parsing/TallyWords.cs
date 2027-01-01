@@ -12,6 +12,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 public sealed class TallyWords
 {
     private readonly ProgramWords _words;
+
+    /// <summary>In the order of the text.</summary>
     private readonly List<IToken> _references = [];
 
     internal TallyWords(ITokenStream stream, ProgramWords words)
@@ -29,6 +31,19 @@ public sealed class TallyWords
         while (root.Parent is { } parent) root = parent;
         return root is CobolParserCore.CompilationGroupContext { TallyWords: { _references.Count: > 0 } tally } && program.Stop is not null
             && !tally._words.Declares(program.Start.StartIndex, NonstandardExtensionRegister.TallyRegister)
-            ? [.. tally._references.Where(word => word.TokenIndex >= program.Start.TokenIndex && word.TokenIndex <= program.Stop.TokenIndex)] : [];
+            ? tally._references[tally.FirstFrom(program.Start.TokenIndex)..tally.FirstFrom(program.Stop.TokenIndex + 1)] : [];
+    }
+
+    /// <summary>How many of the references stand before the token <paramref name="index"/>.</summary>
+    private int FirstFrom(int index)
+    {
+        int low = 0, high = _references.Count;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            if (_references[middle].TokenIndex < index) low = middle + 1;
+            else high = middle;
+        }
+        return low;
     }
 }
