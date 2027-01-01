@@ -24,7 +24,7 @@ internal readonly record struct LogLockPlace(PhysicalFileIdentity? Beside, strin
 internal sealed class LogLocks(IHostMedium medium) : IDisposable
 {
     /// <summary>How long one waits for another program: a COMMIT takes as long as its records and syncs do.</summary>
-    private static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(1);
+    internal static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(1);
 
     /// <summary>How long one waits for a lock that comes before one that is held here: its holder may be waiting for that one.</summary>
     private static readonly TimeSpan LongestWaitOutOfOrder = TimeSpan.FromMilliseconds(100);
@@ -42,6 +42,22 @@ internal sealed class LogLocks(IHostMedium medium) : IDisposable
         _held.Add((place, held));
         return true;
     }
+
+    /// <summary>Hold the lock of <paramref name="directory"/> if it is there and free: nobody is waited for.</summary>
+    internal bool TakeIfFree(string directory)
+    {
+        try
+        {
+            if (LogLock.Hold(medium, directory, makes: false, TimeSpan.Zero, joinsTheLine: false) is not { } held) return false;
+            _held.Add((LogLockPlace.Of(directory), held));
+            return true;
+        }
+        catch (LogLockTimeoutException) { return false; }
+    }
+
+    /// <summary>The lock of <paramref name="directory"/>, by whatever name it was taken; null when it is not held here.</summary>
+    internal LogLock? Of(string directory) =>
+        _held.Find(h => HostFile.PhysicalFileComparer.Equals(h.Lock.Directory, directory)).Lock ?? (LogLockPlace.Of(directory) is var place ? _held.Find(h => h.Place == place).Lock : null);
 
     /// <summary>Give back the lock of <paramref name="directory"/>, and remove what is left there when nothing else is.</summary>
     internal void ReleaseAndTidy(string directory)

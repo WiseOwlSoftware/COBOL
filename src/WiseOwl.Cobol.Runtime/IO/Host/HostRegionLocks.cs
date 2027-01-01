@@ -92,6 +92,10 @@ internal static class HostRegionLocks
     /// meanwhile.</summary>
     internal const long LogUserByte = RegionBase + 0x10B;
 
+    /// <summary>"My last COMMIT is in this log and not yet in the file, and I will ask what became of it": held shared on the file's transaction log
+    /// (<see cref="Sharing.TransactionLog.Owe"/>), which nobody empties meanwhile.</summary>
+    internal const long LogOwedByte = RegionBase + 0x10C;
+
     /// <summary>The endpoint of <see cref="AppendByte"/> on <paramref name="file"/>'s own handle. Null where there is nothing to lock: a device or a pipe has no end that two writers
     /// could both find, and a host without byte locks puts each write at the end itself (<see cref="SharedAppendStream"/>, docs/conformance DOC-A.1-75).</summary>
     internal static RegionLocks? OpenTheEnd(FileStream file, bool writable) =>
@@ -113,7 +117,9 @@ internal static class HostRegionLocks
     /// <summary>Hold <see cref="AppendByte"/>, asked for by <paramref name="ask"/>, which does not wait, through <paramref name="end"/>, an endpoint of <see cref="OpenTheEnd"/>.
     /// It is never waited for in the host: another program may lock the whole file (a backup, a <c>lockf</c>), and so this byte with it, for as long as it likes. A byte that
     /// is held is asked for again after a pause while a connector holds it, which it does for the length of one write. It is another program's lock when it covers a byte that no
-    /// connector takes as well (<see cref="IsLockedWhole"/>).</summary>
+    /// connector takes as well (<see cref="IsLockedWhole"/>).
+    /// <para>A connector that keeps the byte for longer than <see cref="LongestHold"/> is stopped, or is this run unit's own: then the statement fails (<see cref="TimeoutOfTheEnd"/>). To go on without
+    /// the byte could put a record into the middle of another one.</para></summary>
     /// <param name="end">The endpoint.</param>
     /// <param name="ask">Asks for the byte, without waiting.</param>
     /// <param name="isPatient">Whether to give another program's lock a bounded time to go (null: no time).</param>
@@ -122,10 +128,13 @@ internal static class HostRegionLocks
     /// <see cref="RegionLockResult.Held"/>: another program's lock, or the time is over.</returns>
     internal static RegionLockResult HoldTheEnd(RegionLocks end, Func<RegionLockResult> ask, Func<bool>? isPatient = null, Func<bool>? isEnding = null)
     {
+        long started = 0;
         for (int tries = 1, bounded = 0; ; tries++)
         {
             var answer = ask();
             if (answer != RegionLockResult.Held) return answer;
+            if (tries == 1) started = Environment.TickCount64;
+            else if (Environment.TickCount64 - started > (LongestHold.Value ?? Sharing.LogLocks.LongestWait).TotalMilliseconds) throw new TimeoutOfTheEnd();
             bool isForeign = IsLockedWhole(end);
             if (isForeign && isPatient?.Invoke() != true) return answer;
             if (isForeign || isEnding?.Invoke() == true)
@@ -136,6 +145,12 @@ internal static class HostRegionLocks
             else SidecarLockFiles.PauseBeforeRetry(Math.Min(tries, LongestPauseForAWrite));
         }
     }
+
+    /// <summary>How long a connector may keep the end of a file, when a test cannot wait as long as a program does (<see cref="Sharing.LogLocks.LongestWait"/>).</summary>
+    internal static readonly AsyncLocal<TimeSpan?> LongestHold = new();
+
+    /// <summary>A connector has kept the end of a file for too long.</summary>
+    internal sealed class TimeoutOfTheEnd() : IOException("another program keeps the end of the file and does not come to an end");
 
     /// <summary>The retry whose pause is the longest one while a connector writes (<see cref="SidecarLockFiles.RetryPauseCeiling"/>).</summary>
     private const int LongestPauseForAWrite = 4;

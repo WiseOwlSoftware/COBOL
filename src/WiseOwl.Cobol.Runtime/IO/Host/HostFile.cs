@@ -155,7 +155,7 @@ internal static class HostFile
 
     /// <summary>The path a handle opened with <paramref name="mode"/> is taken at. A creation that refuses a FILE already there
     /// (<see cref="FileMode.CreateNew"/>) is made at the end of the links: the host takes the link itself for that file, though it names none.</summary>
-    private static string CreatedAt(string hostPath, FileMode mode) =>
+    internal static string CreatedAt(string hostPath, FileMode mode) =>
         mode == FileMode.CreateNew ? MissingTarget(hostPath) ?? hostPath : hostPath;
 
     /// <summary>Whether the operating environment permits write operations on the present physical file at

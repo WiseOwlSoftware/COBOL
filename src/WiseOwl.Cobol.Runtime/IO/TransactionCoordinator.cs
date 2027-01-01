@@ -483,7 +483,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         if (!isDecided) return failed;
         foreach (var part in commit.Parts)
         {
-            if (part.IsLeftAlone) LostRecords.ReportLeftAlone(part.HostPath);
+            if (part.IsLost) LostRecords.ReportLostFromItsLog(part.HostPath);
+            else if (part.IsLeftAlone) LostRecords.ReportLeftAlone(part.HostPath);
             else if (!part.IsFinished) LostRecords.ReportOwed(part.HostPath);
         }
         return failed;
