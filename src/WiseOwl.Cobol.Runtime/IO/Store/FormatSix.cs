@@ -5,7 +5,7 @@ using System.Buffers.Binary;
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>Version 6 of the paged format, which has no log: two committed meta slots and a work slot that names the state after every statement. Its tree pages are the ones of
-/// today, so an OPEN INPUT reads such a file as it is, and the first OPEN that may write gives it the metas and the log of today in place (<see cref="Convert"/>). Nothing here
+/// today, so an OPEN INPUT reads such a file as it is, and the first OPEN that may write gives it the form of today in place (<see cref="Convert"/>). Nothing here
 /// writes that version.</summary>
 internal static class FormatSix
 {
@@ -125,43 +125,84 @@ internal static class FormatSix
         return status;
     }
 
-    /// <summary>Give the file the metas and the log of today, in place: no tree page is written. An interruption at any point leaves the file one of version 6 or one of today.
+    /// <summary>Give the file the form of today, in place. The records of an indexed file stay on their pages; those of a relative file get slots (<see cref="FormatSixRecords"/>), beside the pages of the
+    /// old tree. An interruption at any point leaves the file one of version 6 or one of today: nothing is written on a page the old state needs before the new meta is durable.
     /// Whoever writes last counts: a meta of today is taken before any of version 6.</summary>
     public static StoreStatus Convert(PageIo io, MetaSlots slots, StoreOrders orders)
     {
         var status = StateOf(io, slots, orders, out var state);
         if (status != StoreStatus.Ok) return status;
+        if (!TryMendWorkSlot(io, slots)) return StoreStatus.PermanentError;
         var used = new List<PageRun>();
         try { Reach(io, slots, orders, state!, page => used.Add(new PageRun(page.Page, 1))); }
         catch (TornPage) { return StoreStatus.PermanentError; }
 
         // The pages the trees are not on are free, but for the work slot, which is the newest state until the new meta stands: it is given up like a page of a tree.
-        ulong before = (ulong)((slots.Length + PageHeader.PageSize - 1) / PageHeader.PageSize);
-        var free = new PageSet();
-        free.AddBetween(MetaPages, before, []);
-        free.Remove(used);
+        ulong end = (ulong)((slots.Length + PageHeader.PageSize - 1) / PageHeader.PageSize);
+        var given = new PageSet();
+        given.Add([new PageRun(WorkSlot, 1)]);
         ulong generation = Math.Max(state!.Generation, state.Committed) + AboveEveryStamp;
-        int lists = FreeList.PagesFor(free.Runs + 1) + 2;
-        ulong first = before + (ulong)lists, end = first + StatementLog.FirstPages;
+        var made = AsToday(slots, state) with { StoreId = Guid.NewGuid(), Generation = generation };
+        if (state.Kind.File is { Organization: FixedFileAttributes.Relative } attributes)
+        {
+            made = made with { Kind = StoreKind.ToCreate(attributes), PrimeRoot = PagePointer.None, Slots = new SlotState(default, 0, []) };
+            var records = new FormatSixRecords(io, PagedFile.Over(io, orders, AsToday(slots, state)).Tree(TreeId.Prime), PagedFile.Over(io, orders, made), generation, Free(end, used), end);
+            status = records.Run();
+            if (status != StoreStatus.Ok) return status;
+            made = made with { PrimeRoot = records.Extents, LongFrames = records.LongFrames };
+            end = records.End;
+            given.Add(used);
+            var file = PagedFile.Over(io, orders, made);
+            try
+            {
+                foreach (byte tree in (byte[])[TreeId.Prime, TreeId.LongFrames]) file.Tree(tree).Reach(page => used.Add(new PageRun(page.Page, 1)));
+                file.Current.Slots!.Reach(used.Add);
+            }
+            catch (TornPage) { return StoreStatus.PermanentError; }
+        }
+
+        var free = Free(end, used);
+        int pendingPages = FreeList.PagesFor(given.Runs), listPages = FreeList.PagesFor(free.Runs + 1) + 1;
+        ulong first = end + (ulong)(pendingPages + listPages), before = end;
+        end = first + StatementLog.FirstPages;
         if (end > PagedFile.FormatPages) return StoreStatus.PermanentError;
         if (!io.TryAllocate((long)end * PageHeader.PageSize)) return io.LastRefusal;
         free.AddBetween(before, first, []);
         var checkpoint = new Checkpoint(generation, free);
         var pages = new List<PagePointer>();
-        var given = new PageSet();
-        given.Add([new PageRun(WorkSlot, 1)]);
-        var pending = FreeList.Write(checkpoint, 1, () => given, pages);
-        var list = FreeList.Write(checkpoint, lists - 1, () => free.Copy(), pages);
+        var pending = FreeList.Write(checkpoint, pendingPages, () => given, pages);
+        var list = FreeList.Write(checkpoint, listPages, () => free.Copy(), pages);
         var log = new StatementLog(io);
-        var storeId = Guid.NewGuid();
         var segment = new LogSegment((uint)first, StatementLog.FirstPages);
-        log.Create(segment, storeId);
+        log.Create(segment, made.StoreId);
         if (!checkpoint.Write(io)) return StoreStatus.PermanentError;
-        var made = AsToday(slots, state!) with { StoreId = storeId, Generation = generation, PageCount = end, FreeList = list, PendingList = pending, Log = log.StateFrom(segment, []) };
+        made = made with { PageCount = end, FreeList = list, PendingList = pending, Log = log.StateFrom(segment, []) };
+        if (made.Slots is { } of) made = made with { Slots = of with { From = made.Log.Start, Lead = made.Log.Lead } };
         _ = Committed(slots, out uint keeps);
         uint other = MetaPage.SlotA + MetaPage.SlotB - keeps;
         // The new meta beside the old one, and durable before a checkpoint writes over anything the old one needs.
         if (!io.TrySync() || !io.TryWrite(other, made.Encode(other)) || !io.TrySync()) return StoreStatus.PermanentError;
         return StoreStatus.Ok;
+    }
+
+    /// <summary>The pages before <paramref name="end"/> that are neither a meta's nor in <paramref name="used"/>.</summary>
+    private static PageSet Free(ulong end, List<PageRun> used)
+    {
+        var free = new PageSet();
+        free.AddBetween(MetaPages, end, []);
+        free.Remove(used);
+        return free;
+    }
+
+    /// <summary>A work slot that cannot be read says that records may be lost, and <see cref="StateOf"/> asks every page of the file whether they are. The pages a conversion writes would answer that they
+    /// are, when it is interrupted. So once the question is answered well, the slot gets the committed state, before anything else is written. False when the medium refused.</summary>
+    private static bool TryMendWorkSlot(PageIo io, MetaSlots slots)
+    {
+        if (Decode(slots.Page(WorkSlot), WorkSlot) is not null || Committed(slots, out uint committed) is not { } state) return true;
+        byte[] page = slots.Page(committed).ToArray();
+        (PageHeader.Decode(page) with { Self = WorkSlot }).Encode(page);
+        BinaryPrimitives.WriteUInt64LittleEndian(page.AsSpan(CommittedGenerationOffset), state.Generation);
+        PageHeader.Seal(page);
+        return io.TryWrite(WorkSlot, page) && io.TrySync();
     }
 }

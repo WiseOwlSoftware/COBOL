@@ -46,11 +46,10 @@ internal sealed record LogState(IReadOnlyList<LogSegment> Segments, int Held, Lo
 
 /// <summary>What the meta of a store with slots says beside the rest. A slot is written by the checkpoint after the one that proved its record in the log, so the log has two places: from
 /// <paramref name="From"/> on its records are needed for the slots, from <see cref="LogState.Start"/> on for the trees. In the first part only edits of slots count.</summary>
-/// <param name="LongFrames">The root of the tree of the records that fit no slot.</param>
 /// <param name="From">Where the records begin that the slots do not have for certain; its segment is one of <see cref="LogState.Segments"/>.</param>
 /// <param name="Lead">What the header of the segment of <paramref name="From"/> says led to it.</param>
 /// <param name="SpareExtents">The first pages of extents nobody uses.</param>
-internal sealed record SlotState(PagePointer LongFrames, LogPosition From, uint Lead, IReadOnlyList<uint> SpareExtents)
+internal sealed record SlotState(LogPosition From, uint Lead, IReadOnlyList<uint> SpareExtents)
 {
     /// <summary>The most spare extents a meta names.</summary>
     public const int MostSpare = 256;
@@ -62,7 +61,7 @@ internal sealed record SlotState(PagePointer LongFrames, LogPosition From, uint 
 /// <c>R</c>, <c>I</c> or <c>M</c>, then a file's §2023:9.1.6 attributes: record type, minimum and maximum record size, key count; the message store writes <c>F</c>, 0, 0
 /// and 0 there), the fields of the record in their order, the statement log's state with room for <see cref="StatementLog.MaxSegments"/> segments, and from
 /// <see cref="KeysOffset"/> each key's descriptor (<see cref="WriteKeyDescriptor"/>, the one key codec), an alternate key's descriptor followed by the POINTER to its
-/// tree. A relative file has no keys; there its slots are described: the bytes of a slot (4; 0: it has none) and the slots of an extent (4), then the <see cref="SlotState"/>.</para></summary>
+/// tree. A relative file has no keys; there its slots are described: the bytes of a slot (4) and the slots of an extent (4), then the spare extents.</para></summary>
 /// <param name="Kind">What the store is.</param>
 /// <param name="StoreId">The store's own number, drawn at its creation: pages and records of another store in the same place are not this one's.</param>
 /// <param name="Generation">The number of the checkpoint: one more than the last one's.</param>
@@ -78,6 +77,11 @@ internal sealed record SlotState(PagePointer LongFrames, LogPosition From, uint 
 /// <param name="Log">The statement log behind the checkpoint.</param>
 /// <param name="AlternateRoots">The roots of the alternate trees.</param>
 /// <param name="Slots">What it says of the slots; null when the store has none.</param>
+/// <param name="LongFrames">The root of the tree of the records that fit no slot.</param>
+/// <param name="Content">The number of the content whose kind and roots it has (<see cref="StoreContent"/>).</param>
+/// <param name="ContentMint">The next content's number.</param>
+/// <param name="NewContent">The page of the content that a transaction is going to give the store (<see cref="ContentPage"/>); none when there is none.</param>
+/// <param name="Dropped">The list of the dropped trees (<see cref="DroppedTrees"/>).</param>
 internal sealed record MetaPage(
     StoreKind Kind,
     Guid StoreId,
@@ -93,8 +97,22 @@ internal sealed record MetaPage(
     PagePointer PendingList,
     LogState Log,
     IReadOnlyList<PagePointer> AlternateRoots,
-    SlotState? Slots = null)
+    SlotState? Slots = null,
+    PagePointer LongFrames = default,
+    uint Content = 1,
+    uint ContentMint = 2,
+    PagePointer NewContent = default,
+    PagePointer Dropped = default)
 {
+    /// <summary>The current content.</summary>
+    public ContentState Current => new(Content, Kind, PrimeRoot, AlternateRoots, LongFrames, PagePointer.None);
+
+    /// <summary>This meta with <paramref name="content"/> as the current one.</summary>
+    public MetaPage With(ContentState content) => this with
+    {
+        Content = content.Number, Kind = content.Kind, PrimeRoot = content.Prime, AlternateRoots = content.Alternates, LongFrames = content.LongFrames,
+    };
+
     /// <summary>The segment the oldest record is in that a store standing on this meta needs.</summary>
     public LogSegment OldestSegment => Log.Segments[(Slots?.From ?? Log.Start).Segment];
 
@@ -146,7 +164,19 @@ internal sealed record MetaPage(
     private const int NextSequenceOffset = 180;
     private const int ChainOffset = 188;
     private const int LeadOffset = 192;
-    private const int SegmentsOffset = 196;
+    private const int LongFramesOffset = 196;
+    private const int ContentOffset = 208;
+    private const int ContentMintOffset = 212;
+    private const int NewContentOffset = 216;
+    private const int DroppedOffset = 228;
+    private const int FromSegmentOffset = 240;   // 0xFF: no slots
+    private const int SpareCountOffset = 242;
+    private const int FromOffset = 244;
+    private const int FromNextOffset = 248;
+    private const int FromChainOffset = 256;
+    private const int FromLeadOffset = 260;
+    private const int SinceOffset = 264;   // of a content's own page (ContentPage) alone
+    private const int SegmentsOffset = 276;
     private const int SegmentBytes = 8;
 
     /// <summary>Where the per-key descriptors begin.</summary>
@@ -160,33 +190,25 @@ internal sealed record MetaPage(
     /// <summary>The page this meta is written as at slot <paramref name="self"/>, sealed.</summary>
     public byte[] Encode(uint self)
     {
-        if (!Kind.Fits)
-            throw new InvalidOperationException("the key descriptors exceed the meta page; MetaPage.Fits refuses the OPEN first");
-        if (AlternateRoots.Count != Kind.AlternateKeyCount)
-            throw new InvalidOperationException("one alternate root per alternate key");
         var page = new byte[PageHeader.PageSize];
         new PageHeader(PageKind.Meta, 0, 0, Generation, self, 0).Encode(page);
         var s = page.AsSpan();
         Magic.CopyTo(s[MagicOffset..]);
         s[MagicOffset + Magic.Length] = FormatVersion;
-        var attributes = Kind.File;
-        s[OrganizationOffset] = attributes is null ? MessageOrganization
-            : attributes.Organization == FixedFileAttributes.Indexed ? IndexedOrganization : RelativeOrganization;
-        s[RecordTypeOffset] = attributes?.Varying == true ? (byte)'V' : (byte)'F';
-        BinaryPrimitives.WriteInt32LittleEndian(s[MinimumOffset..], attributes?.MinRecordSize ?? 0);
-        BinaryPrimitives.WriteInt32LittleEndian(s[MaximumOffset..], attributes?.MaxRecordSize ?? 0);
-        BinaryPrimitives.WriteUInt16LittleEndian(s[KeyCountOffset..], (ushort)(attributes?.Keys.Count ?? 0));
+        WriteContent(page, Current);
         BinaryPrimitives.WriteUInt64LittleEndian(s[GenerationOffset..], Generation);
         StoreId.TryWriteBytes(s[StoreIdOffset..]);
         BinaryPrimitives.WriteUInt64LittleEndian(s[PageCountOffset..], PageCount);
         BinaryPrimitives.WriteUInt64LittleEndian(s[ReleaseMintOffset..], ReleaseMint);
         BinaryPrimitives.WriteUInt64LittleEndian(s[TransactionMintOffset..], TransactionMint);
-        PrimeRoot.Write(s[PrimeRootOffset..]);
         TransactionsRoot.Write(s[TransactionsRootOffset..]);
         UndoRoot.Write(s[UndoRootOffset..]);
         HoldingsRoot.Write(s[HoldingsRootOffset..]);
         FreeList.Write(s[FreeListOffset..]);
         PendingList.Write(s[PendingListOffset..]);
+        BinaryPrimitives.WriteUInt32LittleEndian(s[ContentMintOffset..], ContentMint);
+        NewContent.Write(s[NewContentOffset..]);
+        Dropped.Write(s[DroppedOffset..]);
         s[SegmentCountOffset] = checked((byte)Log.Segments.Count);
         s[HeldOffset] = checked((byte)Log.Held);
         s[StartSegmentOffset] = checked((byte)Log.Start.Segment);
@@ -199,20 +221,65 @@ internal sealed record MetaPage(
             BinaryPrimitives.WriteUInt32LittleEndian(s[(SegmentsOffset + i * SegmentBytes)..], Log.Segments[i].First);
             BinaryPrimitives.WriteUInt32LittleEndian(s[(SegmentsOffset + i * SegmentBytes + 4)..], Log.Segments[i].Pages);
         }
-        if (Slots is { } slots) EncodeSlots(s[KeysOffset..], Kind.Slots!.Value, slots);
-        using (var keys = new MemoryStream(page, KeysOffset, PageHeader.PageSize - KeysOffset, writable: true))
-        {
-            Span<byte> pointer = stackalloc byte[PagePointer.Bytes];
-            for (int k = 0; k < (attributes?.Keys.Count ?? 0); k++)
-            {
-                WriteKeyDescriptor(keys, attributes!.Keys[k]);
-                if (k == 0) continue;
-                AlternateRoots[k - 1].Write(pointer);
-                keys.Write(pointer);
-            }
-        }
+        s[FromSegmentOffset] = NoSlots;
+        if (Slots is { } slots) WriteSlots(s, slots, Kind.Slots is not null);
         PageHeader.Seal(page);
         return page;
+    }
+
+    private const byte NoSlots = 0xFF;
+
+    /// <summary>Put what <paramref name="content"/> is, and where its trees begin, into <paramref name="page"/>, which has nothing there yet.</summary>
+    internal static void WriteContent(byte[] page, ContentState content)
+    {
+        if (!content.Kind.Fits)
+            throw new InvalidOperationException("the key descriptors exceed the meta page; MetaPage.Fits refuses the OPEN first");
+        if (content.Alternates.Count != content.Kind.AlternateKeyCount)
+            throw new InvalidOperationException("one alternate root per alternate key");
+        var s = page.AsSpan();
+        var attributes = content.Kind.File;
+        s[OrganizationOffset] = attributes is null ? MessageOrganization
+            : attributes.Organization == FixedFileAttributes.Indexed ? IndexedOrganization : RelativeOrganization;
+        s[RecordTypeOffset] = attributes?.Varying == true ? (byte)'V' : (byte)'F';
+        BinaryPrimitives.WriteInt32LittleEndian(s[MinimumOffset..], attributes?.MinRecordSize ?? 0);
+        BinaryPrimitives.WriteInt32LittleEndian(s[MaximumOffset..], attributes?.MaxRecordSize ?? 0);
+        BinaryPrimitives.WriteUInt16LittleEndian(s[KeyCountOffset..], (ushort)(attributes?.Keys.Count ?? 0));
+        content.Prime.Write(s[PrimeRootOffset..]);
+        content.LongFrames.Write(s[LongFramesOffset..]);
+        content.Since.Write(s[SinceOffset..]);
+        BinaryPrimitives.WriteUInt32LittleEndian(s[ContentOffset..], content.Number);
+        if (content.Kind.Slots is { } layout)
+        {
+            BinaryPrimitives.WriteInt32LittleEndian(s[KeysOffset..], layout.SlotBytes);
+            BinaryPrimitives.WriteInt32LittleEndian(s[(KeysOffset + SlotsPerExtentOffset)..], layout.SlotsPerExtent);
+        }
+        using var keys = new MemoryStream(page, KeysOffset, PageHeader.PageSize - KeysOffset, writable: true);
+        Span<byte> pointer = stackalloc byte[PagePointer.Bytes];
+        for (int k = 0; k < (attributes?.Keys.Count ?? 0); k++)
+        {
+            WriteKeyDescriptor(keys, attributes!.Keys[k]);
+            if (k == 0) continue;
+            content.Alternates[k - 1].Write(pointer);
+            keys.Write(pointer);
+        }
+    }
+
+    /// <summary>The content <see cref="WriteContent"/> put into <paramref name="page"/>; null for a layout no build writes.</summary>
+    internal static ContentState? ReadContent(ReadOnlySpan<byte> page)
+    {
+        if (DecodeKind(page, KeysOffset, out var alternates) is not { } kind) return null;
+        if (kind.File?.Organization == FixedFileAttributes.Relative)
+        {
+            var layout = new SlotLayout(BinaryPrimitives.ReadInt32LittleEndian(page[KeysOffset..]), BinaryPrimitives.ReadInt32LittleEndian(page[(KeysOffset + SlotsPerExtentOffset)..]));
+            // No bytes of a slot: the records are in the prime tree.
+            if (layout.SlotBytes != 0)
+            {
+                if (!layout.IsValid) return null;
+                kind = kind with { Slots = layout };
+            }
+        }
+        return new ContentState(BinaryPrimitives.ReadUInt32LittleEndian(page[ContentOffset..]), kind, PagePointer.Read(page[PrimeRootOffset..]), alternates, PagePointer.Read(page[LongFramesOffset..]),
+            PagePointer.Read(page[SinceOffset..]));
     }
 
     /// <summary>The meta <paramref name="page"/> holds as slot <paramref name="self"/>, or null when it does not
@@ -223,23 +290,22 @@ internal sealed record MetaPage(
         if (page.Length < PageHeader.PageSize || !PageHeader.ChecksumHolds(page)) return null;
         var header = PageHeader.Decode(page);
         if (header.Kind != PageKind.Meta || header.Self != self || VersionOf(page) != FormatVersion) return null;
-        if (DecodeKind(page, KeysOffset, out var alternates) is not { } kind) return null;
+        if (ReadContent(page) is not { } content) return null;
         int segments = page[SegmentCountOffset], held = page[HeldOffset], start = page[StartSegmentOffset];
         if (segments is 0 or > StatementLog.MaxSegments || held == 0 || held > segments || start >= held) return null;
         var table = new LogSegment[segments];
         for (int i = 0; i < segments; i++)
             table[i] = new LogSegment(BinaryPrimitives.ReadUInt32LittleEndian(page[(SegmentsOffset + i * SegmentBytes)..]),
                 BinaryPrimitives.ReadUInt32LittleEndian(page[(SegmentsOffset + i * SegmentBytes + 4)..]));
-        SlotState? slots = null;
-        if (kind.File?.Organization == FixedFileAttributes.Relative && !TryDecodeSlots(page[KeysOffset..], held, ref kind, out slots)) return null;
+        if (!TryReadSlots(page, held, content.Kind.Slots is not null, out var slots)) return null;
         return new MetaPage(
-            kind,
+            content.Kind,
             StoreId: new Guid(page.Slice(StoreIdOffset, 16)),
             Generation: BinaryPrimitives.ReadUInt64LittleEndian(page[GenerationOffset..]),
             PageCount: BinaryPrimitives.ReadUInt64LittleEndian(page[PageCountOffset..]),
             ReleaseMint: BinaryPrimitives.ReadUInt64LittleEndian(page[ReleaseMintOffset..]),
             TransactionMint: BinaryPrimitives.ReadUInt64LittleEndian(page[TransactionMintOffset..]),
-            PrimeRoot: PagePointer.Read(page[PrimeRootOffset..]),
+            PrimeRoot: content.Prime,
             TransactionsRoot: PagePointer.Read(page[TransactionsRootOffset..]),
             UndoRoot: PagePointer.Read(page[UndoRootOffset..]),
             HoldingsRoot: PagePointer.Read(page[HoldingsRootOffset..]),
@@ -248,40 +314,40 @@ internal sealed record MetaPage(
             Log: new LogState(table, held, new LogPosition(start, BinaryPrimitives.ReadInt32LittleEndian(page[StartOffset..]),
                 BinaryPrimitives.ReadUInt64LittleEndian(page[NextSequenceOffset..]), BinaryPrimitives.ReadUInt32LittleEndian(page[ChainOffset..])),
                 BinaryPrimitives.ReadUInt32LittleEndian(page[LeadOffset..])),
-            AlternateRoots: alternates,
-            Slots: slots);
+            AlternateRoots: content.Alternates,
+            Slots: slots,
+            LongFrames: content.LongFrames,
+            Content: content.Number,
+            ContentMint: BinaryPrimitives.ReadUInt32LittleEndian(page[ContentMintOffset..]),
+            NewContent: PagePointer.Read(page[NewContentOffset..]),
+            Dropped: PagePointer.Read(page[DroppedOffset..]));
     }
 
-    private const int SlotsPerExtentOffset = 4, LongFramesOffset = 8, FromSegmentOffset = 20, SpareCountOffset = 22, FromOffset = 24, FromNextOffset = 28, FromChainOffset = 36,
-        FromLeadOffset = 40, SparesOffset = 44;
+    private const int SlotsPerExtentOffset = 4, SparesOffset = 8;
 
-    private static void EncodeSlots(Span<byte> at, SlotLayout layout, SlotState slots)
+    /// <summary>Put <paramref name="slots"/> into <paramref name="page"/>. The spare extents are where a file that has none has its keys (<paramref name="hasRoom"/>).</summary>
+    private static void WriteSlots(Span<byte> page, SlotState slots, bool hasRoom)
     {
-        BinaryPrimitives.WriteInt32LittleEndian(at, layout.SlotBytes);
-        BinaryPrimitives.WriteInt32LittleEndian(at[SlotsPerExtentOffset..], layout.SlotsPerExtent);
-        slots.LongFrames.Write(at[LongFramesOffset..]);
-        BinaryPrimitives.WriteUInt16LittleEndian(at[FromSegmentOffset..], checked((ushort)slots.From.Segment));
-        BinaryPrimitives.WriteUInt16LittleEndian(at[SpareCountOffset..], checked((ushort)slots.SpareExtents.Count));
-        BinaryPrimitives.WriteInt32LittleEndian(at[FromOffset..], slots.From.Offset);
-        BinaryPrimitives.WriteUInt64LittleEndian(at[FromNextOffset..], slots.From.Next);
-        BinaryPrimitives.WriteUInt32LittleEndian(at[FromChainOffset..], slots.From.Chain);
-        BinaryPrimitives.WriteUInt32LittleEndian(at[FromLeadOffset..], slots.Lead);
-        for (int i = 0; i < slots.SpareExtents.Count; i++) BinaryPrimitives.WriteUInt32LittleEndian(at[(SparesOffset + i * sizeof(uint))..], slots.SpareExtents[i]);
+        if (!hasRoom && slots.SpareExtents.Count > 0) throw new InvalidOperationException("only the meta of a relative file has room for spare extents");
+        page[FromSegmentOffset] = checked((byte)slots.From.Segment);
+        BinaryPrimitives.WriteUInt16LittleEndian(page[SpareCountOffset..], checked((ushort)slots.SpareExtents.Count));
+        BinaryPrimitives.WriteInt32LittleEndian(page[FromOffset..], slots.From.Offset);
+        BinaryPrimitives.WriteUInt64LittleEndian(page[FromNextOffset..], slots.From.Next);
+        BinaryPrimitives.WriteUInt32LittleEndian(page[FromChainOffset..], slots.From.Chain);
+        BinaryPrimitives.WriteUInt32LittleEndian(page[FromLeadOffset..], slots.Lead);
+        for (int i = 0; i < slots.SpareExtents.Count; i++) BinaryPrimitives.WriteUInt32LittleEndian(page[(KeysOffset + SparesOffset + i * sizeof(uint))..], slots.SpareExtents[i]);
     }
 
-    private static bool TryDecodeSlots(ReadOnlySpan<byte> at, int held, ref StoreKind kind, out SlotState? slots)
+    private static bool TryReadSlots(ReadOnlySpan<byte> page, int held, bool hasRoom, out SlotState? slots)
     {
         slots = null;
-        var layout = new SlotLayout(BinaryPrimitives.ReadInt32LittleEndian(at), BinaryPrimitives.ReadInt32LittleEndian(at[SlotsPerExtentOffset..]));
-        if (layout.SlotBytes == 0) return true;
-        int segment = BinaryPrimitives.ReadUInt16LittleEndian(at[FromSegmentOffset..]), spares = BinaryPrimitives.ReadUInt16LittleEndian(at[SpareCountOffset..]);
-        if (!layout.IsValid || segment >= held || spares > SlotState.MostSpare) return false;
+        int segment = page[FromSegmentOffset], spares = BinaryPrimitives.ReadUInt16LittleEndian(page[SpareCountOffset..]);
+        if (segment == NoSlots) return !hasRoom;
+        if (segment >= held || spares > (hasRoom ? SlotState.MostSpare : 0)) return false;
         var spare = new uint[spares];
-        for (int i = 0; i < spares; i++) spare[i] = BinaryPrimitives.ReadUInt32LittleEndian(at[(SparesOffset + i * sizeof(uint))..]);
-        kind = kind with { Slots = layout };
-        slots = new SlotState(PagePointer.Read(at[LongFramesOffset..]), new LogPosition(segment, BinaryPrimitives.ReadInt32LittleEndian(at[FromOffset..]),
-            BinaryPrimitives.ReadUInt64LittleEndian(at[FromNextOffset..]), BinaryPrimitives.ReadUInt32LittleEndian(at[FromChainOffset..])),
-            BinaryPrimitives.ReadUInt32LittleEndian(at[FromLeadOffset..]), spare);
+        for (int i = 0; i < spares; i++) spare[i] = BinaryPrimitives.ReadUInt32LittleEndian(page[(KeysOffset + SparesOffset + i * sizeof(uint))..]);
+        slots = new SlotState(new LogPosition(segment, BinaryPrimitives.ReadInt32LittleEndian(page[FromOffset..]), BinaryPrimitives.ReadUInt64LittleEndian(page[FromNextOffset..]),
+            BinaryPrimitives.ReadUInt32LittleEndian(page[FromChainOffset..])), BinaryPrimitives.ReadUInt32LittleEndian(page[FromLeadOffset..]), spare);
         return true;
     }
 

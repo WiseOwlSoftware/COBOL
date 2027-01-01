@@ -21,6 +21,10 @@ internal sealed record StoreKind
     /// <summary>The RELATIVE or INDEXED file store recording <paramref name="attributes"/>.</summary>
     public static StoreKind Of(FixedFileAttributes attributes) => new(attributes);
 
+    /// <summary>What a file that is made now with <paramref name="attributes"/> is: a relative file has slots for its longest record.</summary>
+    public static StoreKind ToCreate(FixedFileAttributes attributes) =>
+        new(attributes) { Slots = attributes.Organization == FixedFileAttributes.Relative ? SlotLayout.For(attributes.MaxRecordSize) : null };
+
     /// <summary>The §2023:9.1.6 attributes a file store records; null for the message store.</summary>
     public FixedFileAttributes? File { get; }
 

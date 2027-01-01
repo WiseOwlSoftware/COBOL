@@ -35,6 +35,16 @@ public class FormatSixTests
     private static string Show(PagedFile store, string name)
     {
         var text = new StringBuilder();
+        if (store.Current.Slots is { } slots)
+        {
+            for (long at = 0; ;)
+            {
+                Assert.Equal(StoreStatus.Ok, slots.Seek(at, SeekRelation.GreaterThan, out var found));
+                if (found is not { } number) return text.Append("--\n").ToString();
+                Assert.Equal(StoreStatus.Ok, slots.Get(at = number, inOrder: true, out var frame));
+                text.Append(Convert.ToHexString(KeyOrders.RecordNumberKey((ulong)number))).Append('=').Append(Convert.ToHexString(SHA256.HashData(frame!))).Append('\n');
+            }
+        }
         foreach (var id in name.StartsWith("indexed", StringComparison.Ordinal) ? new[] { TreeId.Prime, TreeId.Alternate(0) } : [TreeId.Prime])
         {
             Assert.Equal(StoreStatus.Ok, store.Tree(id).First(out var cursor));
@@ -82,18 +92,29 @@ public class FormatSixTests
         AssertRecords(store!, name);
         Assert.Equal(medium.Length / PageHeader.PageSize, store!.Account().Count);
         string before = Show(store, name);
-        var key = StoreKit.Key(9_999);
-        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, key, new byte[90]));
-        Assert.Equal(StoreStatus.Ok, StoreKit.Execute(store, edits => edits.Delete(TreeId.Prime, key)));
+        Assert.Equal(StoreStatus.Ok, Change(store, new byte[90]));
+        Assert.Equal(StoreStatus.Ok, Change(store, null));
         Assert.Equal(StoreStatus.Ok, store.Close());
         medium.PowerLoss();
         Assert.Contains(MetaPage.FormatVersion, Versions(medium));
         Assert.Equal(StoreStatus.Ok, Open(medium.Open("B"), name, writable: true, out var again));
         Assert.Equal(before, Show(again!, name));
         Assert.Equal(medium.Length / PageHeader.PageSize, again!.Account().Count);
-        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(again, key, new byte[90]));
+        Assert.Equal(StoreStatus.Ok, Change(again, new byte[90]));
         Assert.Equal(StoreStatus.Ok, again.Close());
         Assert.Equal([MetaPage.FormatVersion, MetaPage.FormatVersion], Versions(medium));   // nothing of version 6 is left to be taken for the file
+    }
+
+    /// <summary>One statement: a record that none of the files has, put or taken out.</summary>
+    private static StoreStatus Change(PagedFile store, byte[]? frame)
+    {
+        const int Number = 9_999;
+        if (store.Current.Slots is null)
+            return frame is null ? StoreKit.Delete(store, Number) : StoreKit.PutOne(store, StoreKit.Key(Number), frame);
+        if (store.Enter() is var entered and not StoreStatus.Ok) return entered;
+        var (slots, edits) = (store.Current.Slots!, new StatementEdits().Clear());
+        var built = frame is null ? slots.Delete(edits, Number) : slots.Put(edits, Number, frame);
+        return built != StoreStatus.Ok ? built : slots.Finish(edits) ? store.Execute(edits, out _) : store.Pages.LastRefusal;
     }
 
     private static byte[] Versions(MemoryPageMedium medium) => [MetaPage.VersionOf(medium.Snapshot(MetaPage.SlotA)), MetaPage.VersionOf(medium.Snapshot(MetaPage.SlotB))];
@@ -145,6 +166,38 @@ public class FormatSixTests
                     Assert.True(Open(medium.Open("W"), name, writable: true, out var written) == StoreStatus.Ok, at);
                     Assert.True(expected == Show(written!, name), at);
                 }
+    }
+
+    /// <summary>The same with a work slot that cannot be read, which a power failure left: whether records are lost is asked of every page of the file, and the pages of a conversion that was
+    /// interrupted are no answer to that.</summary>
+    [Theory]
+    [InlineData("indexed")]
+    [InlineData("relative")]
+    public void Interrupted_with_a_damaged_work_slot_it_is_still_taken(string name)
+    {
+        MemoryPageMedium Damaged()
+        {
+            var bytes = File(name).Contents();
+            bytes[2 * PageHeader.PageSize + 60] ^= 0xFF;
+            return MemoryPageMedium.Holding(bytes);
+        }
+        Assert.Equal(StoreStatus.Ok, Open(Damaged().Open("A"), name, writable: false, out var store));
+        string expected = Show(store!, name);
+        for (int k = 1; ; k++)
+            for (int arrives = 0; arrives < 4; arrives++)
+            {
+                var medium = Damaged();
+                var handle = medium.Open("A");
+                handle.FaultAtOperation(k, MemoryPageMedium.Fault.Death);
+                bool died = false;
+                try { Assert.Equal(StoreStatus.Ok, Open(handle, name, writable: true, out _)); }
+                catch (SimulatedDeath) { died = true; }
+                if (!died) return;
+                var chance = new Random(1000 * k + arrives);
+                if (arrives > 0) medium.PowerLoss(_ => chance.Next(3) < arrives - 1);
+                Assert.True(Open(medium.Open("W"), name, writable: true, out var written) == StoreStatus.Ok, $"operation {k}, {arrives}");
+                Assert.Equal(expected, Show(written!, name));
+            }
     }
 
     private static void AssertRecords(PagedFile store, string name)

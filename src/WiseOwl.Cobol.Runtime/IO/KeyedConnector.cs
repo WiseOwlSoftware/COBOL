@@ -956,7 +956,7 @@ internal abstract partial class KeyedConnector : FileConnector
             foreach (var key in keys)
                 while (true)
                 {
-                    if (store.HolderOf(key, out ulong owner) != StoreStatus.Ok) return RetryAttempt.InRunUnit(FileStatusCode.PermanentError);
+                    if (store.HolderOf(key, CommitControlled, out ulong owner) != StoreStatus.Ok) return RetryAttempt.InRunUnit(FileStatusCode.PermanentError);
                     if (owner == 0 || owner == store.Transaction && CommitControlled) break;
                     if (owner == store.Transaction) return RetryAttempt.InRunUnit(FileStatusCode.RecordLocked);
                     if (!KeyedStore.MayRollBack(regions, owner)) return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
@@ -1016,7 +1016,7 @@ internal abstract partial class KeyedConnector : FileConnector
     /// and then the same READ statement were executed"</i>). The caller is inside the statement's entry, which settled every dead owner.</summary>
     internal bool HeldByATransaction(string recordId) =>
         HoldingsMayExist && IdentityOf(recordId) is { } identity && AttachedStore is var store
-        && store.HolderOf(TransactionKeys.Record(identity), out ulong owner) == StoreStatus.Ok
+        && store.HolderOf(TransactionKeys.Record(identity), CommitControlled, out ulong owner) == StoreStatus.Ok
         && owner != 0 && !(owner == store.Transaction && CommitControlled);
 
     /// <inheritdoc/>

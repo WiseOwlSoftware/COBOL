@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <param name="SlotsPerExtent">The slots of an extent.</param>
 internal readonly record struct SlotLayout(int SlotBytes, int SlotsPerExtent)
 {
-    /// <summary>The bytes of a slot before what is stored in it: the record number (8), the length of what is stored (4), what it holds (1), how that is stored (1), two zeros, and a CRC-32C (4) of the
-    /// 16 bytes before it and of what is stored, begun from the store's own number.</summary>
-    public const int HeadBytes = 20;
+    /// <summary>The bytes of a slot before what is stored in it: the record number (8), the number of the log record that made its extent (8), the length of what is stored (4), what it holds (1), how that is
+    /// stored (1), two zeros, and a CRC-32C (4) of the 24 bytes before it and of what is stored, begun from the store's own number.</summary>
+    public const int HeadBytes = 28;
 
     /// <summary>The most bytes an extent takes. A slot is never longer: what does not fit one is kept in the store's tree of long frames.</summary>
     public const int LargestExtent = 1 << 16;
@@ -81,12 +81,13 @@ internal enum StoredHow : byte
 /// <summary>The one writer and the one reader of a slot.</summary>
 internal static class Slot
 {
-    private const int LengthOffset = 8, HoldsOffset = 12, HowOffset = 13, ReservedOffset = 14, ChecksumOffset = 16;
+    private const int BirthOffset = 8, LengthOffset = 16, HoldsOffset = 20, HowOffset = 21, ReservedOffset = 22, ChecksumOffset = 24;
 
-    /// <summary>Make <paramref name="slot"/>, a whole slot, hold <paramref name="stored"/> of record <paramref name="number"/>. The bytes behind it are zeros.</summary>
-    public static void Write(Span<byte> slot, uint seed, long number, SlotHolds holds, StoredHow how, ReadOnlySpan<byte> stored)
+    /// <summary>Make <paramref name="slot"/>, a whole slot, hold <paramref name="stored"/> of record <paramref name="number"/>, in the extent that the log record <paramref name="birth"/> made. The bytes behind it are zeros.</summary>
+    public static void Write(Span<byte> slot, uint seed, long number, ulong birth, SlotHolds holds, StoredHow how, ReadOnlySpan<byte> stored)
     {
         BinaryPrimitives.WriteInt64LittleEndian(slot, number);
+        BinaryPrimitives.WriteUInt64LittleEndian(slot[BirthOffset..], birth);
         BinaryPrimitives.WriteInt32LittleEndian(slot[LengthOffset..], stored.Length);
         slot[HoldsOffset] = (byte)holds;
         slot[HowOffset] = (byte)how;
@@ -96,13 +97,15 @@ internal static class Slot
         BinaryPrimitives.WriteUInt32LittleEndian(slot[ChecksumOffset..], Checksum(slot, stored.Length, seed));
     }
 
-    /// <summary>What <paramref name="slot"/> holds of record <paramref name="number"/>; false when it holds no whole record of that number: the slot is damaged, or another write went there.</summary>
-    public static bool TryRead(ReadOnlySpan<byte> slot, uint seed, long number, out StoredHow how, out ReadOnlySpan<byte> stored)
+    /// <summary>What <paramref name="slot"/> holds of record <paramref name="number"/>; false when it holds no whole record of that number that was written into the extent of
+    /// <paramref name="birth"/>: the slot is damaged, another write went there, or it is what an extent that was given up left in these pages.</summary>
+    public static bool TryRead(ReadOnlySpan<byte> slot, uint seed, long number, ulong birth, out StoredHow how, out ReadOnlySpan<byte> stored)
     {
         how = (StoredHow)slot[HowOffset];
         stored = default;
         int length = BinaryPrimitives.ReadInt32LittleEndian(slot[LengthOffset..]);
-        if (slot[HoldsOffset] != (byte)SlotHolds.Record || BinaryPrimitives.ReadInt64LittleEndian(slot) != number || length < 0 || length > slot.Length - SlotLayout.HeadBytes
+        if (slot[HoldsOffset] != (byte)SlotHolds.Record || BinaryPrimitives.ReadInt64LittleEndian(slot) != number
+            || BinaryPrimitives.ReadUInt64LittleEndian(slot[BirthOffset..]) != birth || length < 0 || length > slot.Length - SlotLayout.HeadBytes
             || how > StoredHow.Elsewhere || BinaryPrimitives.ReadUInt32LittleEndian(slot[ChecksumOffset..]) != Checksum(slot, length, seed)) return false;
         stored = slot.Slice(SlotLayout.HeadBytes, length);
         return true;
@@ -112,18 +115,27 @@ internal static class Slot
         PageHeader.Crc32C(slot.Slice(SlotLayout.HeadBytes, length), PageHeader.Crc32C(slot[..ChecksumOffset], seed));
 }
 
-/// <summary>The value of an extent in the tree of the extents: the extent's first page (4), then one bit a slot, the first slot's the lowest bit of the first byte. A slot holds a record when its bit
+/// <summary>The value of an extent in the tree of the extents: the extent's first page (4), the number of the log record that made it (8), which each of its slots repeats, then one bit a slot, the first slot's the lowest bit of the
+/// first byte. A slot holds a record when its bit
 /// is set, and is not looked at when it is not. An entry has at least one bit: an extent that lost its last record has none.</summary>
 /// <param name="value">The value.</param>
 internal readonly ref struct ExtentEntry(ReadOnlySpan<byte> value)
 {
     /// <summary>Where the bits begin.</summary>
-    public const int BitsOffset = sizeof(uint);
+    public const int BitsOffset = BirthOffset + sizeof(ulong);
+
+    private const int BirthOffset = sizeof(uint);
 
     private readonly ReadOnlySpan<byte> _bits = value[BitsOffset..];
 
     /// <summary>The extent's first page.</summary>
     public uint First { get; } = BinaryPrimitives.ReadUInt32LittleEndian(value);
+
+    /// <summary>The number of the log record that made the extent; 0 for one the conversion of an older file made.</summary>
+    public ulong Birth { get; } = BinaryPrimitives.ReadUInt64LittleEndian(value[BirthOffset..]);
+
+    /// <summary>Say in <paramref name="value"/> that the log record <paramref name="birth"/> made the extent.</summary>
+    public static void SetBirth(Span<byte> value, ulong birth) => BinaryPrimitives.WriteUInt64LittleEndian(value[BirthOffset..], birth);
 
     /// <summary>The bytes of an entry of <paramref name="layout"/>.</summary>
     public static int BytesFor(SlotLayout layout) => BitsOffset + (layout.SlotsPerExtent + 7) / 8;
