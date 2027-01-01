@@ -230,6 +230,7 @@ internal sealed class SeveralFilesProof : IDisposable
         else _host.Kill();
         try { unit.CloseAll(); }
         catch (FaultHostMedium.Death) { }
+        foreach (var file in _files) file.Pages.ViewsAreGone();
         if (!losesPower) return;
         double kept = _random.Next(3) * 0.5;
         foreach (var file in _files) file.Pages.PowerLoss(_ => _random.NextDouble() < kept);
