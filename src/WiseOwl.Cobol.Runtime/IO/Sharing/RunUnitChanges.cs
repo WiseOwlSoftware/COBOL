@@ -30,7 +30,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     private readonly Dictionary<PhysicalFileIdentity, FileChanges> _byIdentity = [];
     private TransactionId? _id;
 
-    /// <summary>The files whose log is let go of at the end of the COMMIT or ROLLBACK, unless the run unit has them open then: those that it has changed or closed.</summary>
+    /// <summary>The files that the run unit leaves at the end of the COMMIT or ROLLBACK, unless it has them open then: those that it has changed or closed.</summary>
     private readonly HashSet<string> _toLeave = new(HostFile.PhysicalFileComparer);
 
     /// <summary>How often a connector of the run unit has come, gone, or been associated with another file.</summary>
@@ -123,7 +123,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         if (hostPath.Length == 0 || (Logs.IsEmpty && _files.Count == 0)) return;
         string full = Path.GetFullPath(hostPath);
         if (OfFull(full) is { } changes) _toLeave.Add(changes.HostPath);   // at the end of the transaction
-        else if (Logs.Has(full))
+        else if (Logs.Has(full) || _toLeave.Contains(full))
         {
             _toLeave.Add(full);
             LeaveWhatIsClosed(full);
@@ -134,13 +134,14 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal void LeaveTheClosed()
     {
         foreach (string path in _toLeave.ToArray())
-            if (!LeaveWhatIsClosed(path) && !_files.ContainsKey(path) && !CannotBeUsed(path)) _toLeave.Remove(path);   // open: its CLOSE comes back to it
+            if (!LeaveWhatIsClosed(path) && Logs.Has(path) && !_files.ContainsKey(path) && !CannotBeUsed(path)) _toLeave.Remove(path);   // open: its CLOSE comes back to it
     }
 
     private bool LeaveWhatIsClosed(string full)
     {
         if (_files.ContainsKey(full) || IsInUse(full) || CannotBeUsed(full)) return false;
-        Logs.Leave(full);
+        if (Logs.Has(full)) Logs.Leave(full);
+        else if (Directory.Exists(SidecarLockFiles.LockDirectoryOf(full))) PendingCommits.Leave(Medium, full);   // another program has looked beside the file while the transaction had its notes there
         return _toLeave.Remove(full);
     }
 
