@@ -460,16 +460,35 @@ def lead_for(cells):
     if KIND == "line":
         return (NL,) if cells and cells[-1] != NL else ()
     if KIND == "var":
-        return ()                                                # nobody walks a whole file to find out
+        return ()                                                # nothing completes one: it is cut off
     return (ZERO,) * (len(cells) % 2)                            # a record of a fixed length begins at a multiple of it
+
+
+def whole_end(cells):
+    """Where the walk along the length words leaves the last record that is whole."""
+    at = 0
+    while at < (n := frame(cells, at)) <= len(cells):
+        at = n
+    return at
 
 
 def ends_whole(cells):
     """Whether the walk along the length words comes out at the end of the file."""
-    at = 0
-    while at < len(cells) and frame(cells, at) > at:
-        at = frame(cells, at)
-    return at == len(cells)
+    return whole_end(cells) == len(cells)
+
+
+def cut_unfinished(w, who, uid, lg, damaged_is_refused=True):
+    """A record with a length word that another program did not finish stands at the end: nobody finds what comes behind it. The append byte is held, so its writer is dead."""
+    c = w.cells(uid)
+    if KIND != "var" or ends_whole(c) or "leave-the-unfinished" in MUT:
+        return
+    at = whole_end(c)
+    if c[at][0] != "[":                                          # no head of a record
+        if damaged_is_refused:
+            raise Refused()
+        return
+    p_len(w, uid, at, "R")
+    s_data(w, uid, lg, "data (an unfinished record is cut)")
 
 
 def show(cells):
@@ -507,6 +526,8 @@ def tokens_of(cells, excused=(), theirs=()):
             if i in excused and cells[i] == ZERO:
                 i += 1
                 continue
+            if j > len(cells):
+                break                                            # an unfinished record: a READ ends before it
             t = "Z" if cells[i + 2:j] == (ZERO, ZERO) else cells[i + 2][:-1] if i + 2 < min(j, len(cells)) else ""
             if not t or cells[i:j] != rec(t):
                 raise Violation(f"I3: not a record at cell {i}: {show(cells)}")
@@ -767,6 +788,7 @@ def apply_plain(w, who, path, uid, lg, first):
         if not made and not first:                               # nothing of it is in the file: measure again, others may have written
             if torn_space(w.cells(uid), sec, tag_of(body, sec.S)):
                 p_len(w, uid, sec.S[0], tid)
+            cut_unfinished(w, who, uid, lg)
             s_data(w, uid, lg, "data (before the new space)")
             p_unit(w, lg, ("S", measure(w, uid, sec.list(), read_log(w, lg).count)))
             if "S-not-synced" not in MUT:
@@ -906,6 +928,7 @@ def power_redo(w, who, path, uid, lg):
         return
     w.lock(app(uid), who)
     try:
+        cut_unfinished(w, who, uid, lg, damaged_is_refused=False)   # a part of ours is in the log whole
         c = w.cells(uid)
         pieces, values, tags, ends, back, owed = [], {}, {ZERO}, set(), None, set()
         for s in log.secs if "redo-the-last-only" not in MUT else log.secs[-1:]:
@@ -969,6 +992,7 @@ def power_redo(w, who, path, uid, lg):
                 fix(w, uid, off, vs[-1], who)                    # else neither before nor after of any section: changed since by somebody else
         tail = tuple([r for i, (_, r, _) in enumerate(want) if i >= moved and i not in owed])   # the line end an open line was owed is measured anew
         if tail:
+            cut_unfinished(w, who, uid, lg)
             if "redo-on-the-cache" not in MUT:
                 s_data(w, uid, lg, "data (redone)")
             parts = tuple(dict.fromkeys([p for x in log.secs for p in x.parts]))
@@ -1130,6 +1154,8 @@ def checkpoint(w, who, path, uid, lg):
         if w.ino[uid][0] == "d":
             w.lock(app(uid), who)
         try:
+            if w.ino[uid][0] == "d":
+                cut_unfinished(w, who, uid, lg, damaged_is_refused=False)
             if "K-before-the-sync" not in MUT:
                 s_data(w, uid, lg, "data (checkpoint)")
             base = len(w.cells(uid)) if w.ino[uid][0] == "d" else 0
@@ -1367,7 +1393,11 @@ def commit(w, who, tid, files, stores, dies=False):
         for path, uid, _ in files:
             if w.ino[uid][0] == "d":
                 w.lock(app(uid), who)
+            if w.ino[uid][0] == "d" and not (lgs := w.names.get(log_path(w, path, uid))) or w.ino[uid][0] == "d" and not read_log(w, lgs).ident:
+                cut_unfinished(w, who, uid, lgs)
             logs[path] = open_log(w, who, path, uid)
+            if w.ino[uid][0] == "d":
+                cut_unfinished(w, who, uid, logs[path])
             if w.ino[uid][0] == "d" and "cut-unnoticed" not in MUT and stale(w, uid, logs[path]):
                 w.unlock(app(uid), who)
                 checkpoint(w, who, path, uid, logs[path])
@@ -1669,8 +1699,13 @@ def ev_append(where, token):
             w.lock(app(uid), "O")
             c = w.cells(uid)
         lead = lead_for(c)
-        if KIND == "var" and not CUR.strict and not ends_whole(c):
-            raise Blocked()                                      # LIMITS: records with a length word cannot be found again behind a torn one
+        if KIND == "var" and not ends_whole(c):
+            at = whole_end(c)
+            if c[at][0] != "[":
+                raise Blocked()                                  # no head of a record: damage, or a space; the WRITE is refused ('30')
+            w.op(uid, ("l", at))                                 # an unfinished record: cut off, and that is durable before the next one is written
+            w.flush(uid)
+            c = w.cells(uid)
         if where == "G" and KIND == "line" and c and c[-1][0] == "#":
             w.flags |= {f"ended:{w.nuid}"}                       # LIMITS: another name ends the space of a one-byte list
         if lead == (NL,) and any((NL,) in s.list() for p, u in w.names.items() if "/log-" in p for s in read_log(w, u).secs if s.boot != w.boot):
@@ -1689,6 +1724,23 @@ def ev_append(where, token):
         w.out[uid] = w.out.get(uid, ()) + ((token, len(c) + len(lead), w.nuid),)
         if lead and c[-1] == ZERO:                               # it ended a line of cells the power failure lost: no record of its own
             w.exc[uid] = w.exc.get(uid, ()) + (len(c),)
+        w.unlock(app(uid), "O")
+    return run
+
+
+def ev_tear(where, token, cells):
+    """A program is killed in its WRITE: a part of its record is in the file, and nobody was told of it."""
+    def run(w):
+        uid = reach(w, where)
+        w.lock(app(uid), "O")
+        c = w.cells(uid)
+        if not ends_whole(c) and c[whole_end(c)][0] == "[":
+            w.op(uid, ("l", whole_end(c)))
+            w.flush(uid)
+        elif not ends_whole(c):
+            raise Blocked()
+        w.op(uid, ("w", len(w.cells(uid)), rec(token)[:cells], "O"))
+        w.nuid += 1
         w.unlock(app(uid), "O")
     return run
 
@@ -2443,7 +2495,7 @@ def explore(sc, budget=None):
                     after = plan[-1][0] if plan else 0
                     if x.bud[0]:
                         plans += [plan + ((j, k, None),) for j in range(after + 1, CTL.n + 1) for k in sc.faults]
-                        plans += [plan + ((j, "part", None),) for j in CTL.spaces if j > after and "refuse" in sc.faults and (KIND != "var" or sc.strict)]   # LIMITS
+                        plans += [plan + ((j, "part", None),) for j in CTL.spaces if j > after and "refuse" in sc.faults]
                     if x.bud[1]:
                         plans += [plan + ((j, None, e),) for j in range(after + 1, CTL.n + 1) for e in sc.events]
                 for r in results:
@@ -2482,6 +2534,10 @@ SCENARIOS = [
     Scenario("append, another name sets a field of ours to zero", [W1, W2, END], {"G rewrites 2": ev_rewrite(G, 2, "=a1"), "G rewrites 3": ev_rewrite(G, 3, "=a2")}, links=LINK, faults=("die", "refuse")),
     Scenario("append, records with a length word", [W1, W2, END], {"G writes o0": ev_append(G, "o0"), "G writes a longer one": ev_append(G, "+p"), "G writes zeros": ev_append(G, "Z")},
              links=LINK, kind="var", init=("c1",), budget=(1, 1, 1), deep=(2, 1, 2)),
+    Scenario("append, a record with a length word that the power tears", [W1, W2, END], {"G writes o0": ev_append(G, "o0")}, links=LINK, kind="var", init=("c1",), faults=("refuse", "power"), strict=True,
+             budget=(2, 1, 1), deep=(3, 1, 2)),
+    Scenario("append, and a program that dies in its WRITE of a record with a length word", [W1, W2, END], {"G dies in o0": ev_tear(G, "o0", 3), "G writes p0": ev_append(G, "p0")}, links=LINK, kind="var",
+             init=("c1",), budget=(1, 1, 1), deep=(2, 2, 2)),
     Scenario("append one record, two of others with a length word", [W1, W2, END], {"G writes o0": ev_append(G, "o0"), "G writes zeros": ev_append(G, "Z")},
              links=LINK, kind="var", init=("c1",), budget=(1, 2, 2)),
     Scenario("append, given back, then an equal record and the power", [W1, W2, END], {"O writes a1": ev_append(H, "a1")}, handle=True, init=("c1",), faults=("refuse", "power"), strict=True, budget=(2, 1, 1), deep=(2, 1, 2)),
@@ -2571,6 +2627,7 @@ MUTATIONS = {
     "one-byte-true": ("the space for a list of one byte is made with the true byte", ("one empty line, a program that had the file open",), "I"),
     "open-line-unasked": ("who finds an open line at the end ends it without asking for an unfinished COMMIT", ("one empty line, a program that had the file open",), "I3"),
     "V-beats-X": ("a V before the last X still says that the space was given back", ("append, refused twice and killed",), "I"),
+    "leave-the-unfinished": ("an unfinished record of another program stays where the records of a COMMIT go behind it", ("append, and a program that dies in its WRITE of a record with a length word",), "I"),
     "keep-the-torn-space": ("space that was made in part is not cut", (APP_G,), "I"),
     "overwrite-changed": ("the redo writes over a record another program changed", ("append, then rewritten by another name",), "I"),
     "give-back-untold": ("the space is cut off with no unit V", (APP_1,), "I"),
@@ -2635,10 +2692,6 @@ LIMITS = {
         Scenario("limit: set to zero", [W1, W2, END], {"G rewrites 2": ev_rewrite(G, 2, "=a1")}, links=LINK, budget=(2, 1, 1), faults=("die", "refuse"), strict=True), "I"),
     "kill: a transaction of one empty line, and another NAME appends before it is whole": (
         Scenario("limit: one byte", [("W", "F", ""), END], {"G writes o1": ev_append(G, "o1")}, links=LINK, kind="line", budget=(1, 1, 2), faults=("die",), strict=True), "I3"),
-    "refusal: space for records with a length word made in part, its cut refused too, and another appends": (
-        Scenario("limit: torn space", [W1, W2, END], {"G writes o0": ev_append(G, "o0")}, links=LINK, kind="var", init=("c1",), budget=(2, 1, 1), faults=("refuse",), strict=True), "I"),
-    "power: a file with length words that ends inside our space, and another name appends before the redo": (
-        Scenario("limit: torn frame", [W1, W2, END], {"G writes o0": ev_append(G, "o0")}, links=LINK, kind="var", init=("c1",), budget=(1, 1, 1), faults=("power",), strict=True), "I"),
     "power: another's record equal to ours at the place of ours before the redo": (
         Scenario("limit: equal", [W1, END], {"G writes a1": ev_append(G, "a1")}, links=LINK, budget=(1, 1, 2), faults=("power",), strict=True), "I2"),
     "power: a line of ours torn, and another program's line behind it before the redo": (

@@ -260,6 +260,52 @@ public sealed class UnfinishedRecordTests
             });
     }
 
+    /// <summary>A program dies in its COMMIT, and another one while it adds a record behind that. Whoever finishes the COMMIT puts its records where they are found, for each operation of it and a part
+    /// of each length, and when the machine has failed too.</summary>
+    [Theory]
+    [InlineData(Form.Varying, FaultHostMedium.Fault.Die)]
+    [InlineData(Form.VaryingWithTable, FaultHostMedium.Fault.Die)]
+    [InlineData(Form.Varying, FaultHostMedium.Fault.Power)]
+    [InlineData(Form.VaryingWithTable, FaultHostMedium.Fault.PowerKeepingData)]
+    public void A_commit_that_is_finished_behind_an_unfinished_record_is_found(Form form, object fault)
+    {
+        byte[] last = Last(form);
+        int finished = 0;
+        foreach (int length in new[] { 1, 3, 4, 5, 8, 11, last.Length - 1 })
+        {
+            bool hasFired = true;
+            for (int at = 1; hasFired; at++)
+                InAFile(host =>
+                {
+                    File.WriteAllBytes(host, Written(form, Texts[0]));
+                    var medium = new FaultHostMedium((FaultHostMedium.Fault)fault, at);
+                    var registry = Register(new FileRegistry { Medium = medium }, host, form, isCovered: true, FileSharing.AllOther, []);
+                    bool isAnswered = false;
+                    try
+                    {
+                        Assert.Equal("00", Open(registry, FileOpenMode.Extend));
+                        foreach (string text in Texts[1..3]) Assert.Equal("00", Write(registry, text, form));
+                        isAnswered = registry.Transactions.Commit() is null;
+                        registry.CloseAll();
+                    }
+                    catch (FaultHostMedium.Death) { }
+                    hasFired = medium.Fired;
+                    Die(host, last.AsSpan(0, length));
+                    var next = RunUnit(host, form, isCovered: true);
+                    Assert.Equal("00", Open(next, FileOpenMode.Extend));
+                    Assert.Equal("00", Write(next, Texts[3], form));
+                    Assert.Null(next.Transactions.Commit());
+                    next.CloseAll();
+                    bool isDecided = new FileInfo(host).Length > Written(form, Texts[0], Texts[3]).Length;
+                    Assert.True(isDecided || !isAnswered, $"operation {at}, {length} bytes: the answered COMMIT is gone");
+                    byte[] wanted = isDecided ? Written(form, Texts[..4]) : Written(form, Texts[0], Texts[3]);
+                    Assert.Equal($"operation {at}, {length} bytes: {Convert.ToHexString(wanted)}", $"operation {at}, {length} bytes: {Convert.ToHexString(CompilationInputs.ReadShared(host))}");
+                    if (isDecided && !isAnswered) finished++;
+                });
+        }
+        Assert.NotEqual(0, finished);
+    }
+
     /// <summary>A damaged length word with whole records behind it is the permanent error of the READ that meets it (§2023:9.1.13.6 GR1) and of an OPEN EXTEND, and the file stays as it is: for each
     /// of its bytes, every value.</summary>
     [Theory]
