@@ -706,8 +706,8 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   **A READ that sets a lock takes it BEFORE its retrieval** (`GovernedStatement.GrantReadLockBeforeRetrieval`):
   the grant is a test-and-set the host arbitrates, so it is the READ's last conflict test, and a refusal is the record
   operation conflict of §2023:14.9.30.4 GR9 — the RETRY phrase applies and GR10a's unchanged file position indicator holds,
-  because nothing has moved. `HolderOf` before it is a test only: on a connector with no store statement (the sequential
-  organization) another run unit can lock the record between the two. A retrieval that then makes no record available
+  because nothing has moved. No other question comes before it, so the host is asked once (`GovernedStatement.GrantAnswers`). Only a connector
+  that may set no more locks asks `HolderOf` first: a record another connector has locked is `51` for it too, and a free one `54`. A retrieval that then makes no record available
   gives the grant back (`ReleaseUnusedReadLockGrant`). A sequential READ asks for no lock, and whether none is set, before it knows that the record is there to stay
   (2.2.2.15, rule 8). Only GR22's ADVANCING ON LOCK skip-scan grants after its retrieval,
   by its own model, and a refusal there is a locked record it skips.
@@ -743,7 +743,8 @@ an unknowable owner read as dead) each RED on the row it names. The region map: 
 Table 19 column bytes at +0..+4 (`RunUnitFileLock`); the store mutex at +0x100; a sequential file's ENTRY MUTEX at +0x102
 (2.2.2.4, a byte of a lock file of its own: the file it guards may not exist), with the byte of a change that waits for it at +0x106 and that of an
 endpoint that has the lock file open at +0x107, and that of a connector with unsent records at +0x108; the end of a sequential file, held on the file itself while a connector adds to it (`SharedAppendStream`), at +0x109; the LOCK-PRESENCE byte at +0x101,
-held shared by every handle that holds at least one published record lock, so a statement asks that one byte
+held shared by every handle that holds at least one published record lock, and to the end of the statement in which it gives back its last
+(`RecordLockTable.EndStatement`: under single record locking each READ changes one lock for another, and the byte stays), so it says that a record MAY be locked. A statement asks that one byte
 (`RecordLockTable.AnotherRunUnitHoldsLocks`) before it pays for a record identity, a SHA-256 and a record byte; the
 record region at 2^62 + 2^60 for 2^60 bytes. On macOS the same bytes are lock files (`SidecarRegionLocks`; the five Table 19 column bytes likewise, `SidecarColumnLockHost`): a byte offset cannot be
 locked there without a native call whose ABI differs on Apple's arm64, but a held file can be named for the byte, the
@@ -769,7 +770,8 @@ statement's operation, so a WRITE or REWRITE WITH LOCK that answers success hold
 organization takes a hold on the record it is about to change (`FileConnector.RecordHold`, an `IRecordHold`), and `GovernedStatement.RecordHold`
 says what the hold is. For a statement that sets a new lock it is that lock, kept when the statement succeeds and given back when it
 does not. For any other REWRITE or DELETE whose file another run unit can have open it is the record's byte alone
-(`RecordLockTable.HoldForChange`), given back when the change is made: no lock, no ceiling, no presence byte. A WRITE that sets no lock takes
+(`RecordLockTable.HoldForChange`), given back when the change is made: no lock, no ceiling, no presence byte. A keyed statement whose handle may write needs no hold where it found the
+record unlocked: nobody else can lock it before the statement ends or waits, and a wait forgets what was found (`FileConnector.FoundUnlocked`, `ForgetFound`). A WRITE that sets no lock takes
 none, because no connector can have locked a record that does not exist. A keyed statement is inside the store mutex, which a RETRY wait lets go
 of: a statement that waited evaluates its conditions again and the hold is its last test. A sequential change takes the hold in its journal step
 (`SequentialConnector.EnterChange`), which keeps every other run unit's sharing writer out, so the ordinal of a record a WRITE appends is known
