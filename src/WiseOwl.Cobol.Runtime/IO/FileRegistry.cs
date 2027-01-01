@@ -87,6 +87,7 @@ internal sealed class FileRegistry
         finally
         {
             _files.Clear();
+            Transactions.Changes.NoteAssociation();
             Transactions.Clear();   // CloseAll gave back what was kept and ended every transaction it could; the rest are the dead-owner step's
             _locked.Clear();
             _instSeq = 0;
@@ -125,6 +126,7 @@ internal sealed class FileRegistry
         CloseIfOpen(key);               // deregisters from the physical-file table (SharedClose) while _files still holds it
         Transactions.Retire(key, _files.GetValueOrDefault(key));   // what a CLOSE under commit control kept stays the COMMIT's and the ROLLBACK's
         _files.Remove(key);
+        Transactions.Changes.NoteAssociation();
         ForgetConnectorState(key);
     }
 
@@ -150,6 +152,7 @@ internal sealed class FileRegistry
     {
         CloseDisplaced(name);
         _files[name] = connector;
+        Transactions.Changes.NoteAssociation();
     }
 
     /// <summary>Close a still-open internal connector a registration is about to replace:

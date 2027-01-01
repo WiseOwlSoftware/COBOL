@@ -27,7 +27,17 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal Func<string, bool> IsInUse { get; init; } = static _ => false;
 
     private readonly Dictionary<string, FileChanges> _files = new(HostFile.PhysicalFileComparer);
+    private readonly Dictionary<PhysicalFileIdentity, FileChanges> _byIdentity = [];
     private TransactionId? _id;
+
+    /// <summary>The files whose log is let go of at the end of the COMMIT or ROLLBACK, unless the run unit has them open then: those that it has changed or closed.</summary>
+    private readonly HashSet<string> _toLeave = new(HostFile.PhysicalFileComparer);
+
+    /// <summary>How often a connector of the run unit has come, gone, or been associated with another file.</summary>
+    internal int Associations { get; private set; }
+
+    /// <summary>A connector comes, goes, or is associated with another file.</summary>
+    internal void NoteAssociation() => Associations++;
 
     /// <summary>The logs of the files that the run unit has committed to and has open.</summary>
     internal RunUnitLogs Logs { get; } = new(medium);
@@ -52,9 +62,18 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     {
         if (Of(hostPath) is { } standing) return standing;
         string full = Path.GetFullPath(hostPath);
-        var same = identity is null ? null : InOrder.FirstOrDefault(f => f.Changes is { Removed: null, Created: null } && HostFile.IdentityAt(f.HostPath) == identity);
-        return _files[full] = same ?? new(Medium, full, nextOrder());
+        if (identity is not { } file || !_byIdentity.TryGetValue(file, out var changes) || changes.Changes is not { Removed: null, Created: null } || HostFile.IdentityAt(changes.HostPath) != file)
+        {
+            changes = new(Medium, full, nextOrder());
+            if (identity is { } own) _byIdentity[own] = changes;
+        }
+        changes.Names.Add(full);
+        return _files[full] = changes;
     }
+
+    /// <summary>The absolute paths that lead the run unit to the physical file at <paramref name="fullPath"/>: that one, and those by which the transaction has changed it.</summary>
+    internal IReadOnlyList<string> NamesOf(string fullPath) =>
+        OfFull(fullPath) is { } changes && HostFile.PhysicalFileComparer.Equals(changes.HostPath, fullPath) ? changes.Names : [fullPath];
 
     /// <summary>Create the physical file at <paramref name="hostPath"/> with <paramref name="create"/>, which refuses a file that is there. The note of the creation is made before there is a file: a
     /// host that refuses it leaves none (§2023:14.9.27.4 GR25), and the death of the run unit has it removed, but for a death between the file and what the note then says of it, which leaves
@@ -92,26 +111,37 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     /// <summary>The changes to one file are over: they are in it, or rolled back. Its log stays for the next COMMIT, or is let go of by <see cref="LeaveTheClosed"/>.</summary>
     internal void End(FileChanges changes)
     {
-        foreach (string path in _files.Where(f => ReferenceEquals(f.Value, changes)).Select(f => f.Key).ToArray()) _files.Remove(path);
+        foreach (string path in changes.Names) _files.Remove(path);
+        foreach (var identity in _byIdentity.Where(f => ReferenceEquals(f.Value, changes)).Select(f => f.Key).ToArray()) _byIdentity.Remove(identity);
+        _toLeave.Add(changes.HostPath);
         changes.Dispose();
     }
 
     /// <summary>The run unit has closed the physical file at <paramref name="hostPath"/>.</summary>
     internal void Release(string hostPath)
     {
-        if (Logs.IsEmpty || hostPath.Length == 0) return;
-        LeaveWhatIsClosed(Path.GetFullPath(hostPath));
+        if (hostPath.Length == 0 || (Logs.IsEmpty && _files.Count == 0)) return;
+        string full = Path.GetFullPath(hostPath);
+        if (OfFull(full) is { } changes) _toLeave.Add(changes.HostPath);   // at the end of the transaction
+        else if (Logs.Has(full))
+        {
+            _toLeave.Add(full);
+            LeaveWhatIsClosed(full);
+        }
     }
 
     /// <summary>A COMMIT or ROLLBACK is over, and what every CLOSE kept is given back: let go of the logs of the files that the run unit has open no more.</summary>
     internal void LeaveTheClosed()
     {
-        foreach (string path in Logs.Paths) LeaveWhatIsClosed(path);
+        foreach (string path in _toLeave.ToArray())
+            if (!LeaveWhatIsClosed(path) && !_files.ContainsKey(path) && !CannotBeUsed(path)) _toLeave.Remove(path);   // open: its CLOSE comes back to it
     }
 
-    private void LeaveWhatIsClosed(string full)
+    private bool LeaveWhatIsClosed(string full)
     {
-        if (!_files.ContainsKey(full) && !IsInUse(full) && !CannotBeUsed(full)) Logs.Leave(full);
+        if (_files.ContainsKey(full) || IsInUse(full) || CannotBeUsed(full)) return false;
+        Logs.Leave(full);
+        return _toLeave.Remove(full);
     }
 
     /// <summary>The run unit ends: changes that are not committed are dropped, and what its death would leave beside the files is left to the entry step of the next program.</summary>
@@ -120,6 +150,8 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         var open = _files.Keys.ToHashSet(HostFile.PhysicalFileComparer);
         foreach (var changes in InOrder.ToArray()) changes.Dispose();
         _files.Clear();
+        _byIdentity.Clear();
+        _toLeave.Clear();
         foreach (string path in Logs.Paths)
             if (open.Contains(path)) Logs.Abandon(path);
             else Logs.Leave(path);
@@ -137,6 +169,9 @@ internal sealed class RunUnitLogs(IHostMedium medium)
     private readonly Dictionary<string, TransactionLog> _logs = new(HostFile.PhysicalFileComparer);
 
     internal bool IsEmpty => _logs.Count == 0;
+
+    /// <summary>Whether the run unit has the log of the file at the absolute path <paramref name="hostPath"/>.</summary>
+    internal bool Has(string hostPath) => _logs.ContainsKey(hostPath);
 
     internal IReadOnlyList<string> Paths => [.. _logs.Keys];
 

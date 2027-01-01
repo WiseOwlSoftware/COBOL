@@ -34,7 +34,16 @@ internal abstract class FileConnector
     /// file can be: it carries no device-name/literal, so nothing identifies a physical file until the first
     /// OPEN/SORT/MERGE runs <see cref="Associate"/>. The setter is private and <see cref="Associate"/> is its one
     /// caller: GR3's "the association occurs at the time of execution of an OPEN, SORT, or MERGE statement".</summary>
-    public string HostPath { get; private set; }
+    public string HostPath
+    {
+        get;
+        private set
+        {
+            if (value == field) return;
+            field = value;
+            RunUnitChanges.NoteAssociation();
+        }
+    } = "";
 
     /// <summary>
     /// ISO §2023:12.4.5.3 GR3, reached from §2023:14.9.27.4 GR26: establish the connector-to-physical-file association.
@@ -132,6 +141,7 @@ internal abstract class FileConnector
             StatusUpdates++;
             IoConditionName = null;   // a fresh operation: §2023:9.1.13.1's correspondence answers unless one is named
             EverAccessed = true;
+            HasRunSinceTheCommit = true;
             // §2023:9.1.13.7 GR3: the '43' DELETE/REWRITE gate holds only when the IMMEDIATELY-previous operation on
             // this connector was a successful READ. Every status assignment is an operation's outcome
             // (§2023:9.1.13.1's closed statement set, CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK, WRITE), so
@@ -986,6 +996,9 @@ internal abstract class FileConnector
     /// post-read lock acquisition targets; §2023:14.9.30.4 GR11c/d).</summary>
     public virtual string LastReadRecordId => "";
 
+    /// <summary>Whether the record with <paramref name="recordId"/> is one that no other run unit can come to, so a lock on it is this run unit's table alone.</summary>
+    internal virtual bool IsOfTheRunUnitAlone(string recordId) => false;
+
     /// <summary>The endpoint through which this connector's record locks are published to other run units
     /// (<see cref="RegionLocks"/>): §2023:9.1.16, <i>"While locked by a given file connector, a
     /// record is not accessible to another file connector in the same or a different run unit"</i>. Made by the host of
@@ -1231,6 +1244,10 @@ internal abstract class FileConnector
     internal void NoteCommitted(bool closedWithLock) => Committed = new CommittedState(closedWithLock, Modes.IsOpen
         ? new CommittedOpen(OpenNumber, HostPath, Modes.Mode, HostSharing, OptionalAbsent, LastReadUnsuccessful, SaveOrganizationState())
         : null);
+
+    /// <summary>An input-output statement has been executed for the connector since the last COMMIT, so its state may be another than <see cref="Committed"/>, and it may hold locks. Recorded with the I-O
+    /// status, which every such statement sets; a COMMIT has nothing to do for a connector without one, and its cost does not grow with the files that are only open.</summary>
+    internal bool HasRunSinceTheCommit { get; set; }
 
     /// <summary>The connector is no longer under commit control: no ROLLBACK restores it.</summary>
     internal void ForgetCommitted() => Committed = null;

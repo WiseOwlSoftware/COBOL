@@ -191,8 +191,8 @@ internal sealed partial class SequentialConnector
         using (file) return count(file);
     }
 
-    /// <summary>The last record read is one that the run unit's transaction added.</summary>
-    private bool _lastReadIsAdded;
+    /// <summary>The identity of the last record read when it is one that the run unit's transaction added, and null otherwise.</summary>
+    private string? _lastReadAdded;
 
     /// <summary>Where in the file the line ends that this connector left open at the last COMMIT (<see cref="FileViewStream.OpenLineEnd"/>).</summary>
     private long? _openLineEnd;
@@ -309,7 +309,7 @@ internal sealed partial class SequentialConnector
             SeekToRecord(edge.Length, CountRecords(0, edge.Length));
             if (edge.LineEnd.Length > 0) (_codec as LineRecordCodec)?.StandBehindAnUndelimitedLine(edge.Length);
         }
-        _lastReadIsAdded = false;
+        _lastReadAdded = null;
         FillAgain();
     }
 
@@ -388,7 +388,7 @@ internal sealed partial class SequentialConnector
                 ((LineRecordCodec)_codec).StandBehindAnUndelimitedLine(edge.Length);
             }
         }
-        _lastReadIsAdded = false;
+        _lastReadAdded = null;
         FillAgain();
     }
 

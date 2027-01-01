@@ -170,14 +170,18 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// moves by exactly one record. The remaining precondition beyond
     /// <c>SequentialReadReachesRetrieval</c> is a live stream.</remarks>
     public override string PeekSequentialRecordId(bool previous) =>
-        SequentialReadReachesRetrieval && _reader is not null && TargetReadOrdinal(previous) is > 0 and var t && !(TryStartOfTheNext(previous, out long start) && View.IsNextAdded(start))
-            ? t.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        SequentialReadReachesRetrieval && _reader is not null && TargetReadOrdinal(previous) is > 0 and var t
+            ? (TryStartOfTheNext(previous, out long start) ? View.NextAdded(start) : null) ?? t.ToString(System.Globalization.CultureInfo.InvariantCulture)
             : "";   // ordinal 0 is GR21 rule e)'s beginning-of-file, no record, so nothing to conflict with
 
     /// <inheritdoc/>
-    /// <remarks>A record that the run unit's own transaction added has none: no other file connector finds it, so none can ask for it.</remarks>
+    /// <remarks>A record that the run unit's own transaction added has an identity that is not its number in the file, which another run unit's record may have before the COMMIT.</remarks>
     public override string LastReadRecordId =>
-        _readOrdinal > 0 && !_lastReadIsAdded ? _readOrdinal.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+        _readOrdinal > 0 ? _lastReadAdded ?? _readOrdinal.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+
+    /// <inheritdoc/>
+    /// <remarks>So it is of a record that the transaction added: no other run unit finds it before the COMMIT, which releases the lock.</remarks>
+    internal override bool IsOfTheRunUnitAlone(string recordId) => recordId.StartsWith(FileViewStream.AddedMark);
 
     /// <inheritdoc/>  (a sequential REWRITE replaces the record obtained by the last successful READ, §2023:14.9.35)
     protected override string MutationTargetRecordIdCore(string recordImage, RecordExtents? recordExtents) => SequentialMutationTarget;
@@ -821,7 +825,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         _printControl = false;
         _device = DeviceLine.Fresh;
-        _lineEndOwed = _lineEndWritten = _lineEndedAhead = _lastReadIsAdded = false;
+        _lineEndOwed = _lineEndWritten = _lineEndedAhead = false;
+        _lastReadAdded = null;
         _openLineEnd = null;
         _lineEnd = SelectLineEnd();   // the registry told HasLinageClause before this OPEN's body ran
         _codec.Open();   // at the start of this open's physical file, a RECORD VARYING file's frame index new
@@ -1978,10 +1983,11 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         for (int wait = 1; ; wait *= 2)
         {
             EnsureReaderCoherent();   // a sibling's release since the buffer was filled
+            long from = _codec.ReadPosition;
             try
             {
                 string? record = _codec.ReadPhysicalRecord(_reader!, out frameStart, out extents);
-                _lastReadIsAdded = View.WasAdded(frameStart);
+                _lastReadAdded = View.AddedAt(from);
                 return record;
             }
             // Beside a writer of another run unit a RECORD may be seen in part while the host completes the one write that brings it

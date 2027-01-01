@@ -14,9 +14,6 @@ internal sealed class LogLock : IDisposable
     /// <summary>A WIRE VALUE.</summary>
     internal const string FileName = "turn";
 
-    /// <summary>How long one waits for another: a COMMIT takes as long as its records and syncs do.</summary>
-    private static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(1);
-
     private readonly IHostMedium _medium;
     private readonly FileStream _file;
     private readonly RegionLocks _lock;
@@ -27,9 +24,9 @@ internal sealed class LogLock : IDisposable
     internal string Directory { get; }
 
     /// <summary>Hold the lock of <paramref name="directory"/>, waiting for its holder; null when there is no such directory and <paramref name="makes"/> is false. Throws
-    /// <see cref="LogLockTimeoutException"/> when its holder keeps it too long, <see cref="IOException"/> where the host has no such lock, and what a file operation throws where the directory cannot be
+    /// <see cref="LogLockTimeoutException"/> when its holder keeps it longer than <paramref name="longest"/>, <see cref="IOException"/> where the host has no such lock, and what a file operation throws where the directory cannot be
     /// written.</summary>
-    internal static LogLock? Hold(IHostMedium medium, string directory, bool makes)
+    internal static LogLock? Hold(IHostMedium medium, string directory, bool makes, TimeSpan longest)
     {
         string path = Path.Combine(directory, FileName);
         long started = Environment.TickCount64;
@@ -52,7 +49,7 @@ internal sealed class LogLock : IDisposable
                     var answer = endpoint.Hold(HostRegionLocks.LogLockByte, exclusive: true, wait: false);
                     if (answer is RegionLockResult.Unavailable) throw new IOException($"the host cannot lock '{path}', so it can carry no COMMIT on that file (DOC-A.1-75)");
                     if (answer is RegionLockResult.Ok) break;
-                    if (Environment.TickCount64 - started > LongestWait.TotalMilliseconds) throw new LogLockTimeoutException(path);
+                    if (Environment.TickCount64 - started > longest.TotalMilliseconds) throw new LogLockTimeoutException(path);
                     SidecarLockFiles.PauseBeforeRetry(Math.Min(asked, 4));
                 }
                 isHeld = HostFile.IdentityAt(path) is { } there ? there == HostFile.IdentityOf(file.SafeFileHandle) : File.Exists(path);

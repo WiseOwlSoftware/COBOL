@@ -40,7 +40,7 @@ internal sealed class LogKeeper : IDisposable
     internal bool HasLeftAlone { get; private set; }
 
     /// <summary>Whether a COMMIT since the last checkpoint has changed records of the file, so that a sync of the file is owed.</summary>
-    private bool HasRecords => Log.Sections.Exists(s => s.Changes.Form is not null);
+    private bool HasRecords => Log.Sections.HasRecords;
 
     /// <summary>Whether the log is of the file that the caller means: the one he has open, or the one at the path.</summary>
     private bool IsOfTheFile => Log.Identity is not { } meant || (_borrowed is { } own ? HostFile.IdentityOf(own.SafeFileHandle) : HostFile.IdentityAt(_hostPath)) == meant;
@@ -114,7 +114,7 @@ internal sealed class LogKeeper : IDisposable
             if (found is PendingCommit.None && Log.Sections.Count > 0) there.Checkpoint();   // the next one who comes to this path does not have the file
             return found;
         }
-        if (last is not { Changes.Removed: not null, IsNotCommitted: false } && Log.Sections.Exists(s => !s.IsNotCommitted && !s.Changes.IsEmpty)) LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
+        if (last is not { Changes.Removed: not null, IsNotCommitted: false } && Log.Sections.Any(s => !s.IsNotCommitted && !s.Changes.IsEmpty)) LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
         Checkpoint();
         return PendingCommit.None;
     }
@@ -235,56 +235,18 @@ internal sealed class LogKeeper : IDisposable
     internal bool IsFileOlderThanTheLog()
     {
         if (File.Length < KnownEnd()) return true;
-        if (Log.Sections.FindLast(s => s is { Space.Length: > 0, IsNotCommitted: false }) is not { } last) return false;
+        if (Log.Sections.LastPlaced is not { } last) return false;
         Span<byte> there = stackalloc byte[1];
         return File.ReadAt(last.Space!.End - 1, there) == 0 || there[0] != PlainFileCommit.LastByteOf(Log, last);
     }
 
     /// <summary>The end of what the medium or the log holds of the file: what stands behind it, others have appended since.</summary>
-    internal long KnownEnd()
-    {
-        long end = Log.Base;
-        foreach (var section in Log.Sections)
-            if (!section.IsNotCommitted) end = section.Space?.End ?? (section.Before is { } before ? before.Offset + before.Length : end);
-        return end;
-    }
+    internal long KnownEnd() => Log.Sections.KnownEnd;
 
     /// <inheritdoc/>
     public void Dispose()
     {
         _file?.Dispose();
         _file = null;
-    }
-}
-
-/// <summary>The locks of the directories beside physical files that one step holds: a COMMIT those of all its files, taken in the order of their paths, and a log that answers for several files those of the
-/// others.</summary>
-internal sealed class LogLocks(IHostMedium medium) : IDisposable
-{
-    private readonly Dictionary<string, LogLock> _held = new(HostFile.PhysicalFileComparer);
-
-    /// <summary>Hold the lock of <paramref name="directory"/>. False when there is no such directory and <paramref name="makes"/> is false.</summary>
-    internal bool Take(string directory, bool makes)
-    {
-        if (_held.ContainsKey(directory)) return true;
-        if (LogLock.Hold(medium, directory, makes) is not { } held) return false;
-        _held[directory] = held;
-        return true;
-    }
-
-    /// <summary>Whether the lock of <paramref name="directory"/> is held here.</summary>
-    internal bool Has(string directory) => _held.ContainsKey(directory);
-
-    /// <summary>Give back the lock of <paramref name="directory"/>, and remove what is left there when nothing else is.</summary>
-    internal void ReleaseAndTidy(string directory)
-    {
-        if (_held.Remove(directory, out var held)) held.ReleaseAndTidy();
-    }
-
-    /// <inheritdoc/>
-    public void Dispose()
-    {
-        foreach (var held in _held.Values) held.Dispose();
-        _held.Clear();
     }
 }

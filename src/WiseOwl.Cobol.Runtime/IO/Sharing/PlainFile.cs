@@ -74,7 +74,7 @@ internal sealed class PlainFile : IDisposable
     private void WriteAgain(TransactionLog? log)
     {
         if (log is null) throw new IOException($"the medium has refused what '{_hostPath}' holds, and nothing says which bytes it lacks");
-        if (log.Sections.Exists(static s => s.Mark is not null)) SetLength(Length);   // the cut of the old content too
+        if (log.Sections.Any(static s => s.Mark is not null)) SetLength(Length);   // the cut of the old content too
         byte[] piece = new byte[PieceBytes];
         foreach (var (from, to) in log.Sections.SelectMany(PlacesOf))
             for (long at = from; at < to; at += piece.Length)

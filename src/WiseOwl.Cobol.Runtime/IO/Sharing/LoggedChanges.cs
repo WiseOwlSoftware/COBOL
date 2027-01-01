@@ -73,6 +73,9 @@ internal sealed class LoggedChanges(ITransactionLogBytes bytes)
     /// <summary>The content is replaced: all of it is the transaction's own. Null while the file's own content stands.</summary>
     internal LoggedReplacement? Replaced { get; private set; }
 
+    /// <summary>How often the content was replaced or removed: a record that was added to one content is none of the next.</summary>
+    internal int Contents { get; private set; }
+
     /// <summary>The file is removed; null while it is not.</summary>
     internal LoggedFile? Removed { get; private set; }
 
@@ -230,6 +233,7 @@ internal sealed class LoggedChanges(ITransactionLogBytes bytes)
 
     private void VoidTheContent()
     {
+        Contents++;
         _appended.Clear();
         _rewrites.Clear();
         LineEnd = null;

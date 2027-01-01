@@ -105,7 +105,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
                 ? FileStatusCode.Success                     // self re-lock (§2023:9.1.16): idempotent
                 : FileStatusCode.RecordLocked;               // 51: another connector holds it
         if (Preflight(name, holder) is var ceiling && ceiling != FileStatusCode.Success) return ceiling;
-        if (holder?.RecordLocks is { } regions)
+        if (holder?.RecordLocks is { } regions && !holder.IsOfTheRunUnitAlone(recId))
         {
             long recordByte = HostRegionLocks.RecordLockByte(recId);
             switch (Publish(regions, recordByte))
@@ -143,11 +143,13 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// asking nothing about the record. <see cref="RegionLockResult.Held"/>: another run unit has the record locked;
     /// <see cref="RegionLockResult.Ok"/>: held until <see cref="EndChange"/>.</summary>
     public static RegionLockResult HoldForChange(string recId, FileConnector holder) =>
-        holder.RecordLocks is { } regions ? Publish(regions, HostRegionLocks.RecordLockByte(recId)) : RegionLockResult.Unavailable;
+        holder.RecordLocks is { } regions && !holder.IsOfTheRunUnitAlone(recId) ? Publish(regions, HostRegionLocks.RecordLockByte(recId)) : RegionLockResult.Unavailable;
 
     /// <summary>Give back the record <see cref="HoldForChange"/> held.</summary>
-    public static void EndChange(string recId, FileConnector holder) =>
-        holder.RecordLocks?.Release(HostRegionLocks.RecordLockByte(recId));
+    public static void EndChange(string recId, FileConnector holder)
+    {
+        if (!holder.IsOfTheRunUnitAlone(recId)) holder.RecordLocks?.Release(HostRegionLocks.RecordLockByte(recId));
+    }
 
     /// <summary>Record a lock whose record byte <see cref="Publish"/> took, announcing the first
     /// one of an endpoint on the presence byte.
@@ -194,7 +196,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     public RecordLockHolder HolderOf(string name, string recId, FileConnector? asker)
     {
         if (IsHeld(recId)) return HeldBy(name, recId) ? RecordLockHolder.None : RecordLockHolder.ThisRunUnit;
-        return asker?.RecordLocks is { } regions
+        return asker?.RecordLocks is { } regions && !asker.IsOfTheRunUnitAlone(recId)
             && regions.HeldByAnother(HostRegionLocks.RecordLockByte(recId)) == RegionLockResult.Held
             ? RecordLockHolder.AnotherRunUnit
             : RecordLockHolder.None;

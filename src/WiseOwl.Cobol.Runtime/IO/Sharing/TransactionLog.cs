@@ -47,16 +47,16 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
     internal PhysicalFileIdentity? Identity { get; private set; }
 
     /// <summary>How many of the file's first bytes were on the medium at the last checkpoint.</summary>
-    internal long Base { get; private set; }
+    internal long Base => Sections.Base;
 
     /// <summary>The log has a whole unit that this version of the runtime does not know: another version wrote it. Nobody may take it for a log in which nothing is to be done.</summary>
     internal bool IsUnknown { get; private set; }
 
     /// <summary>The COMMITs since the last checkpoint.</summary>
-    internal List<LogSection> Sections { get; } = [];
+    internal LogSections Sections { get; } = new();
 
     /// <summary>The last of them, or null.</summary>
-    internal LogSection? Last => Sections.Count == 0 ? null : Sections[^1];
+    internal LogSection? Last => Sections.Last;
 
     /// <summary>Whether the log has ever had a section: the names of the log and its directory were durable before that.</summary>
     internal bool HasHadSections { get; private set; }
@@ -162,9 +162,9 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
 
     private void Forget()
     {
-        Sections.Clear();
+        Sections.BeginAt(0);
         _decided.Clear();
-        (Identity, Base, _name, IsUnknown, HasHadSections, HasHadCreations, HasRefusedSync) = (null, 0, Guid.Empty, false, false, false, false);
+        (Identity, _name, IsUnknown, HasHadSections, HasHadCreations, HasRefusedSync) = (null, Guid.Empty, false, false, false, false);
     }
 
     // ── What each unit says ───────────────────────────────────────────────────────────────────────────────────────
@@ -187,19 +187,14 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
             case Unit.Section:
                 if (LogSection.Decode(payload.ToArray(), at, _open ?? new(this)) is not { } section) return false;
                 _open = null;
-                if (section.IsRedo)
-                {
-                    Sections.Clear();
-                    Base = section.Before?.Offset ?? section.Space?.Offset ?? Base;
-                }
+                if (section.IsRedo) Sections.BeginAt(section.Before?.Offset ?? section.Space?.Offset ?? Base);
                 Sections.Add(section);
                 _decided.Add(section.Id);
                 HasHadSections = true;
                 HasHadCreations |= section.Changes.Created is not null;
                 return true;
             case Unit.Checkpoint when payload.Length == 8 && _open is null:
-                Base = BinaryPrimitives.ReadInt64LittleEndian(payload);
-                Sections.Clear();
+                Sections.BeginAt(BinaryPrimitives.ReadInt64LittleEndian(payload));
                 HasRefusedSync = false;
                 return true;
             case Unit.SyncRefused when _open is null: return HasRefusedSync = true;
@@ -238,7 +233,8 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
         var magic = TransactionLogFormat.Magic;
         if (payload.Length != HeaderBytes || !payload.StartsWith(magic) || BinaryPrimitives.ReadUInt16LittleEndian(payload[magic.Length..]) != TransactionLogFormat.Version) return false;
         var rest = payload[(magic.Length + sizeof(ushort))..];
-        (_name, Identity, Base) = (new(rest[..16]), TransactionLogFormat.ReadIdentity(rest[16..]), BinaryPrimitives.ReadInt64LittleEndian(rest[(16 + TransactionLogFormat.IdentityBytes)..]));
+        (_name, Identity) = (new(rest[..16]), TransactionLogFormat.ReadIdentity(rest[16..]));
+        Sections.BeginAt(BinaryPrimitives.ReadInt64LittleEndian(rest[(16 + TransactionLogFormat.IdentityBytes)..]));
         return true;
     }
 

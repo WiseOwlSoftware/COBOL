@@ -21,6 +21,9 @@ internal sealed class FileChanges(IHostMedium medium, string hostPath, long orde
     /// <summary>The place of the file in the order in which the run unit came to its files.</summary>
     internal long Order { get; } = order;
 
+    /// <summary>The absolute paths by which the run unit came to the file in this transaction, <see cref="HostPath"/> first.</summary>
+    internal List<string> Names { get; } = [];
+
     /// <summary>What is to be done to the file.</summary>
     internal LoggedChanges Changes => Log.Changes;
 
