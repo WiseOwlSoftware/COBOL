@@ -72,6 +72,9 @@ public static class ScreenStatementOptions
     public static bool BelongsToAcceptAlone(ScreenStatementOption option) => option is not (ScreenStatementOption.Highlight or ScreenStatementOption.Lowlight or ScreenStatementOption.Blink
         or ScreenStatementOption.Bell or ScreenStatementOption.ReverseVideo or ScreenStatementOption.Underline);
 
+    /// <summary>The words of the list.</summary>
+    internal static IEnumerable<string> Spellings => Words.Keys;
+
     /// <summary>The option <paramref name="word"/> writes, or null when it is no word of the list.</summary>
     public static ScreenStatementOption? Of(string word) => Words.TryGetValue(word, out var option) ? option : null;
 }

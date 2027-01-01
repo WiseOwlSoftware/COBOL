@@ -1210,6 +1210,6 @@ public static partial class DiagnosticArms
     public static class CallGivingReceiver
     {
         public static readonly DiagnosticArm ItemHoldsNoReturnCode = new(DiagnosticCatalog.CallGivingReceiver,
-            "CALL ... GIVING '{0}': the program '{1}' has no RETURNING item, so what it gives is its RETURN-CODE, and '{0}' is no numeric or numeric-edited item");
+            "'{0}' after GIVING is no numeric or numeric-edited item: the program '{1}' has no RETURNING item, so what a CALL of it gives is its RETURN-CODE, a number");
     }
 }

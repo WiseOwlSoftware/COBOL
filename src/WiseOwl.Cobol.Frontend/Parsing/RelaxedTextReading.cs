@@ -175,7 +175,7 @@ internal static class RelaxedTextReading
 
         private bool? _hasDecimalComma;
 
-        private static bool EndsAnOperand(int type) => type is CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN || IsLiteral(type)
+        private static bool EndsAnOperand(int type) => TokenSpan.IsRightParenthesis(type) || IsLiteral(type)
             || ParserGrammarFacts.IsNameToken(type);
 
         private static bool IsLiteral(int type) => LiteralTokens.Types.Contains(type)
@@ -195,8 +195,8 @@ internal static class RelaxedTextReading
             if (!Is(i, CobolLexer.FUNCTION)) return LiteralWidth(i);
             int end = i + 2, depth = 0;
             for (; end < tokens.Count; end++)
-                if (tokens[end].Type is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN) depth++;
-                else if (tokens[end].Type is CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN) depth--;
+                if (TokenSpan.IsLeftParenthesis(tokens[end].Type)) depth++;
+                else if (TokenSpan.IsRightParenthesis(tokens[end].Type)) depth--;
                 else if (depth == 0) break;
             return end - i;
         }

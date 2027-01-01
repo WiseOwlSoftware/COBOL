@@ -900,3 +900,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9850](cobol9850/) | warning | --source-format auto chose the reference format of a source, and the choice matters: the source is refused, or it was… |
 | [COBOL9851](cobol9851/) | error | A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the… |
 | [COBOL9852](cobol9852/) | error | The GIVING item of a CALL can hold no number, and the program called has no RETURNING item: it gives its RETURN-CODE. |
+| [COBOL9853](cobol9853/) | warning | An index-name that nothing refers to is spelled as a clause of other compilers, a usage such as COMP-X or the word… |

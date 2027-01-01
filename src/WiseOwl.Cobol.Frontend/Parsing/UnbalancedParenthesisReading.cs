@@ -34,7 +34,7 @@ internal sealed class UnbalancedParenthesisReading(CommonTokenStream tokenStream
         bool changed = false;
         foreach (var offender in offenders)
         {
-            if (!CobolErrorStrategy.IsCloseParen(offender.Type) || offender.Channel != Lexer.DefaultTokenChannel
+            if (!TokenSpan.IsRightParenthesis(offender.Type) || offender.Channel != Lexer.DefaultTokenChannel
                 || offender is not IWritableToken token || !ClosesNothing(offender)
                 || (commentEntries ??= CommentEntryTokens.Of(tree)).Contains(offender.TokenIndex))
                 continue;
@@ -53,8 +53,8 @@ internal sealed class UnbalancedParenthesisReading(CommonTokenStream tokenStream
         for (var token = TokenSpan.PreviousDefault(tokenStream, close.TokenIndex); token is not null && token.Type != CobolLexer.DOT;
              token = TokenSpan.PreviousDefault(tokenStream, token.TokenIndex))
         {
-            if (CobolErrorStrategy.IsCloseParen(token.Type)) depth++;
-            else if (CobolErrorStrategy.IsOpenParen(token.Type) && depth-- == 0) return false;
+            if (TokenSpan.IsRightParenthesis(token.Type)) depth++;
+            else if (TokenSpan.IsLeftParenthesis(token.Type) && depth-- == 0) return false;
         }
         return true;
     }

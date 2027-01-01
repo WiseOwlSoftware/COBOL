@@ -200,8 +200,8 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
                 for (t++; depth > 0 && TokenStream.LA(t) != TokenConstants.EOF; t++)
                 {
                     int u = TokenStream.LA(t);
-                    if (u is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN) depth++;
-                    else if (u is CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN) depth--;
+                    if (TokenSpan.IsLeftParenthesis(u)) depth++;
+                    else if (TokenSpan.IsRightParenthesis(u)) depth--;
                 }
                 continue;
             }

@@ -2566,4 +2566,11 @@ public static partial class DiagnosticCatalog
         + "description entry also includes a LINE clause with a PLUS or MINUS phrase.\" SR15 says the same of the LINE clause.",
         "ISO §2023:13.18.38.3 SR14, SR15",
         No1985Rule: NoScreenSectionIn1985);
+
+    public static readonly DiagnosticDescriptor IndexNameLikeAClause = new(
+        "COBOL9853", "index-name-like-a-clause", DiagnosticSeverity.Warning,
+        "An index-name that nothing refers to is spelled as a clause of other compilers, a usage such as COMP-X or the word SYNCHRONISED: after INDEXED BY "
+        + "every word that can be a name is an index-name.",
+        "ISO §2023:13.18.38.2",
+        Rule1985: "§1985:VI.5.8.2");
 }

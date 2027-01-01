@@ -1587,7 +1587,8 @@
     "COBOL9843",
     "COBOL9850",
     "COBOL9851",
-    "COBOL9852"
+    "COBOL9852",
+    "COBOL9853"
   ],
   "cliOptions": [
     "--assembly-attribute",
@@ -2880,15 +2881,6 @@
       ]
     },
     {
-      "name": "LastReturnedSlots",
-      "parameters": [
-        {
-          "name": "name",
-          "optional": false
-        }
-      ]
-    },
-    {
       "name": "Merge",
       "parameters": [
         {
@@ -2941,10 +2933,6 @@
         {
           "name": "max",
           "optional": false
-        },
-        {
-          "name": "slots",
-          "optional": true
         }
       ]
     },
@@ -2969,10 +2957,6 @@
         },
         {
           "name": "size",
-          "optional": true
-        },
-        {
-          "name": "slots",
           "optional": true
         },
         {

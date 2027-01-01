@@ -1035,7 +1035,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
              && !(_nextEntryFrom is { } after && ANamedEntryBegins(recognizer, after));
              ttype = input.LA(1))
         {
-            if (!IsOpenParen(ttype))
+            if (!TokenSpan.IsLeftParenthesis(ttype))
             {
                 recognizer.Consume();
                 continue;
@@ -1043,8 +1043,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             int depth = 0;
             do
             {
-                if (IsOpenParen(ttype)) depth++;
-                else if (IsCloseParen(ttype)) depth--;
+                if (TokenSpan.IsLeftParenthesis(ttype)) depth++;
+                else if (TokenSpan.IsRightParenthesis(ttype)) depth--;
                 recognizer.Consume();
                 ttype = input.LA(1);
             }
@@ -1184,7 +1184,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         if (SkipsToTheKeyword(recognizer) is { } keyword) return keyword;
         var stream = (ITokenStream)recognizer.InputStream;
-        if (IsOpenParen(stream.LA(1)) || Extents(recognizer).Around(recognizer.Context)?.Marker == stream.LT(1).TokenIndex) return null;
+        if (TokenSpan.IsLeftParenthesis(stream.LA(1)) || Extents(recognizer).Around(recognizer.Context)?.Marker == stream.LT(1).TokenIndex) return null;
         // The word FUNCTION brings a function-name and its argument list with it: deleted alone, it leaves them to be refused again.
         if (stream.LA(1) == CobolLexer.FUNCTION) return null;
         bool operand = IsReservedOperand(recognizer, stream.LT(1));
@@ -1497,12 +1497,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                && ClosedFormatResidues.ClosedFormatResidue(recognizer, at, predictionFailedAt: false) is not null
                && !at.EndsARunBeforeTheNextSentence;
     }
-
-    internal static bool IsOpenParen(int ttype) =>
-        ttype is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN;
-
-    internal static bool IsCloseParen(int ttype) =>
-        ttype is CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN;
 
     /// <summary>Report <paramref name="error"/> at <paramref name="token"/> through the parser's one typed report
     /// (<see cref="CobolParserCoreBase.NotifyParseError"/>).</summary>

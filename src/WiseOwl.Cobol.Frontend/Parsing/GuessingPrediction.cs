@@ -241,12 +241,12 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         for (int i = 0; i < tokens.Size; i++)
             switch (tokens.Get(i).Type)
             {
-                case CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN: 
+                case var type when TokenSpan.IsLeftParenthesis(type):
                     if (open.TryPop(out var outer)) open.Push(outer with { Nests = true });
                     open.Push((i, false, false, false));
                     break;
                 case CobolLexer.COLON when open.TryPop(out var holder): open.Push(holder with { Colon = true }); break;
-                case CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN when open.TryPop(out var pair):
+                case var type when TokenSpan.IsRightParenthesis(type) && open.TryPop(out var pair):
                     groups[pair.At] = new Group(i, pair.Colon, pair.Condition, pair.Nests);
                     if (pair.Condition && tokens.Get(pair.At).Type == CobolLexer.LPAREN && open.TryPop(out var around)) open.Push(around with { Condition = true });
                     break;

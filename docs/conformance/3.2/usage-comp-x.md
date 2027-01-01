@@ -10,4 +10,5 @@ that one.
   a record with one keeps its layout there; here no usage has such a size, and to give the item another would move every item after it. Describe such bytes as `PIC X(3)` and compute the value.
 - **DISPLAY** of the item shows all the digits its bytes can hold, so three for `PIC X COMP-X`; GnuCOBOL shows two for it.
 - **A MOVE to an alphanumeric item** is refused where the standard refuses it for the standard form: a `BINARY-CHAR` item is no operand of it (COBOL0819, §2023:14.9.25.3 SR8).
-- **The words are not reserved.** `COMP-X` is the usage only where a usage is written, and only in a text that has the word at no other place.
+- **The words are not reserved.** `COMP-X` is the usage only where a usage is written and the program names nothing with the word. After an index-name of an INDEXED BY phrase it is the next index-name, as the standard has it (§2023:13.18.38.2);
+  where nothing refers to that index, a warning says so (COBOL9853).

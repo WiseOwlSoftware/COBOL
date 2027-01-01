@@ -825,8 +825,8 @@ internal static class ParseErrorDiagnoses
         int open = 0;
         for (var token = TokenSpan.NextDefault(stream, name.TokenIndex); token is not null; token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
-            if (token.Type == CobolLexer.LPAREN) open++;
-            else if (token.Type == CobolLexer.RPAREN) open--;
+            if (TokenSpan.IsLeftParenthesis(token.Type)) open++;
+            else if (TokenSpan.IsRightParenthesis(token.Type)) open--;
             else if (open == 0 && token.Type is CobolLexer.OF or CobolLexer.IN) token = TokenSpan.NextDefault(stream, token.TokenIndex) ?? token;
             else if (open == 0) return token.Type != CobolLexer.TIMES;
         }
@@ -1148,7 +1148,7 @@ internal static class ParseErrorDiagnoses
     /// <summary>A token that opens a subscript or reference modification (any of the three '(' twins) or a
     /// qualifier (OF / IN): the suffixes a <c>dataReference</c> admits and a mnemonic-name does not.</summary>
     private static bool IsMnemonicSuffixStart(int type) =>
-        type is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN or CobolLexer.OF or CobolLexer.IN;
+        TokenSpan.IsLeftParenthesis(type) || type is CobolLexer.OF or CobolLexer.IN;
 
     /// <summary>True when the default-channel tokens from <paramref name="index"/> spell <c>[AT] END</c>.</summary>
     private static bool IsAtEndAhead(ITokenStream stream, int index)

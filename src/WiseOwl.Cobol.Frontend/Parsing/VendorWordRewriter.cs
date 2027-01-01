@@ -35,6 +35,12 @@ public static class VendorWordRewriter
         .Concat(NonstandardExtensionRegister.ContextualUsages.Select(static usage => KeyValuePair.Create(usage, (CobolLexer.COMP_5, (Func<Place, bool>)UsageFits)))),
         CobolKeywords.Comparer);
 
+    /// <summary>The words this class reads as keywords.</summary>
+    internal static IEnumerable<string> Spellings => Words.Keys;
+
+    /// <summary>Do other compilers begin a clause of a data description entry with <paramref name="word"/>, a usage or SYNCHRONISED?</summary>
+    internal static bool BeginsAnEntrysClause(string word) => Words.TryGetValue(word, out var row) && row.Word is CobolLexer.COMP_5 or CobolLexer.SYNCHRONIZED;
+
     private static bool UsageFits(Place at) => at.Division == CobolLexer.DATA && !at.AfterLevel
         && (at.Previous == CobolLexer.IS && at.BeforePrevious == CobolLexer.USAGE || !TakesName(at.Previous));
 

@@ -100,8 +100,8 @@ internal readonly record struct FaultedStatement(IToken Verb, int End)
         for (var at = from; at is { Type: not TokenConstants.EOF }; at = TokenSpan.NextDefault(stream, at.TokenIndex))
         {
             if (at.Type == CobolLexer.DOT) return at.TokenIndex;
-            if (CobolErrorStrategy.IsOpenParen(at.Type)) depth++;
-            else if (CobolErrorStrategy.IsCloseParen(at.Type)) depth--;
+            if (TokenSpan.IsLeftParenthesis(at.Type)) depth++;
+            else if (TokenSpan.IsRightParenthesis(at.Type)) depth--;
             else if (depth <= 0)
             {
                 if (ParserGrammarFacts.StatementOpeners.Contains(at.Type) || ParserGrammarFacts.ScopeTerminator(at.Type) is not null

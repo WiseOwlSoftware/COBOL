@@ -209,6 +209,8 @@ The conformance statement records these entries for this entry's rules:
 - **D-RW-ABSENT-OCCURRENCE-STEP** (determination): the column of a later occurrence when an earlier one is wholly absent ([§2023:13.18.38.4 GR12](../../../../standard/2023/clause-13-18-38/#13-18-38-4-gr12))
 - **D-SCREEN-OCCURS-NAME** (determination): the name of a screen item inside an entry with the OCCURS clause in a DISPLAY, ACCEPT or SET statement ([§2023:13.18.38.4 GR5](../../../../standard/2023/clause-13-18-38/#13-18-38-4-gr5))
 - **D-VALIDATE-CAPACITY** (determination): identifier-1 of VALIDATE may be the item the CAPACITY phrase of an OCCURS clause names
+- **british-spelling** (nonstandard extension): British spellings: ORGANISATION, INITIALISE, INITIALISED, SYNCHRONISED, FOREGROUND-COLOUR, BACKGROUND-COLOUR
+- **usage-comp-x** (nonstandard extension): USAGE COMP-X / COMPUTATIONAL-X: a binary number without a sign of as many bytes as the PICTURE says
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-128** (Annex A.1, implementor-defined): OCCURS clause — range of values allowed in the index
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
@@ -385,4 +387,5 @@ lines 01
 - [COBOL9790](../../../../reference/diagnostics/cobol9790/) (error): A screen description entry is in a table of more than two dimensions.
 - [COBOL9791](../../../../reference/diagnostics/cobol9791/) (error): The operand of the FROM, TO or USING clause of a screen item in a table is not an element of a table of the same shape…
 - [COBOL9792](../../../../reference/diagnostics/cobol9792/) (error): A screen description entry with the OCCURS clause writes a LINE or COLUMN clause without PLUS or MINUS, and its other…
+- [COBOL9853](../../../../reference/diagnostics/cobol9853/) (warning): An index-name that nothing refers to is spelled as a clause of other compilers, a usage such as COMP-X or the word…
 <!-- /generated:diagnostics -->

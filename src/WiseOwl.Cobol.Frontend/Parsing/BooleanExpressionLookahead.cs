@@ -124,8 +124,8 @@ internal ref struct BooleanExpressionLookahead
         {
             switch (Type)
             {
-                case CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN: depth++; break;
-                case CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN: depth--; break;
+                case var type when TokenSpan.IsLeftParenthesis(type): depth++; break;
+                case var type when TokenSpan.IsRightParenthesis(type): depth--; break;
                 case CobolLexer.COLON: colon |= depth == 1; break;
                 case CobolLexer.DOT or TokenConstants.EOF: return colon;
             }

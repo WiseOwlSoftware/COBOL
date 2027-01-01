@@ -163,6 +163,7 @@ internal sealed class GroupParse(FrontendOptions options)
         // The units whose mode the rewriter decided on this stream: the binder asks the tree, never the clause.
         tree.DebuggingModeUnits = reading.DebuggingModeUnits;
         tree.TallyWords = new TallyWords(tokens, parser.OwnWords);
+        tree.UnusedIndexNamesLikeClauses = parser.OwnWords.UnusedIndexNamesLikeClauses;
         tree.ListingControls = [.. listingControls.OrderBy(static c => c.Line)];
 
         // ISO §1985:IV.7.3.3 / §1985:IV.7.4: each separator period the reference format shows forgotten before an area-A

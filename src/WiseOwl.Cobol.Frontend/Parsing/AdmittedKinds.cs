@@ -328,8 +328,8 @@ internal static class AdmittedKinds
     private static string? Spelling(int type)
     {
         // Each side's three paren twins are the one character (decided here, both twins).
-        if (type is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN) return "(";
-        if (type is CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN) return ")";
+        if (TokenSpan.IsLeftParenthesis(type)) return "(";
+        if (TokenSpan.IsRightParenthesis(type)) return ")";
         if (type == CobolParserCore.ZERO_ARITH) return "ZERO";   // the parser's virtual twin of the ZERO token
         if (type is CobolParserCore.PERFORM_INLINE or CobolParserCore.EXIT_PERFORM) return "PERFORM";   // and of the PERFORM token
         if (type == CobolParserCore.DISPLAY_POSITIONED) return "DISPLAY";
