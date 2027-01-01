@@ -18,18 +18,18 @@
 # which adjudication>"`, and writes it as the `# Last recorded:` line below.
 #
 # Tab-separated, sorted by id; a leading # is a comment. Columns: id<TAB>tier<TAB>verdict
-# Last recorded: R71, the relaxed rules with a clear meaning need no option: 74 cases that GnuCOBOL accepts are accepted now, each with the warning of its rule (CALL arguments 24, numbers of 32 to 38 digits 18, ANY LENGTH in an outermost program 8, and 24 of other rows). One is accepted where GnuCOBOL refuses: syn_occurs:29 has OCCURS at levels 01 and 77 under -std=cobol2014, which GnuCOBOL's default mode accepts too and --strict refuses here.
-configuration:105	ISO_PINNED	AGREE_REJECT
-configuration:126	DEFAULT_DIALECT	AGREE_REJECT
-configuration:147	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
+# Last recorded: removed elements without effect are accepted by default with a warning (10 cases), an empty inline PERFORM needs --permissive (run_misc:2592); kb/Work R71
+configuration:105	ISO_PINNED	WE_ACCEPT_THEY_REJECT
+configuration:126	DEFAULT_DIALECT	WE_ACCEPT_THEY_REJECT
+configuration:147	DEFAULT_DIALECT	AGREE_ACCEPT
 configuration:176	DEFAULT_DIALECT	WE_ACCEPT_THEY_REJECT
-configuration:214	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
-configuration:22	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
-configuration:241	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
-configuration:260	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
+configuration:214	DEFAULT_DIALECT	AGREE_ACCEPT
+configuration:22	DEFAULT_DIALECT	AGREE_ACCEPT
+configuration:241	DEFAULT_DIALECT	AGREE_ACCEPT
+configuration:260	DEFAULT_DIALECT	AGREE_ACCEPT
 configuration:293	DEFAULT_DIALECT	WE_ACCEPT_THEY_REJECT
-configuration:368	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
-configuration:43	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
+configuration:368	DEFAULT_DIALECT	AGREE_ACCEPT
+configuration:43	DEFAULT_DIALECT	AGREE_ACCEPT
 configuration:787	DEFAULT_DIALECT	WE_ACCEPT_THEY_REJECT
 configuration:827	DEFAULT_DIALECT	AGREE_REJECT
 configuration:885	DEFAULT_DIALECT	AGREE_ACCEPT
@@ -657,7 +657,7 @@ run_misc:1106	DEFAULT_DIALECT	AGREE_ACCEPT
 run_misc:11291	DEFAULT_DIALECT	AGREE_ACCEPT
 run_misc:11370	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 run_misc:11425	DEFAULT_DIALECT	AGREE_ACCEPT
-run_misc:11453	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
+run_misc:11453	DEFAULT_DIALECT	AGREE_ACCEPT
 run_misc:11479	DEFAULT_DIALECT	AGREE_ACCEPT
 run_misc:11549	DEFAULT_DIALECT	AGREE_ACCEPT
 run_misc:11600	DEFAULT_DIALECT	AGREE_ACCEPT
@@ -732,7 +732,7 @@ run_misc:2453	DEFAULT_DIALECT	AGREE_ACCEPT
 run_misc:2487	DEFAULT_DIALECT	AGREE_ACCEPT
 run_misc:2528	DEFAULT_DIALECT	AGREE_ACCEPT
 run_misc:2551	DEFAULT_DIALECT	AGREE_ACCEPT
-run_misc:2592	DEFAULT_DIALECT	AGREE_ACCEPT
+run_misc:2592	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 run_misc:2618	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 run_misc:2642	DEFAULT_DIALECT	AGREE_ACCEPT
 run_misc:2669	DEFAULT_DIALECT	AGREE_ACCEPT
