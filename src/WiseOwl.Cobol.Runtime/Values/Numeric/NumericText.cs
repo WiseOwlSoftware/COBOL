@@ -291,7 +291,7 @@ public static class NumericText
         return FromAlphanumericText(image);
     }
 
-    /// <summary><see cref="FromAlphanumericSending"/> for a receiver of more than <see cref="MaxSendingCharacterPositions"/> digits, which a compatibility mode
+    /// <summary><see cref="FromAlphanumericSending"/> for a receiver of more than <see cref="MaxSendingCharacterPositions"/> digits, which a relaxed rule
     /// accepts (<c>RelaxedRules.MoreThan31Digits</c>): the rightmost <see cref="MaxWideSendingCharacterPositions"/> positions are used, so no digit such a
     /// receiver has room for is lost.</summary>
     /// <param name="image">The characters of the sending operand.</param>

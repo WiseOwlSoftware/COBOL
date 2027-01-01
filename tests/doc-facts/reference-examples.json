@@ -7804,6 +7804,24 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol3147_1",
+      "page": "docs/manual/reference/diagnostics/cobol3147.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ONEDOT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 5 TO N.\n           DISPLAY N.\n           STOP RUN.\n",
+      "expected": "05\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol3150_1",
+      "page": "docs/manual/reference/diagnostics/cobol3150.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LEDGER.\n       OPTIONS.\n           ARITHMETIC IS STANDARD-DECIMAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 TOTAL-IN  PIC 9(31) VALUE 12.\n       01 TOTAL-OUT PIC 9(31).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE TOTAL-OUT = TOTAL-IN\n           DISPLAY TOTAL-OUT\n           STOP RUN.\n",
+      "expected": "0000000000000000000000000000012\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol3317_1",
       "page": "docs/manual/reference/diagnostics/cobol3317.md",
       "edition": 85,
@@ -13374,6 +13392,7 @@
       "edition": 2023,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BIGNUM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BIG-TOTAL       PIC 9(32).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 1 TO BIG-TOTAL\n           DISPLAY BIG-TOTAL\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL0801",
@@ -14456,7 +14475,7 @@
       "diagnostics": [
         {
           "code": "COBOL0873",
-          "severity": "error"
+          "severity": "warning"
         }
       ]
     },
@@ -14739,6 +14758,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DECLIT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  RATE-OUT        PIC 9.99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 1,25 TO RATE-OUT\n           DISPLAY RATE-OUT\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL0895",
@@ -15272,6 +15292,7 @@
       "edition": 2023,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWLEN.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  TEXT-IN         PIC X ANY LENGTH.\n       PROCEDURE DIVISION USING TEXT-IN.\n       MAIN-PARAGRAPH.\n           DISPLAY FUNCTION LENGTH(TEXT-IN)\n           GOBACK.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL1542",
@@ -16359,6 +16380,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IDXMOVE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CITY-TABLE      VALUE \"BOSTONDENVER\".\n           05  CITY        PIC X(6) OCCURS 2 TIMES\n                           INDEXED BY CITY-IDX.\n       01  SLOT-NUMBER     PIC 9.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET CITY-IDX TO 2\n           MOVE CITY-IDX TO SLOT-NUMBER\n           DISPLAY SLOT-NUMBER \" \" CITY (CITY-IDX)\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL1637",
@@ -16528,6 +16550,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STRREFMOD.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  FULL-NAME       PIC X(20) VALUE SPACES.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           STRING \"ADA\" \" \" \"LOVELACE\" DELIMITED BY SIZE\n               INTO FULL-NAME(1:12)\n           END-STRING\n           DISPLAY FULL-NAME\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL1651",
@@ -17333,6 +17356,7 @@
       "edition": 2023,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PTRGRP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  LINKS.\n           05  NEXT-LINK       USAGE POINTER.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET NEXT-LINK TO NULL\n           IF NEXT-LINK = NULL\n               DISPLAY \"END OF CHAIN\"\n           END-IF\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL1724",
@@ -19923,6 +19947,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCC01.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TABLE-ROW       PIC X(3) OCCURS 3 TIMES.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"TABLE\"\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2404",
@@ -20196,6 +20221,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FSTAT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT IN-FILE ASSIGN TO \"FSTAT.DAT\"\n               FILE STATUS IS IN-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  IN-FILE.\n       01  IN-RECORD       PIC X(10).\n       WORKING-STORAGE SECTION.\n       01  IN-STATUS       PIC 9(2).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN INPUT IN-FILE\n           DISPLAY IN-STATUS\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2455",
@@ -20287,6 +20313,7 @@
       "edition": 2023,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FLOATCMT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"HELLO\"*> greet the user\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2495",
@@ -20521,6 +20548,7 @@
       "edition": 2023,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LSBLOCK.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTE-FILE ASSIGN TO \"LSBLOCK.TXT\"\n               ORGANIZATION IS LINE SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTE-FILE\n           RECORD CONTAINS 20 CHARACTERS.\n       01  NOTE-LINE       PIC X(20).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTE-FILE\n           CLOSE NOTE-FILE\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2605",
@@ -20560,6 +20588,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COMMASP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  A               PIC 9 VALUE 1.\n       01  B               PIC 9 VALUE 2.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY A;B\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2631",
@@ -20573,6 +20602,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PERIODSP.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"HELLO\".STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2632",
@@ -20586,6 +20616,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LITSEP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  GREETING        PIC X(5).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE \"HELLO\"TO GREETING\n           DISPLAY GREETING\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2633",
@@ -21578,6 +21609,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MIXSECT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM REPORT-SECTION\n           STOP RUN.\n       REPORT-SECTION SECTION.\n       REPORT-PARAGRAPH.\n           DISPLAY \"REPORTING\".\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2797",
@@ -21812,6 +21844,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECDEP.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT MSG-FILE ASSIGN TO \"MSGS.DAT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  MSG-FILE\n           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS\n               DEPENDING ON MSG-LENGTH.\n       01  MSG-RECORD      PIC X(20).\n       WORKING-STORAGE SECTION.\n       01  MSG-LENGTH      PIC S99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT MSG-FILE\n           MOVE \"HELLO\" TO MSG-RECORD\n           MOVE 5 TO MSG-LENGTH\n           WRITE MSG-RECORD\n           CLOSE MSG-FILE\n           OPEN INPUT MSG-FILE\n           READ MSG-FILE\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY MSG-LENGTH\n           CLOSE MSG-FILE\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2922",
@@ -21994,6 +22027,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CONFORDER.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. WISEOWL.\n       SOURCE-COMPUTER. WISEOWL.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"CONFIGURED\"\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2987",
@@ -22007,6 +22041,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OPSPACE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE           PIC 9(3) VALUE 120.\n       01  TAX             PIC 9(3) VALUE 15.\n       01  TOTAL           PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE TOTAL = PRICE+TAX\n           DISPLAY TOTAL\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL2993",
@@ -22088,6 +22123,36 @@
       "diagnostics": [
         {
           "code": "COBOL3146",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol3147_0",
+      "page": "docs/manual/reference/diagnostics/cobol3147.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TWODOTS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 5 TO N. .\n           DISPLAY N.\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL3147",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol3150_0",
+      "page": "docs/manual/reference/diagnostics/cobol3150.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LEDGER.\n       OPTIONS.\n           ARITHMETIC IS STANDARD-DECIMAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 TOTAL-IN  PIC 9(38) VALUE 12.\n       01 TOTAL-OUT PIC 9(38).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE TOTAL-OUT = TOTAL-IN\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL3150",
+          "severity": "warning"
+        },
+        {
+          "code": "COBOL0801",
           "severity": "warning"
         }
       ]
@@ -22689,6 +22754,7 @@
       "edition": 2023,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OUTER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CITY            PIC X(6) VALUE \"BOSTON\".\n       PROCEDURE DIVISION.\n           CALL \"SHOW-TEXT\" USING CITY\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOW-TEXT.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  TEXT-IN         PIC X ANY LENGTH.\n       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.\n           CALL \"PRINT-IT\" USING TEXT-IN\n           GOBACK.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PRINT-IT.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  LINE-IN         PIC X(6).\n       PROCEDURE DIVISION USING LINE-IN.\n           DISPLAY LINE-IN\n           GOBACK.\n       END PROGRAM PRINT-IT.\n       END PROGRAM SHOW-TEXT.\n       END PROGRAM OUTER.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL5981",
@@ -23744,6 +23810,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. AUTHPER.\n       AUTHOR JANE PROGRAMMER.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"HELLO\"\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL7166",
@@ -24099,6 +24166,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OPSPACE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  QTY             PIC 99 VALUE 12.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF QTY>10\n               DISPLAY \"LARGE ORDER\"\n           END-IF\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL7672",
@@ -24328,6 +24396,7 @@
       "edition": 2023,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPROG.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"SHOWNUM\" USING BY CONTENT 5\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWNUM.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  NUM-IN          PIC 9.\n       PROCEDURE DIVISION USING NUM-IN.\n       SHOW-PARAGRAPH.\n           DISPLAY NUM-IN\n           GOBACK.\n       END PROGRAM SHOWNUM.\n       END PROGRAM MAINPROG.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL9500",
@@ -24536,6 +24605,7 @@
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STRAY.\n       DATA DIVISION.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"A\".\n           .\n           STOP RUN.\n",
+      "strict": true,
       "diagnostics": [
         {
           "code": "COBOL9641",

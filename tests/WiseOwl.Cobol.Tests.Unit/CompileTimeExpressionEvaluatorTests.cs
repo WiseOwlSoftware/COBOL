@@ -31,15 +31,16 @@ public sealed class CompileTimeExpressionEvaluatorTests
     /// <summary>Evaluate <paramref name="text"/> as an arithmetic operand at <paramref name="edition"/>;
     /// <paramref name="names"/> supplies any numeric constant-name values (as their literal texts).</summary>
     internal static (CompileTimeExpressionEvaluator.CtNumber? Result, CollectingDiag Diag) Eval(
-        string text, Dictionary<string, string>? names = null, int edition = 2023)
+        string text, Dictionary<string, string>? names = null, int edition = 2023, Acceptance acceptance = Acceptance.Default)
     {
+        var target = EditionInfo.Of(edition, acceptance);
         var flag = new ErrorFlag();
         var lexer = new CobolLexer(new AntlrInputStream(text));
         lexer.RemoveErrorListeners();
         lexer.AddErrorListener(flag);
         var tokens = new CommonTokenStream(lexer);
         ZeroTokenRewriter.Rewrite(tokens);
-        var parser = new Core(tokens) { Edition = EditionInfo.Of(edition) };
+        var parser = new Core(tokens) { Edition = target };
         parser.RemoveErrorListeners();
         parser.AddErrorListener(flag);
         Core.ArithmeticExpressionContext ctx = parser.arithmeticExpression();
@@ -48,7 +49,7 @@ public sealed class CompileTimeExpressionEvaluatorTests
 
         var diag = new CollectingDiag();
         var ev = new CompileTimeExpressionEvaluator(
-            edition: EditionInfo.Of(edition),
+            edition: target,
             resolveName: w => names is not null && names.TryGetValue(w.GetText(), out var t) && CtNumeric.TryParseLiteral(t, out var v)
                 ? CtValue.Numeric(v, t) : null,
             diag: diag, vocab: Vocab, decimalPointIsComma: false);
@@ -140,13 +141,16 @@ public sealed class CompileTimeExpressionEvaluatorTests
 
     /// <summary>§2023:8.3.3.3.2 — a sole fixed-point literal past the edition's digit capacity (31) has no value. It is
     /// a literal (§2023:7.3.11.4 GR5), so the limit is the literal's own, which the literal screen reports where the literal is written,
-    /// and not the §2023:7.3.6.2 SR2 intermediate-result range an arithmetic mode imposes, which the evaluator would report.</summary>
+    /// and not the §2023:7.3.6.2 SR2 intermediate-result range an arithmetic mode imposes, which the evaluator would report. Where the limit is not
+    /// enforced (<see cref="RelaxedRules.MoreThan31Digits"/>), every digit is kept.</summary>
     [Fact]
     public void OverCapacitySoleLiteral_HasNoValue()
     {
-        var (r, diag) = Eval("123456789012345678901234567890123456");   // 36 digit positions
+        const string digits36 = "123456789012345678901234567890123456";
+        var (r, diag) = Eval(digits36, acceptance: Acceptance.Strict);
         Assert.Null(r);
         Assert.Empty(diag.Reports);
+        Assert.Equal(digits36, Eval(digits36).Result!.Value.Literal);
     }
 
     /// <summary><see cref="CompileTimeExpressionEvaluator.CtNumber.IsInteger"/> is the §2023:13.10.3 SR2

@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** The MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER and PROGRAM-POINTER usages are not in ANSI X3.23-1985, whose USAGE clause has BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only ([§1985:VI.5.14.2](../../../standard/1985/section-vi-5/#vi-5-14-2)), so it states no rule about where one may be written.
 
 ISO [§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3) syntax rule 14: "A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or PROGRAM-POINTER phrase may be specified only for an elementary data item at level 1 or an elementary data item subordinate to a type declaration that includes the STRONG phrase." (A level-77 entry satisfies the first arm: [§2023:13.11.1](../../../standard/2023/clause-13-11/#13-11-1) makes the level-1 and level-77 spellings ALTERNATIVES for one data element that "bear[s] no hierarchical relationship to any other data item", and [§2023:8.5.1.3.2](../../../standard/2023/clause-8-5/#8-5-1-3-2) puts a 77 entry outside the level system altogether — "three types of entries exist for which there is no true concept of level". The group form is reached through [§2023:13.18.60.4 GR1](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr1), which applies a group's usage "only to each elementary item in the group" — at that item's own level.)
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: An item of USAGE POINTER, PROGRAM-POINTER or FUNCTION-POINTER subordinate to a group. The group holds the pointer.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -39,7 +45,7 @@ To fix it, declare the item at level 01 or 77. If it must travel with other item
 <!-- hand:example -->
 This program declares a pointer under the group `LINKS`:
 
-```cobol edition=2023 format=fixed expect=COBOL1724
+```cobol edition=2023 format=fixed option=strict expect=COBOL1724
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PTRGRP.
        DATA DIVISION.

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Listing;
@@ -54,7 +55,7 @@ public sealed class PhysicalLineKindDriftTests
     [Fact]
     public void EveryFixedFormLine_RecordsTheKindItsIndicatorGives()
     {
-        var gates = new ReferenceFormatDiagnostics(85, false, new DiagnosticBag());
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(85), new DiagnosticBag());
         LogicalLineConverter.NormalizeToFreeFormMapped(string.Join('\n', FixedCorpus), gates, "kinds.cob", initialFixed: true,
             out var map);
         for (int n = 1; n <= FixedCorpus.Length; n++)
@@ -77,7 +78,7 @@ public sealed class PhysicalLineKindDriftTests
             ">>DEFINE X AS 1",
             "PROGRAM-ID. FREE1.",
         ];
-        var gates = new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag());
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag());
         LogicalLineConverter.NormalizeToFreeFormMapped(string.Join('\n', lines), gates, "free.cob", initialFixed: false, out var map);
         PhysicalLineKind[] expected =
         [
@@ -92,7 +93,7 @@ public sealed class PhysicalLineKindDriftTests
     [Fact]
     public void KindAt_OutsideTheText_Throws()
     {
-        LogicalLineConverter.NormalizeToFreeFormMapped("000100 X.", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "one.cob", initialFixed: true, out var map);
+        LogicalLineConverter.NormalizeToFreeFormMapped("000100 X.", new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "one.cob", initialFixed: true, out var map);
         Assert.Throws<ArgumentOutOfRangeException>(() => map.KindAt(2));
         Assert.Throws<ArgumentOutOfRangeException>(() => map.KindAt(0));
     }

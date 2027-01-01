@@ -538,7 +538,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             + $"and an index-name is no operand of an arithmetic expression ({EditionInfo.Designated(ed.NotArithmetic())}; "
             + $"{ed.AdmitsIndexNameOnly()} as a subscript, in PERFORM/SEARCH VARYING, in SET, or in a relation condition)";
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticArms.IndexNameContext.AcceptedUnderPermissiveComputingOccurrenceNumber, what);
+            data.Edition.Tolerated(DiagnosticArms.IndexNameContext.AcceptedUnderPermissiveComputingOccurrenceNumber, what);
         else
             data.Edition.Error(DiagnosticArms.IndexNameContext.WriteIndexNameAloneIntegerSet, what, name);
     }

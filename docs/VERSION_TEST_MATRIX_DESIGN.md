@@ -39,7 +39,7 @@ Each construct case carries metadata (from the reference doc, see §4):
 | Condition | Expected outcome at edition V |
 |---|---|
 | `V < introducedIn` | **REJECT** — diagnostic "feature requires COBOL-`introducedIn`" (introduction-gating) |
-| `removedIn ≤ V` | **REJECT / removed** — diagnostic per the reference-doc row (error in strict V; or warn under `--permissive`, §10 #1) |
+| `removedIn ≤ V` | **REJECT / removed** — diagnostic per the reference-doc row (an error; a warning under `--permissive`, and with no option where the row's `withoutEffect` says the construct has no effect on the program, §10 #1) |
 | `introducedIn ≤ V < removedIn` | **COMPILE** — and, if the construct has a confirmed `variant`, print `variant.outputs[V]` |
 
 A cell is *green* when the actual outcome equals `f(case, V)`.
@@ -47,19 +47,14 @@ A cell is *green* when the actual outcome equals `f(case, V)`.
 ## 3. The three correctness invariants (as property tests)
 
 - **INV-1 — Continuity.** ∀ COBOL-85 program P (the NIST CCVS85 corpus) and ∀ V ≥ 85: P **compiles** at V, *unless* P
-  hits one of **three** legitimate-breakage classes: **(a)** P uses a construct with
-  `removedIn ≤ V` (a removed/obsoleted feature); **(b)** P uses, as a user-defined word, a word that became a
+  hits one of **two** legitimate-breakage classes: **(a)** P uses a construct with
+  `removedIn ≤ V` (a removed/obsoleted feature); or **(b)** P uses, as a user-defined word, a word that became a
   **reserved word** at some edition ≤ V (Annex E.3.2 — "changes possibly affecting because of the addition of new
-  words/names"); or **(c)** V's own general format prints elements P writes in another order, and V's sequence rule
-  binds it (§2014:5.2, §2023:5.2.1). A compile failure at a later edition is conformant **only if it traces to a
-  reference-doc removal row (a), a new-reserved-word row (b) or a row of `tests/version-matrix/continuity-refusals.json`
-  (c)**; any other failure is a **regression**, not conformance. A class (c) row names the program, the editions that
-  refuse it, the one code of the refusal and both editions' formats; at those editions the continuity theory
-  asserts that the permissive compile draws that code and no other error, and that every strict error is that code or
-  an edition-band code (a strict removal error can end the compile before the sequence check runs), and the INV-1-strong golden run asserts it when its edition is one of them.
-  The rows today are NC108M, NC174A, NC254A and NC401M at 2014 and 2023 (COBOL2987): they write the switch entry first,
-  as §1985:VI.4.5.2 and §2002:12.2.6.1 print it, where §2014:12.3.6.1 and §2023:12.3.7.2 print it after CLASS,
-  ALPHABET and CURRENCY SIGN. (Owner's rule: "the ones
+  words/names"). A compile failure at a later edition is conformant **only if it traces to a
+  reference-doc removal row (a) or a new-reserved-word row (b)**; any other failure is a **regression**, not conformance. A format whose printed
+  sequence changed breaks nothing: NC108M, NC174A, NC254A and NC401M write the switch entry first, as §1985:VI.4.5.2 and §2002:12.2.6.1 print it, where
+  §2014:12.3.6.1 and §2023:12.3.7.2 print it after CLASS, ALPHABET and CURRENCY SIGN, and they compile there with the warning COBOL2987 (the relaxed rule
+  `configuration-order`). (Owner's rule: "the ones
   that do not [work later] must have been deprecated by that later version for the failure to be correct.")
   > **Why class (b) matters:** a program using a word newly reserved in 2023 (Row 32 —
   > B-SHIFT-*, COMMIT, RECEIVE, SEND, XOR, …) as a user-defined name must compile pre-2023 and be **rejected at 2023**;
@@ -450,8 +445,8 @@ The catalogue holds every edge; these are the ones whose choice is not evident f
 ### P2.7 The permissive contract
 
 A construct the targeted edition removed COMPILES under `--permissive`, with its pre-removal semantics and its diagnostic as a warning (§10
-#1): ALTER at 2002 runs as at 85. Every NIST FD writes LABEL RECORDS, so strict INV-1 cannot hold at 2002 and later: the continuity
-legs compile permissively, and a strict failure must trace to a removal or reserved-word row.
+#1): ALTER at 2002 runs as at 85. NIST programs have removed elements with an effect, so INV-1 cannot hold without an option at 2002 and later: the continuity
+legs compile permissively, and a failure without the option must trace to a removal or reserved-word row.
 
 A word's reservation interval is a catalogue row like any other: `user-word-commit-2023` (free 85 to 2014), `user-word-raising-2002` (free at 85),
 `receive-as-user-word` and `end-receive-as-user-word` (reserved at 85 and 2002, free at 2014, reserved again at 2023), one `f(case, V)` each.
@@ -529,7 +524,8 @@ latitude, read from each edition's own text (P2.9):
 ## 10. Decisions
 
 - **#1 Removed-construct outcome:** **ERROR under a strict `--std NNNN`; WARNING under `--permissive`**. The matrix's reject cells for removed
-   constructs assert an error at strict editions ≥ `removedIn`, a warning under permissive.
+   constructs assert an error at strict editions ≥ `removedIn`, a warning under permissive. A construct without effect on the program (`withoutEffect`: the comment
+   paragraphs, LABEL RECORDS and their like) is a warning with no option and an error under `--strict` (kb/Work R71).
 - **#2 Default `--std`:** **COBOL-2023** (the latest, `EditionInfo.Latest`) when no `--std` is given.
    Consequence: an unflagged compile of legacy source may hit new-2023 reserved words / removed
    constructs by default (that is intended — newest-standard-by-default). The test harnesses that target a specific

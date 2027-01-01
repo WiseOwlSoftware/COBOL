@@ -32,7 +32,6 @@ internal static class VendorSourceLinePass
             using var _ = edition.At(index);
             edition.Warning(DiagnosticArms.IndexNameLikeAClause.NothingRefersToIt, index.Text.ToUpperInvariant());
         }
-        if (!edition.FlagExtensions) return;
         if (edition is { LineMap: { } map, Areas: { } areas })
             for (int resultant = 1; resultant <= map.Count; resultant++)
             {

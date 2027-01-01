@@ -9,5 +9,13 @@
       "rule": "ISO §2023:5.2.6.2 / §2023:5.2.6.3 / §2023:14.9.19.3 SR1",
       "rule1985": "§1985:IV.2.1.4 / §1985:VI.6.13.2"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "empty-perform",
+      "option": "--permissive",
+      "accepted": "An inline PERFORM with no statement before END-PERFORM.",
+      "effect": "the loop runs with no statement in it: the operands of VARYING change and the condition is tested."
+    }
   ]
 }

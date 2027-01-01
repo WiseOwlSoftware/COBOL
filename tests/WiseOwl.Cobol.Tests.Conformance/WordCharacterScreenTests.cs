@@ -120,7 +120,7 @@ public sealed class WordCharacterScreenTests
             """;
         foreach (int edition in new[] { 2002, 2014, 2023 })
         {
-            var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
+            var (ok, errors, _) = EditionHarness.CompileFull(source, EditionHarness.Strict(edition));
             Assert.False(ok);
             Assert.Equal(code, Assert.Single(errors).Code);
         }
@@ -461,7 +461,7 @@ public sealed class WordCharacterScreenTests
                 MOVE "A" TO MY_NAME;DISPLAY MY_NAME.
                 STOP RUN.
             """;
-        var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
+        var (ok, errors, _) = EditionHarness.CompileFull(source, EditionHarness.Strict(85));
         Assert.False(ok);
         Assert.Contains(errors, e => e.Code == "COBOL2631");
         Assert.Contains(errors, e => e.Code == "COBOL0900" && e.Message.Contains("MY_NAME"));
@@ -652,7 +652,7 @@ public sealed class WordCharacterScreenTests
                 {(parseFails ? "DISPLAY \"X\" MOVE MOVE." : "")}
                 STOP RUN.
             """;
-        var (ok, errors, warnings) = EditionHarness.CompileFull(source, 2023);
+        var (ok, errors, warnings) = EditionHarness.CompileFull(source, EditionHarness.Strict(2023));
         string all = string.Join('\n', errors.Concat(warnings));
         Assert.False(ok);
         Assert.Equal(3, errors.Count(e => e.Code == "COBOL2993" && e.Message.Contains("§2023:8.7.1")));

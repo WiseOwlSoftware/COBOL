@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text.Json;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -30,9 +31,13 @@ internal static class ReferenceExamples
     /// <summary>One example.</summary>
     internal static JsonElement Example(string kind, string name) => ByName.Value[(kind, name)];
 
+    /// <summary>What an example's compile accepts: <c>--strict</c> where its page states <c>option=strict</c>.</summary>
+    private static Acceptance AcceptanceOf(JsonElement example) =>
+        example.TryGetProperty("strict", out _) ? Acceptance.Strict : Acceptance.Default;
+
     /// <summary>Compile an example as its page states it, and observe the result before its directory is removed.</summary>
     internal static T Compile<T>(JsonElement example, string name, Func<string, CompilerDriver.Result, T> observe) =>
-        EditionHarness.CompileStaged(example.GetProperty("source").GetString()!, example.GetProperty("edition").GetInt32(), permissive: false,
+        EditionHarness.CompileStaged(example.GetProperty("source").GetString()!, EditionInfo.Of(example.GetProperty("edition").GetInt32(), AcceptanceOf(example)),
             copybooks: null, flagExtensions: false, observe, example.GetProperty("format").GetString() switch
             {
                 "fixed" => InitialReferenceFormat.Fixed,

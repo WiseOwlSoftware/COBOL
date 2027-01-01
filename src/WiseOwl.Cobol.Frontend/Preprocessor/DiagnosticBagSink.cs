@@ -46,5 +46,5 @@ internal sealed class BagSink : IDiagnosticSink
 
     public DiagnosticCursor Cursor { get; set; }
 
-    public void Report(in EditionDiagnostic d) => _bag.Report(d.Code, d.Severity, d.Message, _locate is null ? _loc : _locate(Cursor.Line, Cursor.Column), default, d.Flag);
+    public void Report(in EditionDiagnostic d) => _bag.Report(d.Code, d.Severity, d.Message, _locate is null ? _loc : _locate(Cursor.Line, Cursor.Column), default, d.Flag, d.ToleratedByPermissive);
 }

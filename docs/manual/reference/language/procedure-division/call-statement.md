@@ -178,7 +178,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
-- **D-CALLV** (determination): the USING phrase of a CALL that names no program prototype takes no vendor spelling, under --permissive either
+- **D-CALLV** (determination): the vendor spellings in the USING phrase of a CALL that names no program prototype
 - **D-DYNREF** (determination): which references create an element of a dynamic-capacity table: the receiving ones, and an operand that is also sending is read first
 - **D-EXPLICIT-REFERENCE** (determination): where a pointer or index item may be named: the omitted-argument condition, and the RETURNING phrase of INVOKE
 - **D-FUNCTION-ADDRESS-POSITION** (determination): ADDRESS OF FUNCTION is an identifier, written wherever an operand of class pointer is

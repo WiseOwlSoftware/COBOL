@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** The floating comment indicator (*&gt;) is not in ANSI X3.23-1985, whose reference format knows only the column-7 comment indicator, so there is no 1985 rule to cite; the facility begins in COBOL-2002.
 
 A floating comment indicator *&gt; is written directly after another character. ISO [§2023:6.2.3.2 SR2](../../../standard/2023/clause-6/#6-2-3-2-sr2): "The floating comment indicator of an inline comment shall be preceded by a separator space". Write a space before the *&gt;.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A comment that touches the text before it: `PIC 9.*&gt; count`. The comment begins at `*&gt;`.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -34,7 +40,7 @@ To fix it, write a space before the `*>`.
 <!-- hand:example -->
 This program writes an inline comment directly after a literal:
 
-```cobol edition=2023 format=fixed expect=COBOL2495
+```cobol edition=2023 format=fixed option=strict expect=COBOL2495
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLOATCMT.
        PROCEDURE DIVISION.

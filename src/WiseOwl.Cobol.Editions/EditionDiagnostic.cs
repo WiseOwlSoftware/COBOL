@@ -30,8 +30,14 @@ public readonly record struct EditionDiagnostic(
     string Citation,
     EditionFlag? Flag = null)
 {
-    /// <summary>This refusal as <paramref name="rule"/> has it reported at <paramref name="edition"/>: itself, or in the compatibility mode
-    /// that accepts what it refuses a warning that says what the program does (<see cref="EditionSeverityPolicy.For(RelaxedRule, EditionInfo)"/>).</summary>
-    public EditionDiagnostic Under(RelaxedRule? rule, EditionInfo edition) =>
-        this with { Severity = EditionSeverityPolicy.For(rule, edition), Message = EditionSeverityPolicy.Words(rule, edition, Message) };
+    /// <summary>Is this a warning only because the compilation is <c>--permissive</c>, of something no <see cref="Flag"/> names?</summary>
+    public bool ToleratedByPermissive { get; init; }
+
+    /// <summary>This refusal as <paramref name="rule"/> has it reported at <paramref name="edition"/>: itself, or where the compilation
+    /// accepts what it refuses a warning that says what the program does (<see cref="EditionSeverityPolicy.Judge"/>).</summary>
+    public EditionDiagnostic Under(RelaxedRule? rule, EditionInfo edition)
+    {
+        var (severity, message, flag) = EditionSeverityPolicy.Judge(rule, edition, Message);
+        return this with { Severity = severity, Message = message, Flag = flag ?? Flag };
+    }
 }

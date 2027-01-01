@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -17,7 +18,9 @@ public sealed class DebuggingLineSourceReadingTests
 {
     private static Diagnostic[] Errors(params string[] lines) => ErrorsAt(85, lines);
 
-    private static Diagnostic[] ErrorsAt(int edition, params string[] lines)
+    private static Diagnostic[] ErrorsAt(int edition, params string[] lines) => ErrorsAt(EditionInfo.Of(edition), lines);
+
+    private static Diagnostic[] ErrorsAt(EditionInfo edition, params string[] lines)
     {
         var (_, errors, _) = EditionHarness.CompileFull(string.Join(Environment.NewLine, lines) + Environment.NewLine, edition, format: InitialReferenceFormat.Fixed);
         return [.. errors];
@@ -100,7 +103,7 @@ public sealed class DebuggingLineSourceReadingTests
     [Fact]
     public void AValidDebuggingLine_IsNotBlamedForAnErrorOnAPlainLine()
     {
-        var errors = Errors(
+        var errors = ErrorsAt(EditionHarness.Strict(85),
             "000100 IDENTIFICATION DIVISION.", "000200 PROGRAM-ID. PB5990G.", "000300 ENVIRONMENT DIVISION.",
             "000400 CONFIGURATION SECTION.", "000500 SOURCE-COMPUTER. COMPUTER-1.", "000600 OBJECT-COMPUTER. COMPUTER-1.",
             "000700 PROCEDURE DIVISION.", "000800 P1.", "000900     DISPLAY \"START\".",

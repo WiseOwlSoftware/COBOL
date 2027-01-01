@@ -78,7 +78,7 @@ internal sealed record RecordClauseRule(
     Func<RecordClauseFacts, RecordClauseSubject, bool> Violated,
     Func<FileModel, RecordClauseFacts, RecordClauseSubject, EditionContext, string, DiagnosticMessage> Message)
 {
-    /// <summary>The relaxed rule a compatibility mode does not enforce, where the row is one; otherwise null.</summary>
+    /// <summary>The relaxed rule the row is, where it is one; otherwise null.</summary>
     internal RelaxedRule? Relaxed { get; init; }
 
     /// <summary>Which of the row's violations <see cref="Relaxed"/> describes; null where it describes them all.</summary>
@@ -248,7 +248,7 @@ internal static class RecordClauseRules
             (_, s) => s.Depending is { IsElementary: true, IsUndescribed: false } d && d.Pic is not { IsIntegerDescription: true, Signed: false },
             (f, _, s, ed, rule) => DiagnosticArms.RecordDependingOperand.RecordClauseDependingNotUnsignedInteger.With(f.EntryFace,
         f.DisplayName, s.Depending?.DisplayName, rule))
-            // A compatibility mode takes an integer with a sign; an item that is no integer holds no length in any mode.
+            // The relaxed rule admits an integer with a sign; an item that is no integer holds no length under any option.
             { Relaxed = RelaxedRules.SignedRecordDepending, RelaxedWhen = s => s.Depending?.Pic is { IsIntegerDescription: true }, Of1985 = new("VII.3.8.3", 4, "must describe an elementary unsigned integer") },
 
         new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",

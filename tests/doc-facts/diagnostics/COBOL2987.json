@@ -9,5 +9,12 @@
       "rule": "ISO §2023:5.2.1",
       "rule1985": "§1985:IV.2.1"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "configuration-order",
+      "accepted": "The paragraphs of the configuration section, or the clauses of the SPECIAL-NAMES paragraph, in another order than the format prints.",
+      "effect": "each paragraph and clause means what it means in its place."
+    }
   ]
 }

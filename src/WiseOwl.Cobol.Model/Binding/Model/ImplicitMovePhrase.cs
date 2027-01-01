@@ -109,9 +109,10 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     public static readonly ImplicitMovePhrase AcceptHostValue =
         new("ACCEPT FROM an environment or command-line device", "ISO §2023:14.9.25.3") { Cite2002 = "ISO §2002:14.8.24.2", Cite2014 = "ISO §2014:14.9.24.2" };
 
-    /// <summary>The store of <c>BY CONTENT LENGTH OF identifier</c> into the item the CALL passes: an integer into a binary integer item, valid by construction.</summary>
-    public static readonly ImplicitMovePhrase LengthArgument =
-        new("CALL … BY CONTENT LENGTH OF", "ISO §2023:14.9.25.3 (implementor extension)")
+    /// <summary>The store of the occurrence number of an index-name written as an operand into the item that stands for it
+    /// (<see cref="RelaxedRules.IndexNameAsOperand"/>): an integer into an integer item, valid by construction.</summary>
+    public static readonly ImplicitMovePhrase IndexOccurrence =
+        new("an index-name as an operand", "ISO §2023:14.9.25.3 (implementor extension)")
         {
             Cite2002 = "ISO §2002:14.8.24.2 (implementor extension)", Cite2014 = "ISO §2014:14.9.24.2 (implementor extension)",
             ValidityAskedByStatement = true,

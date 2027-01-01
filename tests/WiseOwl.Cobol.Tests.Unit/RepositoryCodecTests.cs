@@ -743,10 +743,12 @@ public sealed class RepositoryCodecTests
     }
 
     internal static BoundCompilation BindFile(string path, int edition, InitialReferenceFormat format, bool permissive = false,
-        bool repositoryUpdate = true, bool conformanceChecking = true, string? repositoryDirectory = null,
-        CompatibilityMode compatibility = CompatibilityMode.None)
+        bool repositoryUpdate = true, bool conformanceChecking = true, string? repositoryDirectory = null) =>
+        BindFile(path, EditionInfo.Of(edition, permissive), format, repositoryUpdate, conformanceChecking, repositoryDirectory);
+
+    internal static BoundCompilation BindFile(string path, EditionInfo target, InitialReferenceFormat format,
+        bool repositoryUpdate = true, bool conformanceChecking = true, string? repositoryDirectory = null)
     {
-        var target = EditionInfo.Of(edition, permissive, compatibility);
         var diags = new DiagnosticBag();
         var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, Edition = target,
             CopySearchPaths = [Path.GetDirectoryName(path)!] });   // the suite's library: the case's own directory

@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.6.16.3 SR3](../../../standard/1985/section-vi-6/#vi-6-16-3-sr3)
 
 An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. Only the historic format of the IF statement takes NEXT SENTENCE, and it has no END-IF.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With `--permissive`: NEXT SENTENCE in an IF statement that ends with END-IF. Control goes past the next period, not to the statement after END-IF, and leaves every loop it stands in.
 <!-- /generated:summary -->
 
 ## Cause and fix

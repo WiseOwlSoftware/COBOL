@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.5.9.4 GR3a](../../../standard/1985/section-vi-5/#vi-5-9-4-gr3) / [§1985:VI.5.9.4 GR6a.1](../../../standard/1985/section-vi-5/#vi-5-9-4-gr6) / [§1985:IV.4.2.2.2.2](../../../standard/1985/section-iv/#iv-4-2-2-2-2)
 
 A numeric item describes more than 31 digit positions, or a fixed-point literal has more than 31 digits.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A numeric or numeric-edited item or a numeric literal of 32 to 38 digits, and a composite of operands of more than 31 digits, at COBOL-2002 and later. Every digit is kept, and native arithmetic with the item is exact, except that a function whose value is an approximation or a quotient (SQRT, MEAN) gives 34 significant digits at most. Under ARITHMETIC IS STANDARD-DECIMAL an operation rounds the item to 34 digits, and under ARITHMETIC IS STANDARD it truncates it to 32 and rounds a result stored without ROUNDED to 31, with the warning COBOL3150. FUNCTION NUMVAL, NUMVAL-C and NUMVAL-F keep the standard's limit of 31 digits.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -37,8 +43,9 @@ COBOL-85's limit is 18 digits ([§1985:VI.5.9.4 GR3a](../../../standard/1985/sec
 To fix it, describe the item with at most 31 digit positions (18 at COBOL-85). A value that needs more digits can be
 held in a floating-point item at COBOL-2002 and later, or split across two items.
 
-`--compat gnucobol` accepts 32 to 38 digits at COBOL-2002 and later, with this code as a warning; 39 digits and more stay an
-error. Under a standard mode of the ARITHMETIC clause an operation keeps 34 of them, or 32 or 31 ([COBOL3150](../cobol3150/)).
+At COBOL-2002 and later 32 to 38 digits are accepted, with this code as a warning, and every digit is kept. With `--strict` they are an error, and 39 digits and
+more always are. Under a standard mode of the ARITHMETIC clause an
+operation keeps 34 of them, or 32 or 31 ([COBOL3150](../cobol3150/)).
 <!-- /hand:cause -->
 
 ## Example
@@ -46,7 +53,7 @@ error. Under a standard mode of the ARITHMETIC clause an operation keeps 34 of t
 <!-- hand:example -->
 This program describes a 32-digit item:
 
-```cobol edition=2023 format=fixed expect=COBOL0801
+```cobol edition=2023 format=fixed option=strict expect=COBOL0801
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BIGNUM.
        DATA DIVISION.

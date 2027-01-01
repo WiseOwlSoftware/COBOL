@@ -48,15 +48,20 @@ public sealed class DiagnosticBag
     /// <summary>Record a diagnostic; <paramref name="flag"/> is the edition flag it is, when it is one (an obsolete or removed
     /// construct's, from <see cref="Editions.ConstructRegistry.VerdictAt"/>).</summary>
     public void Report(string code, DiagnosticSeverity severity, string message,
-        SourceLocation location, TextSpan span, Editions.EditionFlag? flag = null)
+        SourceLocation location, TextSpan span, Editions.EditionFlag? flag = null, bool toleratedByPermissive = false)
     {
-        Add(new Diagnostic(code, severity, message, location, span) { Flag = flag });
+        Add(new Diagnostic(code, severity, message, location, span) { Flag = flag, ToleratedByPermissive = toleratedByPermissive });
     }
 
     /// <summary>Record the report of construct verdict <paramref name="verdict"/> (<see cref="Editions.ConstructRegistry.VerdictAt"/>)
     /// in words of the reporting stage's own: its severity, its code and its flag are the verdict's.</summary>
     public void Report(Editions.EditionVerdict verdict, string message, SourceLocation location, TextSpan span) =>
         Report(verdict.Code, verdict.Severity, message, location, span, verdict.Flag);
+
+    /// <summary>Report under <paramref name="code"/> what the one policy made of a refusal a relaxed rule may describe
+    /// (<see cref="Editions.EditionSeverityPolicy.Judge"/>).</summary>
+    public void Report(string code, (DiagnosticSeverity Severity, string Message, Editions.EditionFlag? Flag) judged, SourceLocation location) =>
+        Report(code, judged.Severity, judged.Message, location, default, judged.Flag);
 
     public void ReportError(string code, string message, SourceLocation location, TextSpan span)
     {

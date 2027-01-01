@@ -197,6 +197,15 @@ public static class CorpusManifest
         return editions.Distinct();
     }
 
+    /// <summary>The nonstandard uses of each program that has one, by edition and program (<c>tests/nist/nonstandard-uses.tsv</c>).</summary>
+    private static readonly Lazy<Dictionary<(int Edition, string Program), string[]>> s_nonstandardUses = new(() =>
+        File.ReadLines(TestRepo.Nist("nonstandard-uses.tsv")).Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split('\t'))
+            .ToDictionary(f => (int.Parse(f[0], System.Globalization.CultureInfo.InvariantCulture), f[1]), f => f[2].Split(',')));
+
+    /// <summary>What <c>--strict</c> would refuse of <paramref name="testName"/> at <paramref name="edition"/>, by the names the compiler's registers give it, in
+    /// ordinal order; empty for a program of the standard alone.</summary>
+    internal static IReadOnlyList<string> NonstandardUsesOf(string testName, int edition) => s_nonstandardUses.Value.GetValueOrDefault((edition, testName), []);
+
     /// <summary>The golden run's severity axis (<c>WISEOWL_COBOL_NIST_PERMISSIVE=1</c>; see <see cref="GoldenRunEdition"/>).</summary>
     internal static bool GoldenRunPermissive { get; } =
         Environment.GetEnvironmentVariable("WISEOWL_COBOL_NIST_PERMISSIVE") == "1";

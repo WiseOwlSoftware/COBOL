@@ -11,10 +11,9 @@ namespace WiseOwl.Cobol.Cli;
 /// <param name="SourcePath">The COBOL source file to compile, the first of them when there are several.</param>
 /// <param name="OutputPath">Output assembly path (<c>-o</c>); null = the source path with a <c>.dll</c> extension.</param>
 /// <param name="NistTestName">NIST CCVS test name (<c>--nist</c>) enabling placeholder preprocessing; null = off.</param>
-/// <param name="Edition">The targeted edition (<c>--std</c>, one of <see cref="Editions.EditionInfo.All"/>) with its strict/permissive
-/// severity axis (<c>--permissive</c>, orthogonal to <c>--std</c>/<c>--nist</c>: accept constructs the targeted edition removed,
-/// warning instead of rejecting, the documented migration mode). Built by
-/// <see cref="Editions.EditionInfo.Of(int, bool, Editions.CompatibilityMode)"/> where the command line is resolved, so it is a validated edition from here on.</param>
+/// <param name="Edition">The targeted edition (<c>--std</c>, one of <see cref="Editions.EditionInfo.All"/>) with what it accepts
+/// beyond the standard (<c>--strict</c>, <c>--permissive</c>, <c>--compat</c>). Built by
+/// <see cref="Editions.EditionInfo.Of(int, Editions.Acceptance, Editions.CompatibilityMode)"/> where the command line is resolved, so it is a validated edition from here on.</param>
 /// <param name="CopyPaths">COPY copybook search directories (<c>--copy</c>), in order.</param>
 /// <param name="Run">Run the compiled assembly after a successful compile (<c>--run</c>).</param>
 /// <param name="SignEncoding">The DISPLAY over-punch convention (<c>--sign-encoding</c>) for a signed item whose

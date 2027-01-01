@@ -18,6 +18,12 @@ sidebar:
 - **Rule:** ISO [§2023:14.7.7](../../../standard/2023/clause-14-7/#14-7-7) / [§1985:VI.6.4.4 SR2](../../../standard/1985/section-vi-6/#vi-6-4-4-sr2)
 
 The composite of the operands of an arithmetic statement spans more than 31 digits (18 at COBOL-85). [§2023:14.7.7](../../../standard/2023/clause-14-7/#14-7-7) rule 2 a): "the composite of operands shall not contain more than 31 digits." Rule 2 b), where an operand is an intrinsic function, a floating-point literal or an item of a binary or floating-point usage: "the composite of all other operands shall not contain more than 31 digits." [§1985:VI.6.4.4 SR2](../../../standard/1985/section-vi-6/#vi-6-4-4-sr2): "must not contain more than 18 decimal digits"; the 1985 MULTIPLY and DIVIDE composite superimposes the receiving data items only.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A numeric or numeric-edited item or a numeric literal of 32 to 38 digits, and a composite of operands of more than 31 digits, at COBOL-2002 and later. Every digit is kept, and native arithmetic with the item is exact, except that a function whose value is an approximation or a quotient (SQRT, MEAN) gives 34 significant digits at most. Under ARITHMETIC IS STANDARD-DECIMAL an operation rounds the item to 34 digits, and under ARITHMETIC IS STANDARD it truncates it to 32 and rounds a result stored without ROUNDED to 31, with the warning COBOL3150. FUNCTION NUMVAL, NUMVAL-C and NUMVAL-F keep the standard's limit of 31 digits.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -40,8 +46,8 @@ To fix it, narrow the operands so that the integer digits of the widest and the 
 limit together; or compute the result with COMPUTE, whose arithmetic expression the composite rule does not restrict;
 or compile at `--std 2002` or later when the span is at most 31 digits.
 
-`--compat gnucobol` accepts a wider composite at COBOL-2002 and later, with this code as a warning; native arithmetic is
-exact, and a standard mode of the ARITHMETIC clause keeps fewer digits ([COBOL3150](../cobol3150/)).
+At COBOL-2002 and later a wider composite is accepted, with this code as a warning; native arithmetic is exact, and a
+standard mode of the ARITHMETIC clause keeps fewer digits ([COBOL3150](../cobol3150/)). With `--strict` it is an error.
 <!-- /hand:cause -->
 
 ## Example

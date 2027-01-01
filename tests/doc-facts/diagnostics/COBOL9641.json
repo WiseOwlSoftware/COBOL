@@ -9,5 +9,12 @@
       "rule": "ISO §2023:14.5.1",
       "rule1985": "§1985:IV.6.4.1.2"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "redundant-period",
+      "accepted": "A period that ends no statement or entry: a second period, or a period alone.",
+      "effect": "the period is ignored."
+    }
   ]
 }

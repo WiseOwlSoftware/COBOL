@@ -51,7 +51,7 @@ A3_SECTION = "2"
 #: What a section 2 row's key is before the number of its Annex A.3 item (`DOC-A.3-<n>`, the inventory's rule-id).
 A3_KEY = "DOC-A.3-"
 EXTENSIONS_SECTION = "3.2"
-#: The section whose rows are the register of the rules a compatibility mode relaxes (`RelaxedRules`).
+#: The section whose rows are the register of the relaxed rules (`RelaxedRules`).
 RELAXED_RULES_SECTION = "3.14"
 FACILITIES_SECTION = "4"
 A4_SECTION = "5"

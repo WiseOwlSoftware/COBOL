@@ -74,7 +74,7 @@ public sealed class EditionContextTests
     [InlineData(85, 19, "COBOL0802")]
     public void CheckDigitCapacity_AsksSr14sRangeAtBothEnds(int edition, int digits, string? code)
     {
-        var ed = new EditionContext(EditionInfo.Of(edition));
+        var ed = new EditionContext(EditionInfo.Of(edition, Acceptance.Strict));
         ed.CheckDigitCapacity(digits, "data item 'X' (PICTURE Q)");
         if (code is null)
             Assert.False(ed.HasErrors);
@@ -87,7 +87,7 @@ public sealed class EditionContextTests
     [Fact]
     public void CheckDigitCapacity_Over31NamesTheItemClause()
     {
-        var ed = new EditionContext(EditionInfo.Of(2023));
+        var ed = new EditionContext(EditionInfo.Of(2023, Acceptance.Strict));
         ed.CheckDigitCapacity(34, "data item 'X' (PICTURE 9(34))");
         string message = Assert.Single(ed.Diagnostics, d => d.Contains("error COBOL0801:", StringComparison.Ordinal));
         Assert.Contains("§2023:13.18.40.3 SR14", message, StringComparison.Ordinal);

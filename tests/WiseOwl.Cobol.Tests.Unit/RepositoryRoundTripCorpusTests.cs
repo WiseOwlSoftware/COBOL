@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class RepositoryRoundTripCorpusTests
 {
     /// <summary>§17.2's corpus: every case of the Wise Owl manifest at every edition it is accepted at, as (edition, id, path,
-    /// reference format, whether the conformance rules are checked: a test of the `conformance-checking: off` option is bound as it is run, and one of `compat` in its mode). The one enumeration both corpus Facts read (this class's and
+    /// reference format, whether the conformance rules are checked: a test of the `conformance-checking: off` option is bound as it is run, and one of `compat` or `permissive` for that target). The one enumeration both corpus Facts read (this class's and
     /// <c>HostEntryShapeDriftTests.EveryOutermostUnitOfTheCorpus_PublishesExactlyOneEntryAndRecord</c>). A multi-unit case
     /// whose build compiles a unit before its own source (DESIGN-external-repository §17.1) is not in it: its program resolves
     /// REPOSITORY specifiers against those separately compiled assemblies (ISO §2023:12.3.8.4 GR10c), which an in-process bind of
@@ -40,7 +40,7 @@ public sealed class RepositoryRoundTripCorpusTests
     /// (<see cref="SuiteTest.Translates"/>), has no bound unit to round-trip: it is not in it either, and the suite's own judgement fails when the
     /// compiler accepts the source and the record is left in place.</summary>
     internal static IReadOnlyList<(int Edition, string Id, string Path, InitialReferenceFormat Format, bool ConformanceChecking,
-        CompatibilityMode Compatibility)> Corpus()
+        EditionInfo Target)> Corpus()
     {
         var cases = SuiteManifest.Manifest.Editions
             .SelectMany(e => e.Value.Values.Where(t => t.Expect == "accept" && t.Translates && SuiteProfile.WiseOwl.Applies(t)
@@ -50,8 +50,8 @@ public sealed class RepositoryRoundTripCorpusTests
                 ClosedSetOption<InitialReferenceFormat>.TryParse(c.Test.SourceFormat, out var format) ? format
                     : throw new InvalidOperationException($"{c.Test.Id}: source-format '{c.Test.SourceFormat}'"),
                 !c.Test.Options.TryGetValue("conformance-checking", out string? checking) || checking != "off",
-                !c.Test.Options.TryGetValue("compat", out string? compat) ? CompatibilityMode.None
-                    : ClosedSetOption<CompatibilityMode>.TryParse(compat, out var mode) ? mode : throw new InvalidOperationException($"{c.Test.Id}: compat '{compat}'")))
+                EditionInfo.Of(c.Edition, c.Test.Options.ContainsKey("permissive"), !c.Test.Options.TryGetValue("compat", out string? compat) ? CompatibilityMode.None
+                    : ClosedSetOption<CompatibilityMode>.TryParse(compat, out var mode) ? mode : throw new InvalidOperationException($"{c.Test.Id}: compat '{compat}'"))))
             .ToList();
         Assert.True(cases.Count > 2_500, $"the manifest names only {cases.Count} accepted cases — the enumeration measured nothing");
         return cases;
@@ -68,7 +68,7 @@ public sealed class RepositoryRoundTripCorpusTests
         {
             try
             {
-                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, conformanceChecking: c.ConformanceChecking, compatibility: c.Compatibility);
+                var comp = RepositoryCodecTests.BindFile(c.Path, c.Target, c.Format, conformanceChecking: c.ConformanceChecking);
                 Interlocked.Add(ref units, RepositoryCodecTests.RoundTripAll(comp).Count);
                 Interlocked.Add(ref pairs, PrototypeDefinitionPairs(comp, $"{c.Edition}/{c.Id}", failures));
                 foreach (var unit in comp.EntryUnits)

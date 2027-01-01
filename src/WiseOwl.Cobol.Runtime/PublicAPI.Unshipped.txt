@@ -2191,6 +2191,8 @@ WiseOwl.Cobol.Runtime.Messaging.MessagingSettings.ServedName.init -> void
 WiseOwl.Cobol.Runtime.Messaging.MessagingSettings.Time.get -> System.TimeProvider!
 WiseOwl.Cobol.Runtime.Messaging.MessagingSettings.Time.init -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Acceptance.get -> string?
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Acceptance.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CobolDefinitionAttribute(string! source) -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CobolWordsMap.get -> string?
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CobolWordsMap.set -> void
@@ -2206,8 +2208,6 @@ WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.FlagExtensions.get -> 
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.FlagExtensions.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.NumericDisplay.get -> WiseOwl.Cobol.Runtime.Repository.RepositoryNumericDisplay
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.NumericDisplay.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Permissive.get -> bool
-WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Permissive.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.ResolutionIdentity.get -> string![]?
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.ResolutionIdentity.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.ResolutionIsInterface.get -> bool[]?
@@ -3782,7 +3782,7 @@ static WiseOwl.Cobol.Runtime.Messaging.MessageTagImage.Of(WiseOwl.Cobol.Runtime.
 static WiseOwl.Cobol.Runtime.Messaging.MessageTagImage.TagOf(string! image) -> WiseOwl.Cobol.Runtime.Messaging.MessageTag
 static WiseOwl.Cobol.Runtime.Messaging.MessageWait.operator !=(WiseOwl.Cobol.Runtime.Messaging.MessageWait left, WiseOwl.Cobol.Runtime.Messaging.MessageWait right) -> bool
 static WiseOwl.Cobol.Runtime.Messaging.MessageWait.operator ==(WiseOwl.Cobol.Runtime.Messaging.MessageWait left, WiseOwl.Cobol.Runtime.Messaging.MessageWait right) -> bool
-static WiseOwl.Cobol.Runtime.Repository.CopiedDefinition.Digest(string! source, int edition, bool permissive, string? compatibility, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding, WiseOwl.Cobol.Runtime.Repository.RepositoryNumericDisplay numericDisplay, string? cobolWordsMap, string? directiveFolds, string? compilationVariables, System.Collections.Generic.IReadOnlyList<string!>! resolutionWords, System.Collections.Generic.IReadOnlyList<bool>! resolutionIsInterface, System.Collections.Generic.IReadOnlyList<string!>! resolutionIdentities) -> string!
+static WiseOwl.Cobol.Runtime.Repository.CopiedDefinition.Digest(string! source, int edition, string? acceptance, string? compatibility, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding, WiseOwl.Cobol.Runtime.Repository.RepositoryNumericDisplay numericDisplay, string? cobolWordsMap, string? directiveFolds, string? compilationVariables, System.Collections.Generic.IReadOnlyList<string!>! resolutionWords, System.Collections.Generic.IReadOnlyList<bool>! resolutionIsInterface, System.Collections.Generic.IReadOnlyList<string!>! resolutionIdentities) -> string!
 static WiseOwl.Cobol.Runtime.Repository.CopiedDefinition.Verify(System.Type! copied, string! digest) -> void
 static WiseOwl.Cobol.Runtime.Repository.FilePlace.KeyOf(string! path) -> string!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility.SchemaSkew(int schemaVersion) -> string?

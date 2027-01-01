@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -45,7 +46,7 @@ public sealed class UsageDeclarationPlacementMatrixTests
 
     private static bool Reports1724(string source)
     {
-        var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(source);
+        var (ok, _, detail) = new WiseOwlCobolCompiler(2023, acceptance: Acceptance.Strict).CompileAndRun(source);
         return !ok && Regex.IsMatch(detail, @"COBOL1724");
     }
 
@@ -65,7 +66,7 @@ public sealed class UsageDeclarationPlacementMatrixTests
 
     private static int Count1724(string source)
     {
-        var (_, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(source);
+        var (_, _, detail) = new WiseOwlCobolCompiler(2023, acceptance: Acceptance.Strict).CompileAndRun(source);
         return detail.Split('\n').Count(l => l.Contains("COBOL1724"));
     }
 
@@ -102,7 +103,7 @@ public sealed class UsageDeclarationPlacementMatrixTests
     {
         string source = Program("P4705F",
             "01 ST TYPEDEF STRONG.\n    05 PP USAGE POINTER.\n    05 PX PIC X.\n01 SV TYPE ST.\n01 Q SAME AS SV.");
-        var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(source);
+        var (ok, _, detail) = new WiseOwlCobolCompiler(2023, acceptance: Acceptance.Strict).CompileAndRun(source);
         Assert.True(ok, detail);
     }
 }

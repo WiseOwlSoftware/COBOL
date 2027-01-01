@@ -9,5 +9,12 @@
       "rule": "ISO §2023:14.2.1; §2023:14.4.1",
       "rule1985": "§1985:IV.6.4.1.4.2 / §1985:IV.6.4.1.2 / §1985:IV.6.4.1.1"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "paragraph-outside-section",
+      "accepted": "Sentences and paragraphs before the first section header of a procedure division that has sections.",
+      "effect": "they are executed in the order written, before the sections, and PERFORM and GO TO reach the paragraphs."
+    }
   ]
 }

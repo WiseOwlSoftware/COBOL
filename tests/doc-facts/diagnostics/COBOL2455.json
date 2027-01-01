@@ -9,5 +9,12 @@
       "rule": "ISO §2023:12.4.5.8.3",
       "rule1985": "§1985:IV.4.3.8.2.3 SR4 / §1985:VII.2.5.3 SR2"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "file-status-category",
+      "accepted": "A FILE STATUS item that is a two-digit integer of USAGE DISPLAY: `PIC 99`. An item with an OCCURS or a BASED clause stays refused.",
+      "effect": "the two digits of the I-O status are stored in it."
+    }
   ]
 }

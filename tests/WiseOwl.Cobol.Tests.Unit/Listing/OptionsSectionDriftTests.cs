@@ -38,7 +38,7 @@ public sealed class OptionsSectionDriftTests
     /// <see cref="EditionInfo.Permissive"/>, <see cref="EditionInfo.Compatibility"/>).</summary>
     private static IEnumerable<string> OptionRowNames() =>
         Settable(typeof(CompilerDriver.Options)).SelectMany(p => p.PropertyType == typeof(EditionInfo)
-            ? [OptionsSectionBuilder.EditionYear, OptionsSectionBuilder.EditionPermissive, OptionsSectionBuilder.EditionCompatibility]
+            ? [OptionsSectionBuilder.EditionYear, OptionsSectionBuilder.EditionStrict, OptionsSectionBuilder.EditionPermissive, OptionsSectionBuilder.EditionCompatibility]
             : new[] { p.Name });
 
     [Fact]
@@ -114,6 +114,7 @@ public sealed class OptionsSectionDriftTests
         var changed = property switch
         {
             OptionsSectionBuilder.EditionYear => defaults with { Edition = EditionInfo.Of(2002, defaults.Edition.Permissive) },   // 85 has another default for the listing
+            OptionsSectionBuilder.EditionStrict => defaults with { Edition = EditionInfo.Of(defaults.Edition.Year, Acceptance.Strict) },
             OptionsSectionBuilder.EditionPermissive => defaults with { Edition = EditionInfo.Of(defaults.Edition.Year, !defaults.Edition.Permissive) },
             OptionsSectionBuilder.EditionCompatibility => defaults with { Edition = EditionInfo.Of(defaults.Edition.Year, compatibility: CompatibilityMode.GnuCobol) },
             _ => With(defaults, property),

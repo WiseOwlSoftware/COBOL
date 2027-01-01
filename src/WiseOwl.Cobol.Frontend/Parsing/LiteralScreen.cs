@@ -149,8 +149,6 @@ public static class LiteralScreen
         if (edition.DigitCapacityFinding(digits) is not { } excess) return true;
         using var _ = sink.At(ExpansionToken.CursorOf(node.Start));
         string written = WrittenSource.Of(node);
-        var relaxation = edition.DigitCapacityRelaxation(digits);
-        var severity = EditionSeverityPolicy.For(relaxation, edition);
         string refusal = excess == DiagnosticCatalog.DigitCapacityOver31
             ? $"the numeric literal '{written}' has {digits} digits; " + edition.Cite(
                 "COBOL-85 requires an implementor to allow numeric literals of 1 through 18 digits, and this compiler allows no more "
@@ -161,7 +159,7 @@ public static class LiteralScreen
             : $"the numeric literal '{written}' has {digits} digits; COBOL-85 limits fixed-point items and literals to 18 "
               + $"digits — 19–31 digits require --std 2002 or later (targeting COBOL-{edition.Year})"
               + edition.Cite("; the implementor must allow for numeric literals of 1 through 18 digits, and this compiler allows no more (§1985:IV.4.2.2.2.2)", "", y2002: "", y2014: "");
-        sink.Report(new EditionDiagnostic(excess.Code, severity, excess.Id, EditionSeverityPolicy.Words(relaxation, edition, refusal), "", ""));
+        sink.Report(new EditionDiagnostic(excess.Code, DiagnosticSeverity.Error, excess.Id, refusal, "", "").Under(edition.DigitCapacityRelaxation(digits), edition));
         return edition.AcceptsDigits(digits);
     }
 

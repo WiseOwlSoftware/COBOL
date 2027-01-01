@@ -1,6 +1,6 @@
 ---
 title: "COBOL3147"
-description: "A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the message names the rule and says what the…"
+description: "A source form that the standard does not have is accepted: the message names the rule and says what the program does."
 sidebar:
   order: 649
 ---
@@ -18,22 +18,54 @@ sidebar:
 - **Rule:** ISO [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)
 - **At `--std 85`:** ANSI X3.23-1985 asks for no warning mechanism for violations of its formats and rules. The message names the 1985 rule the source breaks.
 
-A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the message names the rule and says what the program does. Without --compat the same source is a syntax error. The conformance statement lists the forms (section 3.14).
+A source form that the standard does not have is accepted: the message names the rule and says what the program does. With --strict the same source is a syntax error. The conformance statement lists the forms (section 3.14).
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-You compiled with `--compat gnucobol`, and the source has a form that GnuCOBOL accepts and the standard does not, such as
-`LABEL RECORD ARE STANDARD`, a second period at the end of a sentence, or an inline PERFORM with nothing in it. The program compiles; the
+The source has a form that the standard does not have and whose meaning is clear, such as
+`LABEL RECORD ARE STANDARD`, a second period at the end of a sentence, or ALTERNATE KEY without the word RECORD. The program compiles; the
 message names the rule it breaks and says what the program does.
 
-To be rid of the warning, write the standard form. Without `--compat` the same source is refused.
-[Programs written for GnuCOBOL](../../../migrating/#programs-written-for-gnucobol) lists the forms.
+To be rid of the warning, write the standard form. With `--strict` the same source is refused.
+[Source outside the standard](../../../user-guide/editions/#source-outside-the-standard) says which other forms are accepted.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- example: none: it takes the option --compat gnucobol, and an example block states no option -->
+The MOVE statement is followed by two periods, and the second ends nothing:
+
+```cobol edition=2023 format=fixed expect=COBOL3147
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWODOTS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO N. .
+           DISPLAY N.
+           STOP RUN.
+```
+
+One period ends the sentence:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ONEDOT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO N.
+           DISPLAY N.
+           STOP RUN.
+```
+
+```text title="Output"
+05
+```
 <!-- /hand:example -->

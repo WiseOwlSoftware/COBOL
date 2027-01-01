@@ -9,5 +9,12 @@
       "rule": "ISO §2023:13.18.40.3 SR14 / §1985:VI.5.9.4 GR3a, GR6a.1 / §2023:8.3.3.3.2",
       "rule1985": "§1985:VI.5.9.4 GR3a / §1985:VI.5.9.4 GR6a.1 / §1985:IV.4.2.2.2.2"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "more-than-31-digits",
+      "accepted": "A numeric or numeric-edited item or a numeric literal of 32 to 38 digits, and a composite of operands of more than 31 digits, at COBOL-2002 and later.",
+      "effect": "Every digit is kept, and native arithmetic with the item is exact, except that a function whose value is an approximation or a quotient (SQRT, MEAN) gives 34 significant digits at most. Under ARITHMETIC IS STANDARD-DECIMAL an operation rounds the item to 34 digits, and under ARITHMETIC IS STANDARD it truncates it to 32 and rounds a result stored without ROUNDED to 31, with the warning COBOL3150. FUNCTION NUMVAL, NUMVAL-C and NUMVAL-F keep the standard's limit of 31 digits."
+    }
   ]
 }

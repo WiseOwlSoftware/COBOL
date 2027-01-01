@@ -9,5 +9,13 @@
       "rule": "ISO §2023:14.9.17.3 SR2",
       "rule1985": "§1985:VI.6.15.3 SR4"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "statement-after-transfer",
+      "option": "--permissive",
+      "accepted": "A statement after GO TO or STOP RUN in the same sequence of statements.",
+      "effect": "the statements after it are never executed."
+    }
   ]
 }

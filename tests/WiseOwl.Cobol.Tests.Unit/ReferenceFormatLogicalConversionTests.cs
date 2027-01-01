@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -21,7 +22,7 @@ public sealed class ReferenceFormatLogicalConversionTests
         InitialReferenceFormat initial = InitialReferenceFormat.Fixed)
     {
         var bag = new DiagnosticBag();
-        return (FreeFormText.Mapped(source, new ReferenceFormatDiagnostics(std, false, bag), "t.cob", initial), bag);
+        return (FreeFormText.Mapped(source, new ReferenceFormatDiagnostics(EditionInfo.Of(std), bag), "t.cob", initial), bag);
     }
 
     private static string[] Codes(DiagnosticBag bag) => bag.Diagnostics.Select(d => d.Code).ToArray();
@@ -77,7 +78,7 @@ public sealed class ReferenceFormatLogicalConversionTests
     {
         var bag = new DiagnosticBag();
         var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100" + indicator + "DISPLAY \"L\".\n",
-            new ReferenceFormatDiagnostics(2023, false, bag), "t.cob", initialFixed: true, out _, ccvsIndicators: ccvs);
+            new ReferenceFormatDiagnostics(EditionInfo.Of(2023), bag), "t.cob", initialFixed: true, out _, ccvsIndicators: ccvs);
         Assert.Equal(diagnosed, Codes(bag).Contains("COBOL2616"));
         Assert.Equal(line.Replace("<debug>", TextCarrier.DebugLine.Text), m.Text.Split('\n')[0]);
     }
@@ -273,7 +274,7 @@ public sealed class ReferenceFormatLogicalConversionTests
     public void SurvivingFloatingComment_IsTheOneIntroductionGate(string src, int std, int expected)
     {
         var bag = new DiagnosticBag();
-        var gates = new ReferenceFormatDiagnostics(std, false, bag);
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(std), bag);
         var m = FreeFormText.Mapped(src, gates, "t.cob", InitialReferenceFormat.Fixed);
         SurvivingFloatingComments.Note(m, gates);
         gates.ReportSurvivingFloatingComments(new HashSet<int>(), 0);
@@ -290,7 +291,7 @@ public sealed class ReferenceFormatLogicalConversionTests
     public void SurvivingFloatingComment_OnACommentLine_IsNoIntroduction(string src, int commentLine, int introductions, int unseparated)
     {
         var bag = new DiagnosticBag();
-        var gates = new ReferenceFormatDiagnostics(85, false, bag);
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(85), bag);
         var m = FreeFormText.Mapped(src, gates, "t.cob", InitialReferenceFormat.Fixed);
         SurvivingFloatingComments.Note(m, gates);
         gates.ReportSurvivingFloatingComments(new HashSet<int> { commentLine }, 0);

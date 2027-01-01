@@ -519,7 +519,7 @@ public sealed class CompileTimeExpressionEvaluator
         // Reduce the count to a small equivalent BEFORE the (long) cast so an astronomically large literal count
         // cannot overflow the cast: a logical shift by ≥ the length is all boolean zeros (cap at the length), and a
         // circular shift is periodic in the length (mod). A zero-length operand shifts to itself. The count is an
-        // integer of at most the edition's literal capacity (31 digits, 38 in a compatibility mode, the boundary above enforced it), so it
+        // integer of at most the edition's literal capacity (31 digits, 38 under a relaxed rule, the boundary above enforced it), so it
         // fits an Int128.
         int n = operand.Length;
         Int128 c = CtNumeric.ToInt128(count.Value);

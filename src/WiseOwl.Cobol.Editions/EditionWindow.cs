@@ -37,12 +37,13 @@ public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = n
 
     /// <summary>The one report verdict of a windowed element at <paramref name="edition"/>, or null when it is in force and
     /// unflagged: the availability, the severity <see cref="EditionSeverityPolicy"/> dictates for it (a removed element is an
-    /// error strict and a warning under <c>--permissive</c>, whichever catalog holds it), the code the catalog reports that
+    /// error, or a warning where the compilation accepts it, whichever catalog holds it; <paramref name="withoutEffect"/>: the element
+    /// has no effect on the program), the code the catalog reports that
     /// availability under (<paramref name="codes"/>: catalogs keep their own codes as data; an obsolete element is the one flag
     /// code <see cref="EditionCodes.ObsoleteFlag"/> in every catalog) and, for an obsolete or removed
     /// element, the edition flag naming <paramref name="construct"/> as
     /// <paramref name="display"/>.</summary>
-    public EditionVerdict? VerdictAt(EditionInfo edition, EditionGateCodes codes, string construct, string display)
+    public EditionVerdict? VerdictAt(EditionInfo edition, EditionGateCodes codes, string construct, string display, bool withoutEffect = false)
     {
         var availability = StatusAt(edition.Year);
         if (availability == ConstructAvailability.Available) return null;
@@ -55,7 +56,7 @@ public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = n
             ConstructAvailability.Archaic => (EditionCodes.ObsoleteFlag, new EditionFlag(EditionFlagKind.Archaic, construct, display, ArchaicIn!.Value)),
             _ => throw new ArgumentOutOfRangeException(nameof(edition), availability, "an availability with no code"),
         };
-        return new EditionVerdict(availability, EditionSeverityPolicy.For(availability, edition), code, flag);
+        return new EditionVerdict(availability, EditionSeverityPolicy.For(availability, edition, withoutEffect), code, flag);
     }
 }
 

@@ -8,6 +8,7 @@
  "citation2002": "an obsolete file description clause of COBOL-85 that ISO/IEC 1989:2002 deleted; the 2002 FD clause set (§2002:13.16) has no LABEL clause; §1985:VII.3.6.2; obsolete element (§1985:p.XVII-83 (obsolete list item 7))",
  "introducedIn": 85,
  "removedIn": 2002,
+ "withoutEffect": "the clause has no effect, because the files have no labels",
  "obsoleteIn": 85,
  "expectDiagnostic": "COBOL0902",
  "vcr": "VCR Table 7 (85→2002 deletions); §10 #1 migration posture",

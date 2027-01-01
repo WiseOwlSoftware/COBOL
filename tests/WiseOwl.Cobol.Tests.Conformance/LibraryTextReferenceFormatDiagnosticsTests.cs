@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// was converted with no diagnostics at all: <c>MOVE A TO X*&gt; c</c> compiled clean in a copybook and drew
 /// COBOL2495 in the main source.
 /// <para>These are xUnit facts, not corpus entries, because the negative corpus compiles a program with no library
-/// text beside it (<see cref="EditionHarness.CompileFull"/> stages copybooks only when it is handed some) and a
+/// text beside it (<see cref="EditionHarness.CompileStaged"/> stages copybooks only when it is handed some) and a
 /// <c>.err</c> substring cannot see WHERE a diagnostic is sited or HOW MANY times it is reported.</para>
 /// </summary>
 public sealed class LibraryTextReferenceFormatDiagnosticsTests
@@ -33,7 +33,7 @@ public sealed class LibraryTextReferenceFormatDiagnosticsTests
     [InlineData(">>SOURCE FORMAT FREE\nMOVE 1 TO N*> c\n")]           // free form library text
     public void UnseparatedFloatingComment_InACopybook_IsDiagnosed_AtTheCopybooksOwnFile(string library)
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(Program, 2023,
+        var (ok, errors, _) = EditionHarness.CompileFull(Program, EditionHarness.Strict(2023),
             copybooks: new Dictionary<string, string> { ["BK1.cpy"] = library }, format: InitialReferenceFormat.Fixed);
         Assert.False(ok, "the copybook breaks §2023:6.2.3.2 SR2");
         var error = Assert.Single(errors, e => e.Code == "COBOL2495");

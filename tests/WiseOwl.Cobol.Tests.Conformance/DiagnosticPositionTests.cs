@@ -31,10 +31,10 @@ public sealed class DiagnosticPositionTests : IDisposable
     /// <c>--copy</c> search path, as a user names theirs: the default COBOL library is the working directory plus the
     /// --copy directories, never the source file's own (docs/CONFORMANCE.md DOC-A.1-40).</summary>
     private (bool Ok, List<Diagnostic> Lines) Compile(string mainName, int edition = 2023, bool checkOnly = true,
-        string? nist = null, InitialReferenceFormat format = TestSourceFormat.Inline)
+        string? nist = null, InitialReferenceFormat format = TestSourceFormat.Inline, Acceptance acceptance = Acceptance.Default)
     {
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-            Path.Combine(_dir, mainName), EditionInfo.Of(edition), Path.Combine(_dir, "out.dll"), NistTestName: nist,
+            Path.Combine(_dir, mainName), EditionInfo.Of(edition, acceptance), Path.Combine(_dir, "out.dll"), NistTestName: nist,
             CheckOnly: checkOnly, CopyPaths: [_dir], SourceFormat: format));
         return (r.Success, [.. r.Diagnostics]);
     }
@@ -90,7 +90,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.ToString().Contains("pb4383a.cob(9,"));
         // DISPLAY of an index-name operand (the §2023:13.18.38.3 SR7 screen, COBOL1637) on the continuation line: the operand's position.
         Write("pb4383b.cob", DataHead + "           DISPLAY W\n               IX.\n           STOP RUN.\n");
-        (ok, lines) = Compile("pb4383b.cob");
+        (ok, lines) = Compile("pb4383b.cob", acceptance: Acceptance.Strict);
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains("pb4383b.cob(10,16): error COBOL1637"));
         // The sibling arm every verb shares: MOVE's second receiver, undefined, on the continuation line.
@@ -100,11 +100,11 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.ToString().Contains("pb4383c.cob(10,16): error COBOL1639") && d.Message.Contains("'NOPE'"));
         // The same screen at MOVE's sending operand and at an UNSTRING/STRING sending operand: the index-name's own position.
         Write("pb4383d.cob", DataHead + "           MOVE\n               IX TO W.\n           STOP RUN.\n");
-        (ok, lines) = Compile("pb4383d.cob");
+        (ok, lines) = Compile("pb4383d.cob", acceptance: Acceptance.Strict);
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains("pb4383d.cob(10,16): error COBOL1637"));
         Write("pb4383e.cob", DataHead + "           STRING W\n               IX DELIMITED SIZE INTO W.\n           STOP RUN.\n");
-        (ok, lines) = Compile("pb4383e.cob");
+        (ok, lines) = Compile("pb4383e.cob", acceptance: Acceptance.Strict);
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains("pb4383e.cob(10,16): error COBOL1637"));
     }
@@ -611,7 +611,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains("one.cob(6,24): error COBOL1941"));
         Write("two.cob", Head + $"       01  {Wide} PIC X(2) ZZZ.*> c\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
-        (ok, lines) = Compile("two.cob", format: InitialReferenceFormat.Fixed);
+        (ok, lines) = Compile("two.cob", format: InitialReferenceFormat.Fixed, acceptance: Acceptance.Strict);
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains("two.cob(6,28): error COBOL2495"));
     }

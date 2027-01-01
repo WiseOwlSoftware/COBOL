@@ -521,7 +521,7 @@ public sealed record SlotWindow(AccessPath Cell) : CellWindowCoding(Cell)
     /// about the population). It is the PICTURE categories the model gives a managed carrier: data-pointer,
     /// program-pointer, function-pointer, object reference and message-tag (USAGE MESSAGE-TAG; the
     /// slot rule DOC-A.1-212).
-    /// <para>A class of a REDEFINES clause contains such a member only where a compatibility mode accepts a pointer in a plain group
+    /// <para>A class of a REDEFINES clause contains such a member only where a relaxed rule accepts a pointer in a plain group
     /// (<see cref="DataItem.IsPointerOfPlainGroup"/>), and <c>PtrBindBasedAndAddressablesPass</c> gives that class a cell. Conforming source has none, so
     /// <see cref="RedefViewPlace.For"/> may treat a missing cell as an internal error: §2023:13.18.44.3 SR12 bars the
     /// REDEFINES subject from being "of class object, message-tag, or pointer or a strongly-typed group item",

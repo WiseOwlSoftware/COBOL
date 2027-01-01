@@ -184,7 +184,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         if (!binder.Oo.IsClassUnit && binder.Linkage.Returning is { } ret)
             binder.ClaimSlotCarriedCell(ret, "RETURNING item");
 
-        // Two descriptions of one area where a group holds a pointer, which a compatibility mode accepts (RelaxedRules.PointerInGroup): the REDEFINES clause's
+        // Two descriptions of one area where a group holds a pointer, which a relaxed rule accepts (RelaxedRules.PointerInGroup): the REDEFINES clause's
         // (§2023:13.18.44.4 GR1) and the records of a file's (§2023:13.18.33.4 GR3). The pointer is a reference beside the characters, and only a cell
         // holds both, so that what one description stores in the characters is what the other reads as a pointer (CobolPtr.SlotRead).
         foreach (var root in binder.Forests.AllItems().Where(static i => i is { IsPointerOfPlainGroup: true, Class: { IsCellBacked: false } }).Select(static i => i.Root).Distinct())

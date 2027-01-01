@@ -9,5 +9,12 @@
       "rule": "ISO §2023:8.3.2.2 / §1985:IV.4.2.2.1.1",
       "rule1985": "§1985:IV.4.2.2.1.1"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "program-name-reused",
+      "accepted": "The program-name used as a data-name, paragraph-name, section-name or file-name of the same program.",
+      "effect": "the word names the program in PROGRAM-ID and END PROGRAM and the other thing everywhere else."
+    }
   ]
 }

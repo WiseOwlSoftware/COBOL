@@ -27,7 +27,7 @@ public static class CopiedDefinition
     /// record it read; <see cref="Verify"/> from the attribute the deployed class carries.</summary>
     /// <param name="source">The text of the class definition.</param>
     /// <param name="edition">The edition it is compiled at, as its year.</param>
-    /// <param name="permissive">Whether it is compiled under <c>--permissive</c>.</param>
+    /// <param name="acceptance">What was accepted beyond the standard, as the repository records it.</param>
     /// <param name="compatibility">The compatibility mode (<c>--compat</c>) as the command line spells it, or null for none.</param>
     /// <param name="signEncoding">How a zoned item carries its sign.</param>
     /// <param name="numericDisplay">How DISPLAY writes a numeric item.</param>
@@ -42,7 +42,7 @@ public static class CopiedDefinition
     /// <paramref name="resolutionWords"/>.</param>
     /// <param name="resolutionIdentities">What each of them resolved to; as many as
     /// <paramref name="resolutionWords"/>.</param>
-    public static string Digest(string source, int edition, bool permissive, string? compatibility, SignEncoding signEncoding, RepositoryNumericDisplay numericDisplay,
+    public static string Digest(string source, int edition, string? acceptance, string? compatibility, SignEncoding signEncoding, RepositoryNumericDisplay numericDisplay,
         string? cobolWordsMap, string? directiveFolds, string? compilationVariables, IReadOnlyList<string> resolutionWords,
         IReadOnlyList<bool> resolutionIsInterface, IReadOnlyList<string> resolutionIdentities)
     {
@@ -50,7 +50,7 @@ public static class CopiedDefinition
         void Part(string? value) => text.Append(value is null ? -1 : value.Length).Append(':').Append(value).Append(';');
         Part(source);
         Part(edition.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        Part(permissive ? "1" : "0");
+        Part(acceptance);
         Part(compatibility);
         Part(((int)signEncoding).ToString(System.Globalization.CultureInfo.InvariantCulture));
         Part(((int)numericDisplay).ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -75,7 +75,7 @@ public static class CopiedDefinition
     public static void Verify(Type copied, string digest)
     {
         var carried = copied.GetCustomAttribute<CobolDefinitionAttribute>(inherit: false);
-        if (carried is not null && Digest(carried.Source, carried.Edition, carried.Permissive, carried.Compatibility, carried.SignEncoding, carried.NumericDisplay,
+        if (carried is not null && Digest(carried.Source, carried.Edition, carried.Acceptance, carried.Compatibility, carried.SignEncoding, carried.NumericDisplay,
                 carried.CobolWordsMap, carried.DirectiveFolds, carried.CompilationVariables, carried.ResolutionWord ?? [],
                 carried.ResolutionIsInterface ?? [], carried.ResolutionIdentity ?? []) == digest)
             return;

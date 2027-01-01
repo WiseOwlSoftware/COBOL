@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -20,7 +21,7 @@ public sealed class LogicalLineBuilderTests
         bool permissive = false, bool ccvs = false, string file = "t.cob")
     {
         var bag = new DiagnosticBag();
-        var gates = new ReferenceFormatDiagnostics(std, permissive, bag);
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(std, permissive), bag);
         return (LogicalLineConverter.NormalizeToFreeFormMapped(source, gates, file, format.InitialFixed(), out _, ccvs), bag);
     }
 
@@ -473,7 +474,7 @@ public sealed class LogicalLineBuilderTests
     public void FloatingDebuggingIndicator_BetweenLiteralParts_IsDiagnosedAtItsOwnColumn()
     {
         var bag = new DiagnosticBag();
-        var gates = new ReferenceFormatDiagnostics(2002, permissive: false, bag);
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(2002), bag);
         var m = LogicalLineConverter.NormalizeToFreeFormMapped("MOVE \"AB\"-\n>>D DISPLAY \"X\".\n    \"CD\" TO V.\n", gates, "t.cob", false, out _, false);
         Assert.Equal("MOVE \"ABCD\" TO V.", m.Text.Split('\n')[0]);
         gates.OnSourceDebuggingLines([m.Lines[1].Origin]);                          // the mode adds no second report
@@ -559,7 +560,7 @@ public sealed class LogicalLineBuilderTests
     [InlineData(false, "REMARKS.", "DISPLAY \"X\".")]
     public void LibraryText_IsConvertedInTheDivisionItsCopyStatementStandsIn(bool inIdentification, string header, string body)
     {
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100 REMARKS.\n000200     DISPLAY \"X\".\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "b.cpy",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100 REMARKS.\n000200     DISPLAY \"X\".\n", new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "b.cpy",
             initialFixed: true, out _, startsInIdentificationDivision: inIdentification);
         string[] lines = m.Text.Split('\n');
         Assert.Equal(header, lines[0]);
@@ -609,7 +610,7 @@ public sealed class LogicalLineBuilderTests
     {
         string src = "000100 PROCEDURE DIVISION.\n       >>SOURCE FORMAT FREE\nDISPLAY \"A\".\n>>SOURCE FORMAT FIXED\n000200 REMARKS.\n"
                    + "000300     DISPLAY \"B\".\n";
-        var m = FreeFormText.Mapped(src, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Fixed);
+        var m = FreeFormText.Mapped(src, new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "t.cob", InitialReferenceFormat.Fixed);
         string[] lines = m.Text.Split('\n');
         Assert.Equal("REMARKS.", lines[4]);              // a procedure paragraph: kept as written, with its body
         Assert.Equal("DISPLAY \"B\".", lines[5].Trim());
@@ -620,7 +621,7 @@ public sealed class LogicalLineBuilderTests
     public void OneGatesInstance_ServesEveryFile_SitedAtTheFileThatBrokeTheRule()
     {
         var bag = new DiagnosticBag();
-        var gates = new ReferenceFormatDiagnostics(2023, false, bag);
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(2023), bag);
         string hyphen = "000100     MOVE 1 TO X\n000200-    .\n";
         FreeFormText.Mapped(hyphen, gates, "main.cob", InitialReferenceFormat.Fixed);
         FreeFormText.Mapped(hyphen + "000300     MOVE A TO X*> c\n", gates, "book.cpy",
@@ -697,7 +698,7 @@ public sealed class LogicalLineBuilderTests
     public void DebuggingLine_ContinuesTheLiteralOfADebuggingLine(bool isSource)
     {
         var bag = new DiagnosticBag();
-        var gates = new ReferenceFormatDiagnostics(2002, permissive: false, bag);
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(2002), bag);
         var m = LogicalLineConverter.NormalizeToFreeFormMapped(
             "000100D    DISPLAY \"AB\"-\n000200D    \"CD\".\n000300     STOP RUN.\n", gates, "t.cob", true, out _, false);
         Assert.Equal([Carrier + "    DISPLAY \"ABCD\".", Carrier, "    STOP RUN."], m.Text.Split('\n').Take(3));
@@ -729,7 +730,7 @@ public sealed class LogicalLineBuilderTests
         const string prefix = "    MOVE \"";
         string src = ToMarginR("000100", " ", prefix, 'A') + "\n000200D    DISPLAY \"X\".\n000300-    \"TAIL\" TO V.\n";
         var bag = new DiagnosticBag();
-        var gates = new ReferenceFormatDiagnostics(85, permissive: false, bag);
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(85), bag);
         var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, gates, "t.cob", true, out _, false);
         Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);            // the walk itself reports nothing
         var debuggingLine = m.Lines[1].Origin;                              // the logical line the debugging line kept (physical line 2)
@@ -744,7 +745,7 @@ public sealed class LogicalLineBuilderTests
     public void DebuggingLine_OutsideALiteral_IsNeverDiagnosed()
     {
         var bag = new DiagnosticBag();
-        var gates = new ReferenceFormatDiagnostics(85, permissive: false, bag);
+        var gates = new ReferenceFormatDiagnostics(EditionInfo.Of(85), bag);
         var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100     STOP RUN.\n000200D    DISPLAY \"X\".\n", gates, "t.cob", true, out _, false);
         gates.OnSourceDebuggingLines([m.Lines[1].Origin]);
         Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL3473");

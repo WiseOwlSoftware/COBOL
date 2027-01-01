@@ -272,7 +272,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
         Edition.Relaxed(shape is not null && HoldsStatusAsNumber(item) ? RelaxedRules.FileStatusCategory : null, refusal);
     }
 
-    /// <summary>The numeric item a compatibility mode takes for the status (<see cref="RelaxedRules.FileStatusCategory"/>): two decimal digits in two
+    /// <summary>The numeric item a relaxed rule admits for the status (<see cref="RelaxedRules.FileStatusCategory"/>): two decimal digits in two
     /// characters, so that each of its characters is one of the status. It is asked of an item that breaks §2023:12.4.5.8.3 SR2 and no rule before it, and answers whether
     /// only its category does; any other fault of the item stays one.</summary>
     private bool HoldsStatusAsNumber(DataItem item) =>

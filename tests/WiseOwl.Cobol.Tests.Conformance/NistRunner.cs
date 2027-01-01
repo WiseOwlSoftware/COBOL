@@ -17,7 +17,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// abnormal termination a <c>TERMINATES</c> row declares) there is no report to separate out, so it holds EVERY
 /// file the run wrote, the print file among them, and the stdout whenever it printed anything: the files an
 /// abnormal end leaves are graded as fully as a normal end's (kb/Work PB3353).</param>
-internal sealed record NistRunResult(bool Ok, string Report, string Detail, IReadOnlyDictionary<string, byte[]> Written);
+/// <param name="NonstandardUses">What <c>--strict</c> would refuse of the program (<see cref="Compiler.CompilerDriver.Result.NonstandardUses"/>); empty when it did not compile.</param>
+internal sealed record NistRunResult(bool Ok, string Report, string Detail, IReadOnlyDictionary<string, byte[]> Written, IReadOnlyList<string> NonstandardUses);
 
 /// <summary>Compiles a NIST CCVS program (with its X-card preprocessing) and runs it in an isolated temp directory,
 /// predecessors of its chain first, collecting EVERYTHING it wrote.</summary>
@@ -76,7 +77,7 @@ internal static partial class NistRunner
                 // is what a regression that loses or corrupts a record at that end would change.
                 var left = NistOutputs.Written(dir, before, reportName: null);
                 NistOutputs.AddStdout(left, stdout);
-                return new NistRunResult(false, "", $"[run] exit non-zero: {runDetail}", left);
+                return new NistRunResult(false, "", $"[run] exit non-zero: {runDetail}", left, result.NonstandardUses());
             }
 
             // The CCVS report lands in the print file (assign target → <lowercased>.txt in the run dir); a
@@ -90,13 +91,13 @@ internal static partial class NistRunner
 
             var written = NistOutputs.Written(dir, before, reportName);
             if (hasPrintFile) NistOutputs.AddStdout(written, stdout);
-            return new NistRunResult(true, Normalize(report), runDetail, written);
+            return new NistRunResult(true, Normalize(report), runDetail, written, result.NonstandardUses());
         }
         finally { ScratchDirectory.Remove(dir); }
     }
 
     private static NistRunResult Failed(string detail) =>
-        new(false, "", detail, new Dictionary<string, byte[]>());
+        new(false, "", detail, new Dictionary<string, byte[]>(), []);
 
     /// <summary>The NIST acceptance basis: lines end at LF; every CR goes with the spaces before it; the spaces before a
     /// form feed go and the form feed stays; each line loses its trailing spaces; the COMPUTED= operand (a value some

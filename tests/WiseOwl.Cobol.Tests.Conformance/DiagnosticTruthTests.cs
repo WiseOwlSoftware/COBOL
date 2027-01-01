@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -11,9 +12,12 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// names compiles.</summary>
 public sealed class DiagnosticTruthTests
 {
-    private static (IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, bool Ok) Compile(string source, int edition, bool permissive = false)
+    private static (IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, bool Ok) Compile(string source, int edition, bool permissive = false) =>
+        Compile(source, EditionInfo.Of(edition, permissive));
+
+    private static (IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, bool Ok) Compile(string source, EditionInfo edition)
     {
-        var (ok, errors, warnings) = EditionHarness.CompileFull(source.ReplaceLineEndings("\n"), edition, permissive, format: InitialReferenceFormat.Free);
+        var (ok, errors, warnings) = EditionHarness.CompileFull(source.ReplaceLineEndings("\n"), edition, format: InitialReferenceFormat.Free);
         return ([.. errors.Select(At)], [.. warnings.Select(At)], ok);
 
         static string At(Diagnostic diagnostic) =>
@@ -22,8 +26,10 @@ public sealed class DiagnosticTruthTests
     }
 
     /// <summary>The places of the errors, as <c>code@line,column</c>.</summary>
-    private static string Places(string source, int edition, bool permissive = false) =>
-        string.Join(" ", Compile(source, edition, permissive).Errors.Select(e => e.Split(' ')[0]));
+    private static string Places(string source, int edition, bool permissive = false) => Places(source, EditionInfo.Of(edition, permissive));
+
+    private static string Places(string source, EditionInfo edition) =>
+        string.Join(" ", Compile(source, edition).Errors.Select(e => e.Split(' ')[0]));
 
     private static string Program(string statements) => "IDENTIFICATION DIVISION.\nPROGRAM-ID. T.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"
         + "01 A PIC 9(4) VALUE 1.\n01 TB. 05 E PIC 9 OCCURS 5.\nPROCEDURE DIVISION.\nP1.\n" + statements;
@@ -154,8 +160,8 @@ public sealed class DiagnosticTruthTests
     {
         foreach (int edition in EditionHarness.Editions)
         {
-            Assert.Contains("This separator period ends nothing", Assert.Single(Compile("IDENTIFICATION DIVISION.\nPROGRAM-ID. T. .\nPROCEDURE DIVISION.\nP1.\nSTOP RUN.", edition).Errors));
-            Assert.Contains("This separator period ends no statement", Assert.Single(Compile(Program("DISPLAY A. .\nSTOP RUN."), edition).Errors));
+            Assert.Contains("This separator period ends nothing", Assert.Single(Compile("IDENTIFICATION DIVISION.\nPROGRAM-ID. T. .\nPROCEDURE DIVISION.\nP1.\nSTOP RUN.", EditionHarness.Strict(edition)).Errors));
+            Assert.Contains("This separator period ends no statement", Assert.Single(Compile(Program("DISPLAY A. .\nSTOP RUN."), EditionHarness.Strict(edition)).Errors));
         }
     }
 
@@ -221,16 +227,16 @@ public sealed class DiagnosticTruthTests
             STOP RUN.
         """;
 
-    /// <summary>MULTIPLE FILE is a clause of COBOL-85 alone. Where it is removed its removal is the message; where it is accepted, at 85 or with
-    /// <c>--permissive</c>, its own rule about the file-name stands.</summary>
+    /// <summary>MULTIPLE FILE is a clause of COBOL-85 alone. Where <c>--strict</c> refuses it its removal is the message; where it is accepted,
+    /// its own rule about the file-name stands.</summary>
     [Fact]
     public void ARemovedClause_IsJudgedByItsRulesOnlyWhereItIsAccepted()
     {
         Assert.StartsWith("COBOL1639@8,", Places(MultipleFile, 85));
         foreach (int edition in (int[])[2002, 2014, 2023])
         {
-            Assert.Matches(@"^COBOL0902@8,\d+$", Places(MultipleFile, edition));
-            Assert.Matches(@"^COBOL1639@8,\d+$", Places(MultipleFile, edition, permissive: true));
+            Assert.Matches(@"^COBOL0902@8,\d+$", Places(MultipleFile, EditionInfo.Of(edition, Acceptance.Strict)));
+            Assert.Matches(@"^COBOL1639@8,\d+$", Places(MultipleFile, edition));
         }
     }
 

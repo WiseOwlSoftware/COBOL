@@ -67,7 +67,7 @@ public sealed class FlaggedConstructTests
         }
         Assert.Equal(Enum.GetNames<EditionFlagKind>(), Enum.GetNames<ListingFlagKind>());
         Assert.Null(DiagnosticSectionBuilder.FlagOf(null));
-        Assert.Equal(["archaic", "obsolete", "removed", "extension"], Enum.GetValues<ListingFlagKind>().Select(FlaggedConstructText.KindWord));
+        Assert.Equal(["archaic", "obsolete", "removed", "extension", "relaxed"], Enum.GetValues<ListingFlagKind>().Select(FlaggedConstructText.KindWord));
     }
 
     private static ListingDocument Document(IReadOnlyList<ListingDiagnostic> diagnostics) => new(

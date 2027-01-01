@@ -18,13 +18,13 @@ sidebar:
 - **Rule:** ISO [§2023:8.8.1.5.2 GR1](../../../standard/2023/clause-8-8/#8-8-1-5-2-gr1) / [§2014:8.8.1.3.1.3](../../../standard/2014/clause-8-8/#8-8-1-3-1-3)
 - **At `--std 85`:** ANSI X3.23-1985 has no ARITHMETIC clause and no intermediate data item of a stated precision, so the 1985 text has no rule of it.
 
-An arithmetic operation names an item or a literal of more digits than the ARITHMETIC clause in force keeps: 34 under ARITHMETIC IS STANDARD-DECIMAL ([§2023:8.8.1.5.2 GR1](../../../standard/2023/clause-8-8/#8-8-1-5-2-gr1): "If the operand value cannot be expressed exactly in an SDIDI, the value is rounded") and 32 under ARITHMETIC IS STANDARD, 31 where the result is stored without ROUNDED or compared. A value with more digits is rounded or truncated to them. Only a compatibility mode accepts such an item or literal (COBOL0801).
+An arithmetic operation names an item or a literal of more digits than the ARITHMETIC clause in force keeps: 34 under ARITHMETIC IS STANDARD-DECIMAL ([§2023:8.8.1.5.2 GR1](../../../standard/2023/clause-8-8/#8-8-1-5-2-gr1): "If the operand value cannot be expressed exactly in an SDIDI, the value is rounded") and 32 under ARITHMETIC IS STANDARD, 31 where the result is stored without ROUNDED or compared. A value with more digits is rounded or truncated to them. The standard has no such item or literal: a relaxed rule accepts it (COBOL0801).
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-You compiled with `--compat gnucobol`, which accepts items and literals of 32 to 38 digits, and an arithmetic operation names one of them
+The compiler accepts items and literals of 32 to 38 digits, which the standard does not have, and an arithmetic operation names one of them
 while the program states `ARITHMETIC IS STANDARD-DECIMAL` or `ARITHMETIC IS STANDARD`. The standard fixes how many digits such an
 operation keeps: 34 under STANDARD-DECIMAL, where the value is rounded, and 32 under STANDARD, where it is truncated, and
 then rounded to 31 when it is compared or stored without ROUNDED. So a value with more digits is changed, also in `COMPUTE W = A`, which has one operand.
@@ -36,5 +36,43 @@ with these items. If the values never have more digits than the clause keeps, de
 ## Example
 
 <!-- hand:example -->
-<!-- example: none: it takes the option --compat gnucobol, and an example block states no option -->
+COMPUTE copies a number of 38 digits, and its operation keeps 34 of them. The compiler also reports the two items, which have more
+digits than the standard allows ([COBOL0801](../cobol0801/)):
+
+```cobol edition=2023 format=fixed expect=COBOL3150,COBOL0801:warning
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEDGER.
+       OPTIONS.
+           ARITHMETIC IS STANDARD-DECIMAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 TOTAL-IN  PIC 9(38) VALUE 12.
+       01 TOTAL-OUT PIC 9(38).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE TOTAL-OUT = TOTAL-IN
+           STOP RUN.
+```
+
+With items of 31 digits the clause keeps every digit:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEDGER.
+       OPTIONS.
+           ARITHMETIC IS STANDARD-DECIMAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 TOTAL-IN  PIC 9(31) VALUE 12.
+       01 TOTAL-OUT PIC 9(31).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE TOTAL-OUT = TOTAL-IN
+           DISPLAY TOTAL-OUT
+           STOP RUN.
+```
+
+```text title="Output"
+0000000000000000000000000000012
+```
 <!-- /hand:example -->

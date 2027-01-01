@@ -119,7 +119,7 @@ def relaxed_rule_findings(conformance: Conformance, facts: dict) -> list[str]:
     """ISO §2023:4.2.2 documentation: CONFORMANCE.md §3.14 has exactly the rows of the register of relaxed rules, cell for cell."""
     section = conformance.find_section(conformance_source.RELAXED_RULES_SECTION)
     if section is None:
-        return [f"{conformance_source.PATH_REL} lost its CONFORMANCE.md §3.14, the relaxed rules of the compatibility mode"]
+        return [f"{conformance_source.PATH_REL} lost its CONFORMANCE.md §3.14, the relaxed rules"]
     documented = re.findall(r"^\| `[a-z0-9-]+` \|.*$", section.body, re.MULTILINE)
     registered = facts["relaxedRules"]
     findings = [f"CONFORMANCE.md §3.14 lacks the register's row: {row}" for row in registered if row not in documented]

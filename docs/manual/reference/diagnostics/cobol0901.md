@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.4.2.2.1.3](../../../standard/1985/section-iv/#iv-4-2-2-1-3) / [§1985:IV.4.2.2.1 SR1a](../../../standard/1985/section-iv/#iv-4-2-2-1-sr1)
 
 A word reserved in the targeted edition is used as a user-defined word.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A reserved word as the program-name: `PROGRAM-ID. TEST.`. The word is the name of the program here, and its meaning elsewhere is what it was.
 <!-- /generated:summary -->
 
 ## Cause and fix

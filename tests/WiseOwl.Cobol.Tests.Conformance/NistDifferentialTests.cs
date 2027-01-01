@@ -45,17 +45,6 @@ public abstract class NistDifferentialTestsBase<TSlot>
         string goldenPath = CorpusManifest.GoldenPath(testName, CorpusManifest.GoldenRunEdition);
         Assert.True(File.Exists(goldenPath), $"golden not found: {goldenPath}");
 
-        // A program a later edition's own general format refuses (INV-1 class (c), tests/version-matrix/
-        // continuity-refusals.json) has no run at that edition: the golden run there asserts the refusal.
-        if (VersionMatrixCatalogue.RefusalAt(testName, CorpusManifest.GoldenRunEdition) is { } refusal)
-        {
-            var (ok, errors) = EditionHarness.CompileNist(testName, CorpusManifest.GoldenRunEdition,
-                permissive: CorpusManifest.GoldenRunPermissive, checkOnly: true);
-            VersionMatrixCatalogue.AssertDeclaredRefusal(refusal, CorpusManifest.GoldenRunEdition, ok, errors,
-                CorpusManifest.GoldenRunPermissive);
-            return;
-        }
-
         // A row that declares TERMINATES asserts the abnormal termination itself, not the report golden: the golden
         // records a run that continued past a fatal I-O status nothing covers, which Annex A.1 item 103 now ends.
         // ⛔ The files the run left at that end ARE graded (the requirement of kb/Work PB3353 that the
@@ -67,6 +56,7 @@ public abstract class NistDifferentialTestsBase<TSlot>
             var terminated = NistRunner.Run(testName);
             Assert.False(terminated.Ok, $"{testName} is declared to terminate on {ec} but ran clean");
             Assert.Contains("exit non-zero", terminated.Detail);
+            AssertUsesAreNamed(testName, terminated);
             CorpusManifest.AssertAbnormalEndNames(ec, terminated.Detail);
             AssertWrittenFilesMatch(testName, terminated);
             return;
@@ -74,6 +64,7 @@ public abstract class NistDifferentialTestsBase<TSlot>
 
         var run = NistRunner.Run(testName);
         Assert.True(run.Ok, run.Detail);
+        AssertUsesAreNamed(testName, run);
         Assert.Equal(NistRunner.Normalize(File.ReadAllText(goldenPath)), run.Report);
 
         // ⛔ AND EVERYTHING ELSE THE PROGRAM WROTE: the report is one file of the run. RW104A's
@@ -81,6 +72,11 @@ public abstract class NistDifferentialTestsBase<TSlot>
         // file are graded against tests/nist/valid-files/<TEST>/ — see NistOutputs.
         AssertWrittenFilesMatch(testName, run);
     }
+
+    /// <summary>What <c>--strict</c> would refuse of the program is what <c>tests/nist/nonstandard-uses.tsv</c> names for it at this edition: so the one
+    /// compile also shows that a program of the standard is accepted under <c>--strict</c>.</summary>
+    private static void AssertUsesAreNamed(string testName, NistRunResult run) =>
+        Assert.Equal(CorpusManifest.NonstandardUsesOf(testName, CorpusManifest.GoldenRunEdition), run.NonstandardUses);
 
     private static void AssertWrittenFilesMatch(string testName, NistRunResult run)
     {

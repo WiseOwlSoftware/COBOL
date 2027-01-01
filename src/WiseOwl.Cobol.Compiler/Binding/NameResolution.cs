@@ -353,7 +353,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         if (!data.Edition.Permissive) return null;
         var first = data.Uniqueness.UniqueOrReportAmbiguous(candidates, "", written.Name, out _, report: false);
         if (!refs.Probing)
-            data.Edition.Warning(DiagnosticArms.UndefinedReference.DeclaredTimesReferencedWithoutQualificationRequires, written.Name,
+            data.Edition.Tolerated(DiagnosticArms.UndefinedReference.DeclaredTimesReferencedWithoutQualificationRequires, written.Name,
                 candidates.Count);
         return first;
     }

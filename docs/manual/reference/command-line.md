@@ -71,12 +71,24 @@ Target ISO edition: 85, 2002, 2014, or 2023 (default: 2023, or 85 with --nist).
 [Editions](../../user-guide/editions/) says what each edition changes, and the [edition matrix](../editions/) lists the elements.
 <!-- /hand:std -->
 
+### --strict
+
+`--strict`
+
+<!-- generated:strict -->
+Refuse every nonstandard use: vendor features (section 3.2 of the conformance statement), breaches of a rule that the compiler otherwise warns of (section 3.14), and constructs the edition removed.
+<!-- /generated:strict -->
+
+<!-- hand:strict -->
+
+<!-- /hand:strict -->
+
 ### --permissive
 
 `--permissive`
 
 <!-- generated:permissive -->
-Accept constructs the targeted edition removed, warning instead of rejecting (the migration mode; orthogonal to --std/--nist).
+Accept, with a warning at each use, what the compiler refuses without an option: constructs the edition removed that do something in the program, and breaches of a rule that can hide a mistake. Section 3.14 of the conformance statement lists the rules.
 <!-- /generated:permissive -->
 
 <!-- hand:permissive -->
@@ -88,7 +100,7 @@ See [Editions](../../user-guide/editions/).
 `--compat <none|gnucobol>`
 
 <!-- generated:compat -->
-Accept programs written for another compiler where they break rules of the standard that it does not enforce, with a warning at each place: none (default) or gnucobol (the default mode of GnuCOBOL 3.2). gnucobol includes --permissive and makes ascii the default of --sign-encoding. Section 3.14 of the conformance statement lists the rules.
+Compile a program written for another compiler: none (default) or gnucobol. gnucobol is --permissive, and makes ascii the default of --sign-encoding, so that the program reads the data files GnuCOBOL wrote.
 <!-- /generated:compat -->
 
 <!-- hand:compat -->

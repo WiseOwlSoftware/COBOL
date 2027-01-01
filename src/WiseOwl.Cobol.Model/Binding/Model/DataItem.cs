@@ -321,7 +321,7 @@ public sealed class DataItem
         }
     }
 
-    /// <summary>A pointer in a group that is no strongly-typed one, which only a compatibility mode accepts (<c>RelaxedRules.PointerInGroup</c>, §2023:13.18.60.3 SR14):
+    /// <summary>A pointer in a group that is no strongly-typed one, which only a relaxed rule accepts (<c>RelaxedRules.PointerInGroup</c>, §2023:13.18.60.3 SR14):
     /// its eight positions are characters of the group like any other's, so its image is two-way in every statement that takes the group whole. The images of two
     /// pointers are one exactly when they reference one address (<c>PointerImage</c>), so a comparison of the characters compares the pointers.</summary>
     public bool IsPointerOfPlainGroup =>

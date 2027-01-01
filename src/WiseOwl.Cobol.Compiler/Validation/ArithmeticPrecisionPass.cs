@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <summary>
 /// The operands a standard arithmetic mode rounds (COBOL3150). An intermediate data item keeps 34 digits under ARITHMETIC IS STANDARD-DECIMAL
 /// (§2023:8.8.1.5.2 GR1) and 32 under ARITHMETIC IS STANDARD (§2002:8.8.1.3.1.1), which is rounded to 31 when it is compared or stored without ROUNDED (§2002:8.8.1.3.1.3); the standard's items and fixed-point literals have 31 digits at most, so
-/// only a compatibility mode (<c>RelaxedRules.MoreThan31Digits</c>) lets one have more. The pass names the first such operand or resultant of each
+/// only a relaxed rule (<c>RelaxedRules.MoreThan31Digits</c>) lets one have more. The pass names the first such operand or resultant of each
 /// operation, and no walk is made where no item can have more.
 /// </summary>
 internal sealed class ArithmeticPrecisionPass : CursorFollowingVisitor

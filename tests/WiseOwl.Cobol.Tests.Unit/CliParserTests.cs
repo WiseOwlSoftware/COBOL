@@ -218,8 +218,7 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--sign-encoding", "--run"));
     }
 
-    /// <summary><c>--compat</c> (§2023:4.2.2): the rules of the standard are enforced unless a mode is named, a mode includes
-    /// <c>--permissive</c>, the edition does not change it, and a name that is no mode is an argument error.</summary>
+    /// <summary><c>--compat</c>: no mode is in force unless one is named, a mode includes <c>--permissive</c>, the edition does not change it, and a name that is no mode is an argument error.</summary>
     [Fact]
     public void Compat_DefaultsToNone_SelectsGnuCobol_AndRejectsAnythingElse()
     {
@@ -231,6 +230,19 @@ public sealed class CliParserTests
         Assert.Equal(85, Resolve("a.cob", "--compat", "gnucobol", "--std", "85").Edition.Year);
         Assert.Contains(Errors("a.cob", "--compat", "ibm"), m => m.Contains("--compat must be one of none, gnucobol"));
         Assert.NotEmpty(Errors("a.cob", "--compat", "--run"));
+    }
+
+    /// <summary><c>--strict</c> is the other end of the scale from <c>--permissive</c>: together, or with a compatibility mode, which includes
+    /// <c>--permissive</c>, they are an argument error.</summary>
+    [Fact]
+    public void Strict_IsOneStepOfAcceptance_AndNotBesideTheOther()
+    {
+        Assert.Equal(Acceptance.Default, Resolve("a.cob").Edition.Acceptance);
+        Assert.Equal(Acceptance.Strict, Resolve("a.cob", "--strict").Edition.Acceptance);
+        Assert.Equal(Acceptance.Strict, Resolve("a.cob", "--strict", "--compat", "none", "--flag-extensions").Edition.Acceptance);
+        Assert.Equal(Acceptance.Permissive, Resolve("a.cob", "--permissive").Edition.Acceptance);
+        Assert.Contains("--strict refuses what --permissive accepts: give one of them.", Errors("a.cob", "--strict", "--permissive"));
+        Assert.Contains("--strict refuses what --compat accepts: give one of them.", Errors("a.cob", "--strict", "--compat", "gnucobol"));
     }
 
     /// <summary>⛔ <c>--numeric-display</c> (owner decision PB3467) — the form DISPLAY gives a numeric

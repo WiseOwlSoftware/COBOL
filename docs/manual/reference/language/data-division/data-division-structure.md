@@ -167,5 +167,5 @@ calls 3 visits 1
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0902](../../../../reference/diagnostics/cobol0902/) (error): A construct removed by the targeted edition is used (error strict / warning permissive).
+- [COBOL0902](../../../../reference/diagnostics/cobol0902/) (error): A construct removed by the targeted edition is used: an error, or a warning where the compilation accepts the construct.
 <!-- /generated:diagnostics -->

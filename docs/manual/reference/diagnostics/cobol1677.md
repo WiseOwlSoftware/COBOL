@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3)
 
 A CALL operand shall reference a data item defined in the file, working-storage, local-storage, or linkage section — ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rule 3 for an argument, rule 7 for the RETURNING item. A function-identifier, an inline method invocation, SELF, EXCEPTION-OBJECT and a report or LINAGE counter reference no such item, BY CONTENT or BY REFERENCE, in a CALL that names no program prototype (rule 3 has no BY phrase as its condition); the program-prototype CALL passes their value BY CONTENT. A SCREEN SECTION entry is not such an item. At COBOL-85 the rule is [§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3) (File, Working-Storage, Communication or Linkage Section), which refuses the DEBUG-ITEM register's subordinates alike.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A function-identifier, or the vendor form `LENGTH OF`, as an argument of a CALL that names no program-prototype. The value of the function is passed in storage of its own, a number converted to the parameter, and what the called program stores in it is lost.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -35,8 +41,8 @@ the file, working-storage, local-storage or linkage section. A SCREEN SECTION en
 SR3 has no BY phrase as its condition. In a CALL that names no program prototype, an argument BY CONTENT has to be such an item too,
 so `CALL "S" USING BY CONTENT FUNCTION UPPER-CASE (X)` is refused: a function-identifier
 "[references a temporary data item](../../../standard/2023/clause-8-4/#8-4-3-2-4-gr1)". An inline method invocation, SELF,
-EXCEPTION-OBJECT, LINE-COUNTER, PAGE-COUNTER and LINAGE-COUNTER are refused for the same reason. With `--permissive`, the
-function-identifier is a warning and its value is passed.
+EXCEPTION-OBJECT, LINE-COUNTER, PAGE-COUNTER and LINAGE-COUNTER are refused for the same reason. The
+function-identifier alone is a warning, unless `--strict` is given, and its value is passed.
 
 To fix it, move the value into a working-storage item and pass that item. A CALL that names the program's prototype, or that is
 written `AS NESTED` for a contained program, passes such a value BY CONTENT.

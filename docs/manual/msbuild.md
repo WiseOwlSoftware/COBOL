@@ -210,8 +210,8 @@ and a semicolon that belongs to a name is written `%3B`.
 | `CobolStd` | `--std`, the edition: `85`, `2002`, `2014` or `2023` |
 | `CobolSourceFormat` | `--source-format`: `fixed`, `free` or `auto` |
 | `CobolCopy` | `--copy`, the folders of the copybooks (a list) |
-| `CobolPermissive` | `--permissive` |
-| `CobolCompat` | `--compat`: `none` or `gnucobol`, for [programs written for GnuCOBOL](../migrating/#programs-written-for-gnucobol) |
+| `CobolPermissive`, `CobolStrict` | `--permissive`, `--strict`: which [source outside the standard](../user-guide/editions/#source-outside-the-standard) is accepted; not both |
+| `CobolCompat` | `--compat`: `none` or `gnucobol`, for [programs written for GnuCOBOL](../migrating/#programs-written-for-gnucobol); not with `CobolStrict` |
 | `CobolBackend` | `--backend` |
 | `CobolSignEncoding`, `CobolNumericDisplay` | `--sign-encoding` (`ibm`, or `ascii` where `CobolCompat` is `gnucobol`), `--numeric-display` |
 | `CobolSuppress` | `--suppress` (a list) |

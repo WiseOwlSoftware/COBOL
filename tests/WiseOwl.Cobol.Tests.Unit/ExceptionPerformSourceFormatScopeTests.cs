@@ -690,7 +690,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             "       >>SOURCE FORMAT IS FREE",
             "DISPLAY \"B\"",
             "000100     DISPLAY \"D\".", "");
-        var withOps = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob",
+        var withOps = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "t.cob",
             initialFixed: true, out var formats,
             implicitOps: [new(1, DirectiveStackKind.Push, null), new(4, DirectiveStackKind.Pop, null)]);
         string[] lines = withOps.Text.Split('\n');
@@ -700,7 +700,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.True(formats.LibraryTextFormatAt(4).Fixed);
 
         // …without the ops the same line is read in free form, sequence area and all — the unfixed behavior.
-        var without = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob",
+        var without = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "t.cob",
             initialFixed: true, out _);
         Assert.Contains("000100", without.Text.Split('\n')[3], StringComparison.Ordinal);
     }
@@ -714,7 +714,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             "           DISPLAY \"A\".",
             "       >>SOURCE FORMAT IS FREE",
             "DISPLAY \"B\"", "");
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "t.cob",
             initialFixed: true, out var formats,
             implicitOps: [new(3, DirectiveStackKind.Push, null), new(3, DirectiveStackKind.Pop, null)]);
         Assert.Equal("DISPLAY \"B\"", m.Text.Split('\n')[2].Trim());

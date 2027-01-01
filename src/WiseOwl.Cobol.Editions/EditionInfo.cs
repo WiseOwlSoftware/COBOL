@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
 /// The targeted ISO/IEC 1989 COBOL edition (85 / 2002 / 2014 / 2023, the CLI's <c>--std</c>) plus the
-/// strict/permissive severity axis (the CLI's <c>--permissive</c>) and the compatibility mode (<c>--compat</c>). It is an immutable value and the single
+/// step of <see cref="Acceptance"/> (<c>--strict</c>, <c>--permissive</c>) and the compatibility mode (<c>--compat</c>). It is an immutable value and the single
 /// source of the dialect year for the parser base, the frontend and the compiler. It carries no diagnostics:
 /// reporting is the separate <see cref="IDiagnosticSink"/> channel.
 /// </summary>
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Editions;
 /// <c>EditionInfo.Source.cs</c>, <c>EditionInfo.DataDivision.cs</c>, <c>EditionInfo.Files.cs</c> and <c>EditionInfo.Procedure.cs</c>; this
 /// file holds the value, its citations and the rules read by several areas.</para>
 /// <para>A year outside <see cref="All"/> is unrepresentable (an unknown year fails loudly). The one
-/// constructor is private, behind <see cref="Of(int, bool, CompatibilityMode)"/>, which refuses any other year, and <see cref="Year"/> has no
+/// constructor is private, behind <see cref="Of(int, Acceptance, CompatibilityMode)"/>, which refuses any other year, and <see cref="Year"/> has no
 /// setter, so neither <c>new EditionInfo(1999)</c> nor <c>edition with { Year = 1999 }</c> compiles. A value type still has
 /// its <c>default</c> (Year 0), for which no constructor runs: <see cref="Year"/> refuses it at the first read, so every
 /// question asked of it (<see cref="Cite"/>, each edition predicate) throws instead of answering for
@@ -29,10 +29,12 @@ public readonly partial record struct EditionInfo
     /// <summary>The year as <see cref="All"/> spells it, or 0 in a <c>default(EditionInfo)</c>, which <see cref="Year"/> refuses.</summary>
     private readonly int year;
 
-    private EditionInfo(int year, bool permissive, CompatibilityMode compatibility)
+    private EditionInfo(int year, Acceptance acceptance, CompatibilityMode compatibility)
     {
+        if (acceptance == Acceptance.Strict && compatibility != CompatibilityMode.None)
+            throw new ArgumentException("a compatibility mode accepts what a strict compilation refuses: name one of them", nameof(acceptance));
         this.year = Validate(year);
-        Permissive = permissive || compatibility != CompatibilityMode.None;
+        Acceptance = compatibility == CompatibilityMode.None ? acceptance : Acceptance.Permissive;
         Compatibility = compatibility;
     }
 
@@ -42,32 +44,40 @@ public readonly partial record struct EditionInfo
         : throw new InvalidOperationException("default(EditionInfo) holds no edition: name one with EditionInfo.Of, or take "
             + "EditionInfo.Latest");
 
-    /// <summary>The strict/permissive severity axis (the CLI's <c>--permissive</c>): permissive accepts a construct the targeted
-    /// edition removed, with a warning; strict refuses it.</summary>
-    public bool Permissive { get; }
+    /// <summary>What the compilation accepts beyond the standard. <see cref="EditionSeverityPolicy"/> alone turns it into a severity.</summary>
+    public Acceptance Acceptance { get; }
 
-    /// <summary>The compatibility mode (the CLI's <c>--compat</c>). A mode includes <see cref="Permissive"/>: the compiler it stands for has the
-    /// elements a later edition removed. Beyond that it accepts, with a warning, what the rules of <see cref="RelaxedRules"/> refuse.</summary>
+    /// <summary><c>--permissive</c>: a construct the targeted edition removed is accepted with a warning and keeps its meaning.</summary>
+    public bool Permissive => Acceptance == Acceptance.Permissive;
+
+    /// <summary><c>--strict</c>: a nonstandard use is an error.</summary>
+    public bool Strict => Acceptance == Acceptance.Strict;
+
+    /// <summary>The compatibility mode (the CLI's <c>--compat</c>), which includes <see cref="Permissive"/>.</summary>
     public CompatibilityMode Compatibility { get; }
 
     /// <summary>Whether the compilation accepts what <paramref name="rule"/> describes, the question of a reader that must build the relaxed
-    /// reading. The warning goes with <see cref="EditionSeverityPolicy.For(RelaxedRule, EditionInfo)"/>.</summary>
-    public bool Relaxes(RelaxedRule rule) => Compatibility != CompatibilityMode.None && Compatibility == rule.Mode;
+    /// reading. The warning goes with <see cref="EditionSeverityPolicy.Judge"/>.</summary>
+    public bool Relaxes(RelaxedRule rule) => EditionSeverityPolicy.For(rule, this) != Diagnostics.DiagnosticSeverity.Error;
 
     /// <summary>The newest supported edition, the default target (<c>--std</c> defaults to COBOL-2023).</summary>
-    public static readonly EditionInfo Latest = new(2023, permissive: false, CompatibilityMode.None);
+    public static readonly EditionInfo Latest = new(2023, Acceptance.Default, CompatibilityMode.None);
 
     /// <summary>The one way to name an edition: a validated value. Throws when <paramref name="year"/> is not a known ISO
     /// edition (<see cref="All"/>).</summary>
-    public static EditionInfo Of(int year, bool permissive = false, CompatibilityMode compatibility = CompatibilityMode.None) =>
-        new(year, permissive, compatibility);
+    public static EditionInfo Of(int year, Acceptance acceptance = Acceptance.Default, CompatibilityMode compatibility = CompatibilityMode.None) =>
+        new(year, acceptance, compatibility);
+
+    /// <summary><see cref="Of(int, Acceptance, CompatibilityMode)"/> for a caller that chooses between the default and <c>--permissive</c>.</summary>
+    public static EditionInfo Of(int year, bool permissive, CompatibilityMode compatibility = CompatibilityMode.None) =>
+        new(year, permissive ? Acceptance.Permissive : Acceptance.Default, compatibility);
 
     /// <summary>The value as text, which never throws: a <c>default(EditionInfo)</c> prints its year 0 for a debugger or an
     /// assertion message to show (the record's generated printer would read <see cref="Year"/>, which refuses it).</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0051", Justification = "The record's generated ToString calls it: the analyzer does not see the synthesized caller.")]
     private bool PrintMembers(System.Text.StringBuilder builder)
     {
-        builder.Append("Year = ").Append(year).Append(", Permissive = ").Append(Permissive).Append(", Compatibility = ").Append(Compatibility);
+        builder.Append("Year = ").Append(year).Append(", Acceptance = ").Append(Acceptance).Append(", Compatibility = ").Append(Compatibility);
         return true;
     }
 
@@ -77,7 +87,7 @@ public readonly partial record struct EditionInfo
     public int MaxDigits => Year < 2002 ? 18 : 31;
 
     /// <summary>The most digits an item or literal has that a compilation accepts: <see cref="MaxDigits"/>, or the 38 the native carrier holds where the
-    /// compatibility mode relaxes that limit (<see cref="RelaxedRules.MoreThan31Digits"/>), from COBOL-2002 on.</summary>
+    /// compilation relaxes that limit (<see cref="RelaxedRules.MoreThan31Digits"/>), from COBOL-2002 on.</summary>
     public int MaxAcceptedDigits => DigitLimitCanBeRelaxed && Relaxes(RelaxedRules.MoreThan31Digits) ? RelaxedMaxDigits : MaxDigits;
 
     /// <summary>The one question whether a fixed-point item or literal of <paramref name="digits"/> digits is accepted. A count that is not has been, or is about to
@@ -85,13 +95,13 @@ public readonly partial record struct EditionInfo
     /// one, with a warning or without, is asked every rule and has its value.</summary>
     public bool AcceptsDigits(int digits) => digits <= MaxAcceptedDigits;
 
-    /// <summary>Is the limit of <see cref="MaxDigits"/> one a compatibility mode relaxes? The 31 digits are, the 18 of COBOL-85 are not.</summary>
+    /// <summary>Is the limit of <see cref="MaxDigits"/> one a relaxed rule names? The 31 digits are, the 18 of COBOL-85 are not.</summary>
     public bool DigitLimitCanBeRelaxed => Year >= 2002;
 
     /// <summary>The digits of the widest number the scaled carrier of an item holds (<c>Int128</c>).</summary>
     public const int RelaxedMaxDigits = 38;
 
-    /// <summary>The relaxed rule a count of <paramref name="digits"/> digits past <see cref="MaxDigits"/> falls under, or null when no mode accepts it.</summary>
+    /// <summary>The relaxed rule a count of <paramref name="digits"/> digits past <see cref="MaxDigits"/> falls under, or null when no compilation accepts it.</summary>
     public RelaxedRule? DigitCapacityRelaxation(int digits) => DigitLimitCanBeRelaxed && digits <= RelaxedMaxDigits ? RelaxedRules.MoreThan31Digits : null;
 
     /// <summary>The longest text-word a COPY library text, a COPY REPLACING pseudo-text or a REPLACE pseudo-text may hold:

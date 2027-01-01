@@ -444,25 +444,28 @@ public enum ListingFlagKind
     /// <summary>The edition compiled to removed the construct: an error, or under <c>--permissive</c> a warning that keeps the
     /// meaning the construct had before (COBOL0902, or the code its construct pins).</summary>
     Removed,
-    /// <summary>The construct is a nonstandard extension the compiler accepts, flagged under <c>--flag-extensions</c>
-    /// (COBOL2894).</summary>
+    /// <summary>The construct is a nonstandard extension the compiler accepts, flagged under <c>--flag-extensions</c>, and an error
+    /// under <c>--strict</c> (COBOL2894).</summary>
     Extension,
+    /// <summary>The program breaks a rule of the edition compiled to that the compiler need not enforce: a warning that says what the program does, or an
+    /// error (section 3.14 of the conformance statement).</summary>
+    Relaxed,
 }
 
 /// <summary>An edition flag: what a diagnostic says of the construct it names, as the compiler raised it.
 /// </summary>
-/// <param name="Kind">Archaic, obsolete, removed or extension.</param>
-/// <param name="Construct">The identifier of the construct in the compiler's register of constructs or of nonstandard
-/// extensions (<c>exit-program-archaic-2023</c>, <c>usage-comp-3</c>).</param>
+/// <param name="Kind">Archaic, obsolete, removed, extension or relaxed.</param>
+/// <param name="Construct">The identifier of the construct in the compiler's register of constructs, of nonstandard
+/// extensions or of relaxed rules (<c>exit-program-archaic-2023</c>, <c>usage-comp-3</c>, <c>empty-perform</c>).</param>
 /// <param name="Description">The construct as a user would name it.</param>
 /// <param name="Edition">The edition, as <c>--std</c> spells its year (85, 2002, 2014, 2023), that made the construct obsolete or
-/// removed it; for an extension, the edition compiled to, whose standard does not define it.</param>
+/// removed it; for an extension and a relaxed rule, the edition compiled to, whose standard does not define it or has the rule.</param>
 public sealed record ListingFlag(ListingFlagKind Kind, string Construct, string Description, int Edition);
 
 /// <summary>One row of the table of flagged constructs by edition: a construct, the edition and
 /// kind of its flag, and every diagnostic that flags it.</summary>
 /// <param name="Edition">The edition of the flag (<see cref="ListingFlag.Edition"/>).</param>
-/// <param name="Kind">Archaic, obsolete, removed or extension.</param>
+/// <param name="Kind">Archaic, obsolete, removed, extension or relaxed.</param>
 /// <param name="Construct">The construct's identifier (<see cref="ListingFlag.Construct"/>).</param>
 /// <param name="Description">The construct as a user would name it.</param>
 /// <param name="Diagnostics">The <see cref="ListingDiagnostic.Id"/> of each diagnostic that flags the construct, in listing order;

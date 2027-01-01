@@ -244,8 +244,8 @@ public sealed class ReservedWordPositionConformanceTests
         var (ok85, errors85, warn85) = EditionHarness.CompileFull(source, 85);
         Assert.True(ok85, string.Join("; ", errors85));
         EditionHarness.AssertNoDiagnostic(warn85, "COBOL0901");
-        var (ok02, diags02) = EditionHarness.Compile(source, 2002);
-        Assert.False(ok02, "--std 2002 strict must reject a program named SCREEN");
+        var (ok02, diags02) = EditionHarness.Compile(source, EditionHarness.Strict(2002));
+        Assert.False(ok02, "--std 2002 --strict must reject a program named SCREEN");
         EditionHarness.AssertHasDiagnostic(diags02, "COBOL0901");
     }
 
@@ -808,7 +808,7 @@ public sealed class ReservedWordPositionConformanceTests
                    P-END.
                        DISPLAY "E".
 
-               """, 2023);
+               """, EditionHarness.Strict(2023));
         Assert.False(ok);
         Assert.DoesNotContain(diags, d => d.Code == "COBOL0901");
     }

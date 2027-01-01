@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them.
 
 An ANY LENGTH clause is written where it may not be. [§2023:13.18.2.3 SR2](../../../standard/2023/clause-13-18-2/#13-18-2-3-sr2): it "may be specified only in an elementary level 1 entry in the linkage section of a function, of a contained program, or of a method that is not a property method"; an outermost program is excluded.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: ANY LENGTH for a formal parameter of an outermost program. The item has the length of the argument the caller passes.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -41,7 +47,7 @@ large enough for every caller and pass the length in a second parameter.
 <!-- hand:example -->
 This outermost program takes a parameter of any length:
 
-```cobol edition=2023 format=fixed expect=COBOL1542
+```cobol edition=2023 format=fixed option=strict expect=COBOL1542
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SHOWLEN.
        DATA DIVISION.

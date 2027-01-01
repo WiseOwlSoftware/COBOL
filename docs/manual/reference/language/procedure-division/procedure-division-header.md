@@ -286,7 +286,7 @@ SECOND
 - [COBOL0827](../../../../reference/diagnostics/cobol0827/) (error): An EXIT statement stands where its form is not permitted.
 - [COBOL0858](../../../../reference/diagnostics/cobol0858/) (error): A name in a RAISING phrase is not what §2023:14.2.2 allows.
 - [COBOL0888](../../../../reference/diagnostics/cobol0888/) (error): A PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage section entry.
-- [COBOL0902](../../../../reference/diagnostics/cobol0902/) (error): A construct removed by the targeted edition is used (error strict / warning permissive).
+- [COBOL0902](../../../../reference/diagnostics/cobol0902/) (error): A construct removed by the targeted edition is used: an error, or a warning where the compilation accepts the construct.
 - [COBOL1507](../../../../reference/diagnostics/cobol1507/) (error): A function definition or prototype specifies no RETURNING phrase in its procedure division header (§2023:14.2.2 SR3…
 - [COBOL1553](../../../../reference/diagnostics/cobol1553/) (error): A BY VALUE formal parameter is not of class numeric, message-tag, object or pointer.
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…

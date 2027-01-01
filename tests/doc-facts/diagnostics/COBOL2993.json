@@ -9,5 +9,12 @@
       "rule": "ISO §2023:8.7.1 · §2023:8.7.3 · §2023:8.7.4",
       "rule1985": "§1985:VI.6.2.2"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "separator-space-at-operator",
+      "accepted": "An operator with no space beside it: `COMPUTE N = A+B`, `IF A=B`. A hyphen between two words stays part of one word.",
+      "effect": "the operator is read as if a space stood on each side of it."
+    }
   ]
 }

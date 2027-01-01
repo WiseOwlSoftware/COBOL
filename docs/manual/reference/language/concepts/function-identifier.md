@@ -127,7 +127,7 @@ test that condition, raises EC-FUNCTION-ARG-OMITTED, and the results are undefin
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
-- **D-CALLV** (determination): the USING phrase of a CALL that names no program prototype takes no vendor spelling, under --permissive either
+- **D-CALLV** (determination): the vendor spellings in the USING phrase of a CALL that names no program prototype
 - **D-EXPLICIT-REFERENCE** (determination): where a pointer or index item may be named: the omitted-argument condition, and the RETURNING phrase of INVOKE
 - **D-FNUSE** (determination): a numeric, integer, index or boolean function-identifier is not "described … as usage display or national", so it is no STRING character operand, no INSPECT identifier-n and no numeric integer…
 - **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)

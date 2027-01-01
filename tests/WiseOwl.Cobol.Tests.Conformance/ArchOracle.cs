@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -209,7 +210,7 @@ public static class ArchOracle
         var c = VersionMatrixCatalogue.ById[id];
         yield return new($"matrix/{id}@{edition}{(permissive ? "+permissive" : "")}",
             $"matrix/{edition}{(permissive ? "+permissive" : "")}",
-            () => EditionHarness.CompileStaged(c.Source, edition, permissive, c.Copybooks, flagExtensions: false, Observe, c.SourceFormat));
+            () => EditionHarness.CompileStaged(c.Source, EditionInfo.Of(edition, permissive), c.Copybooks, flagExtensions: false, Observe, c.SourceFormat));
     }
 
     // ── observation ─────────────────────────────────────────────────────────────────────────────────────────────

@@ -426,7 +426,7 @@ public sealed class CobolSkeletonAttribute : Attribute
 /// of a published class that is not FINAL, on the class's type, when its module is compiled with <c>--repository-definitions on</c>.
 /// <para>The <see cref="Source"/> is the definition's on-channel token text after text manipulation, from <c>CLASS-ID</c> or
 /// <c>INTERFACE-ID</c> to the end marker, with the spacing the tokens had; the importer lexes it again under the recorded
-/// <see cref="Edition"/>, <see cref="Permissive"/> and <see cref="CobolWordsMap"/>. The remaining named arguments are the
+/// <see cref="Edition"/>, <see cref="Acceptance"/> and <see cref="CobolWordsMap"/>. The remaining named arguments are the
 /// <c>CompileState</c> (every compile-time input that changes what the source means) and the specifier resolutions: for a skeleton both are
 /// part of the expansion's <see cref="CobolUnitAttribute.ExpansionKey"/>. A structured value is flattened into parallel arrays of one
 /// length.</para>
@@ -454,8 +454,8 @@ public sealed class CobolDefinitionAttribute(string source) : Attribute
     /// <summary>The ISO edition the definition was compiled under (the year of <c>CompilerDriver.Options.Edition</c>).</summary>
     public int Edition { get; set; }
 
-    /// <summary><c>--permissive</c>.</summary>
-    public bool Permissive { get; set; }
+    /// <summary>What the compilation accepted beyond the standard: <c>permissive</c> (<c>--permissive</c>) or <c>strict</c> (<c>--strict</c>); null for neither.</summary>
+    public string? Acceptance { get; set; }
 
     /// <summary>The compatibility mode (<c>--compat</c>) as the command line spells it; null for none.</summary>
     public string? Compatibility { get; set; }

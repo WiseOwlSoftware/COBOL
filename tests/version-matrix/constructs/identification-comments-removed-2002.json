@@ -6,6 +6,7 @@
  "citation": "the five obsolete comment paragraphs of COBOL-85 (§1985:VI.3.2.1.2 SR1, §1985:VI.3.4.2), which ISO/IEC 1989:2002 deleted; obsolete element (§1985:p.XVII-82 (obsolete list item 3))",
  "introducedIn": 85,
  "removedIn": 2002,
+ "withoutEffect": "the paragraph is a comment",
  "obsoleteIn": 85,
  "expectDiagnostic": "COBOL0902",
  "vcr": "VCR Table 7",

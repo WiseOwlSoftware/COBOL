@@ -5,8 +5,8 @@
   and a COMMENT line otherwise. The clause is a SOURCE-COMPUTER clause, so it applies to the source unit that specifies
   it and to every source unit contained in it (§2023:12.3.5.4 GR1), and to nothing else: a
   separate program in the same source does not inherit it. **Edition windows (those of GnuCOBOL's per-standard dialect files, checked against the edition texts):** accepted at
-  85, where debugging lines and their switch are the Nucleus's (§1985:VI.7.1 p1) and not obsolete; OBSOLETE at 2002 (§2002:G.2 item 2) (COBOL0903 on the clause and on the first line); removed from 2014 (COBOL0902, an error
-  under strict, a warning under `--permissive`, where the pre-removal behavior above is kept). **When the line is decided:** the §2023:6.5 logical conversion cannot decide, because the clause can stand further down the text than the line, so the line is carried through it as a debugging line; COPY REPLACING and REPLACE match over its text as if the `D` were absent; and the line is then kept as source or dropped as a comment, for each source unit, before the program is parsed. <!-- maintainers: the conversion writes the line as `TextCarrier.DebugLine.Text` plus its program text; the lexer reads the carrier as the hidden `DEBUG_LINE` marker and the text as ordinary tokens; `DebuggingLineRewriter` keeps the line's tokens or moves them to the `ABSENT_DEBUG_LINE` channel --> A continuation line of a
+  85, where debugging lines and their switch are the Nucleus's (§1985:VI.7.1 p1) and not obsolete; OBSOLETE at 2002 (§2002:G.2 item 2) (COBOL0903 on the clause and on the first line); removed from 2014 (COBOL0902, an error,
+  and a warning under `--permissive`, where the pre-removal behavior above is kept). **When the line is decided:** the §2023:6.5 logical conversion cannot decide, because the clause can stand further down the text than the line, so the line is carried through it as a debugging line; COPY REPLACING and REPLACE match over its text as if the `D` were absent; and the line is then kept as source or dropped as a comment, for each source unit, before the program is parsed. <!-- maintainers: the conversion writes the line as `TextCarrier.DebugLine.Text` plus its program text; the lexer reads the carrier as the hidden `DEBUG_LINE` marker and the text as ordinary tokens; `DebuggingLineRewriter` keeps the line's tokens or moves them to the `ABSENT_DEBUG_LINE` channel --> A continuation line of a
   debugging line is part of it (§2023:6.5 GR6 joins it to its latest logical line), and the literal state it ends in is
   tracked like any source line's, so a debugging line that opens a continued literal gets that literal's continuation.
   **A debugging line between the parts of a continued literal, at COBOL-85** (a choice: ISO 2023 has no `D` indicator, and
@@ -90,12 +90,12 @@
   (Annex A.1 item 157), so a bare `>>D` there is followed by spaces and is a debugging line of spaces, a blank line (§2023:6.5 GR2).
   (c) SR8: `>>D` as the first character-string of a line whose indicator area holds the fixed `D` or the continuation
   hyphen is refused, COBOL5770, at the indicator; the line is then read as its fixed indicator says. SR8 is a 2002 rule
-  and binds at `--std 2002`, and from 2014 only where `--permissive` keeps the removed indicator (a strict 2014 or 2023 compile refuses the indicator,
+  and binds at `--std 2002`, and from 2014 only where `--permissive` keeps the removed indicator (without it a 2014 or 2023 compile refuses the indicator,
   COBOL0902, and nothing more): COBOL-85 has no floating debugging indicator, so a `D` line there holds no indicator of its own and SR8 is not asked
   (no COBOL5770). Its text `>>D` is not source either, and §1985:VI.7.3 requires a debugging line whose program parses with it
   as source as well as without it, so a `D` line holding `>>D` is COBOL7061 at 85, with or without the mode <!-- maintainers: witness `conformance:cases/_unassigned/pb4298_floating_debugging_text_on_d_line_85` -->. **Edition window:** introduced WITH the floating indicators at 2002 (COBOL0900 below,
-  an error under `--permissive` too), obsolete from 2002 (COBOL0903), removed from 2014 (COBOL0902, an error under strict,
-  a warning under `--permissive`, where the facility keeps working); GnuCOBOL 3.2 agrees at both edges (`-std=cobol2002` accepts the indicator, `-std=cobol2014` refuses "debugging indicator does not conform"). <!-- maintainers: registry row `floating-debugging-indicator-2002`. Witnesses:
+  an error under `--permissive` too), obsolete from 2002 (COBOL0903), removed from 2014 (COBOL0902, an error,
+  and a warning under `--permissive`, where the facility keeps working); GnuCOBOL 3.2 agrees at both edges (`-std=cobol2002` accepts the indicator, `-std=cobol2014` refuses "debugging indicator does not conform"). <!-- maintainers: registry row `floating-debugging-indicator-2002`. Witnesses:
   `conformance:cases/_unassigned/pb4298_floating_debugging_free` (under the clause: runs),
   `conformance:cases/_unassigned/pb4298_floating_debugging_fixed` (no clause: a comment),
   `conformance:cases/_unassigned/pb4298-floating-debugging-below-2002`, `conformance:cases/6.2.3-Floating-indicators/pb4298-floating-debugging-at-2014`,

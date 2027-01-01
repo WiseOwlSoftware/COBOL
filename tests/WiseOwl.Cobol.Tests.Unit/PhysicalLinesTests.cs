@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -121,7 +122,7 @@ public sealed class PhysicalLinesTests
         int std = 2023, bool ccvs = false)
     {
         var bag = new DiagnosticBag();
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(std, false, bag), "t.cob",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(EditionInfo.Of(std), bag), "t.cob",
             initial.InitialFixed(), out _, ccvs);
         return (m.Text, bag);
     }
@@ -238,7 +239,7 @@ public sealed class PhysicalLinesTests
     {
         var bag = new DiagnosticBag();
         var m = FreeFormText.Mapped(
-            ">>SOURCE FORMAT FIXED\n      *\n" + "000100" + "X" + "DISPLAY \"A\".\n", new ReferenceFormatDiagnostics(2023, false, bag), "t.cob",
+            ">>SOURCE FORMAT FIXED\n      *\n" + "000100" + "X" + "DISPLAY \"A\".\n", new ReferenceFormatDiagnostics(EditionInfo.Of(2023), bag), "t.cob",
             InitialReferenceFormat.Free);
         Assert.Contains(bag.Diagnostics, d => d.Code == "COBOL2616" && d.Location!.Value.Line == 2);   // line 3 (0-based 2)
         Assert.Equal(3, m.Lines[2].Origin.Line);

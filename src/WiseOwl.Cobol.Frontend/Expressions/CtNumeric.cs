@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// compilation-variable or constant-name value, an intermediate or final result of a §2023:7.3.6 compile-time arithmetic
 /// expression) is a <see cref="CobolDec"/>, an exact significand × 10^exponent within the decimal128 range
 /// (ISO §2023:8.8.1.5.2). The carrier is not an arithmetic mode: it holds every accepted literal (at most 31 digits fixed-point,
-/// §2023:8.3.3.3.2, or 38 in a compatibility mode, and 36 in a floating-point significand, §2023:8.3.3.3.3 SR2) exactly, and every value either mode of <see cref="CompileTimeArithmetic"/>
+/// §2023:8.3.3.3.2, or 38 under a relaxed rule, and 36 in a floating-point significand, §2023:8.3.3.3.3 SR2) exactly, and every value either mode of <see cref="CompileTimeArithmetic"/>
 /// produces, so a single literal (§2023:7.3.11.4 GR5, "treated as a literal, not as an arithmetic-expression") keeps its
 /// value whatever the edition's arithmetic mode is, and only a value that enters an arithmetic expression meets the
 /// mode's own range (<see cref="CompileTimeArithmetic.Enter"/>).
@@ -22,7 +22,7 @@ public static class CtNumeric
 {
     /// <summary>The one compile-time value of a canonical (dot-decimal) numeric literal of either form, through the one literal
     /// parser (<see cref="NumericLiteral.TryParseExact"/>): exact for every literal the editions admit, the 31 digits of a fixed-point one
-    /// (§2023:8.3.3.3.2; 38 in a compatibility mode) and the 36 of a floating-point significand (§2023:8.3.3.3.3 SR2) alike, so a rule that compares literals
+    /// (§2023:8.3.3.3.2; 38 under a relaxed rule) and the 36 of a floating-point significand (§2023:8.3.3.3.3 SR2) alike, so a rule that compares literals
     /// compares their values. A value that enters an arithmetic expression is rounded there, by the edition's mode
     /// (<see cref="CompileTimeArithmetic.Enter"/>), never here. False when the text is not a numeric literal or its value lies
     /// outside the decimal128 range (§2023:8.8.1.5.2 GR2), which the SDIDI's rounding funnel answers.</summary>

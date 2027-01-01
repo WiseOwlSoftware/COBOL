@@ -16,10 +16,10 @@ public sealed partial class OneViolationOneDiagnosticTests
     [GeneratedRegex(@"\berror (COBOL\d{4})\b")]
     private static partial Regex ErrorCode();
 
-    /// <summary>The error codes of compiling <paramref name="source"/> at <paramref name="edition"/>, in report order.</summary>
+    /// <summary>The error codes of compiling <paramref name="source"/> at <paramref name="edition"/> under <c>--strict</c>, in report order.</summary>
     private static string[] ErrorCodes(string source, int edition)
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
+        var (ok, errors, _) = EditionHarness.CompileFull(source, EditionHarness.Strict(edition));
         Assert.False(ok, $"the program breaks a rule at --std {edition} and must be refused");
         return [.. errors.Select(e => ErrorCode().Match(e.ToString())).Where(m => m.Success).Select(m => m.Groups[1].Value)];
     }

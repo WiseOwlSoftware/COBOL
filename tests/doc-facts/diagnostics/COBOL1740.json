@@ -9,5 +9,13 @@
       "rule": "ISO §2023:13.18.63.3 SR4",
       "rule1985": "§1985:VI.5.15.3 SR3 / §1985:XIII.3.22.3 SR2"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "value-longer-than-item",
+      "option": "--permissive",
+      "accepted": "An alphanumeric VALUE literal of more characters than the item has. A numeric literal out of the item's range stays refused.",
+      "effect": "the characters beyond the size of the item are left out."
+    }
   ]
 }

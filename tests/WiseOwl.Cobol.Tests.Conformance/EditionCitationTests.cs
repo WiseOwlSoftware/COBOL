@@ -575,7 +575,7 @@ public sealed class EditionCitationTests
         bool firstIsLegal = edition < 2014;
         var (legalOk, legalErrors) = EditionHarness.Compile(firstIsLegal ? switchFirst : switchLast, edition);
         Assert.True(legalOk, string.Join("\n", legalErrors));
-        var (ok, errors) = EditionHarness.Compile(firstIsLegal ? switchLast : switchFirst, edition);
+        var (ok, errors) = EditionHarness.Compile(firstIsLegal ? switchLast : switchFirst, EditionHarness.Strict(edition));
         Assert.False(ok);
         var error = Assert.Single(errors, e => e.Code == "COBOL2987");
         string late = firstIsLegal ? "'SWITCH-1 IS PB-SW' is written after 'DECIMAL-POINT IS COMMA'"

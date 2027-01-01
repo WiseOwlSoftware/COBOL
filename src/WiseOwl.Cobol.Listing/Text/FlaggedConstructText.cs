@@ -42,6 +42,7 @@ public static class FlaggedConstructText
         ListingFlagKind.Obsolete => "obsolete",
         ListingFlagKind.Removed => "removed",
         ListingFlagKind.Extension => "extension",
+        ListingFlagKind.Relaxed => "relaxed",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a flag kind with no word"),
     };
 

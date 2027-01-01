@@ -42,9 +42,19 @@ public sealed class DiagnosticReferenceFactsTests
     private sealed record Entry(
         string Source, string Id, string Severity, string Title, string? Rule = null, string? Rule1985 = null,
         string? Title1985 = null, string? No1985Rule = null, string? SuppressKey = null, int? IntroducedIn = null,
-        int? RemovedIn = null, int? ObsoleteIn = null);
+        int? RemovedIn = null, int? ObsoleteIn = null, string? WithoutEffect = null);
 
-    private sealed record CodeFacts(string Code, IReadOnlyList<Entry> Entries);
+    /// <summary>A relaxed rule (<see cref="RelaxedRules"/>) that accepts a form the code refuses, with <paramref name="Option"/> the option it needs.</summary>
+    private sealed record RelaxedEntry(string Id, string? Option, string Accepted, string Effect);
+
+    private sealed record CodeFacts(string Code, IReadOnlyList<Entry> Entries, IReadOnlyList<RelaxedEntry>? Relaxed);
+
+    private static IReadOnlyList<RelaxedEntry>? RelaxedOf(string code)
+    {
+        RelaxedEntry[] rows = [.. RelaxedRules.All.Where(r => r.Refusals.Contains(code)).OrderBy(r => r.Id, StringComparer.Ordinal)
+            .Select(r => new RelaxedEntry(r.Id, r.Class == RelaxedRuleClass.MayHideMistake ? "--permissive" : null, r.Accepted, r.Effect))];
+        return rows.Length == 0 ? null : rows;
+    }
 
     /// <summary>Every code's file text, by code.</summary>
     internal static SortedDictionary<string, string> Expected()
@@ -66,11 +76,11 @@ public sealed class DiagnosticReferenceFactsTests
         foreach (var row in ConstructRegistry.Entries.Where(r => !catalogued.Contains(r.DiagnosticCode)))
         {
             Add(byCode, row.DiagnosticCode, new Entry("construct", row.Id, row.ObsoleteIn is not null && row.RemovedIn is null ? "warning" : "error",
-                row.Display, row.Citation, row.Rule1985, IntroducedIn: row.IntroducedIn, RemovedIn: row.RemovedIn, ObsoleteIn: row.ObsoleteIn));
+                row.Display, row.Citation, row.Rule1985, IntroducedIn: row.IntroducedIn, RemovedIn: row.RemovedIn, ObsoleteIn: row.ObsoleteIn, WithoutEffect: row.WithoutEffect));
         }
         return new SortedDictionary<string, string>(
             byCode.ToDictionary(kv => kv.Key, kv => JsonSerializer.Serialize(
-                new CodeFacts(kv.Key, kv.Value.OrderBy(e => e.Source, StringComparer.Ordinal).ThenBy(e => e.Id, StringComparer.Ordinal).ToList()),
+                new CodeFacts(kv.Key, kv.Value.OrderBy(e => e.Source, StringComparer.Ordinal).ThenBy(e => e.Id, StringComparer.Ordinal).ToList(), RelaxedOf(kv.Key)),
                 Json) + "\n"),
             StringComparer.Ordinal);
     }

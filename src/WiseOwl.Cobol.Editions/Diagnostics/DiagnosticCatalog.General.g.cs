@@ -89,7 +89,7 @@ public static partial class DiagnosticCatalog
 
     public static readonly DiagnosticDescriptor EditionRemovedConstruct = new(
         EditionCodes.RemovedConstruct, "edition-removed-construct", DiagnosticSeverity.Error,
-        "A construct removed by the targeted edition is used (error strict / warning permissive).",
+        "A construct removed by the targeted edition is used: an error, or a warning where the compilation accepts the construct.",
         "ISO ann. §2023:E.2; §2023:6, §2023:8, §2023:12, §2023:13 and §2023:14 (the clause of each removed construct)",
         Rule1985: "§1985:VI.3.2.1.1 (the REMARKS paragraph, the one construct removed at 85)");
 
@@ -771,12 +771,12 @@ public static partial class DiagnosticCatalog
         Rule1985: "§1985:IV.2.1");
 
     /// <summary>COBOL3147: a form of <see cref="RelaxedRules"/> that the grammar does not read and <c>RelaxedTextReading</c> turns into the standard's.
-    /// A rule the compiler checks after the parse keeps the code of its refusal in the mode, as a warning; these have a code of their own, because
-    /// without the mode the parser says what it expected there.</summary>
+    /// A rule the compiler checks after the parse keeps the code of its refusal as a warning; these have a code of their own, because
+    /// where the rule is enforced the parser says what it expected there.</summary>
     public static readonly DiagnosticDescriptor RelaxedSourceForm = new(
         "COBOL3147", "relaxed-source-form", DiagnosticSeverity.Warning,
-        "A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the message "
-        + "names the rule and says what the program does. Without --compat the same source is a syntax error. The conformance statement "
+        "A source form that the standard does not have is accepted: the message "
+        + "names the rule and says what the program does. With --strict the same source is a syntax error. The conformance statement "
         + "lists the forms (section 3.14).",
         "ISO §2023:4.2.2",
         No1985Rule: No1985Warning);

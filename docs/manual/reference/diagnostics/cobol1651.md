@@ -19,6 +19,14 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.6.25.3 SR1](../../../standard/1985/section-vi-6/#vi-6-25-3-sr1) / [§1985:VI.6.25.3 SR2](../../../standard/1985/section-vi-6/#vi-6-25-3-sr2) / [§1985:VI.6.25.3 SR3](../../../standard/1985/section-vi-6/#vi-6-25-3-sr3) / [§1985:VI.6.25.3 SR4](../../../standard/1985/section-vi-6/#vi-6-25-3-sr4) / [§1985:VI.6.25.3 SR5](../../../standard/1985/section-vi-6/#vi-6-25-3-sr5) / [§1985:VI.6.25.3 SR6](../../../standard/1985/section-vi-6/#vi-6-25-3-sr6) / [§1985:IV.4.2.2.2.1](../../../standard/1985/section-iv/#iv-4-2-2-2-1) / [§1985:VI.6.27.3 SR1](../../../standard/1985/section-vi-6/#vi-6-27-3-sr1) / [§1985:VI.6.27.3 SR2](../../../standard/1985/section-vi-6/#vi-6-27-3-sr2) / [§1985:VI.6.27.3 SR4](../../../standard/1985/section-vi-6/#vi-6-27-3-sr4) / [§1985:VI.6.27.3 SR5](../../../standard/1985/section-vi-6/#vi-6-27-3-sr5) / [§1985:VI.6.27.3 SR6](../../../standard/1985/section-vi-6/#vi-6-27-3-sr6) / [§1985:III.2](../../../standard/1985/section-iii/#iii-2)
 
 A STRING or UNSTRING operand violates one of the statement's syntax rules: STRING's INTO receiver shall not be reference-modified ([§2023:14.9.43.3 SR4](../../../standard/2023/clause-14-9-43/#14-9-43-3-sr4)), edited or JUSTIFIED (SR5), a strongly-typed group (SR6) or a variable-length group (SR11), and its POINTER shall be an elementary integer without P (SR7); UNSTRING's sender shall be category alphanumeric or national ([§2023:14.9.48.3 SR2](../../../standard/2023/clause-14-9-48/#14-9-48-3-sr2)), DELIMITER IN / COUNT IN need a DELIMITED BY phrase (SR7), COUNT IN / TALLYING IN / POINTER items are integers without P (SR5/SR6), and no operand may be a variable-length group (SR10). Rejected at bind — the statement is not run.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: STRING INTO a reference-modified item: `STRING A DELIMITED BY SIZE INTO B(3:4)`. The characters go into that part of the item alone, and the statement overflows when the part is full.
+- With `--permissive`: A numeric item with a fraction as a sending operand of STRING: `PIC 9(3)V99`. Its digits are sent and no decimal point: 12.34 in `PIC 9(3)V99` is sent as 01234. The last character of a negative value is its digit with the sign, as the item stores it.
+- With no option: A numeric-edited item as the sending operand of UNSTRING. The characters of the item are examined, its editing characters included.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -40,7 +48,7 @@ pointers and counters.
 <!-- hand:example -->
 This program limits the STRING receiver with reference modification:
 
-```cobol edition=85 format=fixed expect=COBOL1651
+```cobol edition=85 format=fixed option=strict expect=COBOL1651
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STRREFMOD.
        DATA DIVISION.

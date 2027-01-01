@@ -43,7 +43,7 @@ internal interface ISuiteProgram
 /// too (the kinds <c>directive</c>, <c>repository</c>, <c>obsolete</c> and <c>archaic</c>, design §3.2), and null otherwise.</param>
 /// <param name="InSuite">Whether the per-edition suites carry it (the rest are Wise Owl's own tests).</param>
 /// <param name="Options">A Wise Owl test's Wise Owl compile options (<c>conformance-suite/wiseowl/options/</c>), by
-/// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>repository-check</c>, <c>repository-definitions</c>, <c>listing</c>; for a portable test of several
+/// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>compat</c>, <c>permissive</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>repository-check</c>, <c>repository-definitions</c>, <c>listing</c>; for a portable test of several
 /// compilations, what its own one asks of the external repository; empty for every other test.</param>
 /// <param name="Build">The compilation steps of a multi-unit test in order: a Wise Owl test's <c>build</c> (its own source among them, where
 /// the header puts it) or a portable test's <c>compilations</c> (its own source last, design §3.1); null for a test that is one compilation
@@ -56,6 +56,8 @@ internal interface ISuiteProgram
 /// process ends; null for a test that declares none.</param>
 /// <param name="Warns">The code or text of the WARNING Wise Owl reports on this program at this edition, where it compiles it
 /// (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>); null where it reports none to pin.</param>
+/// <param name="Nonstandard">The nonstandard uses the program has on purpose at this edition, by the names the compiler's registers give them
+/// (<c>wiseowl/nonstandard/</c>); null for a program of the standard alone.</param>
 /// <param name="Environment">An accepted Wise Owl test's environment (the header's <c>environment</c>, design §3.1): each runtime variable and its value, set in the
 /// program's process, and in that test's alone, before its run; null for a test that sets none.</param>
 /// <param name="Failure">The recorded failure of Wise Owl on this test at this edition (<c>conformance-suite/measurements/wiseowl/</c>, the manifest's
@@ -82,7 +84,8 @@ internal sealed record SuiteTest(
     IReadOnlyDictionary<string, string>? Environment = null, RecordedFailure? Failure = null,
     OutputComparison Comparison = OutputComparison.Exact, string? Termination = null,
     IReadOnlyDictionary<string, string>? PlaceholdersIn = null, IReadOnlyDictionary<string, IReadOnlyList<int>>? LibraryLines = null,
-    bool Unclosed = false, IReadOnlyDictionary<string, string>? DefaultLocales = null, string? Flag = null) : ISuiteProgram
+    bool Unclosed = false, IReadOnlyDictionary<string, string>? DefaultLocales = null, string? Flag = null,
+    IReadOnlyList<string>? Nonstandard = null) : ISuiteProgram
 {
     /// <summary>The site the test marks (design §3.2), as <c>run.py</c>'s <c>site_of</c>: each line with its file, <c>""</c> for the test's source.</summary>
     internal IEnumerable<(string File, int Line)> Site =>
@@ -281,7 +284,8 @@ internal sealed record WiseOwlManifest(
                 ? library.EnumerateObject().ToDictionary(f => f.Name, f => (IReadOnlyList<int>)[.. f.Value.EnumerateArray().Select(l => l.GetInt32())], StringComparer.Ordinal)
                 : null,
             t.TryGetProperty("unclosed", out JsonElement unclosed) && unclosed.GetBoolean(),
-            t.TryGetProperty("default-locales", out JsonElement locales) ? Map(locales) : null);
+            t.TryGetProperty("default-locales", out JsonElement locales) ? Map(locales) : null,
+            Nonstandard: t.TryGetProperty("nonstandard", out JsonElement nonstandard) ? Strings(nonstandard) : null);
     }
 
     private static IReadOnlyDictionary<string, string>? PlaceholdersIn(JsonElement test) =>

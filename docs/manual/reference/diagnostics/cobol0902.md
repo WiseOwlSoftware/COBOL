@@ -1,6 +1,6 @@
 ---
 title: "COBOL0902"
-description: "A construct removed by the targeted edition is used (error strict / warning permissive)."
+description: "A construct removed by the targeted edition is used: an error, or a warning where the compilation accepts the construct."
 sidebar:
   order: 115
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO ann. [§2023:E.2](../../../standard/2023/annex-e/#e-2); [§2023:6](../../../standard/2023/clause-6/#6), [§2023:8](../../../standard/2023/clause-8/#8), [§2023:12](../../../standard/2023/clause-12/#12), [§2023:13](../../../standard/2023/clause-13/#13) and [§2023:14](../../../standard/2023/clause-14/#14) (the clause of each removed construct)
 - **At `--std 85`:** [§1985:VI.3.2.1.1](../../../standard/1985/section-vi-3/#vi-3-2-1-1) (the REMARKS paragraph, the one construct removed at 85)
 
-A construct removed by the targeted edition is used (error strict / warning permissive).
+A construct removed by the targeted edition is used: an error, or a warning where the compilation accepts the construct.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -31,7 +31,8 @@ COBOL-2014 ([§2014:E.2 item 19](../../../standard/2014/annex-e/#e-2): the featu
 previous COBOL standard, have been removed from this International Standard"); the CLOSE WITH LOCK phrase and the
 non-pseudo-text COPY REPLACING operands, removed by COBOL-2023; the ENTER statement, removed by COBOL-2002.
 
-Under `--permissive` the element is accepted with a warning in place of the error. In the edition that still has it,
+An element without effect on the program, such as the AUTHOR paragraph or the LABEL RECORDS clause, is accepted with a warning that says so; with
+`--strict` it is an error. Under `--permissive` every removed element is accepted with a warning in place of the error. In the edition that still has it,
 the element may draw the obsolete-element warning [COBOL0903](../cobol0903/).
 
 There are two fixes:

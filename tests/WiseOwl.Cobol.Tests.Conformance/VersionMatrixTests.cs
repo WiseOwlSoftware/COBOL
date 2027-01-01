@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text.Json;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -25,7 +24,8 @@ internal static class VersionMatrixCatalogue
     internal sealed record Construct(string Id, string Description, int IntroducedIn, int? RemovedIn, string Vcr,
         string Source, string Status, string? ExpectDiagnostic, int? ObsoleteIn, string? ExpectDiagnosticBelow,
         IReadOnlyDictionary<string, string>? Copybooks = null, string? Declined = null,
-        InitialReferenceFormat SourceFormat = TestSourceFormat.Inline, int? ArchaicIn = null, string? Requires = null)
+        InitialReferenceFormat SourceFormat = TestSourceFormat.Inline, int? ArchaicIn = null, string? Requires = null,
+        bool WithoutEffect = false)
     {
         /// <summary>The first edition that flags the construct COBOL0903: the earlier of its archaic and obsolete edges.</summary>
         internal int? FlaggedFrom => ArchaicIn is { } a ? Math.Min(a, ObsoleteIn ?? a) : ObsoleteIn;
@@ -118,60 +118,6 @@ internal static class VersionMatrixCatalogue
         from edition in new[] { 2002, 2014, 2023 }
         select new object[] { name, edition };
 
-    /// <summary>A COBOL-85 program that a later edition's own general format refuses (INV-1 class (c), a format whose
-    /// printed sequence changed): the editions that refuse it, the one code every error of the refusal carries, and
-    /// the rule. The rows are <c>tests/version-matrix/continuity-refusals.json</c>.</summary>
-    internal sealed record ContinuityRefusal(string Program, IReadOnlyList<int> Editions, string Code, string Rule);
-
-    internal static IReadOnlyDictionary<string, ContinuityRefusal> ContinuityRefusals { get; } = LoadContinuityRefusals();
-
-    /// <summary>The refusal <paramref name="program"/> is declared to draw at <paramref name="edition"/>, or null when
-    /// INV-1 requires it to compile there.</summary>
-    internal static ContinuityRefusal? RefusalAt(string program, int edition) =>
-        ContinuityRefusals.TryGetValue(program, out var r) && r.Editions.Contains(edition) ? r : null;
-
-    /// <summary>Asserts a declared refusal (<paramref name="errors"/> is the compile's error list). Permissive, where a
-    /// documented removal only warns, the compile fails with the declared code and no other error: that leg isolates
-    /// the refusal the row records. Strict, the compile fails with the declared code or an edition-band code
-    /// (<see cref="VersionMatrixTests.EditionBandCode"/>) on every error: a removal strict refuses (class (a)) can end
-    /// the compile before the sequence check runs, as the fixed-form word continuation removed by 2023 does in NC401M.
-    /// Any other error is not a refusal INV-1 allows and is reported as a regression.</summary>
-    internal static void AssertDeclaredRefusal(ContinuityRefusal refusal, int edition, bool ok, IReadOnlyList<Diagnostic> errors, bool permissive)
-    {
-        string leg = permissive ? "permissive" : "strict";
-        Assert.False(ok, $"[INV-1 refusal] {refusal.Program} is declared refused at COBOL-{edition} ({refusal.Code}: "
-            + $"{refusal.Rule}) but compiled {leg}");
-        Assert.True(errors.Count > 0
-                    && (!permissive || errors.Any(e => e.Code == refusal.Code))
-                    && errors.All(e => e.Code == refusal.Code
-                                       || (!permissive && VersionMatrixTests.EditionBandCode.IsMatch(e.ToString()))),
-            $"[INV-1 refusal] {refusal.Program} {leg} at COBOL-{edition} must be refused by {refusal.Code}"
-            + $"{(permissive ? " alone" : " or edition-band codes only")} ({refusal.Rule}):\n" + string.Join("\n", errors));
-    }
-
-    private static IReadOnlyDictionary<string, ContinuityRefusal> LoadContinuityRefusals()
-    {
-        string path = TestRepo.VersionMatrix("continuity-refusals.json");
-        using var doc = JsonDocument.Parse(File.ReadAllText(path));
-        var rows = new Dictionary<string, ContinuityRefusal>(StringComparer.Ordinal);
-        foreach (var e in doc.RootElement.GetProperty("refusals").EnumerateArray())
-        {
-            var row = new ContinuityRefusal(
-                e.GetProperty("program").GetString()!,
-                [.. e.GetProperty("editions").EnumerateArray().Select(v => v.GetInt32())],
-                e.GetProperty("code").GetString()!,
-                e.GetProperty("rule").GetString()!);
-            // A row names a continuity witness at the editions INV-1 sweeps; anything else is a broken row.
-            if (!CorpusManifest.Green().Any(r => r.Name == row.Program)
-                || row.Editions.Count == 0 || row.Editions.Any(v => v is not (2002 or 2014 or 2023))
-                || !rows.TryAdd(row.Program, row))
-                throw new InvalidOperationException($"{path}: {row.Program} is not one green corpus program refused at "
-                    + "editions among 2002, 2014 and 2023, written once");
-        }
-
-        return rows;
-    }
-
     private static IReadOnlyList<Construct> LoadCatalogue()
     {
         var list = new List<Construct>();
@@ -202,7 +148,9 @@ internal static class VersionMatrixCatalogue
                 // The first edition whose archaic list names the construct.
                 e.TryGetProperty("archaicIn", out var ar) && ar.ValueKind != JsonValueKind.Null ? ar.GetInt32() : null,
                 // The row of an older construct the program needs, whose gate refuses it below that construct's introduction.
-                e.TryGetProperty("requires", out var rq) ? rq.GetString() : null));
+                e.TryGetProperty("requires", out var rq) ? rq.GetString() : null,
+                // A removed construct that has no effect on the program: accepted with no option, refused by --strict.
+                WithoutEffect: e.TryGetProperty("withoutEffect", out _)));
         }
 
         return list;
@@ -255,7 +203,10 @@ public abstract class VersionMatrixTestsBase<TSlot>
     {
         var c = VersionMatrixCatalogue.ById[constructId];
         bool expectCompiles = VersionMatrixCatalogue.ExpectCompiles(c, edition);
-        var (ok, diagnostics) = EditionHarness.Compile(c.Source, edition, c.Copybooks, c.SourceFormat);
+        // A removed construct without effect on the program is refused by a strict compilation alone, and every other rejection is the
+        // compiler's with no option.
+        var acceptance = !expectCompiles && c.WithoutEffect && edition >= c.RemovedIn ? Acceptance.Strict : Acceptance.Default;
+        var (ok, diagnostics) = EditionHarness.Compile(c.Source, EditionInfo.Of(edition, acceptance), c.Copybooks, c.SourceFormat);
 
         if (expectCompiles)
         {
@@ -332,14 +283,15 @@ public abstract class VersionMatrixTestsBase<TSlot>
 
     /// <summary>The §10 #1 migration contract (P2.7): a construct the targeted edition REMOVED must COMPILE
     /// under <c>--permissive</c> — with its edition-band diagnostic carried as a WARNING — preserving the
-    /// pre-removal semantics. One theory row per (removed-construct × edition ≥ removedIn).</summary>
+    /// pre-removal semantics. One theory row per (removed-construct × edition ≥ removedIn). A construct without effect on the program
+    /// needs no option.</summary>
     [Theory]
     [MemberData(nameof(RemovedMatrix))]
     public void RemovedConstruct_CompilesPermissive_WithWarning(string constructId, int edition)
     {
         var c = VersionMatrixCatalogue.ById[constructId];
-        var (ok, errors, warnings) = EditionHarness.CompileFull(c.Source, edition, permissive: true, copybooks: c.Copybooks, format: c.SourceFormat);
-        Assert.True(ok, $"[{constructId}] permissive at COBOL-{edition} must COMPILE (the §10 #1 migration "
+        var (ok, errors, warnings) = EditionHarness.CompileFull(c.Source, edition, permissive: !c.WithoutEffect, copybooks: c.Copybooks, format: c.SourceFormat);
+        Assert.True(ok, $"[{constructId}] {(c.WithoutEffect ? "without an option" : "permissive")} at COBOL-{edition} must COMPILE (the §10 #1 migration "
             + $"contract): {string.Join("\n", errors)}");
         if (c.ExpectDiagnostic is { } code)
         {
@@ -396,8 +348,8 @@ public abstract class VersionMatrixTestsBase<TSlot>
     /// bash sweep (kept only as a CLI convenience). Runs over the corpus witness set (every green∪divergent program
     /// compiles at 85 by definition) × {2002,2014,2023} via the SAME <c>[Theory][MemberData]</c> mechanism as
     /// <see cref="NistDifferentialTestsBase{TSlot}.NistProgram_MatchesGolden"/>. A program that compiles at 85 must
-    /// STILL compile at each later edition **UNDER PERMISSIVE** — a permissive break is a regression. Under STRICT a
-    /// rejection is legitimate (the removed '85 elements every NIST program carries — LABEL RECORDS in every FD, …)
+    /// STILL compile at each later edition **UNDER PERMISSIVE** — a permissive break is a regression. With no option a
+    /// rejection is legitimate (the removed '85 elements that have an effect: STOP with a literal, ALTER, …)
     /// but must trace to a recognized edition-band code (COBOL08xx/09xx), never a generic parse error. Uses
     /// <c>CheckOnly</c> (parse + edition-validate + bind, no Roslyn backend — the verdict is settled pre-backend,
     /// DEVLOG 627).</summary>
@@ -405,31 +357,20 @@ public abstract class VersionMatrixTestsBase<TSlot>
     [MemberData(nameof(ContinuityCells))]
     public void Cobol85Program_StillCompilesAtLaterEdition(string testName, int edition)
     {
-        // INV-1 class (c): a later edition whose own general format orders the same elements otherwise refuses the
-        // program, permissive and strict alike (tests/version-matrix/continuity-refusals.json).
-        if (VersionMatrixCatalogue.RefusalAt(testName, edition) is { } refusal)
-        {
-            var (pOk, pErr) = EditionHarness.CompileNist(testName, edition, permissive: true, checkOnly: true);
-            VersionMatrixCatalogue.AssertDeclaredRefusal(refusal, edition, pOk, pErr, permissive: true);
-            var (sOk, sErr) = EditionHarness.CompileNist(testName, edition, permissive: false, checkOnly: true);
-            VersionMatrixCatalogue.AssertDeclaredRefusal(refusal, edition, sOk, sErr, permissive: false);
-            return;
-        }
-
         // Permissive: the §10 #1 migration contract — a documented removal warns, never breaks.
         var (permOk, permDiag) = EditionHarness.CompileNist(testName, edition, permissive: true, checkOnly: true);
         Assert.True(permOk, $"[INV-1 continuity] {testName} (compiles at 85) failed PERMISSIVE at COBOL-{edition}; "
             + $"permissive must accept documented removals with warnings (§10 #1) — this is a regression:\n"
             + string.Join("\n", permDiag));
 
-        // Strict: a rejection is legitimate, but a rejection with NO edition-band code (a generic COBOL0001 / a
+        // No option: a rejection is legitimate, but a rejection with NO edition-band code (a generic COBOL0001 / a
         // non-edition bind error) is the co-equal-diagnostic violation.
-        var (strictOk, strictDiag) = EditionHarness.CompileNist(testName, edition, permissive: false, checkOnly: true);
-        if (!strictOk)
+        var (defaultOk, defaultDiag) = EditionHarness.CompileNist(testName, edition, permissive: false, checkOnly: true);
+        if (!defaultOk)
         {
-            Assert.True(strictDiag.Any(d => VersionMatrixTests.EditionBandCode.IsMatch(d.ToString())),
-                $"[INV-1 diagnosis] {testName} strict@COBOL-{edition} was rejected WITHOUT a recognized edition-band "
-                + "code (COBOL08xx/09xx):\n" + string.Join("\n", strictDiag));
+            Assert.True(defaultDiag.Any(d => VersionMatrixTests.EditionBandCode.IsMatch(d.ToString())),
+                $"[INV-1 diagnosis] {testName} at COBOL-{edition} with no option was rejected WITHOUT a recognized edition-band "
+                + "code (COBOL08xx/09xx):\n" + string.Join("\n", defaultDiag));
         }
     }
 }
@@ -508,23 +449,16 @@ public sealed class VersionMatrixTests
             c => Assert.True(c.Status is "active" or "pending", $"{c.Id}: bad status '{c.Status}'"));
     }
 
-    /// <summary>The ST representative is a DOCUMENTED removal, not a continuity witness: NIST programs carry
-    /// obsolete '85 elements DELETED by ISO/IEC 1989:2002 — ST101A's FDs write LABEL RECORDS (0902, the
-    /// validator's first gate, DEVLOG 588) and its SD writes DATA RECORDS (0873, still binder-side) — so it
-    /// must compile at 85 and REJECT at 2002+ STRICT with a recognized edition-band code. The validator
-    /// fail-fasts BEFORE Emit, so today only the 0902s surface; once P2.6 migrates the SD 0873 gate into the
-    /// validator (one enforcement site), BOTH appear in the one pass — re-assert 0873 then. Under PERMISSIVE
-    /// it must COMPILE (the removals warn), which the continuity theory above already witnesses.</summary>
+    /// <summary>A program of COBOL-85 whose only removed elements have no effect compiles at a later edition, and both are found in the one
+    /// pass: ST101A's FDs have LABEL RECORDS and its SD has DATA RECORDS. They are what <c>--strict</c> refuses.</summary>
     [Fact]
-    public void St101A_DocumentedRemovals_RejectStrictAt2002Plus()
+    public void St101A_CompilesAt2023_AndItsRemovedElementsAreFound()
     {
         var (ok85, _) = EditionHarness.CompileNist("ST101A", 85);
         Assert.True(ok85, "ST101A must compile at --std 85");
-        var (ok, diagnostics) = EditionHarness.CompileNist("ST101A", 2023);
-        Assert.False(ok, "ST101A's removed '85 elements must be rejected at COBOL-2023 strict");
-        Assert.Contains(diagnostics, d => d.Code == "COBOL0902");   // the FD LABEL RECORDS gate
-        // Both removed elements surface in the ONE validator pass because the SD DATA RECORDS 0873 gate
-        // is validator-side (Table-7 row 7.1): the fail-fast does not hide it behind Emit.
-        Assert.Contains(diagnostics, d => d.Code == "COBOL0873");
+        var (success, uses) = EditionHarness.CompileNistObserved("ST101A", 2023, permissive: false, checkOnly: true, static (_, r) => (r.Success, r.NonstandardUses()));
+        Assert.True(success, "ST101A must compile at COBOL-2023: what the edition removed of it has no effect");
+        Assert.Contains(Constructs.LabelRecordsRemoved2002, uses);
+        Assert.Contains(Constructs.DataRecordsRemoved2002, uses);
     }
 }

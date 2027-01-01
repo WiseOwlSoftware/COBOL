@@ -178,7 +178,7 @@ WRITTEN AND READ
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0902](../../../../reference/diagnostics/cobol0902/) (error): A construct removed by the targeted edition is used (error strict / warning permissive).
+- [COBOL0902](../../../../reference/diagnostics/cobol0902/) (error): A construct removed by the targeted edition is used: an error, or a warning where the compilation accepts the construct.
 - [COBOL1643](../../../../reference/diagnostics/cobol1643/) (error): A CONFIGURATION SECTION is specified in a program that is contained within another program.
 - [COBOL1971](../../../../reference/diagnostics/cobol1971/) (error): A paragraph header here is not one of the paragraphs the enclosing ISO general format lists, and that list is CLOSED.
 - [COBOL2644](../../../../reference/diagnostics/cobol2644/) (error): The environment division of a method, factory, instance, interface or class definition carries a part that kind of…

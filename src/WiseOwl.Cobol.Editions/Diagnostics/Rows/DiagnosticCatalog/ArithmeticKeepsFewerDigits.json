@@ -6,8 +6,8 @@
   "title": [
     "An arithmetic operation names an item or a literal of more digits than the ARITHMETIC clause in force keeps: 34 under ",
     "ARITHMETIC IS STANDARD-DECIMAL (§2023:8.8.1.5.2 GR1: \"If the operand value cannot be expressed exactly in an SDIDI, the value is ",
-    "rounded\") and 32 under ARITHMETIC IS STANDARD, 31 where the result is stored without ROUNDED or compared. A value with more digits is rounded or truncated to them. Only a compatibility ",
-    "mode accepts such an item or literal (COBOL0801)."
+    "rounded\") and 32 under ARITHMETIC IS STANDARD, 31 where the result is stored without ROUNDED or compared. A value with more digits is rounded or truncated to them. The standard has no such ",
+    "item or literal: a relaxed rule accepts it (COBOL0801)."
   ],
   "no1985Rule": "ANSI X3.23-1985 has no ARITHMETIC clause and no intermediate data item of a stated precision, so the 1985 text has no rule of it.",
   "doc": [

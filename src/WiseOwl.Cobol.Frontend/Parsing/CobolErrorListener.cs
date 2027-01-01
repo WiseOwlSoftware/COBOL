@@ -92,19 +92,21 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     /// and explained exactly as a syntax error is, its code taken from its descriptor. A screen's violations are each a
     /// rule of their own, not the cascade of one fault, so <see cref="MaxErrors"/> does not cap them.</summary>
     public void Report(ScreenViolation violation)
-        => Report(null, violation.Token, violation.Token.Line, violation.Token.Column, violation.Descriptor.Code,
-            EditionSeverityPolicy.Words(violation.Relaxed, _edition, violation.Message), EditionSeverityPolicy.For(violation.Relaxed, _edition));
+    {
+        var (severity, message, flag) = EditionSeverityPolicy.Judge(violation.Relaxed, _edition, violation.Message);
+        Report(null, violation.Token, violation.Token.Line, violation.Token.Column, violation.Descriptor.Code, message, severity, flag);
+    }
 
     /// <summary>Report <paramref name="message"/> under <paramref name="code"/> at <paramref name="offending"/>, after the
     /// notes that may explain it.</summary>
     private void Report(IRecognizer? recognizer, IToken? offending, int line, int charPositionInLine, string code, string message,
-        DiagnosticSeverity severity = DiagnosticSeverity.Error)
+        DiagnosticSeverity severity = DiagnosticSeverity.Error, EditionFlag? flag = null)
     {
         var location = _causes.Locate(line, charPositionInLine);
         var span = new TextSpan(offending?.StartIndex ?? 0,
             offending?.StopIndex ?? 0);
         // A cause reads before its effect: the cut precedes the error it may explain.
         _causes.NoteCauses(recognizer, offending, location);
-        diagnostics.Report(code, severity, message, location, span);
+        diagnostics.Report(code, severity, message, location, span, flag);
     }
 }

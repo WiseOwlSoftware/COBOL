@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.5.8.3 SR13](../../../standard/1985/section-vi-5/#vi-5-8-3-sr13)
 
 An index-name is written where the statement needs an identifier. An index-name is not an identifier (ISO [§2023:8.4.3.1.2](../../../standard/2023/clause-8-4/#8-4-3-1-2) defines the identifier formats and an index-name is none of them), and [§2023:13.18.38.3](../../../standard/2023/clause-13-18-38/#13-18-38-3) r7 closes the list of contexts that may reference one: a subscript, the VARYING phrase of PERFORM or SEARCH, the SET statement, and a relation-condition operand. To use the index's occurrence number elsewhere, SET a data item to it first (SET data-item TO index-name, [§2023:14.9.39](../../../standard/2023/clause-14-9-39/#14-9-39)) and reference the data item.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: An index-name as an operand of DISPLAY or the sending operand of MOVE. The operand is the occurrence number the index holds, a signed integer of nine digits.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -34,7 +40,7 @@ VARYING phrase of PERFORM or SEARCH, in a SET statement and in a relation condit
 To fix it, SET a numeric data item to the index-name (`SET SLOT-NUMBER TO CITY-IDX`), which stores the occurrence
 number the index refers to, and use that item.
 
-With `--permissive` the code is a warning where the program computes with the index-name (an arithmetic statement or
+With `--permissive` the code is also a warning where the program computes with the index-name (an arithmetic statement or
 expression, a subscript, a reference modification), and the occurrence number is used. Everywhere else it stays an error, for an
 argument of a CALL too, `BY CONTENT` included: the standard gives an index-name no content that could be passed.
 <!-- /hand:cause -->
@@ -44,7 +50,7 @@ argument of a CALL too, `BY CONTENT` included: the standard gives an index-name 
 <!-- hand:example -->
 This program moves an index-name to a numeric item:
 
-```cobol edition=85 format=fixed expect=COBOL1637
+```cobol edition=85 format=fixed option=strict expect=COBOL1637
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IDXMOVE.
        DATA DIVISION.

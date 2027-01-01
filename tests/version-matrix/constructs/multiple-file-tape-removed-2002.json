@@ -6,6 +6,7 @@
  "citation": "an obsolete COBOL-85 reel-sharing description (§1985:VII.2.11.2) that ISO/IEC 1989:2002 deleted; obsolete element (§1985:p.XVII-83 (obsolete list item 6))",
  "introducedIn": 85,
  "removedIn": 2002,
+ "withoutEffect": "the clause has no effect, because no reel holds the files",
  "obsoleteIn": 85,
  "optionalIn": [
   85

@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.6.14.3 SR1](../../../standard/1985/section-vi-6/#vi-6-14-3-sr1)
 
 A bare EXIT statement shares its sentence with another statement, is written inside another statement, or is in a paragraph (or a section without paragraphs) that has other sentences. ISO [§2023:14.9.14.3 SR1](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr1): "The EXIT statement shall appear in a sentence by itself that shall be the only sentence in the paragraph or in a section without paragraphs." The statement only gives a procedure-name a point to name ([§2023:14.9.14.4 GR1](../../../standard/2023/clause-14-9-14/#14-9-14-4-gr1)): put it alone in its own paragraph, or write CONTINUE where a no-op statement is meant.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With `--permissive`: An EXIT statement among other statements, or in a paragraph that has other sentences. EXIT does nothing and control goes on with the next statement; it does not leave the paragraph.
 <!-- /generated:summary -->
 
 ## Cause and fix

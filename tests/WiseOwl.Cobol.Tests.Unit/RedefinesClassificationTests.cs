@@ -202,7 +202,7 @@ public sealed class RedefinesClassificationTests
     }
 
     /// <summary>A pointer in a redefining group is not what §2023:13.18.44.3 SR12 and SR14 bar (they name the entry-level items): §2023:13.18.60.3 SR14
-    /// refuses the entry (COBOL1724), and where a compatibility mode accepts it the area is one a storage cell holds, which carries the pointer beside
+    /// refuses the entry (COBOL1724), and where a relaxed rule accepts it the area is one a storage cell holds, which carries the pointer beside
     /// the characters. A class of the ordinary character area with a pointer in it would alias the pointer's reserved positions.</summary>
     [Fact]
     public void PointerInAPlainGroup_TheAreaIsACells()

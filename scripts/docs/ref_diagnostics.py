@@ -89,7 +89,8 @@ def severity_text(entry: dict) -> str:
     if entry["source"] != "construct":
         return entry["severity"]
     if entry.get("removedIn"):
-        return f"error at `--std {entry['removedIn']}` and later (a warning with `--permissive`)"
+        accepted = "a warning unless `--strict` is given" if entry.get("withoutEffect") else "a warning with `--permissive`"
+        return f"error at `--std {entry['removedIn']}` and later ({accepted})"
     if entry.get("obsoleteIn"):
         return f"warning at `--std {entry['obsoleteIn']}` and later (the element is obsolete)"
     return f"error at an edition before {entry.get('introducedIn')} (`--std` below {entry.get('introducedIn')})"
@@ -119,7 +120,21 @@ def summary(facts: dict, root: Path = REPO) -> str:
         if e.get("title1985"):
             out += ["", f"At `--std 85` the message reads: {linked(user_text(e['title1985']), here, root)}"]
         out.append("")
-    return "\n".join(out)
+    return "\n".join(out + relaxed(facts, here, root))
+
+
+def relaxed(facts: dict, here: str, root: Path = REPO) -> list[str]:
+    """The relaxed rules that accept a form this code refuses: what each accepts, under which option, and what the program does."""
+    rows = facts.get("relaxed")
+    if not rows:
+        return []
+    out = ["### Accepted with a warning", "",
+           "The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error "
+           "([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).", ""]
+    for r in rows:
+        when = f"With `{r['option']}`" if r.get("option") else "With no option"
+        out.append(f"- {when}: {linked(r['accepted'], here, root)} {linked(r['effect'][:1].upper() + r['effect'][1:], here, root)}")
+    return [*out, ""]
 
 
 def page_parts(facts: dict, order: int, root: Path = REPO) -> list:
@@ -207,6 +222,11 @@ def self_test() -> list[str]:
     page = ref_pages.render(parts)
     arm("a page links its rule to the appendix", "](../../../standard/1985/" in page and "#vi-6-19-4-gr3)" in page, True)
     arm("a page seeds its two hand regions", ref_pages.todo_count(page), 2)
+    arm("a code no relaxed rule accepts has no such section", relaxed(facts, page_url("X")), [])
+    accepted = relaxed({"relaxed": [{"id": "a", "accepted": "Form `A`.", "effect": "it runs."},
+                                    {"id": "b", "option": "--permissive", "accepted": "Form `B`.", "effect": "it stops."}]}, page_url("X"))
+    arm("a relaxed rule names its form, its option and its effect", accepted[4:],
+        ["- With no option: Form `A`. It runs.", "- With `--permissive`: Form `B`. It stops.", ""])
     arm("a construct's severity names its edition",
         severity_text({"source": "construct", "severity": "error", "introducedIn": 2002}).startswith("error at an edition before 2002"), True)
     arm("a link keeps the spaces around it", linked("ISO §1985:VI.6.19 and more", page_url("X")).startswith("ISO [§1985:VI.6.19]("), True)

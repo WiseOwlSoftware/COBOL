@@ -36,7 +36,7 @@ public sealed class OperatorSpacingDiagnosticTests
     [InlineData(2023)]
     public void UnspacedBinaryOperator_IsOneDiagnostic_AtEveryEdition(int edition)
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(Program("COMPUTE R = 2*3."), edition);
+        var (ok, errors, _) = EditionHarness.CompileFull(Program("COMPUTE R = 2*3."), EditionHarness.Strict(edition));
         Assert.False(ok);
         var error = Assert.Single(errors);
         Assert.Equal("COBOL2993", error.Code);
@@ -48,7 +48,7 @@ public sealed class OperatorSpacingDiagnosticTests
            // point — the rule broken is the * 's, and "write a space after the comma" would compute 1 times 1, not 0,1
     public void CommaDecimalPointAfterAnOperator_IsTheOperatorsViolation_NotAMissingSeparator()
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(Program("COMPUTE R = 1 *,1.", decimalComma: true), 2023);
+        var (ok, errors, _) = EditionHarness.CompileFull(Program("COMPUTE R = 1 *,1.", decimalComma: true), EditionHarness.Strict(2023));
         Assert.False(ok);
         var error = Assert.Single(errors);
         Assert.Equal("COBOL2993", error.Code);
@@ -63,7 +63,7 @@ public sealed class OperatorSpacingDiagnosticTests
     [InlineData("MOVE X(1:-A) TO Y.", "preceded or followed", "write a space on both sides of it")]
     public void UnaryOperatorInAReferenceModifier_IsOneDiagnostic(string statement, string side, string fix)
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(Program(statement), 2023);
+        var (ok, errors, _) = EditionHarness.CompileFull(Program(statement), EditionHarness.Strict(2023));
         Assert.False(ok);
         var error = Assert.Single(errors);
         Assert.Equal("COBOL2993", error.Code);

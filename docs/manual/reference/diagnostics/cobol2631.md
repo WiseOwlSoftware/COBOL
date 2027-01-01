@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.4.2.1 SR2](../../../standard/1985/section-iv/#iv-4-2-1-sr2)
 
 A comma or semicolon is not immediately followed by a space, so it is not a separator.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A comma or semicolon with no space after it: `ADD A,B TO C`, `T(1,I)`, and `ADD 1,2 TO C` in a source with no DECIMAL-POINT IS COMMA clause. The comma or semicolon separates the operands.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -34,7 +40,7 @@ To fix it, write a space after the comma or semicolon, or leave the punctuation 
 <!-- hand:example -->
 This program writes a semicolon between two operands with no space after it:
 
-```cobol edition=85 format=fixed expect=COBOL2631
+```cobol edition=85 format=fixed option=strict expect=COBOL2631
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COMMASP.
        DATA DIVISION.

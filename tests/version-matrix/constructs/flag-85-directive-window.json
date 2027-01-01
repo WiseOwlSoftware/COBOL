@@ -15,6 +15,7 @@
  },
  "introducedIn": 2002,
  "removedIn": 2023,
+ "withoutEffect": "the directive asks for warnings about the source and has no effect on the program",
  "obsoleteIn": 2014,
  "expectDiagnostic": "COBOL0902",
  "expectDiagnosticBelow": "COBOL0900",

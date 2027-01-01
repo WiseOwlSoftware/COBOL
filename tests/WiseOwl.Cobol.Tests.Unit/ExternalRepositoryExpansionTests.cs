@@ -163,7 +163,7 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.StartsWith("IDENTIFICATION DIVISION. CLASS-ID. HOLD INHERITS FROM BASE USING ELEM.", s.Definition.Source);
             Assert.EndsWith("END CLASS HOLD.", s.Definition.Source);
             Assert.Equal(2014, s.Definition.State.Edition);
-            Assert.False(s.Definition.State.Permissive);
+            Assert.Equal(Acceptance.Default, s.Definition.State.Acceptance);
             Assert.Equal("", s.Definition.State.DirectiveFolds);
         });
     }

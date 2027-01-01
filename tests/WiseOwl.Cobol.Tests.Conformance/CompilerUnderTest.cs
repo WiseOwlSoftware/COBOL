@@ -117,7 +117,8 @@ internal static class CutRunner
 /// <param name="dialectLevel">The targeted ISO edition. Each test names its own: the rule it tests is that edition's.</param>
 /// <param name="format">The reference format the text is written in (<see cref="TestSourceFormat"/>; a witness of a 1985 row
 /// passes <see cref="InitialReferenceFormat.Fixed"/>).</param>
-public sealed class WiseOwlCobolCompiler(int dialectLevel, InitialReferenceFormat format = TestSourceFormat.Inline)
+/// <param name="acceptance">What is accepted beyond the edition: a test of a refusal a relaxed rule lifts passes <see cref="Acceptance.Strict"/>.</param>
+public sealed class WiseOwlCobolCompiler(int dialectLevel, InitialReferenceFormat format = TestSourceFormat.Inline, Acceptance acceptance = Acceptance.Default)
 {
     public (bool ok, string stdout, string detail) CompileAndRun(string source,
         IReadOnlyDictionary<string, string?>? env = null)
@@ -129,7 +130,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel, InitialReferenceForma
             string dll = Path.Combine(dir, "prog.dll");
             src = CompiledProgramCache.StageSource(src, source);
 
-            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: format));
+            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel, acceptance), dll, SourceFormat: format));
             if (!result.Success)
                 return (false, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
 
@@ -157,7 +158,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel, InitialReferenceForma
             string dll = Path.Combine(dir, "prog.dll");
             src = CompiledProgramCache.StageSource(src, source);
 
-            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: format));
+            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel, acceptance), dll, SourceFormat: format));
             if (!result.Success)
                 return (false, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}", null);
 
@@ -187,7 +188,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel, InitialReferenceForma
             string src = Path.Combine(dir, "prog.cob");
             string dll = Path.Combine(dir, "prog.dll");
             src = CompiledProgramCache.StageSource(src, source);
-            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: format));
+            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel, acceptance), dll, SourceFormat: format));
             if (!result.Success)
                 return (false, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
 
@@ -213,7 +214,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel, InitialReferenceForma
             string csrc = Path.Combine(dir, name + ".cob");
             csrc = CompiledProgramCache.StageSource(csrc, companion);
             var cr = CompiledProgramCache.Compile(new CompilerDriver.Options(
-                csrc, EditionInfo.Of(dialectLevel), Path.Combine(dir, name + ".dll"), SourceFormat: format));
+                csrc, EditionInfo.Of(dialectLevel, acceptance), Path.Combine(dir, name + ".dll"), SourceFormat: format));
             if (!cr.Success)
                 return $"[wiseowl-cobol compile {name}] {cr.Status}: {string.Join("\n", cr.Diagnostics.Errors())}";
         }
@@ -234,7 +235,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel, InitialReferenceForma
             string dll = Path.Combine(dir, "prog.dll");
             src = CompiledProgramCache.StageSource(src, source);
 
-            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: format));
+            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel, acceptance), dll, SourceFormat: format));
             if (!result.Success)
                 return (-1, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
 

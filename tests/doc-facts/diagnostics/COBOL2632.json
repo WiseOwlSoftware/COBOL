@@ -9,5 +9,12 @@
       "rule": "ISO §2023:8.3.5 3)",
       "rule1985": "§1985:IV.4.2.1 SR3"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "separator-space-after-period",
+      "accepted": "A period with no space after it: `DISPLAY A.DISPLAY B.`.",
+      "effect": "the period ends the sentence."
+    }
   ]
 }

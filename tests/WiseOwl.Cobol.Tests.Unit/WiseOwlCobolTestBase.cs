@@ -31,13 +31,13 @@ public abstract class WiseOwlCobolTestBase : IDisposable
     }
 
     /// <summary>Compile <paramref name="source"/> and run it; returns whether it ran and its trimmed stdout.</summary>
-    protected (bool ok, string stdout, string detail) CompileAndRun(string source, int dialectLevel = 85)
+    protected (bool ok, string stdout, string detail) CompileAndRun(string source, int dialectLevel = 85, Acceptance acceptance = Acceptance.Default)
     {
         string srcPath = Path.Combine(TempDir, "prog.cob");
         string dllPath = Path.Combine(TempDir, "prog.dll");
         File.WriteAllText(srcPath, source);
 
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), dllPath, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel, acceptance), dllPath, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         if (!result.Success)
             return (false, "", $"{result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         return RunAssembly(dllPath);

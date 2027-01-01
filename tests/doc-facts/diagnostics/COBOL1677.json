@@ -9,5 +9,12 @@
       "rule": "ISO §2023:14.9.4.3 SR3/SR7",
       "rule1985": "§1985:X.5.2.3 SR3"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "call-argument-function",
+      "accepted": "A function-identifier, or the vendor form `LENGTH OF`, as an argument of a CALL that names no program-prototype.",
+      "effect": "the value of the function is passed in storage of its own, a number converted to the parameter, and what the called program stores in it is lost."
+    }
   ]
 }

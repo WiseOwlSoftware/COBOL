@@ -309,7 +309,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         if (file.LineSequentialPhraseWritten
             && (clause.blockContainsClause() is not null || clause.recordClause() is { } rc && rc.VARYING() is null))
         {
-            // Where a compatibility mode accepts the clause it has no effect, so it is not bound there either and no rule about its size is asked. An entry
+            // Where the relaxed rule accepts the clause it has no effect, so it is not bound there either and no rule about its size is asked. An entry
             // with no record description would take the size of its lines from it, and stays refused.
             Edition.Relaxed(file.Records.Count > 0 || format is FileDescriptionFormat.Report ? RelaxedRules.LineSequentialRecordContains : null,
                 DiagnosticArms.LineSequentialBlockOrRecordContains.IfLineSequentialPhraseOrganizationClause.With(fdName, WrittenSource.Of(clause)));

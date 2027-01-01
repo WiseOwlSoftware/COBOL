@@ -33,8 +33,18 @@ public static class EditionHarness
         string source, int edition, bool permissive = false, IReadOnlyDictionary<string, string>? copybooks = null,
         bool flagExtensions = false, InitialReferenceFormat format = TestSourceFormat.Inline,
         IReadOnlyList<string>? suppress = null, bool conformanceChecking = true) =>
-        CompileStaged(source, edition, permissive, copybooks, flagExtensions, static (_, r) => Outcome(r), format, suppress,
-            conformanceChecking);
+        CompileFull(source, EditionInfo.Of(edition, permissive), copybooks, flagExtensions, format, suppress, conformanceChecking);
+
+    /// <summary><see cref="CompileFull(string, int, bool, IReadOnlyDictionary{string, string}?, bool, InitialReferenceFormat, IReadOnlyList{string}?, bool)"/> for
+    /// an edition that says what is accepted beyond it: <see cref="Strict"/> where a test asks for the refusal of source that a relaxed rule accepts.</summary>
+    public static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) CompileFull(
+        string source, EditionInfo edition, IReadOnlyDictionary<string, string>? copybooks = null,
+        bool flagExtensions = false, InitialReferenceFormat format = TestSourceFormat.Inline,
+        IReadOnlyList<string>? suppress = null, bool conformanceChecking = true) =>
+        CompileStaged(source, edition, copybooks, flagExtensions, static (_, r) => Outcome(r), format, suppress, conformanceChecking);
+
+    /// <summary>The edition under <c>--strict</c>.</summary>
+    public static EditionInfo Strict(int edition) => EditionInfo.Of(edition, Acceptance.Strict);
 
     /// <summary>
     /// THE staging-and-compile path every source-text compile of this harness takes: stage
@@ -43,7 +53,7 @@ public static class EditionHarness
     /// is removed — so a caller that needs more than the verdict (the architecture review's oracle reads the emitted
     /// <c>.g.cs</c>) observes the very compile the tests assert on, not a re-implementation of it.
     /// </summary>
-    internal static T CompileStaged<T>(string source, int edition, bool permissive,
+    internal static T CompileStaged<T>(string source, EditionInfo edition,
         IReadOnlyDictionary<string, string>? copybooks, bool flagExtensions,
         Func<string, CompilerDriver.Result, T> observe, InitialReferenceFormat format = TestSourceFormat.Inline,
         IReadOnlyList<string>? suppress = null, bool conformanceChecking = true)
@@ -55,7 +65,7 @@ public static class EditionHarness
             src = CompiledProgramCache.StageSource(src, source,   // copybooks staged WITH it
                 copybooks?.ToDictionary(c => c.Key, c => Encoding.UTF8.GetBytes(c.Value), StringComparer.Ordinal));
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition, permissive), Path.Combine(dir, "prog.dll"),
+                src, edition, Path.Combine(dir, "prog.dll"),
                 CopyPaths: copybooks is null ? null : [Path.GetDirectoryName(src)!], SourceFormat: format,
                 FlagExtensions: flagExtensions, Suppress: suppress, ConformanceChecking: conformanceChecking));
             return observe(dir, r);
@@ -69,9 +79,14 @@ public static class EditionHarness
         CompilerDriver.Result r) =>
         (r.Success, r.Success ? [] : [.. r.Diagnostics.Errors().DefaultIfEmpty(Diagnostic.OfTheHost($"status {r.Status}"))], r.Diagnostics.Warnings());
 
-    /// <summary>Compile <paramref name="source"/> targeting <paramref name="edition"/> (strict); returns success
-    /// and the diagnostics (empty on success). Delegates to <see cref="CompileFull"/>.</summary>
+    /// <summary>Compile <paramref name="source"/> targeting <paramref name="edition"/> with no option; returns success
+    /// and the errors (empty on success).</summary>
     public static (bool Ok, IReadOnlyList<Diagnostic> Diagnostics) Compile(string source, int edition,
+        IReadOnlyDictionary<string, string>? copybooks = null, InitialReferenceFormat format = TestSourceFormat.Inline) =>
+        Compile(source, EditionInfo.Of(edition), copybooks, format);
+
+    /// <summary><see cref="Compile(string, int, IReadOnlyDictionary{string, string}?, InitialReferenceFormat)"/> for an edition that says what is accepted beyond it.</summary>
+    public static (bool Ok, IReadOnlyList<Diagnostic> Diagnostics) Compile(string source, EditionInfo edition,
         IReadOnlyDictionary<string, string>? copybooks = null, InitialReferenceFormat format = TestSourceFormat.Inline)
     {
         var (ok, errors, _) = CompileFull(source, edition, copybooks: copybooks, format: format);
@@ -131,6 +146,9 @@ public static class EditionHarness
     /// compiles clean).</summary>
     public static IReadOnlyList<Diagnostic> GetDiagnostics(string source, int edition) => Compile(source, edition).Diagnostics;
 
+    /// <inheritdoc cref="GetDiagnostics(string, int)"/>
+    public static IReadOnlyList<Diagnostic> GetDiagnostics(string source, EditionInfo edition) => Compile(source, edition).Diagnostics;
+
     /// <summary>Assert some diagnostic contains <paramref name="expectedSubstring"/> (case-insensitive). The negative
     /// corpus asserts the QUALITY of a rejection this way — e.g. that a too-new construct's diagnostic names the
     /// required edition — per the matrix's reject cells. (Until the EditionValidator lands, grammar-gate rejections
@@ -144,7 +162,8 @@ public static class EditionHarness
 
     /// <summary>A diagnostic line whose producer named no construct: it has no <c>file(line,col): </c> prefix, or it is located at the
     /// first character of the text (<see cref="DiagnosticCursor.StartOfText"/>), where the binder's sink puts a report made with no cursor.
-    /// No case of the suite has a construct there: each begins with its header comment. COBOL5434 and COBOL5435 are about the encoding
+    /// No case of the suite has a construct there: each begins with its header comment. The report of that comment itself, a nonstandard use at 85
+    /// (<see cref="ExtensionIds.CommentLineBeforeIdentificationHeader"/>), is at its place there. COBOL5434 and COBOL5435 are about the encoding
     /// of the file, and its first character is their place.</summary>
     private static readonly System.Text.RegularExpressions.Regex UnpositionedDiagnostic =
         new(@"^\s*(.*\(1,1\): )?(error|warning) (?!COBOL543[45]:)COBOL\d{4}:", System.Text.RegularExpressions.RegexOptions.Compiled);
@@ -157,7 +176,7 @@ public static class EditionHarness
     /// that forgets its position fails HERE, at the first program that exercises it.</summary>
     public static void AssertEveryDiagnosticPositioned(IEnumerable<Diagnostic> diagnostics, string subject)
     {
-        var bare = diagnostics.Where(d => UnpositionedDiagnostic.IsMatch(d.ToString())).ToList();
+        var bare = diagnostics.Where(d => d.NonstandardUse != ExtensionIds.CommentLineBeforeIdentificationHeader && UnpositionedDiagnostic.IsMatch(d.ToString())).ToList();
         Assert.True(bare.Count == 0,
             $"{subject}: {bare.Count} diagnostic(s) name no construct's file(line,col) — the producer runs outside every cursor-"
             + "setting walker and shall position the sink itself (edition.At(context)):\n" + string.Join("\n", bare));

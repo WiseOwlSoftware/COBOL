@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VII.3.8.3 SR4](../../../standard/1985/section-vii/#vii-3-8-3-sr4)
 
 The data item named by the DEPENDING phrase of a RECORD IS VARYING clause is not one the rule admits. ISO [§2023:13.18.43.3 SR6](../../../standard/2023/clause-13-18-43/#13-18-43-3-sr6): 'Data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section.' A group item, a signed or non-integer item, or an item described in the file section (the record itself included) is refused; describe the length item in working-storage.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A signed integer item in the DEPENDING ON phrase of the RECORD clause: `PIC S9(4) COMP`. The item holds the length of the record, as an unsigned one does.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -40,7 +46,7 @@ To fix it, describe the length item in working-storage (or linkage) as an elemen
 <!-- hand:example -->
 This program describes the length item with a sign:
 
-```cobol edition=85 format=fixed expect=COBOL2922
+```cobol edition=85 format=fixed option=strict expect=COBOL2922
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RECDEP.
        ENVIRONMENT DIVISION.

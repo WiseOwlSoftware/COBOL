@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -14,11 +15,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ConditionalCompilationDefineTests
 {
-    private static (string Text, DiagnosticBag Diags) Run(string src, int? edition = null)
+    private static (string Text, DiagnosticBag Diags) Run(string src, int? edition = null, Acceptance acceptance = Acceptance.Default)
     {
         var bag = new DiagnosticBag();
         string outp = edition is { } level
-            ? ManipulatedText.Of(src, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level)
+            ? ManipulatedText.Of(src, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level, acceptance: acceptance)
             : ManipulatedText.Of(src, diagnostics: bag, sourcePath: "t.cob");
         return (outp, bag);
     }
@@ -433,7 +434,7 @@ public sealed class ConditionalCompilationDefineTests
     [InlineData(">>IF (\"A\" = \"A\")\n>>END-IF\n>>PAGE\"X\"\n", 0)]
     public void DirectiveOperandLiteral_NeedsItsSeparators(string source, int errors)
     {
-        var (_, diags) = Run(source, 2023);
+        var (_, diags) = Run(source, 2023, Acceptance.Strict);
         Assert.Equal(errors, diags.Diagnostics.Count(d => d.IsError));
         Assert.Equal(errors, diags.Diagnostics.Count(d => d.Code == "COBOL2633"));
     }

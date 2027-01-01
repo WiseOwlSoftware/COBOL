@@ -9,5 +9,12 @@
       "rule": "ISO §2023:8.3.5 5)",
       "rule1985": "§1985:IV.4.2.1 SR5"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "separator-space-at-literal",
+      "accepted": "A literal that touches the word before or after it: `DISPLAY\"A\"N`.",
+      "effect": "the literal and the word beside it are read as if a space stood between them."
+    }
   ]
 }

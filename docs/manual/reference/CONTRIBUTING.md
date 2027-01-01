@@ -159,6 +159,10 @@ over at another edition, link that code's page by its relative address, `../cobo
    - The test compiles it at the edition and requires **exactly** those codes, no more and no fewer, each at the
      severity its page states (an Info record is not counted). When one of them is an error the compilation must fail;
      when all are warnings it must still succeed.
+   - `option=strict` before `expect=` compiles the program with `--strict`, and each code it lists is then an error. Use it for source that is
+     only warned about, or not reported at all, without an option: `edition=2023 format=fixed option=strict expect=COBOL2633`. The page's text says so.
+   - `CODE:warning` marks a code that is an error on its page and a warning here, because the compiler accepts the form:
+     `expect=COBOL3150,COBOL0801:warning`.
    - On a diagnostics page, every `expect=` names the page's own code: `expect=COBOL1640` on `cobol1639.md` is a
      finding.
 2. **The corrected form**: an ordinary example, with its Output block of what it displays (see "Examples"). On a
@@ -167,7 +171,7 @@ over at another edition, link that code's page by its relative address, `../cobo
    An edition gate may show the same program at the later edition as a corrected form (`edition=2002`).
 
 You may show more than one drawing program (the misspelled name, and the ambiguous one) and more than one corrected
-form. A page whose code no single source file compiled with no option can draw (it needs a command-line option such as
+form. A page whose code no single source file compiled with no option or with `--strict` can draw (it needs a command-line option such as
 `--flag-extensions`, a second compilation unit, or a source file's raw bytes) carries this line in its Example region in
 place of the programs, with the reason, and says in prose how the code is drawn:
 

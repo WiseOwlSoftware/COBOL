@@ -41,4 +41,4 @@
   `SortWorkBoundTests` (the measured bound, every key class, the extent table and the character repertoire through a run
   file), with `conformance:cases/14.9.40-SORT/sort-sd-record-with-managed-slots`,
   `conformance:cases/14.9.40-SORT/sort-using-giving-record-with-managed-slots` and
-  `conformance:wiseowl/cases/13.18.60-USAGE/compat-sort-record-with-a-pointer`. -->
+  `conformance:wiseowl/cases/13.18.60-USAGE/relaxed-sort-record-with-a-pointer`. -->

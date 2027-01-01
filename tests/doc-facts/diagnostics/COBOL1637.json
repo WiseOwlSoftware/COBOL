@@ -9,5 +9,12 @@
       "rule": "ISO §2023:8.8.4.2.13 / §2023:8.8.1.1 / §2023:8.4.3.1.2 / §2023:13.18.38.3 SR7 / §2023:14.9.39",
       "rule1985": "§1985:VI.5.8.3 SR13"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "index-name-as-operand",
+      "accepted": "An index-name as an operand of DISPLAY or the sending operand of MOVE.",
+      "effect": "the operand is the occurrence number the index holds, a signed integer of nine digits."
+    }
   ]
 }

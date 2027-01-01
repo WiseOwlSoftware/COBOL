@@ -54,7 +54,7 @@ internal static class CompiledProgramCache
         BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
 
     /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    private const int FormatVersion = 10;
+    private const int FormatVersion = 11;
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
     internal static bool Enabled { get; } =
@@ -356,7 +356,7 @@ internal static class CompiledProgramCache
         (_, string s) => "s:" + s,
         (_, bool or int or long or Enum) => value.GetType().Name + ":" + Convert.ToString(value, CultureInfo.InvariantCulture),
         (_, WiseOwl.Cobol.Editions.EditionInfo edition) => string.Create(CultureInfo.InvariantCulture,
-            $"edition:{edition.Year}\u001f{edition.Permissive}\u001f{edition.Compatibility}"),
+            $"edition:{edition.Year}\u001f{edition.Acceptance}\u001f{edition.Compatibility}"),
         (_, IEnumerable<string> list) => "[" + string.Join("\u001f", list) + "]",
         (_, WiseOwl.Cobol.Listing.ListingRequest listing) => string.Create(CultureInfo.InvariantCulture,
             $"listing:{listing.OutputBase ?? "null"}\u001f{listing.PageLength}\u001f{listing.PageWidth}"),
@@ -418,10 +418,11 @@ internal static class CompiledProgramCache
     /// <summary>A stored compilation. <paramref name="CompileOutput"/> is what the compilation itself transferred
     /// (the DISPLAY directive's lines, ISO §2023:7.3.12.4 GR1): part of the result, so a hit replays it. <paramref name="Library"/>
     /// is the result's <see cref="CompilerDriver.Result.Library"/>; <paramref name="Diagnostics"/> its
-    /// <see cref="CompilerDriver.Result.Diagnostics"/>.</summary>
+    /// <see cref="CompilerDriver.Result.Diagnostics"/>, and <paramref name="UnreportedExtensions"/> its
+    /// <see cref="CompilerDriver.Result.UnreportedExtensions"/>.</summary>
     private sealed record Entry(int Format, string Status, string? GeneratedSource, List<StoredFile> Files, List<ReadInput> Reads, List<InputProbe> Probes,
         List<EnvironmentRead> Environment, List<Frontend.Diagnostics.CompileOutputLine> CompileOutput, bool Library,
-        List<StoredDiagnostic> Diagnostics);
+        List<StoredDiagnostic> Diagnostics, List<Editions.EditionFlag> UnreportedExtensions);
 
     /// <summary>One <see cref="Frontend.Diagnostics.Diagnostic"/> as stored. A location's resultant line and frame
     /// (<see cref="Frontend.Common.SourceLocation.Frame"/>) are not: a frame names a line map of the process that compiled, and only a
@@ -431,7 +432,7 @@ internal static class CompiledProgramCache
     /// no descriptor, so <c>WarningSuppressionTests.TheTurnWarning_IsReportedWithoutTheOption</c> would pass on a fresh compile and
     /// fail on every later one.</summary>
     private sealed record StoredDiagnostic(string Code, Editions.Diagnostics.DiagnosticSeverity Severity, string Message,
-        string? File, int Position, int Line, int Column, int SpanStart, int SpanLength, Editions.EditionFlag? Flag, string? DescriptorId)
+        string? File, int Position, int Line, int Column, int SpanStart, int SpanLength, Editions.EditionFlag? Flag, string? DescriptorId, bool ToleratedByPermissive)
     {
         /// <summary>The catalog descriptors by their stable id (<see cref="Editions.Diagnostics.DiagnosticDescriptor.Id"/>): several descriptors
         /// share a code, so a stored record names its descriptor by id and a cache hit resolves it here.</summary>
@@ -440,12 +441,12 @@ internal static class CompiledProgramCache
 
         public static StoredDiagnostic Of(Frontend.Diagnostics.Diagnostic d) => new(d.Code, d.Severity, d.Message,
             d.Location?.FileName, d.Location?.Position ?? 0, d.Location?.Line ?? 0, d.Location?.Column ?? 0, d.Span.Start, d.Span.Length,
-            d.Flag, d.Descriptor?.Id);
+            d.Flag, d.Descriptor?.Id, d.ToleratedByPermissive);
 
         public Frontend.Diagnostics.Diagnostic ToDiagnostic() => new(Code, Severity, Message,
             File is null ? null : new Frontend.Common.SourceLocation(File, Position, Line, Column),
             new Frontend.Common.TextSpan(SpanStart, SpanLength))
-        { Flag = Flag, Descriptor = DescriptorId is null ? null : s_descriptors[DescriptorId] };
+        { Flag = Flag, Descriptor = DescriptorId is null ? null : s_descriptors[DescriptorId], ToleratedByPermissive = ToleratedByPermissive };
     }
 
     /// <summary>One output file of an entry. <paramref name="Blob"/> is null for the runtime beside the program: a hit deploys it by
@@ -543,6 +544,7 @@ internal static class CompiledProgramCache
                 CompileOutput = entry.CompileOutput,
                 Library = entry.Library,
                 Diagnostics = [.. entry.Diagnostics.Select(d => d.ToDiagnostic())],
+                UnreportedExtensions = entry.UnreportedExtensions,
                 Inputs = CompilationInputs.Replayed(entry.Reads.Select(r => r.Path), entry.Probes, entry.Environment),
             };
         }
@@ -585,7 +587,7 @@ internal static class CompiledProgramCache
                     .Select(p => new ReadInput(p, Sha256Hex(CompilationInputs.ReadShared(p))))],
                 [.. result.Inputs.Probes.Distinct()],
                 [.. result.Inputs.EnvironmentReads.Distinct()],
-                [.. result.CompileOutput], result.Library, [.. result.Diagnostics.Select(StoredDiagnostic.Of)]);
+                [.. result.CompileOutput], result.Library, [.. result.Diagnostics.Select(StoredDiagnostic.Of)], [.. result.UnreportedExtensions]);
             string path = EntryPath(root, key);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             string tmpEntry = path + "." + Guid.NewGuid().ToString("N") + ".tmp";

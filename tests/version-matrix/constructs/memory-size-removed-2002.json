@@ -6,6 +6,7 @@
  "citation": "an obsolete element of COBOL-85 (§1985:VI.4.4.2) that ISO/IEC 1989:2002 deleted; §1985:XVI.2.2.4 GR2; obsolete element (§1985:p.XVII-82 (obsolete list item 4))",
  "introducedIn": 85,
  "removedIn": 2002,
+ "withoutEffect": "the clause has no effect, because the program takes the memory it needs",
  "obsoleteIn": 85,
  "expectDiagnostic": "COBOL0902",
  "vcr": "VCR Table 7",

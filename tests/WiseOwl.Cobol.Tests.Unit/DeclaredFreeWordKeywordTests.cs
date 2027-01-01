@@ -142,7 +142,8 @@ public sealed class DeclaredFreeWordKeywordTests
 
     /// <summary>The program that declares the word draws the same diagnostics, by code, as the one that does not: the
     /// construct's own edition refusal, never an unknown clause or paragraph (COBOL1941, COBOL1970, COBOL1971) or a syntax
-    /// error at the header (COBOL5506, COBOL0001) that the declaration alone caused.</summary>
+    /// error at the header (COBOL5506, COBOL0001) that the declaration alone caused. The compilation is strict, which refuses a removed
+    /// construct without effect too.</summary>
     [Theory]
     [MemberData(nameof(SampleWords))]
     public void A_Declared_Word_Keeps_Its_Constructs_Diagnosis(string word)
@@ -164,7 +165,7 @@ public sealed class DeclaredFreeWordKeywordTests
         {
             string src = Path.Combine(dir, "P.cob");
             File.WriteAllText(src, source);
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true,
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition, Acceptance.Strict), CheckOnly: true,
                 SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             return new SortedSet<string>(r.Diagnostics.Errors().SelectMany(e => Regex.Matches(e.ToString(), @"COBOL\d{4}").Select(m => m.Value)),
                 StringComparer.Ordinal);

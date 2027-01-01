@@ -11,7 +11,8 @@ public enum ConstructAvailability
     Available,
     /// <summary>Newer than the edition: introduction gating (COBOL0900 band; error on both axes).</summary>
     NotYetIntroduced,
-    /// <summary>Removed by the edition: error strict / warning permissive (the removed-construct severity seam).</summary>
+    /// <summary>Removed by the edition: an error, or a warning where the compilation accepts it
+    /// (<see cref="EditionSeverityPolicy.For(ConstructAvailability, EditionInfo, bool)"/>).</summary>
     Removed,
     /// <summary>Obsolete at the edition (ISO §2023:4.2.13 over Annex F.2; at 1985 §1985:C.1), in force, and a warning always (0903).</summary>
     Obsolete,
@@ -88,6 +89,13 @@ public sealed record ConstructDialectStatus(
     /// <see cref="RemovedIn"/>. The two lists are kept apart because each edition's text keeps them apart (§2002:3.1.10 and
     /// §2023:4.2.12 against §2023:4.2.13): an archaic element has no removal schedule, an obsolete one is to be removed.</summary>
     public int? ArchaicIn { get; init; }
+
+    /// <summary>What a construct that an edition removed and that has no effect on the program is to the compiled program (a comment, a clause
+    /// about labels no file has), worded to follow "Accepted:"; null on every other row. Nothing the program does is lost by accepting
+    /// such a construct, so every compilation but a strict one accepts it with a warning
+    /// (<see cref="EditionSeverityPolicy.For(ConstructAvailability, EditionInfo, bool)"/>). A removed construct that has an effect
+    /// (ALTER, STOP with a literal, a debugging line, OPEN REVERSED, the RERUN form that writes a file) has none.</summary>
+    public string? WithoutEffect { get; init; }
 
     /// <summary>
     /// The operand syntax of the §2023:7.3 directive this row gates: the column beside <see cref="DirectiveWords"/>

@@ -43,7 +43,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // a strongly-typed group. SR14 bars data-name-2 (the direct target as written) likewise, and also an item
         // "subordinate to a strongly-typed group item". Both name the entry-level items only (SR9, by contrast, says
         // "nor any entry subordinate to it"); a nested pointer leaf falls under §2023:13.18.60.3 SR14, which
-        // CheckUsageDeclarations screens at the leaf's own declaration (COBOL1724, which a compatibility mode turns into a warning).
+        // CheckUsageDeclarations screens at the leaf's own declaration (COBOL1724, which a relaxed rule turns into a warning).
         if (Sr12Sr14Violation(item, target, binder.Edition.Edition) is { Violating: var violating, Message: var srv })
         {
             using var atViolating = binder.Edition.At(PositionOf(violating));
@@ -386,7 +386,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // ForceStringCanonical) and a REDEFINES class's plain stored character area does not. That is a property
         // of the carrier, not of the leaf, so it is asked here rather than put back into the shared gate,
         // which would let the two surfaces diverge.
-        // A pointer in a group that is no strongly-typed one, which a compatibility mode accepts (RelaxedRules.PointerInGroup), makes the area one a
+        // A pointer in a group that is no strongly-typed one, which a relaxed rule accepts (RelaxedRules.PointerInGroup), makes the area one a
         // cell holds: PtrBindBasedAndAddressablesPass claims it, as it claims an area whose address is taken, so the characters of every
         // description are the pointer's image and a pointer read from characters that are no address is one the program cannot follow (DOC-A.1-216).
         // No other pointer-class leaf reaches this line in conforming source: §2023:13.18.44.3 SR12 and SR14 bar it and a strongly-typed group from both

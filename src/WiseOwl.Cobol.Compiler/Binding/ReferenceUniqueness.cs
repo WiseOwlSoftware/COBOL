@@ -116,7 +116,7 @@ internal sealed class ReferenceUniqueness(DataBinder data)
     {
         string others = $"{rivals} data item{(rivals == 1 ? "" : "s")}";
         if (Edition.Permissive)
-            Edition.Warning(DiagnosticArms.UndefinedReference.ConditionNameNamesSpecialNamesSwitch, written, others);
+            Edition.Tolerated(DiagnosticArms.UndefinedReference.ConditionNameNamesSpecialNamesSwitch, written, others);
         else
             Edition.Error(DiagnosticArms.UndefinedReference.ConditionNamesDataNamesRecordNamesOneDisjoint, written, others);
     }

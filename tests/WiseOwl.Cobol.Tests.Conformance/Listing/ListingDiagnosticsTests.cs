@@ -49,7 +49,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
     }
 
     /// <summary>
-    /// A bind error of a data entry: <c>PIC 9(32)</c> describes 32 digit positions, and §2023:13.18.40.3 SR14 says "the number of digit
+    /// A bind error of a data entry: <c>PIC 9(39)</c> describes 39 digit positions, and §2023:13.18.40.3 SR14 says "the number of digit
     /// positions described by character-string-1 shall range from 1 through 31". The diagnostic is placed on the entry's listing
     /// line at the column its record names (the entry's level-number, where the binder's cursor stands for an entry), printed under
     /// that line with a caret and in the summary, and its citation is the rule as data.
@@ -69,14 +69,14 @@ public sealed class ListingDiagnosticsTests : IDisposable
             "       PROGRAM-ID. DIAG1.",
             "       DATA DIVISION.",
             "       WORKING-STORAGE SECTION.",
-            "       01 BIG PIC 9(32).",
+            "       01 BIG PIC 9(39).",
             "       PROCEDURE DIVISION.",
             "           STOP RUN.",
         ];
         var (result, source) = Compile("diag1", lines, within: work);
         Assert.Equal(CompilerDriver.Outcome.BindError, result.Status);
         var listing = Assert.IsType<ListingDocument>(result.Listing);
-        int entry = Array.FindIndex(lines, l => l.Contains("9(32)", StringComparison.Ordinal)) + 1;
+        int entry = Array.FindIndex(lines, l => l.Contains("9(39)", StringComparison.Ordinal)) + 1;
         var line = listing.Lines.Single(l => l.Inclusion is null && l.FileLine == entry);
         var d = Assert.Single(listing.Diagnostics, d => d.Code == DiagnosticCatalog.DigitCapacityOver31.Code);
         Assert.Equal((ListingSeverity.Error, line.Number, 1, entry), (d.Severity, d.Line, d.File, d.FileLine));
@@ -119,7 +119,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
     /// <summary>
     /// A diagnosed entry after a supplementary-plane character on its line: the record's column is
     /// a CHARACTER position of the line's text (DESIGN-listing.md section 6.3; the schema's "1-based character position"), so the
-    /// character, two UTF-16 units, counts one. Expected from the line as written: the level-number of the 32-digit entry, which is
+    /// character, two UTF-16 units, counts one. Expected from the line as written: the level-number of the 39-digit entry, which is
     /// where the binder's cursor stands for an entry (§2023:13.18.40.3 SR14 is the rule it breaks), counted in characters. The caret
     /// row and the inline row read the same column.
     /// </summary>
@@ -132,7 +132,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
             "       PROGRAM-ID. DIAG2.",
             "       DATA DIVISION.",
             "       WORKING-STORAGE SECTION.",
-            "       01 A PIC X(8) VALUE \"\U0001D11E\". 01 BIG PIC 9(32).",
+            "       01 A PIC X(8) VALUE \"\U0001D11E\". 01 BIG PIC 9(39).",
             "       PROCEDURE DIVISION.",
             "           STOP RUN.",
         ];
@@ -153,7 +153,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
     }
 
     /// <summary>
-    /// A copybook copied twice (DESIGN-listing.md section 4.4): the second copy's REPLACING makes its item 32 digits, the first's 5,
+    /// A copybook copied twice (DESIGN-listing.md section 4.4): the second copy's REPLACING makes its item 39 digits, the first's 5,
     /// so only the second copy is in error, at the copybook's line 1. The listing places the diagnostic in the SECOND block, by the
     /// resultant line its record was located from, although both blocks list that physical line.
     /// </summary>
@@ -167,7 +167,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
             "       DATA DIVISION.",
             "       WORKING-STORAGE SECTION.",
             "       COPY TWICE REPLACING ==:N:== BY ==SMALL== ==:P:== BY ==9(5)==.",
-            "       COPY TWICE REPLACING ==:N:== BY ==LARGE== ==:P:== BY ==9(32)==.",
+            "       COPY TWICE REPLACING ==:N:== BY ==LARGE== ==:P:== BY ==9(39)==.",
             "       PROCEDURE DIVISION.",
             "           STOP RUN.",
         ];
@@ -199,7 +199,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
         string[] body = shape switch
         {
             "frontend" => ["       PROCEDURE DIVISION.", "           FOO BAR BAZ.", "           STOP RUN."],
-            "bind" => ["       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       01 BIG PIC 9(32).", "       PROCEDURE DIVISION.",
+            "bind" => ["       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       01 BIG PIC 9(39).", "       PROCEDURE DIVISION.",
                 "           STOP RUN."],
             _ => ["       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       01 PACKED PIC 9(3) COMP-3.",
                 "       PROCEDURE DIVISION.", "           STOP RUN."],

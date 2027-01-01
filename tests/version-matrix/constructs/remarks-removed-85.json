@@ -6,6 +6,7 @@
  "citation": "absent from the X3.23-1985 Identification Division general format (§1985:VI.3.2.1.1), deleted by the CODASYL Journal of Development 1968 (§1985:A.2.5); absent from ISO 2002 and later",
  "introducedIn": 85,
  "removedIn": 85,
+ "withoutEffect": "the paragraph is a comment",
  "expectDiagnostic": "COBOL0902",
  "vcr": "VCR Table 7 row 7.10",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RM2.\nREMARKS. CCVS-STYLE REMARK TEXT.\nPROCEDURE DIVISION.\nMAIN.\n    STOP RUN.\n"

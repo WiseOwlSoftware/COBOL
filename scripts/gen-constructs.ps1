@@ -9,7 +9,7 @@
 #
 # Input:
 #   tests/version-matrix/constructs/<id>.json — the canonical rows: id / display / introducedIn / removedIn / obsoleteIn / archaicIn /
-#                                           diagnosticCode / citation / citation2002 / citation2014 / rule1985 / rule2002 / rule2014 / directiveWords (+ description / vcr / source /
+#                                           diagnosticCode / citation / citation2002 / citation2014 / rule1985 / rule2002 / rule2014 / withoutEffect / directiveWords (+ description / vcr / source /
 #                                           status / expectDiagnostic / requires used by the version-matrix tests, not the
 #                                           registry). directiveWords lists the ISO §2023:7.3 compiler-
 #                                           directive words the row gates; CompilerDirectiveCatalog inverts them into
@@ -59,6 +59,7 @@ foreach ($r in $rows) {
         if ($null -ne $r.obsoleteIn -and [int]$r.obsoleteIn -le [int]$r.archaicIn) { throw "row '$($r.id)': obsoleteIn $($r.obsoleteIn) is not after archaicIn $($r.archaicIn)" }
         if ($null -ne $r.removedIn -and [int]$r.removedIn -le [int]$r.archaicIn) { throw "row '$($r.id)': removedIn $($r.removedIn) is not after archaicIn $($r.archaicIn)" }
     }
+    if ($null -ne $r.withoutEffect -and $null -eq $r.removedIn) { throw "row '$($r.id)': withoutEffect on a construct no edition removed" }
     # ⛔ A DIRECTIVE ROW CARRIES ITS OPERAND SYNTAX. "Which words may follow the directive word"
     # is the same kind of fact as "from which edition may the word appear", so it lives on the same row — and the
     # partition is TOTAL by construction: words (a closed set, checked centrally), text (content unchecked, and
@@ -120,6 +121,8 @@ foreach ($r in $rows) {
     if (-not [string]::IsNullOrEmpty($r.citation2014)) { $inits.Add('Citation2014 = "{0}"' -f (Esc $r.citation2014)) }
     # The first edition whose archaic list names the construct: the gate words its COBOL0903 "archaic" from there.
     if ($null -ne $r.archaicIn) { $inits.Add('ArchaicIn = {0}' -f ([int]$r.archaicIn)) }
+    # What a removed construct without effect on the program is to the compiled program: every compilation but a strict one accepts it.
+    if (-not [string]::IsNullOrEmpty($r.withoutEffect)) { $inits.Add('WithoutEffect = "{0}"' -f (Esc $r.withoutEffect)) }
     # The ISO §2023:7.3 directive words this row gates.
     if ($null -ne $r.directiveWords -and @($r.directiveWords).Count -gt 0) {
         $words = (@($r.directiveWords) | ForEach-Object { '"' + (Esc $_) + '"' }) -join ', '

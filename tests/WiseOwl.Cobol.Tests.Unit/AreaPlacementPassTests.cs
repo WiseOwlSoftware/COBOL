@@ -26,7 +26,10 @@ public sealed class AreaPlacementPassTests
 
     private static string Source(params string[] lines) => string.Join("\n", lines) + "\n";
 
-    private static CompilerDriver.Result Check(int edition, string source, params (string Name, string Text)[] library)
+    private static CompilerDriver.Result Check(int edition, string source, params (string Name, string Text)[] library) =>
+        Check(EditionInfo.Of(edition), source, library);
+
+    private static CompilerDriver.Result Check(EditionInfo edition, string source, params (string Name, string Text)[] library)
     {
         string dir = ScratchDirectory.Create("areas");
         try
@@ -34,7 +37,7 @@ public sealed class AreaPlacementPassTests
             string src = Path.Combine(dir, "MAIN.cob");
             File.WriteAllText(src, source);
             foreach (var (name, text) in library) File.WriteAllText(Path.Combine(dir, name), text);
-            return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CopyPaths: [dir],
+            return CompilerDriver.Compile(new CompilerDriver.Options(src, edition, CopyPaths: [dir],
                 CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -312,7 +315,7 @@ public sealed class AreaPlacementPassTests
     }
 
     /// <summary>A period that ends no statement (§2023:14.5.1) is the one fault: the paragraph goes on after it, and the programs that follow, a contained
-    /// one and the end markers among them, are where they were.</summary>
+    /// one and the end markers among them, are where they were. The rule is enforced here (<c>--strict</c>); without the option the period is ignored.</summary>
     [Theory]
     [InlineData("MAIN-PARA.", "    DISPLAY \"A\". .", "    DISPLAY \"B\".")]
     [InlineData("MAIN-PARA.", "    DISPLAY \"A\". . . .", "    DISPLAY \"B\".")]
@@ -327,7 +330,7 @@ public sealed class AreaPlacementPassTests
             L("END PROGRAM INNERPER."), L("END PROGRAM TWOPER.")]);
         foreach (int edition in new[] { 85, 2002, 2023 })
         {
-            string only = Assert.Single(Check(edition, source).Diagnostics.Errors()).ToString();
+            string only = Assert.Single(Check(EditionInfo.Of(edition, Acceptance.Strict), source).Diagnostics.Errors()).ToString();
             Assert.Contains($"({4 + at},{8 + body[at].IndexOf(". .", StringComparison.Ordinal) + 2}): error COBOL9641: unexpected '.'", only);
         }
     }
@@ -361,7 +364,7 @@ public sealed class AreaPlacementPassTests
         Assert.True(Check(2023, Source([.. lines.Select(L)])).Success);
         lines[at] += " .";
         foreach (int edition in new[] { 85, 2002, 2023 })
-            Assert.Contains($"({at + 1},{7 + lines[at].Length}): error", Assert.Single(Check(edition, Source([.. lines.Select(L)])).Diagnostics.Errors()).ToString());
+            Assert.Contains($"({at + 1},{7 + lines[at].Length}): error", Assert.Single(Check(EditionInfo.Of(edition, Acceptance.Strict), Source([.. lines.Select(L)])).Diagnostics.Errors()).ToString());
     }
 
     /// <summary>⛔ THE MISSING PERIOD DOES NOT HIDE THE FOREIGN RUN IT ENDS. The entry

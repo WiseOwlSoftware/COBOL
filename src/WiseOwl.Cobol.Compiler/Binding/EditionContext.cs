@@ -42,7 +42,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefusalLedger
 {
     /// <summary>The immutable edition value: the single source of the dialect year + the permissive axis.
-    /// It is one of <see cref="Editions.EditionInfo.All"/>'s: <see cref="Editions.EditionInfo.Of(int, bool, Editions.CompatibilityMode)"/> makes no other.</summary>
+    /// It is one of <see cref="Editions.EditionInfo.All"/>'s: <see cref="Editions.EditionInfo.Of(int, Editions.Acceptance, Editions.CompatibilityMode)"/> makes no other.</summary>
     public EditionInfo Edition { get; } = edition;
 
     /// <summary>This context AS the structured report channel handed to
@@ -581,7 +581,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     private void AddWarningOnce(Diagnostic record)
     {
         if (DeferTo is { } lane) { lane.Entries.Add((record, false, Cursor)); return; }
-        if (_muted != 0 || Suppression.Mutes(record)) return;
+        if (_muted != 0 || Suppression.Mutes(record) && !(Edition.Strict && record.NonstandardUse is not null)) return;
         if (_gathered is { } gathered) { gathered.Add(record); return; }
         string key = KeyOf(record.ToString());
         if (!_reported.Add(key)) return;
@@ -700,14 +700,14 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     public void Error(DiagnosticMessage message) =>
         AddError(Record(DiagnosticSeverity.Error, message.Descriptor.Code, message.In(Edition)) with { Descriptor = message.Descriptor });
 
-    /// <summary>The binder's seam for a relaxed rule: report that <paramref name="rule"/> refuses what is written, an error, or in the
-    /// compatibility mode that accepts it a warning that says what the program does (<see cref="EditionSeverityPolicy.For(RelaxedRule, EditionInfo)"/>).
+    /// <summary>The binder's seam for a relaxed rule: report that <paramref name="rule"/> refuses what is written, an error, or where the
+    /// compilation accepts it a warning that says what the program does (<see cref="EditionSeverityPolicy.Judge"/>).
     /// True when it is accepted: the caller then binds the relaxed reading; false when the refusal stands, and the caller recovers as from any
-    /// other error. A null <paramref name="rule"/> is a refusal no register row names, an error in every mode.</summary>
+    /// other error. A null <paramref name="rule"/> is a refusal no register row names, an error whatever the options.</summary>
     internal bool Relaxed(RelaxedRule? rule, DiagnosticMessage refusal)
     {
-        var severity = EditionSeverityPolicy.For(rule, Edition);
-        var record = Record(severity, refusal.Descriptor.Code, EditionSeverityPolicy.Words(rule, Edition, refusal.In(Edition))) with { Descriptor = refusal.Descriptor };
+        var (severity, message, flag) = EditionSeverityPolicy.Judge(rule, Edition, refusal.In(Edition));
+        var record = Record(severity, refusal.Descriptor.Code, message, flag) with { Descriptor = refusal.Descriptor };
         if (severity == DiagnosticSeverity.Error) AddError(record); else AddWarningOnce(record);
         return severity != DiagnosticSeverity.Error;
     }
@@ -738,7 +738,8 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// site that accepts a construct ISO does not define names it through here, with the register row's id
     /// (<see cref="ExtensionIds"/>), at the one place the construct is accepted. Under <see cref="FlagExtensions"/> it
     /// writes the named warning <see cref="DiagnosticCatalog.NonstandardExtensionUsed"/> (COBOL2894), once per
-    /// occurrence; otherwise it does nothing. The row, not the site, says whether the extension is flaggable: §2023:4.2.10
+    /// occurrence, which a strict compilation refuses (<see cref="Frontend.Diagnostics.WarningPromotion"/>); otherwise it keeps the finding
+    /// (<see cref="UnreportedExtensions"/>). The row, not the site, says whether the extension is flaggable: §2023:4.2.10
     /// "shall flag only extensions that are syntactically distinguishable", so a row that is not
     /// <see cref="NonstandardExtension.Distinguishable"/> or is only <see cref="ExtensionSupport.RefusedByName"/> is a
     /// defect to name here (and throws, as an unknown id does, a compiler bug, not a user error).</summary>
@@ -755,12 +756,23 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
                 $"nonstandard extension '{row.Id}' is not an accepted, syntactically distinguishable construct, so "
                 + "no binder site may flag it (ISO §2023:4.2.10: the warning mechanism flags only those)");
         // A construct the targeted edition's text defines is no extension there (NonstandardExtension.StandardFrom).
-        if (!FlagExtensions || !row.IsExtensionAt(DialectLevel)) return;
+        if (!row.IsExtensionAt(DialectLevel)) return;
+        var flag = EditionFlag.Of(row, DialectLevel);
+        if (EditionSeverityPolicy.ForExtension(Edition, FlagExtensions) is null)
+        {
+            if (KeepsReports) _unreportedExtensions.Add(flag);
+            return;
+        }
         AddWarning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
             + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989", y2002: "ISO/IEC 1989", y2014: "ISO/IEC 1989")} does not define it "
             + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9")}). Standard form: {row.StandardAt(Edition)} "
-            + "(Wise Owl COBOL's conformance statement, section 3.2)", EditionFlag.Of(row, DialectLevel));
+            + "(Wise Owl COBOL's conformance statement, section 3.2)", flag);
     }
+
+    private readonly HashSet<EditionFlag> _unreportedExtensions = [];
+
+    /// <summary>The vendor features the program uses that nobody asked a report of: what <c>--flag-extensions</c> would name, each once.</summary>
+    internal IReadOnlyCollection<EditionFlag> UnreportedExtensions => _unreportedExtensions;
 
     /// <summary>The severity seam for removed-construct gating: a construct the targeted edition removed
     /// is an error under strict, a warning (with the pre-removal semantics preserved) under
@@ -772,9 +784,13 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     // parallel Lenient() method or a local Permissive test.
     public void Removed(string code, string message)
     {
-        if (Permissive) AddWarning(code, message);
+        if (Permissive) AddWarningOnce(Record(DiagnosticSeverity.Warning, code, message) with { ToleratedByPermissive = true });
         else AddError(code, message);
     }
+
+    /// <summary>The warning of a form that only <c>--permissive</c> accepts, whose refusal the caller words itself.</summary>
+    public void Tolerated(DiagnosticArm arm, params ReadOnlySpan<object?> values) =>
+        AddWarningOnce(Record(DiagnosticSeverity.Warning, arm.Descriptor.Code, arm.Render(Edition, values)) with { Descriptor = arm.Descriptor, ToleratedByPermissive = true });
 
     /// <summary>The one seam for a declined optional/processor-dependent element: every Annex A.3/A.4
     /// facility this implementation does not claim is named through here, at bind, once per occurrence.
@@ -843,7 +859,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
             case DiagnosticSeverity.Error:
                 AddError(Record(DiagnosticSeverity.Error, d.Code, d.Message, d.Flag) with { RefusedByGate = ConstructRegistry.Find(d.ConstructId) is not null || IntrinsicAvailability.IsWindowCode(d.Code) });
                 break;
-            case DiagnosticSeverity.Warning: AddWarningOnce(Record(DiagnosticSeverity.Warning, d.Code, d.Message, d.Flag)); break;
+            case DiagnosticSeverity.Warning: AddWarningOnce(Record(DiagnosticSeverity.Warning, d.Code, d.Message, d.Flag) with { ToleratedByPermissive = d.ToleratedByPermissive }); break;
             default:
                 // The binder's records have the two failing / non-failing channels only; EditionSeverityPolicy produces no
                 // other severity, so an informational edition diagnostic is a new policy row that must name its channel here.
