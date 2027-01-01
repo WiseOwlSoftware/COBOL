@@ -69,22 +69,26 @@ public static partial class FileHarness
     /// <summary>Record <paramref name="n"/>'s image: its key (also its relative record number) and a payload.</summary>
     public static string Rec(int n, string payload) => $"{n:0000}{payload}";
 
-    /// <summary>Tear <paramref name="host"/>'s store: every page that carries <paramref name="record"/>'s bytes gets one
-    /// byte flipped, so its checksum fails at the next read and the engine answers the record statement with the
-    /// permanent error '30' (§2023:9.1.13.6 GR1; 2.2.1.6 R3). Scans every page from the first: a record image is never in
-    /// a meta page. Returns the number of pages torn, and fails the test when it is none (the record was not found).</summary>
-    public static int TearPagesCarrying(string host, ReadOnlySpan<byte> record)
+    /// <summary>Tear <paramref name="host"/>'s store: in every page that carries <paramref name="record"/>'s bytes the first of
+    /// them is flipped, so the checksum over them (a page's, a slot's, or that of a record of the log) fails at the next read, and
+    /// what needs them answers the permanent error '30' (§2023:9.1.13.6 GR1; 2.2.1.6 R3). Scans every page from the first: a record
+    /// image is never in a meta page. With <paramref name="among"/> only those pages are torn. Returns the number of pages torn, and
+    /// fails the test when it is none (the record was not found).
+    /// <para>The newest changes of a relative file are in its log alone, which the OPEN needs: a test of a record's own damage calls
+    /// <c>TearRecord</c>.</para></summary>
+    public static int TearPagesCarrying(string host, ReadOnlySpan<byte> record, Func<uint, bool>? among = null)
     {
         const int PageSize = IoAreaSizing.InputOutputAreaBytes;
         byte[] file = File.ReadAllBytes(host);
         int torn = 0;
         for (int page = 0; page < file.Length / PageSize; page++)
         {
-            if (file.AsSpan(page * PageSize, PageSize).IndexOf(record) < 0) continue;
-            file[page * PageSize + 100] ^= 0xFF;
+            int at = file.AsSpan(page * PageSize, PageSize).IndexOf(record);
+            if (at < 0 || among?.Invoke((uint)page) == false) continue;
+            file[page * PageSize + at] ^= 0xFF;
             torn++;
         }
-        Assert.True(torn > 0, "the record's leaf was found");
+        Assert.True(torn > 0, "the record was found");
         File.WriteAllBytes(host, file);
         return torn;
     }

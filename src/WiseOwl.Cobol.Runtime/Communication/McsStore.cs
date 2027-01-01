@@ -15,13 +15,11 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 /// the store's handle, the region-lock endpoint on it and the engine's <see cref="PagedFile"/> from its first statement to <see cref="Dispose"/> (the end of the run unit,
 /// <c>RunUnit.Terminate</c>), and the byte <see cref="HostRegionLocks.McsPresenceByte"/> shared for that whole time.
 /// <para>Each <see cref="Statement"/> is one statement of the engine, under the store mutex (<see cref="HostRegionLocks.StoreMutexByte"/>, exclusively, waiting for another run
-/// unit's statement): enter the store coherently, act, transmit to the devices, land the edited tree as one page statement (<see cref="StatementLanding.Complete"/>, page 2
-/// last), release. A host whose locks answer <see cref="RegionLockResult.Unavailable"/> is refused with status 92 before the statement reads anything, and the MCS never runs
+/// unit's statement): enter the store coherently, act, transmit to the devices, do its rows as one statement of the store (<see cref="PagedFile.Execute"/>), release. A host whose locks answer <see cref="RegionLockResult.Unavailable"/> is refused with status 92 before the statement reads anything, and the MCS never runs
 /// unlocked: it never relies on a share-none open, which .NET expresses on Unix as an advisory <c>flock</c> that a file system may silently decline.</para>
-/// <para>Status 92 takes no action, by construction. For a refusal the engine reports, <see cref="Refused"/> decides whether the statement landed before it
-/// answers: the session discards its <see cref="PagedFile"/> and, still inside the one mutex hold, opens a new read-only
-/// one over the same handle, which runs the adoption rule in memory and writes nothing; the statement landed exactly when the adopted page 2 carries the
-/// generation the statement stamped and names a tree other than the one the statement began on. A refused reopen is status 93, whose outcome is not known.</para>
+/// <para>Status 92 takes no action, by construction: a statement whose record is not in the store's log did nothing. When the host refused the record and would not say whether it arrived
+/// (<see cref="PagedFile.IsStatementInDoubt"/>), the session opens the store again, still inside the one mutex hold, and looks (<see cref="Refused"/>). A refused reopen is status 93,
+/// whose outcome is not known.</para>
 /// </summary>
 internal sealed class McsStore : IDisposable
 {
@@ -85,7 +83,7 @@ internal sealed class McsStore : IDisposable
         new(root, HostFile.OpenConnectorStore(Path.Combine(root, MessageStore.StoreFile), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite), devices);
 
     /// <summary>The engine's medium over the session's handle, through the one fault seam of the engine's media (<see cref="PageMediumObserver"/>).</summary>
-    private IPageMedium Medium() => PageMediumObserver.Observe(new HandlePageMedium(_handle));
+    private IPageMedium Medium() => PageMediumObserver.Observe(new HandlePageMedium(_handle, othersToo: true));
 
     /// <summary>One statement's transaction. Returns the action's status key, or the 9x this store reports instead of acting: 92 (no action) and 93 (the outcome is not known).
     /// <paramref name="rings"/> takes the run units the caller rings now that the mutex is released: a statement that did not land may add some too, because a ring decides nothing.</summary>
@@ -107,30 +105,23 @@ internal sealed class McsStore : IDisposable
     {
         if (!Enter()) return MessageStore.StoreRefused;
         var file = _file!;
-        ulong claimed = file.LastClaim;
-        var before = file.Meta.PrimeRoot;
+        bool done = false;
         string? status = null;
         List<Written> written = [];
         McsTables? tables = null;
         try
         {
-            tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, before));
-            if (!_prepared)
-            {
-                tables = Prepare(file, tables, definitions, rings);
-                claimed = file.LastClaim;
-                before = file.Meta.PrimeRoot;
-            }
+            tables = new McsTables(file.Tree(TreeId.Prime));
+            if (!_prepared) tables = Prepare(file, tables, definitions, rings);
             var state = new MessageStoreState(definitions.Parsed, tables, _runUnit, OwnerIsAlive);
             status = action(state);
             tables.FlushMeta();
-            if (tables.Tree.HasPendingChanges || state.HasTransmissions)
+            if (tables.HasPendingChanges || state.HasTransmissions)
             {
                 var transmissions = state.Deliver();
                 Transmit(tables, transmissions, written);
                 tables.FlushMeta();
-                if (StatementLanding.Complete(file, [new TreeChange(tables.Tree, TreeChange.PrimeRoot)]) != StoreStatus.Ok)
-                    throw new McsRefusalException("the store did not land the statement");
+                if (Execute(file, tables, out done) != StoreStatus.Ok) throw new McsRefusalException("the store refused the statement");
                 rings.AddRange(tables.Rung);
             }
             _prepared = true;
@@ -138,51 +129,56 @@ internal sealed class McsStore : IDisposable
         }
         catch (Exception e) when (MessageStore.IsUnusable(e))
         {
-            string answer = Refused(file, claimed, before, status);
+            string answer = Refused(file, done, status);
             if (answer == MessageStore.StoreRefused) CutBack(written);
             else if (tables is not null) rings.AddRange(tables.Rung);
             return answer;
         }
     }
 
+    /// <summary>The rows <paramref name="tables"/> changed, as one statement of the store.</summary>
+    private StoreStatus Execute(PagedFile file, McsTables tables, out bool done)
+    {
+        tables.AddTo(_edits.Clear());
+        return file.Execute(_edits, out done);
+    }
+
+    private readonly StatementEdits _edits = new();
+
     /// <summary>A device a statement wrote to: its file, how long it was (the committed end) and whether it existed.</summary>
     private readonly record struct Written(string Device, long End, bool Existed);
 
-    /// <summary>The statement's entry into the store: the run unit's first statement opens the store, creating it when <c>mcs.store</c> holds no bytes and otherwise
-    /// running the adoption rule; a later one reads page 2 once and drops the page cache when another run unit changed it (<see cref="PagedFile.Enter"/>).
+    /// <summary>The statement's entry into the store: the run unit's first statement opens the store, creating it in a file in which none was made; a later one applies what other run units
+    /// wrote (<see cref="PagedFile.Enter"/>). A store that is lost is opened again.
     /// False when the store refuses its entry, which discards the session's <see cref="PagedFile"/>: the next statement opens it again.</summary>
     private bool Enter()
     {
-        if (_file is { } live)
+        if (_file is { IsLost: false } live)
         {
             if (live.Enter() == StoreStatus.Ok) return true;
-            _file = null;
+            Discard();
             return false;
         }
+        Discard();
         var medium = Medium();
-        bool creating = RandomAccess.GetLength(_handle) == 0;
-        var status = creating
-            ? PagedFile.Create(medium, StoreKind.Message, coherent: true, KeyOrders.Ordinal, out var opened, out _)
-            : PagedFile.Open(medium, writable: true, coherent: true, KeyOrders.Ordinal, out opened, messageStore: true);
+        if (!PagedFile.TryAskWhetherNeverMade(medium, out bool never)) return false;
+        var status = never
+            ? PagedFile.Create(medium, StoreKind.Message, coherent: true, StoreOrders.Messages, out var opened)
+            : PagedFile.Open(medium, writable: true, coherent: true, StoreOrders.Messages, out opened, messageStore: true);
         _file = status == StoreStatus.Ok ? opened : null;
-        if (_file is null && creating) EmptyUncreatedStore();
         return _file is not null;
     }
 
-    /// <summary>A creation the host refused part-way (a write or the sync that makes it durable) has written pages that name no committed meta, which the engine refuses to adopt, so
-    /// left there it would refuse every later statement of every run unit. The creation ran under the store mutex, so no other run unit has seen those bytes, and the file goes back
-    /// to the no-bytes state the next statement creates from. Best effort: a host that refuses this too is the same as a death during the creation, which the file system itself decides.</summary>
-    private void EmptyUncreatedStore()
+    private void Discard()
     {
-        try { RandomAccess.SetLength(_handle, 0); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        _file?.ReleaseViews();
+        _file = null;
     }
 
     /// <summary>The run unit's first statement, before its action: seeding and the devices. A store that is new or whose definitions changed is seeded and the seeding lands
     /// on its own, before the action runs and before any device is written: every device the definitions name without a <c>DeviceEnds</c> row takes the length its file has
     /// as its committed end (it is output already delivered, which a new store or a new definition must not destroy, and a dead statement's tail can then never be taken for
-    /// it, because the row is durable before the statement writes: the seeding is promoted, which syncs it to the medium, so a power loss returns the store to a state with the row or to one in which no device was written yet).
+    /// it, because the row is durable before the statement writes: the seeding is synced to the medium, so a power loss returns the store to a state with the row or to one in which no device was written yet).
     /// A row of a device the definitions do not name is retired, so the store stops claiming its file: a device renamed only by case is one file on a case-insensitive host, and its old row would
     /// cut the delivered output of the new name. Then every device the definitions name that is longer than its committed end is cut, so a reader of
     /// a device file sees a dead statement's tail only until then. A file at or below its committed end is never opened for write. The cut is best effort like <see cref="CutBack"/>:
@@ -207,12 +203,10 @@ internal sealed class McsStore : IDisposable
             foreach (var device in defined.Where(d => !known.Contains(d)))
                 tables.SetDeviceEnd(device, File.Exists(DeviceFile(device)) ? HostFile.LengthOf(DeviceFile(device)) : 0);
             tables.FlushMeta();
-            if (StatementLanding.Complete(file, [new TreeChange(tables.Tree, TreeChange.PrimeRoot)]) != StoreStatus.Ok)
-                throw new McsRefusalException("the store did not land the seeding");
+            if (Execute(file, tables, out _) != StoreStatus.Ok) throw new McsRefusalException("the store refused the seeding");
             rings.AddRange(tables.Rung);
-            if (file.Promote() != StoreStatus.Ok)
-                throw new McsRefusalException("the store did not promote the seeding");
-            tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot));
+            if (file.Sync() != StoreStatus.Ok) throw new McsRefusalException("the store did not make the seeding durable");
+            tables = new McsTables(file.Tree(TreeId.Prime));
         }
         foreach (var (device, end) in tables.DeviceEnds()) CutDevice(device, end);
         return tables;
@@ -244,7 +238,7 @@ internal sealed class McsStore : IDisposable
 
     /// <summary>A device is the file <c>&lt;device&gt;.out</c>, oriented to variable-length messages (A.2.6.3 GR2), so vertical positioning "is not applicable" and the
     /// MCS ignores it (GR12). Each device's messages are written positionally at its committed end, <c>DeviceEnds</c>, and the file's length is set to the end of what was
-    /// written, so any tail a dead or refused statement left past the committed end is overwritten or cut; the write is durable when it returns, which orders it before page 2;
+    /// written, so any tail a dead or refused statement left past the committed end is overwritten or cut; the write is durable when it returns, which orders it before the statement's record;
     /// and the committed end moves in the same store statement.
     /// <para>The barrier is a write-through write, not a flush per statement: the device is opened write-through
     /// (<see cref="HostFile.OpenMessageDevice"/>), so the write returns once its bytes and the size change it makes are on the medium
@@ -314,23 +308,24 @@ internal sealed class McsStore : IDisposable
         }
     }
 
-    /// <summary>A statement the engine or the host refused: decide whether it landed, inside the mutex hold. Nothing was stamped when the generation claimed is the one the
-    /// statement began with, and nothing landed. Otherwise the session's <see cref="PagedFile"/> is discarded and a read-only one adopts page 2 in memory (a writable open
-    /// promotes at a fence above the stamp, so its generation is never the stamp). The statement landed when the adopted page 2 carries the stamped generation and names
-    /// another prime tree than the one the statement began on; its <paramref name="status"/> is then its answer. A reopen that is refused too is 93.</summary>
-    private string Refused(PagedFile file, ulong claimedBefore, PagePointer rootBefore, string? status)
+    /// <summary>A statement the engine or the host refused: decide whether it was done, inside the mutex hold. One whose record is in the log was, whatever was refused after it, and
+    /// <paramref name="status"/> is its answer. One whose record the host refused without saying whether it arrived was done exactly when the store, opened again, has a record behind the place where this one
+    /// was to go. An OPEN that is refused too is 93.</summary>
+    private string Refused(PagedFile file, bool done, string? status)
     {
-        ulong claim = file.LastClaim;
-        _file = null;
-        if (claim == claimedBefore) return MessageStore.StoreRefused;
-        if (PagedFile.Open(Medium(), writable: false, coherent: true, KeyOrders.Ordinal, out var adopted, messageStore: true) != StoreStatus.Ok)
-            return MessageStore.UnknownOutcome;
-        bool landed = status is not null && adopted!.Meta.Generation == claim && adopted.Meta.PrimeRoot != rootBefore;
-        if (landed) _prepared = true;
-        return landed ? status! : MessageStore.StoreRefused;
+        if (file.IsStatementInDoubt)
+        {
+            Discard();
+            if (PagedFile.Open(Medium(), writable: false, coherent: true, StoreOrders.Messages, out var again, messageStore: true) != StoreStatus.Ok)
+                return MessageStore.UnknownOutcome;
+            done = again!.Position.Next > file.Position.Next;
+        }
+        if (!done || status is null) return MessageStore.StoreRefused;
+        _prepared = true;
+        return status;
     }
 
-    /// <summary>The end of the session: the store promoted under the mutex (<see cref="PagedFile.Close"/>), the byte <see cref="HostRegionLocks.McsPresenceByte"/> and the endpoint
+    /// <summary>The end of the session: the store made durable under the mutex when this run unit changed it (<see cref="PagedFile.Close"/>), the byte <see cref="HostRegionLocks.McsPresenceByte"/> and the endpoint
     /// given back, the handle closed. A refusal answers nothing: every statement already answered.</summary>
     public void Dispose()
     {
@@ -339,7 +334,11 @@ internal sealed class McsStore : IDisposable
             if (_file is { } file && HostRegionLocks.HoldStoreMutex(_regions) == RegionLockResult.Ok)
             {
                 try { file.Close(); }
-                finally { _regions.Release(HostRegionLocks.StoreMutexByte); }
+                finally
+                {
+                    Discard();
+                    _regions.Release(HostRegionLocks.StoreMutexByte);
+                }
             }
         }
         catch (Exception e) when (MessageStore.IsUnusable(e)) { }

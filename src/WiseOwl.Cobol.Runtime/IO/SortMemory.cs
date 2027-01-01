@@ -66,7 +66,7 @@ internal sealed record SortMemory(long LimitBytes, string Directory)
 
     /// <summary>A size in bytes: digits with an optional <c>K</c>, <c>M</c> or <c>G</c> suffix (×1024, ×1024², ×1024³;
     /// case-insensitive); null for anything else, an overflow included.</summary>
-    private static long? ParseSize(string s)
+    internal static long? ParseSize(string s)
     {
         long unit = char.ToUpperInvariant(s[^1]) switch   // not a COBOL word: an environment variable value
         {

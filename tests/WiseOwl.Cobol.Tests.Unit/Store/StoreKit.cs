@@ -7,15 +7,12 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
-/// <summary>The page layer's test caller and its AUDITOR (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.12).
-/// <para>The caller writes records into the store's prime tree — the engine's own <see cref="BTree"/>
-/// under the ordinal order, keyed by the record id (4 bytes big-endian) — one statement per record the way every
-/// connector will: the coherent entry, the edit in memory, <see cref="PagedFile.Begin"/> sized to exactly the
-/// pages the edit will flush, the flush, the root, the completion. A record's value is its text (UTF-8, after a 2-byte
-/// length); a record of <c>blobPages</c> k &gt; 0 pads its value to k overflow pages' payload, so its statement writes k
-/// overflow pages beside the tree's path.</para>
-/// <para>The auditor walks the slots' trees from the RAW medium with its own decoder of 2.2.1.4's INTERNAL, LEAF and
-/// OVERFLOW layouts, never through the engine, to check R1 and R2 after the fact.</para></summary>
+/// <summary>The store's test caller and its AUDITOR.
+/// <para>The caller writes records into the store's prime tree, under the ordinal order and keyed by the record id (4 bytes big-endian), one statement per record the way every
+/// connector does: the entry, the edits, <see cref="PagedFile.Execute"/>. A record's value is its text (UTF-8, after a 2-byte
+/// length); a record of <c>blobPages</c> k &gt; 0 pads its value to k overflow pages' payload.</para>
+/// <para>The auditor walks a meta's trees from the RAW medium with its own decoder of the INTERNAL, LEAF and
+/// OVERFLOW layouts, never through the engine.</para></summary>
 internal static class StoreKit
 {
     /// <summary><see cref="MetaPage.Describes"/> of the physical file at <paramref name="host"/>, read beside any run unit that
@@ -26,19 +23,11 @@ internal static class StoreKit
         return MetaPage.Describes(stream, out attributes);
     }
 
-    /// <summary>Whether page 2 of the physical file at <paramref name="host"/> carries PROMOTING (2.2.1.6 R5), read beside
-    /// the run units that hold it open.</summary>
-    public static bool PageTwoPromoting(string host)
-    {
-        using var stream = new FileStream(host, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        var page = new byte[PageHeader.PageSize];
-        stream.Position = MetaPage.WorkSlot * (long)PageHeader.PageSize;
-        stream.ReadExactly(page);
-        return MetaPage.Decode(page, MetaPage.WorkSlot) is { Promoting: true };
-    }
-
     /// <summary>A RELATIVE file's attributes (no keys).</summary>
     public static FixedFileAttributes Relative { get; } = new(FixedFileAttributes.Relative, false, 80, 80, []);
+
+    /// <summary>The orders of the test caller's trees.</summary>
+    public static StoreOrders Orders => StoreOrders.RecordNumbers;
 
     /// <summary>An INDEXED file with a prime key and one alternate key WITH DUPLICATES.</summary>
     public static FixedFileAttributes TwoKeyIndexed { get; } = new(FixedFileAttributes.Indexed, true, 10, 120,
@@ -61,21 +50,24 @@ internal static class StoreKit
         return medium;
     }
 
+    /// <summary>The orders of a store whose prime tree has the order <paramref name="prime"/>.</summary>
+    public static StoreOrders Under(IKeyOrder prime) => new(prime, [], HoldingsKeyOrder.RecordNumbers);
+
     /// <summary>A fresh medium holding a new empty relative store, created through <paramref name="unit"/>.</summary>
-    public static (MemoryPageMedium Medium, MemoryPageMedium.Handle Handle, PagedFile Store) NewStore(bool coherent = true, string unit = "A")
+    public static (MemoryPageMedium Medium, MemoryPageMedium.Handle Handle, PagedFile Store) NewStore(bool coherent = true, string unit = "A", StoreOrders? orders = null)
     {
         var medium = new MemoryPageMedium();
         var handle = medium.Open(unit);
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(Relative), coherent, HoldingsKeyOrder.RecordNumbers, out var store, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(Relative), coherent, orders ?? Orders, out var store));
         return (medium, handle, store!);
     }
 
     /// <summary>Open the store on <paramref name="medium"/> through a new handle for <paramref name="unit"/>.</summary>
     public static (MemoryPageMedium.Handle Handle, StoreStatus Status, PagedFile? Store) OpenAs(MemoryPageMedium medium, string unit,
-        bool writable = true, bool coherent = true)
+        bool writable = true, bool coherent = true, StoreOrders? orders = null)
     {
         var handle = medium.Open(unit);
-        var status = PagedFile.Open(handle, writable, coherent, HoldingsKeyOrder.RecordNumbers, out var store);
+        var status = PagedFile.Open(handle, writable, coherent, orders ?? Orders, out var store);
         return (handle, status, store);
     }
 
@@ -83,32 +75,23 @@ internal static class StoreKit
 
     /// <summary>WRITE or REWRITE record <paramref name="id"/> as <paramref name="text"/>, its value padded to
     /// <paramref name="blobPages"/> overflow pages: one statement.</summary>
-    public static StoreStatus Put(PagedFile store, int id, string text, int blobPages = 0)
-    {
-        if (store.Enter() != StoreStatus.Ok) return StoreStatus.PermanentError;
-        var tree = Prime(store);
-        if (tree.Put(Key(id), Value(text, blobPages)) != StoreStatus.Ok) return StoreStatus.PermanentError;
-        return Commit(store, tree);
-    }
+    public static StoreStatus Put(PagedFile store, int id, string text, int blobPages = 0) =>
+        Execute(store, edits => edits.Put(TreeId.Prime, Key(id), Value(text, blobPages)));
 
-    /// <summary>INSERT <paramref name="key"/> → <paramref name="value"/> into the prime tree under <paramref name="order"/>: one
-    /// statement ('30' when the key is already there: the test inserts only new keys).</summary>
-    public static StoreStatus CommitOne(PagedFile store, IKeyOrder order, byte[] key, byte[] value)
-    {
-        if (store.Enter() != StoreStatus.Ok) return StoreStatus.PermanentError;
-        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-        if (tree.Insert(key, value, out bool inserted) != StoreStatus.Ok || !inserted) return StoreStatus.PermanentError;
-        return Commit(store, tree);
-    }
+    /// <summary>Put <paramref name="key"/> → <paramref name="value"/> into the prime tree: one statement.</summary>
+    public static StoreStatus PutOne(PagedFile store, byte[] key, byte[] value) =>
+        Execute(store, edits => edits.Put(TreeId.Prime, key, value));
 
-    /// <summary>DELETE record <paramref name="id"/>: one statement ('30' when it does not exist: the test asks only for
-    /// records it wrote).</summary>
-    public static StoreStatus Delete(PagedFile store, int id)
+    /// <summary>DELETE record <paramref name="id"/>: one statement.</summary>
+    public static StoreStatus Delete(PagedFile store, int id) => Execute(store, edits => edits.Delete(TreeId.Prime, Key(id)));
+
+    /// <summary>One statement: the entry, and <paramref name="edits"/>.</summary>
+    public static StoreStatus Execute(PagedFile store, Action<StatementEdits> edits)
     {
-        if (store.Enter() != StoreStatus.Ok) return StoreStatus.PermanentError;
-        var tree = Prime(store);
-        if (tree.Delete(Key(id), out bool deleted) != StoreStatus.Ok || !deleted) return StoreStatus.PermanentError;
-        return Commit(store, tree);
+        if (store.Enter() is var entered and not StoreStatus.Ok) return entered;
+        var statement = new StatementEdits();
+        edits(statement.Clear());
+        return store.Execute(statement, out _);
     }
 
     /// <summary>Every record the store's tree holds, read through stamped pointers; null when a page is torn ('30').</summary>
@@ -129,8 +112,11 @@ internal static class StoreKit
     public static string Show(PagedFile store) =>
         ReadAll(store) is { } r ? string.Concat(r.Select(kv => $"{kv.Key}={kv.Value};")) : "TORN";
 
-    /// <summary>The store's prime tree as its meta names it.</summary>
-    public static PagedTree Prime(PagedFile store) => new(store, KeyOrders.Ordinal, store.Meta.PrimeRoot);
+    /// <summary>The store's prime tree.</summary>
+    public static BTree Prime(PagedFile store) => store.Tree(TreeId.Prime);
+
+    /// <summary>The marks of <paramref name="tree"/>'s root, as the edits so far left them.</summary>
+    public static TreeMarks Marks(BTree tree) => tree.IsEmpty ? default : tree.Load(tree.ViewRoot).Marks;
 
     /// <summary>The key of record <paramref name="id"/>.</summary>
     public static byte[] Key(int id) => KeyOrders.PageKey((uint)id);
@@ -148,59 +134,40 @@ internal static class StoreKit
     private static string Text(byte[] value) =>
         Encoding.UTF8.GetString(value, 2, BinaryPrimitives.ReadUInt16LittleEndian(value));
 
-    /// <summary>The statement of a pending edit of the prime tree: begun at exactly the edit's bound (the pages it will
-    /// write and the pages it stopped referencing; the entry already run), flushed, its root set, completed. A refused
-    /// Begin or completion answers what it answered ('30', or the boundary of 2.2.1.9).</summary>
-    public static StoreStatus Commit(PagedFile store, BTree tree)
-    {
-        if (store.Begin(StatementBound.Of(tree), out var st, entered: true) is var begun && begun != StoreStatus.Ok)
-        {
-            tree.Discard();
-            return begun;
-        }
-        var flushed = tree.Flush(st!, out var root);
-        st!.SetRoot(TreeChange.PrimeRoot, root);
-        var completed = st.Complete();
-        return flushed != StoreStatus.Ok && completed == StoreStatus.Ok ? StoreStatus.PermanentError : completed;
-    }
+    // ── The auditor ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    // ── The auditor: the slots' trees, walked from the raw medium ──────────────────────────────────────────────
+    /// <summary>The meta in <paramref name="slot"/> as the medium stood just after write <paramref name="seq"/>; null when none verifies there.</summary>
+    public static MetaPage? MetaAt(MemoryPageMedium medium, uint slot, long seq) => MetaPage.Decode(medium.SnapshotAt(slot, seq), slot);
 
-    /// <summary>The meta pages 0, 1 and 2 decoded from the medium as it stood just after write <paramref name="seq"/>.</summary>
-    public static (MetaPage? A, MetaPage? B, MetaPage? Work) MetasAt(MemoryPageMedium medium, long seq) => (
-        MetaPage.Decode(medium.SnapshotAt(MetaPage.SlotA, seq), MetaPage.SlotA),
-        MetaPage.Decode(medium.SnapshotAt(MetaPage.SlotB, seq), MetaPage.SlotB),
-        MetaPage.Decode(medium.SnapshotAt(MetaPage.WorkSlot, seq), MetaPage.WorkSlot));
-
-    /// <summary>Every page the trees of <paramref name="meta"/> reference (the prime tree with its overflow chains, the
-    /// FREE tree, the LEDGER tree — whose own pages are also <paramref name="ledgerPages"/>), read from the medium as it
-    /// stood after write <paramref name="seq"/>; a page that does not verify ends that branch of the walk.</summary>
-    public static HashSet<uint> Referenced(MemoryPageMedium medium, MetaPage? meta, long seq, out HashSet<uint> ledgerPages)
+    /// <summary>Every page <paramref name="meta"/> leads to but the log's: its trees with their overflow chains, and its two lists; whether all of them verify in
+    /// <paramref name="whole"/>.</summary>
+    public static HashSet<uint> Reached(MemoryPageMedium medium, MetaPage meta, long seq, out bool whole)
     {
         var pages = new HashSet<uint>();
-        ledgerPages = [];
-        if (meta is null) return pages;
-        WalkTree(medium, meta.FreeRoot, seq, pages, null);
-        WalkTree(medium, meta.LedgerRoot, seq, ledgerPages, null);
-        pages.UnionWith(ledgerPages);
-        WalkTree(medium, meta.PrimeRoot, seq, pages, null);
+        whole = true;
+        foreach (var root in (PagePointer[])[meta.PrimeRoot, .. meta.AlternateRoots, meta.TransactionsRoot, meta.UndoRoot, meta.HoldingsRoot])
+            whole &= WalkTree(medium, root, seq, pages, null);
+        whole &= WalkChain(medium, meta.FreeList, seq, pages) & WalkChain(medium, meta.PendingList, seq, pages);
         return pages;
     }
 
-    /// <summary>The ledger <paramref name="meta"/> names, decoded from the raw tree (the auditor's own reading); null when
-    /// a page of it does not verify.</summary>
-    public static SortedDictionary<uint, LedgerEntry>? LedgerOf(MemoryPageMedium medium, MetaPage meta, long seq)
+    /// <summary>The rule a checkpoint may never break, over every write the medium received after write <paramref name="fromSeq"/>: a page that a meta standing in a slot at that moment
+    /// leads to is not written, and a page of the log that such a meta may lead through is only added to (the records behind its start stay what they were).</summary>
+    public static void AssertNoNeededPageWritten(MemoryPageMedium medium, long fromSeq = 0)
     {
-        var entries = new SortedDictionary<uint, LedgerEntry>();
-        bool whole = WalkTree(medium, meta.LedgerRoot, seq, [], (key, value) =>
-            entries.Add(BinaryPrimitives.ReadUInt32BigEndian(key),
-                new LedgerEntry(BinaryPrimitives.ReadUInt64LittleEndian(value!), (LedgerState)value![8])));
-        return whole ? entries : null;
+        for (int i = 0; i < medium.Writes.Count; i++)
+        {
+            var w = medium.Writes[i];
+            if (w.Seq <= fromSeq || w.Page < MetaPage.MetaPages || w.Unit is "poke" or "previous") continue;
+            for (uint slot = 0; slot < MetaPage.MetaPages; slot++)
+            {
+                if (MetaAt(medium, slot, w.Seq - 1) is not { } meta) continue;
+                var needed = Reached(medium, meta, w.Seq - 1, out bool whole);
+                Assert.True(whole, $"before write #{w.Seq} the meta of generation {meta.Generation} leads to a page that does not verify");
+                Assert.False(needed.Contains(w.Page), $"write #{w.Seq} by {w.Unit} writes page {w.Page}, which the meta of generation {meta.Generation} leads to");
+            }
+        }
     }
-
-    /// <summary>The pages of <paramref name="ledger"/> in <paramref name="state"/>, ascending.</summary>
-    public static uint[] Pages(IReadOnlyDictionary<uint, LedgerEntry> ledger, LedgerState state) =>
-        ledger.Where(e => e.Value.State == state).Select(e => e.Key).Order().ToArray();
 
     /// <summary>Walk the tree at <paramref name="root"/> by 2.2.1.4's layouts — INTERNAL: the leftmost child POINTER, then
     /// per key {key length (2), key, child POINTER}; LEAF: per entry {key length (2), value length (4; bit 31: an
@@ -227,7 +194,7 @@ internal static class StoreKit
         return whole;
     }
 
-    /// <summary>A B+ tree node as the auditor decodes it from the raw medium (2.2.1.4): INTERNAL — the leftmost child
+    /// <summary>A B+ tree node as the auditor decodes it from the raw medium: INTERNAL — the leftmost child
     /// POINTER, then per key {key length (2), key, child POINTER}; LEAF — per entry {key length (2), value length (4; bit
     /// 31: an OVERFLOW reference of a head POINTER and a total length), key, value}. <see cref="UsedBytes"/> is the
     /// body's used length.</summary>
@@ -245,7 +212,7 @@ internal static class StoreKit
         if (page is null) return null;
         var h = PageHeader.Decode(page);
         Assert.True(h.Kind is PageKind.Internal or PageKind.Leaf, $"page {pointer.Page} is a {h.Kind} page, not a tree node");
-        Assert.Equal(0u, h.Next);   // no sibling pointers (2.2.1.4)
+        Assert.InRange(h.Next, 0u, h.Kind == PageKind.Leaf ? h.Entries : 0u);   // no sibling pointers: a leaf says where its run of rising keys goes on
         var body = page.AsSpan(PageHeader.Bytes);
         var node = new RawNode(pointer.Page, h.Kind, [], [], [], 0, h.Marks);
         int at = 0;
@@ -300,81 +267,5 @@ internal static class StoreKit
         if (pointer.IsNone) return null;
         var page = medium.SnapshotAt(pointer.Page, seq);
         return PageHeader.Check(page, pointer.Page, pointer.Generation) == PageCheck.Whole ? page : null;
-    }
-
-    /// <summary>R1 over the medium's log from write <paramref name="fromSeq"/> on: no write of a tree page targets a page
-    /// that the COMMITTED slot's tree or the WORK slot's tree referenced at the instant of the write (the slots
-    /// reconstructed as they stood just before it).</summary>
-    public static void AssertR1(MemoryPageMedium medium, long fromSeq = 0)
-    {
-        foreach (var w in medium.Writes.Where(w => w.Seq > fromSeq && w.Page >= MetaPage.MetaPages && w.Unit != "poke"))
-        {
-            var (a, b, work) = MetasAt(medium, w.Seq - 1);
-            var committed = MetaPage.Committed(a, b)?.Meta;
-            var referenced = Referenced(medium, committed, w.Seq - 1, out _);
-            referenced.UnionWith(Referenced(medium, work, w.Seq - 1, out _));
-            Assert.False(referenced.Contains(w.Page),
-                $"R1: write #{w.Seq} by {w.Unit} (generation {w.Generation}) targets page {w.Page}, which a slot's tree referenced");
-        }
-    }
-
-    /// <summary>R2 on the medium as it stands: page 2's ledger lists as FRESH exactly the pages its tree references that
-    /// the committed tree does not (its own pages excluded), each with the generation of its last write; RELEASED pages
-    /// are referenced by neither tree; FREED pages only by the committed one.</summary>
-    public static void AssertR2(MemoryPageMedium medium)
-    {
-        long seq = medium.LastSeq;
-        var (a, b, work) = MetasAt(medium, seq);
-        Assert.NotNull(work);
-        var committed = MetaPage.Committed(a, b)?.Meta;
-        var inCommitted = Referenced(medium, committed, seq, out _);
-        var inWork = Referenced(medium, work, seq, out var ownPages);
-        var ledger = LedgerOf(medium, work!, seq);
-        Assert.NotNull(ledger);
-        var expectedFresh = inWork.Except(inCommitted).Except(ownPages).Order().ToArray();
-        Assert.Equal(expectedFresh, Pages(ledger!, LedgerState.Fresh));
-        foreach (var p in expectedFresh)
-            Assert.Equal(PageHeader.Decode(medium.SnapshotAt(p, seq)).Generation, ledger[p].Generation);
-        foreach (var p in Pages(ledger, LedgerState.Released))
-            Assert.False(inWork.Contains(p) || inCommitted.Contains(p), $"R2: released page {p} is referenced");
-        foreach (var p in Pages(ledger, LedgerState.Freed))
-            Assert.True(inCommitted.Contains(p) && !inWork.Contains(p), $"R2: freed page {p} is not a committed page the work tree released");
-    }
-
-    /// <summary>R3's corollary over the whole log: no (page, generation) pair of a page reached through a stamped pointer
-    /// (every page but the three meta pages) is ever written twice.</summary>
-    public static void AssertNoStampReused(MemoryPageMedium medium)
-    {
-        var seen = new HashSet<(uint, ulong)>();
-        foreach (var w in medium.Writes.Where(w => w.Page >= MetaPage.MetaPages && w.Unit != "poke"))
-            Assert.True(seen.Add((w.Page, w.Generation)), $"R3: page {w.Page} written twice at generation {w.Generation} (write #{w.Seq} by {w.Unit})");
-    }
-
-    /// <summary>R3's other corollary: no mint on page 2 — <c>stamp mint</c>, <c>transaction mint</c>, <c>release mint</c> —
-    /// ever decreases across the medium's log.</summary>
-    public static void AssertMintsNeverDecrease(MemoryPageMedium medium)
-    {
-        ulong stamp = 0, transaction = 0, release = 0;
-        foreach (var w in medium.Writes.Where(w => w.Page == MetaPage.WorkSlot && w.Unit != "poke"))
-        {
-            var m = MetaPage.Decode(medium.SnapshotAt(MetaPage.WorkSlot, w.Seq), MetaPage.WorkSlot);
-            if (m is null) continue;
-            Assert.True(m.StampMint >= stamp, $"stamp mint fell from {stamp} to {m.StampMint} at write #{w.Seq}");
-            Assert.True(m.TransactionMint >= transaction, $"transaction mint fell at write #{w.Seq}");
-            Assert.True(m.ReleaseMint >= release, $"release mint fell at write #{w.Seq}");
-            (stamp, transaction, release) = (m.StampMint, m.TransactionMint, m.ReleaseMint);
-        }
-    }
-
-    /// <summary>The fence's end state (2.2.1.12 R6): both committed slots and page 2 name the adopted state — the
-    /// committed meta and page 2 carry the same roots, and page 2's base is the committed meta's generation.</summary>
-    public static void AssertSlotsAndWorkAgree(MemoryPageMedium medium)
-    {
-        var (a, b, work) = MetasAt(medium, medium.LastSeq);
-        var committed = MetaPage.Committed(a, b)!.Value.Meta;
-        Assert.NotNull(work);
-        Assert.Equal(committed.Generation, work!.CommittedGeneration);
-        Assert.Equal(committed.PrimeRoot, work.PrimeRoot);
-        Assert.False(work.Promoting);
     }
 }

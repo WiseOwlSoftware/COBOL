@@ -13,13 +13,13 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// input-output operations on the file unless an implementor-defined technique is invoked to correct the permanent error
 /// condition"</i>. The technique is CLOSE (docs/CONFORMANCE.md DOC-A.1-105).
 ///
-/// <para>The suite's own programs cannot make a device fail, so these tests do: a torn page of the keyed store, and a host
+/// <para>The suite's own programs cannot make a device fail, so these tests do: a torn record of the keyed store, and a host
 /// that refuses the read of a sequential file. Every expected value is derived from the rule: '30' at the failing statement
 /// and at each later one, the USE procedure run each time, '00' from the CLOSE and from the next OPEN.</para>
 /// </summary>
 public sealed class PermanentErrorAt1985WitnessTests
 {
-    /// <summary>Only the page that carries record 4 is torn. Record 3000 is read before the error and again after the
+    /// <summary>Only record 4 is torn, in the page or the slot a READ takes it from. Record 3000 is read before the error and again after the
     /// CLOSE and a new OPEN ('00'), so its '30' in between is the condition in effect and no fault of its own page. The OPEN
     /// of the open file answers '30' and not '41' for the same reason.</summary>
     [Theory]
@@ -30,7 +30,7 @@ public sealed class PermanentErrorAt1985WitnessTests
     {
         string host = FileHarness.Tmp($"permanent-error-85-{organizationName}");
         FileHarness.SeedRecords(host, organization, 3000);
-        FileHarness.TearPagesCarrying(host, "0004AAAA"u8);
+        FileHarness.TearRecord(host, organization, "0004AAAA"u8);
         try
         {
             var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRun($"""

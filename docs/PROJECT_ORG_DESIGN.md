@@ -29,7 +29,7 @@ Every project is `src/<name>/<name>.csproj` (`tests/` for the T rows), its assem
 | T1 | **`WiseOwl.Cobol.Tests.Unit`** | xUnit | Unit tests of the compiler and the runtime. |
 | T2 | **`WiseOwl.Cobol.Tests.Conformance`** | xUnit | NIST, the conformance suite, the differential harness and the VERSION TEST MATRIX (`VersionMatrixTests` — the compiler exercised as four per-edition compilers per `docs/VERSION_TEST_MATRIX_DESIGN.md`). |
 | T3 | **`WiseOwl.Cobol.Tests.Characterization`** | xUnit | What the compiler emits for a fixed set of programs. |
-| T4 | `WiseOwl.Cobol.Tests.OptimizeAll`, `WiseOwl.Cobol.Tests.TerminalDriver`, `WiseOwl.Cobol.ArchOracle`, `WiseOwl.Cobol.Benchmarks` | exe | Processes the tests and the hand tools start; none is a test project. |
+| T4 | `WiseOwl.Cobol.Tests.OptimizeAll`, `WiseOwl.Cobol.Tests.TerminalDriver`, `WiseOwl.Cobol.Tests.KeyedFileText`, `WiseOwl.Cobol.ArchOracle`, `WiseOwl.Cobol.Benchmarks` | exe | Processes the tests and the hand tools start; none is a test project. |
 
 > **Namespace roots (owner decision):** every namespace is its project's root plus its folder path
 > (`DESIGN-architecture-review.md` §8.2 rule 1).

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <c>R</c> and <c>I</c> for the RELATIVE and INDEXED files of §2023:9.1.6's organizations,
 /// whose <see cref="File"/> attributes the meta records, and <c>M</c> for the message control system's store, which is
 /// no file, has no record frames or keys, and so carries no <see cref="FixedFileAttributes"/>. The engine is one for every
-/// kind (pages, ledger, statement, adoption rule); only the meta page's layout of the kind differs.
+/// kind (pages, log, statement, checkpoint, recovery); only the meta page's layout of the kind differs.
 /// <para>A message store is never a file of §2023:9.1.6's organizations: <see cref="MetaPage.Describes"/> answers
 /// <see cref="StoreFormat.Message"/> for it, so an OPEN of the path that validates what it finds, a RELATIVE or INDEXED OPEN other than
 /// OUTPUT or a sequential OPEN I-O or EXTEND, answers '39' (§2023:14.9.27.4 GR10's conflict); a sequential OPEN INPUT reads bytes and OPEN
@@ -20,6 +20,10 @@ internal sealed record StoreKind
 
     /// <summary>The RELATIVE or INDEXED file store recording <paramref name="attributes"/>.</summary>
     public static StoreKind Of(FixedFileAttributes attributes) => new(attributes);
+
+    /// <summary>What a file that is made now with <paramref name="attributes"/> is: a relative file has slots for its longest record.</summary>
+    public static StoreKind ToCreate(FixedFileAttributes attributes) =>
+        new(attributes) { Slots = attributes.Organization == FixedFileAttributes.Relative ? SlotLayout.For(attributes.MaxRecordSize) : null };
 
     /// <summary>The §2023:9.1.6 attributes a file store records; null for the message store.</summary>
     public FixedFileAttributes? File { get; }
@@ -38,6 +42,9 @@ internal sealed record StoreKind
 
     /// <summary>The alternate keys of <paramref name="attributes"/>: the one rule behind <see cref="AlternateKeyCount"/>.</summary>
     public static int AlternateKeysOf(FixedFileAttributes attributes) => Math.Max(0, attributes.Keys.Count - 1);
+
+    /// <summary>The layout of the store's slots; null when its records are in its trees.</summary>
+    public SlotLayout? Slots { get; init; }
 
     /// <summary>Whether the kind's meta fits its page: a file store's key descriptors must; the message store has none.</summary>
     public bool Fits { get; }

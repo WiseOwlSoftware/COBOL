@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
@@ -155,8 +156,40 @@ internal static class SidecarLockFiles
         return RegionLockResult.Held;   // every try lost its race: not a host that takes no lock (the remarks)
     }
 
-    /// <summary>The pause before try <paramref name="attempt"/> (0 is the first, which waits for nothing) of a publication, or of the making of an entry
-    /// mutex's lock file, which loses its races to the same closing siblings (<see cref="EntryMutex"/>).</summary>
+    /// <summary>Make the log <paramref name="name"/> of the run unit's transaction in <paramref name="directory"/>, which is made if need be, and hold it. Its mode is its directory's, as a
+    /// lock file's is, so that another user who may use the physical file can finish a COMMIT that this one left.
+    /// <para>The host makes the file before it locks it, so another program can take the empty log for a dead owner's in between, and remove it. So the log is asked for by its name once it
+    /// is held, as any other program asks: from the answer "live" on nobody takes it. Where a second handle on it is to be had, the host holds no lock here, a transaction that lives cannot
+    /// be told from a dead one, and none begins.</para>
+    /// Throws what a file operation throws where the directory cannot be made or written, and <see cref="IOException"/> in the last case.</summary>
+    /// <param name="directory">The directory beside the physical file.</param>
+    /// <param name="name">The log's name.</param>
+    /// <param name="create">The medium's <see cref="HostFile.CreateHeldFile"/>.</param>
+    internal static FileStream CreateHeldFile(string directory, string name, Func<string, FileStream> create)
+    {
+        string path = Path.Combine(directory, name);
+        for (int attempt = 0; attempt < PublishAttempts; attempt++)
+        {
+            PauseBeforeRetry(attempt);
+            HostFile.CreateLockDirectory(directory);
+            FileStream log;
+            try { log = create(path); }
+            catch (IOException e) when (HostFaultClassifier.IsRemoved(e)) { continue; }   // a sibling's CLOSE removed the empty directory, or is removing it: then the name is there, and nothing can be made in it
+            catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e) || HostFaultClassifier.IsExistsRefusal(e)) { continue; }   // another program has the empty log, and removes it
+            if (!OperatingSystem.IsWindows()) HostFile.GiveTheDirectorysMode(log.SafeFileHandle, path);
+            var state = HostFile.ProbeLockFile(path);
+            if (state is HostFile.LockFileState.Live) return log;
+            log.Dispose();
+            if (state is HostFile.LockFileState.Gone) continue;
+            Retire(path);
+            RetireDirectory(directory);
+            throw new IOException($"the host cannot hold a transaction's log in '{directory}' (DOC-A.1-75)");
+        }
+        throw new IOException($"every try to make a transaction's log in '{directory}' lost its race to another program");
+    }
+
+    /// <summary>The pause before try <paramref name="attempt"/> (0 is the first, which waits for nothing) of a publication, or of
+    /// another step that loses its races to other programs.</summary>
     internal static void PauseBeforeRetry(int attempt)
     {
         if (attempt > 0) Pause(attempt);
@@ -228,7 +261,7 @@ internal static class SidecarLockFiles
 
     /// <summary>Remove the empty lock directory <paramref name="directory"/> so that no publisher or tester ever meets
     /// it DELETE-PENDING (class remarks): where share modes are mandatory it is renamed to
-    /// <c>.wolk-gone-&lt;guid&gt;</c> first, a name no one enters, and the retired name is then deleted; elsewhere it is
+    /// <c>.wolk-gone-&lt;number&gt;</c> first, a name no one enters, and the retired name is then deleted; elsewhere it is
     /// deleted, an unlink being atomic. A retired name in it is what a process that was killed between a rename and the deletion left, and a pending file whose lock
     /// nobody holds what one left that was killed as it published; both are deleted first. A
     /// directory with any other entry is another holder's and is left standing, and so is
@@ -242,19 +275,26 @@ internal static class SidecarLockFiles
             if (!TryDeleteDirectory(directory) && RemovesWhatTheKilledLeft(directory)) TryDeleteDirectory(directory);
             return;
         }
-        string retired = Path.Combine(Path.GetDirectoryName(directory)!, DirectoryPrefix + RetiredPrefix + Guid.NewGuid().ToString("N"));
-        try
+        if (!RemovesWhatTheKilledLeft(directory)) return;
+        string beside = Path.Combine(Path.GetDirectoryName(directory)!, DirectoryPrefix + RetiredPrefix);
+        for (int number = 0; number < RetiredNames && Directory.Exists(directory); number++)   // gone: a sibling's CLOSE won
         {
-            if (!RemovesWhatTheKilledLeft(directory)) return;
-            Directory.Move(directory, retired);
+            string retired = beside + number.ToString(CultureInfo.InvariantCulture);
+            if (Directory.Exists(retired)) DeleteRetiredDirectory(retired);   // of a process that was killed here, or that is at it now
+            try { Directory.Move(directory, retired); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }   // the name is on its way out, or a holder is publishing into the directory
+            DeleteRetiredDirectory(retired);
+            while (++number < RetiredNames && Directory.Exists(beside + number.ToString(CultureInfo.InvariantCulture))) DeleteRetiredDirectory(beside + number.ToString(CultureInfo.InvariantCulture));
+            return;
         }
-        catch (IOException) { return; }                    // gone already (a sibling's CLOSE won), or a holder is publishing into it
-        catch (UnauthorizedAccessException) { return; }    // not ours to rename: left for the last holder's CLOSE
-        DeleteRetiredDirectory(retired);
     }
 
-    /// <summary>Delete a directory that has its retired name, which nobody enters. It can have something in it: an endpoint that was joining made the fence, or the lock file, between the look
-    /// at the directory and its new name, and makes both again under the old one; and the retired name of a fence, whose own remover no longer finds it. The host gives no new name to
+    /// <summary>How many names a lock directory that is on its way out can have. They are few, and the same for all, so what a process leaves that is killed between the rename and the deletion is met,
+    /// and deleted, by the next one that removes a lock directory there, and nobody has to look for it. One that gets none of them leaves its directory to the next holder's CLOSE.</summary>
+    private const int RetiredNames = 8;
+
+    /// <summary>Delete a directory that has its retired name, which nobody enters. It can have something in it: a holder that was publishing made its file between the look
+    /// at the directory and its new name, and publishes again under the old one. The host gives no new name to
     /// a directory in which a file is open, so what is there is nobody's. A name of any other kind stays, and the directory with it.</summary>
     private static void DeleteRetiredDirectory(string retired)
     {
@@ -264,8 +304,8 @@ internal static class SidecarLockFiles
             foreach (string entry in Directory.EnumerateFileSystemEntries(retired))
             {
                 string name = Path.GetFileName(entry);
-                if (name == EntryMutex.FenceName || IsRetiredDirectory(name)) DeleteRetiredDirectory(entry);
-                else if (name == EntryMutex.FileName || IsRetired(name) || IsPending(name)) TryDelete(entry);
+                if (IsRetiredDirectory(name)) DeleteRetiredDirectory(entry);
+                else if (IsRetired(name) || IsPending(name)) TryDelete(entry);
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // gone meanwhile

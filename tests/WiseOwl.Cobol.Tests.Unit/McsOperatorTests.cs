@@ -64,10 +64,12 @@ public sealed class McsOperatorTests : IDisposable
     private void Put(params McsWait[] waits)
     {
         using var stream = HostFile.OpenConnectorStore(StoreFile, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
-        Assert.Equal(StoreStatus.Ok, PagedFile.Open(new HandlePageMedium(stream.SafeFileHandle), writable: true, coherent: true, KeyOrders.Ordinal, out var file, messageStore: true));
-        var tables = new McsTables(new PagedTree(file!, KeyOrders.Ordinal, file!.Meta.PrimeRoot));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(new HandlePageMedium(stream.SafeFileHandle), writable: true, coherent: true, StoreOrders.Messages, out var file, messageStore: true));
+        var tables = new McsTables(file!.Tree(TreeId.Prime));
         foreach (var wait in waits) tables.PutWait(wait);
-        Assert.Equal(StoreStatus.Ok, StatementLanding.Complete(file, [new TreeChange(tables.Tree, TreeChange.PrimeRoot)]));
+        var edits = new StatementEdits();
+        tables.AddTo(edits.Clear());
+        Assert.Equal(StoreStatus.Ok, file.Execute(edits, out _));
         Assert.Equal(StoreStatus.Ok, file.Close());
     }
 

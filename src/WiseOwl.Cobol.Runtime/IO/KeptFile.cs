@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// or that an ASSIGN USING (§2023:12.4.5.3 GR3b) associates with another physical file, hands it to the registry, which ends it
 /// with the rest at the COMMIT, the ROLLBACK or the run unit's end.
 /// <para><see cref="Handle"/> is null once given back early (a re-OPEN whose share mode it refused and could not be taken
-/// again) and <see cref="Adopted"/> is true while a re-OPEN that would take the same handle uses it as its own; the Table 19
+/// again); a re-OPEN that would take the same handle uses it as its own, and while it runs the two are one object; the Table 19
 /// run-unit file lock in <see cref="FileLock"/> (one <see cref="KeptFileLockSlot"/> for the kept state's life) is empty where the host publishes none, or while a re-OPEN runs that has replaced it by its
 /// own (<c>FileConnector.TakeKeptFileLockOver</c>, put back by <c>TryRestoreKeptFileLock</c> when the re-OPEN is
 /// unsuccessful); and the <see cref="Endpoint"/> the record locks (§2023:14.9.6.4 GR9) are published through and are its to find:
@@ -26,21 +26,10 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// CLOSE's handle: the path alone cannot tell that file from another one made at the same path once it is removed or renamed away
 /// outside the run unit (<see cref="IsOfTheFileAt"/>).</para>
 /// </summary>
-internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockSlot FileLock, RegionLocks Endpoint,
+internal sealed record KeptFile(StoreHandle? Handle, KeptFileLockSlot FileLock, RegionLocks Endpoint,
     string HostPath, PhysicalFileIdentity? Identity, PhysicalFileTable.State? Physical, string LockOwner, KeyedStore Store,
-    StoreTable? Table, RestoringTreesFactory Restoring, IKeyOrder HoldingsOrder)
+    StoreTable? Table, RestoreRecord Restoring, StoreOrders Orders)
 {
-    /// <summary>The ROLLBACK of a capture restored the physical file this state was kept on from its before file:
-    /// the store adopts it again and rolls back, as a dead owner's, the run unit's transaction the before file holds
-    /// (<see cref="KeyedStore.AdoptRestored"/>) through <paramref name="through"/>, the handle the journal restored it through:
-    /// the kept one, or (a DELETE FILE gave that back to remove the file) one opened for the restore.</summary>
-    internal StoreStatus AdoptRestored(FileStream through) =>
-        Store.AdoptRestored(through.SafeFileHandle, ReferenceEquals(Handle?.Stream, through) ? Handle!.Regions : null, HostPath,
-            Restoring, HoldingsOrder);
-
-    /// <summary>The kept handle's stream when it is writable: the handle a capture's ROLLBACK restores the file through.</summary>
-    internal FileStream? WritableStream => Handle?.Stream is { CanWrite: true } stream ? stream : null;
-
     /// <summary>Whether <paramref name="hostPath"/> names the physical file this state was kept on, now: the same
     /// path (<see cref="HostFile.PhysicalFileComparer"/>) and, where the host can tell, the same file
     /// (<see cref="HostFile.IdentityAt"/>), false for a file made at the path after the kept one was removed or renamed away outside
@@ -48,9 +37,11 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// The kept file's identity cannot pass to the new one meanwhile: the kept handle, or the descriptor of the column lock kept
     /// with it, keeps the kept file alive. Where the host cannot tell (no identity, or a path that names nothing), the path
     /// decides.</summary>
-    internal bool IsOfTheFileAt(string hostPath) =>
+    /// <param name="hostPath">The path.</param>
+    /// <param name="storedAt">Where the file is now that the run unit finds there (<see cref="FileConnector.StoredAt"/>).</param>
+    internal bool IsOfTheFileAt(string hostPath, string storedAt) =>
         HostFile.PhysicalFileComparer.Equals(HostPath, hostPath)
-        && (Identity is not { } kept || HostFile.IdentityAt(hostPath) is not { } now || now == kept);
+        && (Identity is not { } kept || HostFile.IdentityAt(storedAt) is not { } now || now == kept);
 
     /// <summary>Whether the state still holds the file against another opener: its handle, or its published file lock.</summary>
     internal bool HoldsTheFile => Handle is not null || FileLock.Lock?.Column is not null;
@@ -67,11 +58,27 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
 
     /// <summary>COMMIT the run unit's transaction on this file (§2023:14.9.7.4 GR3), under the store mutex through
     /// the kept endpoint (a kept handle given back early has none, and the body runs as a NO OTHER file's does).</summary>
-    internal CommitOutcome CommitTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Commit(Restoring, HoldingsOrder));
+    internal CommitOutcome CommitTransaction() => Inside(() => Store.Commit(Orders));
+
+    /// <summary>Prepare the run unit's transaction on this file for a COMMIT over several files, reached as <see cref="CommitTransaction"/>
+    /// reaches it.</summary>
+    internal StoreStatus PrepareTransaction(PreparedCommit commit) => Inside(() => Store.Prepare(commit, Orders));
+
+    /// <summary>COMMIT the prepared transaction, which is decided.</summary>
+    internal StoreStatus CommitDecidedTransaction() => Inside(() => Store.CommitDecided(Orders));
 
     /// <summary>ROLLBACK the run unit's transaction on this file (§2023:14.9.36.4 GR3), under the store mutex through
     /// the kept endpoint.</summary>
-    internal StoreStatus RollbackTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Rollback(Restoring, HoldingsOrder));
+    internal StoreStatus RollbackTransaction() => Inside(() => Store.Rollback(Restoring, Orders));
+
+    private T Inside<T>(Func<T> body)
+    {
+        if (Handle is not { } handle) return HostRegionLocks.InStoreMutex(null, body);
+        if (handle.Regions.Writable) Store.EnterThrough(handle.Regions);
+        var answer = HostRegionLocks.InStoreMutex(handle.Regions, body);
+        Store.FinishOwedCheckpoint(handle.Regions);
+        return answer;
+    }
 
     /// <summary>Give a kept handle back: off <paramref name="store"/>'s medium under the store mutex its endpoint holds, the
     /// liveness byte it may hold going with it (<see cref="KeyedStore.LivenessGoneWith"/>: what a death does, taken again
@@ -84,7 +91,11 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     {
         try
         {
-            _ = HostRegionLocks.InStoreMutex(kept.Regions, () => store.DetachHandle(kept.Handle));
+            HostRegionLocks.InStoreMutex(kept.Regions, () =>
+            {
+                store.DetachHandle(kept.Handle);
+                return StoreStatus.Ok;
+            });
             store.LivenessGoneWith(kept.Regions);
         }
         finally { kept.Close(); }
@@ -103,12 +114,12 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
         try
         {
             if (Physical is { } physical) physical.Locks.ReleaseAll(LockOwner);
-            if (Handle is { } handle && !Adopted) GiveBack(Store, handle);
+            if (Handle is { } handle) GiveBack(Store, handle);
         }
         finally
         {
             try { FileLock.Release(); }
-            finally { Table?.Detach(HostPath, Store); }
+            finally { Table?.Detach(Store); }
         }
     }
 }

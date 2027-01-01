@@ -68,3 +68,10 @@ internal interface IPublishedColumn : IDisposable
     /// (<c>FileConnector.HeldByAnotherHandle</c>).</summary>
     bool HoldsAHandle { get; }
 }
+
+/// <summary>A hold that is a lock on an open handle of the physical file, and therefore on that file whatever the path names later.</summary>
+internal interface IHoldOnTheFile : IDisposable
+{
+    /// <summary>The handle; null once the hold was given back, or where it needs none.</summary>
+    Microsoft.Win32.SafeHandles.SafeFileHandle? File { get; }
+}

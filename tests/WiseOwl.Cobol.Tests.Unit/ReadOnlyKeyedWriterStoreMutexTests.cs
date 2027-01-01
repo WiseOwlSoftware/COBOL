@@ -11,25 +11,25 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A KEYED WRITER WHOSE SHARING MODE ADMITS ANOTHER RUN UNIT'S CONNECTOR — <c>SHARING WITH READ ONLY</c> AS WELL AS
-/// <c>ALL OTHER</c> — MAKES EVERY PAGE WRITE OF A STATEMENT INSIDE THE STORE MUTEX, AND GIVES THE MUTEX BACK WHEN THE
+/// <c>ALL OTHER</c> — MAKES EVERY WRITE OF A STATEMENT INSIDE THE STORE MUTEX, AND GIVES THE MUTEX BACK WHEN THE
 /// HOST REFUSES ONE (the behavioural witness of traceability row GR-14.9.51.4-12's keyed half).
 ///
 /// <para><b>The rule.</b> §2023:9.1.15 GR1: <i>"The sharing with no other mode specifies exclusive access to a physical
 /// file"</i>; every other mode admits another run unit's connector, and §2023:9.1.15 GR2 admits an INPUT one beside a
 /// <c>SHARING WITH READ ONLY</c> writer. §2023:14.9.51.4 GR12 releases a written record to the operating environment at the
-/// WRITE. The keyed store engine writes the statement's tree pages and then page 2, which names the trees
-/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6, 2.2.1.7); a reader that followed the tree between those
-/// writes could meet a page the ledger reuses, so the statement is ONE step to every other run unit, which is what the
+/// WRITE. The keyed store engine writes the statement as one record of the store's log, and a checkpoint, when one is due, as pages and
+/// the meta that names them; two writers would put their records at one place, and a reader that followed a tree during a checkpoint could meet a page
+/// that is used again, so the statement is ONE step to every other run unit, which is what the
 /// store mutex (<c>StoreHandle.Coherent</c>, <c>HostFile.AdmitsAnotherRunUnit</c>) is.
 /// The predicate is the connector's, not the engine's alone: weakening it to <c>AdmitsAnotherWriter</c> (the streaming
 /// writer's question) leaves a READ ONLY writer outside the mutex while the INPUT reader the standard
 /// admits is beside it.</para>
 ///
 /// <para><b>The witness.</b> A medium (<see cref="RefusingPageMedium"/> through <c>PageMediumObserver</c>) sees
-/// every page write and sync of the writer's statement BEFORE it is made, and asks the host there what a reader of
+/// every write and sync of the writer's statement BEFORE it is made, and asks the host there what a reader of
 /// another run unit would meet: a second handle on the file, opened as that reader's would be (read access), asks the
 /// region host whether the store mutex byte is held by another handle. It is, at every write of every statement kind
-/// (WRITE, REWRITE, DELETE) — including the one between the tree page and page 2 — so the reader's own statement, which
+/// (WRITE, REWRITE, DELETE), so the reader's own statement, which
 /// takes the mutex SHARED and waits, runs before the statement or after it and never between. A statement is observed
 /// with no thread and no clock; the reader's reads at its two boundaries show the tree as it stood before and after.</para>
 ///
@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Host", "ReFS")]
 public sealed class ReadOnlyKeyedWriterStoreMutexTests
 {
-    /// <summary>The writer's medium seam: counts the page writes and syncs a watched statement makes, notes those made
+    /// <summary>The writer's medium seam: counts the writes and syncs a watched statement makes, notes those made
     /// while the mutex was NOT held, and refuses the <see cref="RefuseAt"/>-th operation of the watch.</summary>
     private sealed class Watch(string host)
     {
@@ -92,13 +92,13 @@ public sealed class ReadOnlyKeyedWriterStoreMutexTests
     }
 
     /// <summary>A WRITE, a REWRITE and a DELETE of a writer admitting another run unit — <c>READ ONLY</c> and
-    /// <c>ALL OTHER</c> alike, on the machine's region host and on the lock-file host — make every page write and sync
-    /// inside the store mutex: a WRITE of a new record writes at least its tree page and page 2, and the mutex is held at
-    /// each. The INPUT reader of another run unit open beside the writer (§2023:9.1.15 GR2) reads the tree as it stood before
+    /// <c>ALL OTHER</c> alike, on the machine's region host and on the lock-file host — make every write and sync
+    /// inside the store mutex: each statement writes at least its record of the log, and the mutex is held at
+    /// each write. The INPUT reader of another run unit open beside the writer (§2023:9.1.15 GR2) reads the tree as it stood before
     /// each statement and as the statement left it, record by record.</summary>
     [Theory]
     [MemberData(nameof(Shapes))]
-    public void Every_page_write_of_a_statement_is_made_under_the_store_mutex(FileOrg org, FileSharing sharing, RegionHostKind regionHost)
+    public void Every_write_of_a_statement_is_made_under_the_store_mutex(FileOrg org, FileSharing sharing, RegionHostKind regionHost)
     {
         using var forced = RegionHostSeam.Use(regionHost);
         string host = Tmp($"held-{org}-{sharing}");
@@ -120,7 +120,7 @@ public sealed class ReadOnlyKeyedWriterStoreMutexTests
             watch.Begin();
             Assert.Equal("00", Write(a, "A", org, 3, "CCCC"));
             watch.End();
-            Assert.True(watch.Operations >= 2, $"a WRITE of a new record writes its tree page and page 2 ({watch.Operations})");
+            Assert.True(watch.Operations >= 1, $"a WRITE writes ({watch.Operations})");
             Assert.True(watch.Unheld.Count == 0, "WRITE: operations made outside the store mutex: " + string.Join(", ", watch.Unheld));
             Assert.Equal("00", Read(b, "B", org, 3, out string written));
             Assert.Equal(Rec(3, "CCCC"), written);
@@ -150,7 +150,7 @@ public sealed class ReadOnlyKeyedWriterStoreMutexTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>The page writes and syncs one WRITE of a new record makes, measured on a run the host does not refuse.</summary>
+    /// <summary>The writes and syncs one WRITE of a new record makes, measured on a run the host does not refuse.</summary>
     private static int OperationsOfAWrite(FileOrg org, FileSharing sharing)
     {
         string host = Tmp($"measure-{org}-{sharing}");
@@ -171,7 +171,7 @@ public sealed class ReadOnlyKeyedWriterStoreMutexTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>A host refusal of EVERY page write and sync of a WRITE, one at a time, answers '30' and releases nothing:
+    /// <summary>A host refusal of EVERY write and sync of a WRITE, one at a time, answers '30' and releases nothing:
     /// at the moment the statement answers, the mutex is back on the host (a reader of another run unit is not wedged
     /// behind a statement that died), that reader reads the tree as it stood — records 1 and 2, and no record 3 ('23') —
     /// and the writer's permanent error (§2023:9.1.13.1) is replayed by its next statement, which touches nothing, until its
@@ -180,11 +180,11 @@ public sealed class ReadOnlyKeyedWriterStoreMutexTests
     /// "the refused statement gave it back" is a claim about that object.</summary>
     [Theory]
     [MemberData(nameof(Shapes))]
-    public void A_refusal_at_every_page_write_of_a_WRITE_is_30_and_gives_the_store_mutex_back(FileOrg org, FileSharing sharing, RegionHostKind regionHost)
+    public void A_refusal_at_every_write_of_a_WRITE_is_30_and_gives_the_store_mutex_back(FileOrg org, FileSharing sharing, RegionHostKind regionHost)
     {
         using var forced = RegionHostSeam.Use(regionHost);
         int operations = OperationsOfAWrite(org, sharing);
-        Assert.True(operations >= 2, $"a WRITE of a new record writes its tree page and page 2 ({operations})");
+        Assert.True(operations >= 1, $"a WRITE writes ({operations})");
         for (int k = 0; k < operations; k++)
         {
             string host = Tmp($"refuse-{org}-{sharing}-{k}");

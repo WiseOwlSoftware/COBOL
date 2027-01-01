@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="OverflowReferenceBytes"/> bytes: the chain's head POINTER and the value's total length. The entries are packed
 /// and the bytes after the last are zero.</para>
 /// <para><b>An entry is never taken out of the page.</b> A read of a page finds where the entries start and copies nothing, an
-/// edit moves the bytes after the entry it changes, and a flush adds the header: a statement that changes one entry
-/// of a node costs a copy of one page, and not an array for every key and value in it.</para>
-/// <para>A node that carries a page is never changed again. A node read from a page or flushed carries that page; an edit
-/// copies it (<see cref="Clone"/>, the edit engine's <c>Own</c>) and changes the copy, which has no page until the flush writes
-/// it (<see cref="Dirty"/>). So one node can serve every walk that reads its page and generation (the page cache's
+/// edit moves the bytes after the entry it changes, and a checkpoint adds the header: the first change of a node since
+/// a checkpoint costs a copy of one page, and not an array for every key and value in it.</para>
+/// <para>A node that carries a page is never changed again. A node read from a page or written by a checkpoint carries that page; an edit
+/// copies it (<see cref="Clone"/>, the edit engine's <c>Own</c>) and changes the copy, which has no page until the next checkpoint
+/// is made (<see cref="Dirty"/>). So one node can serve every walk that reads its page and generation (the page cache's
 /// decoded form), and its bytes stay inside the store: a read hands its caller a copy (<see cref="BTree.TryGet(ReadOnlySpan{byte}, out byte[])"/>,
 /// <see cref="BTreeCursor.Key"/>, <see cref="BTreeCursor.ReadValue"/>).</para></summary>
 internal sealed class BTreeNode
@@ -36,6 +36,9 @@ internal sealed class BTreeNode
     /// node than a page holds, which the split that follows takes out again.</summary>
     private byte[] _page;
 
+    /// <summary>Where a node that edits change gets its arrays, and where it leaves the ones it has no use for; null for a node read from a page, which nobody changes.</summary>
+    private readonly PageCache? _arrays;
+
     /// <summary>Where each entry starts in <see cref="_page"/>, and at <see cref="Count"/> where the entries end.</summary>
     private int[] _starts;
 
@@ -46,17 +49,20 @@ internal sealed class BTreeNode
     private byte[]?[]? _pending;
 
     /// <summary>A node with no entry, which the edit owns.</summary>
-    public BTreeNode(bool leaf)
+    public BTreeNode(bool leaf, PageCache arrays)
     {
         IsLeaf = leaf;
-        _page = new byte[PageHeader.PageSize];
+        _arrays = arrays;
+        _page = arrays.TakeArray();
+        _page.AsSpan().Clear();
         _starts = new int[8];
         _starts[0] = FirstEntry;
     }
 
-    private BTreeNode(bool leaf, byte[] page, int[] starts, int count)
+    private BTreeNode(bool leaf, byte[] page, int[] starts, int count, PageCache? arrays)
     {
         IsLeaf = leaf;
+        _arrays = arrays;
         _page = page;
         _starts = starts;
         Count = count;
@@ -70,13 +76,54 @@ internal sealed class BTreeNode
     /// <summary>How many children an internal node has.</summary>
     public int ChildCount => Count + 1;
 
-    /// <summary>The page this node was read from or flushed to; <see cref="PagePointer.None"/> while the edit owns it.</summary>
-    public PagePointer Page;
+    /// <summary>The page this node was read from or a checkpoint wrote it to; <see cref="PagePointer.None"/> while edits own it.</summary>
+    public PagePointer Page { get; private set; }
 
     /// <summary>The tree's high-water marks when this node is the root; zeros on every other node.</summary>
     public TreeMarks Marks;
 
-    /// <summary>Whether the pending edit created or copied this node (it has no page yet, and only the edit changes it).</summary>
+    /// <summary>A leaf's entry behind the one that was put into it last, where the next key of a run of rising keys goes; 0 when nothing says. It is in the leaf's page, so a run is known
+    /// however many others go on beside it (an alternate key WITH DUPLICATES has one for every value) and however long ago its leaf was in memory.</summary>
+    public int RunGoesTo { get; private set; }
+
+    /// <summary>Whether a value below the node may be an overflow chain. A page that says no leads to leaves which lead to nothing (<see cref="DroppedTrees"/>); one that says yes may have had such a value
+    /// once.</summary>
+    public bool LeadsToChains { get; private set; }
+
+    private const byte ChainsFlag = 1;
+
+    /// <summary>The flags of the page a checkpoint writes. Its children have been written.</summary>
+    public byte FlagsToWrite()
+    {
+        if (IsLeaf)
+        {
+            // Whoever puts such a value in says so (WriteValue), so only a yes can be out of date.
+            bool mayHave = LeadsToChains;
+            LeadsToChains = false;
+            for (int i = 0; mayHave && !LeadsToChains && i < Count; i++) LeadsToChains = !Slot(i).IsInline;
+        }
+        else
+            for (int i = 0; !LeadsToChains && _nodes is not null && i < ChildCount; i++) LeadsToChains = _nodes[i] is { LeadsToChains: true };
+        return LeadsToChains ? ChainsFlag : (byte)0;
+    }
+
+    private bool _held;
+
+    /// <summary>Somebody keeps the node beyond the operation that read it: its array is not used for another page (<see cref="PageCache"/>).</summary>
+    public void Hold() => _held = true;
+
+    /// <summary>Whether the node's page left the cache and its array was given to another page: nothing can be read in it.</summary>
+    public bool IsGone => _page is null;
+
+    /// <summary>Part from the array the page is on; false for a node that is held, or has changed and is on no page.</summary>
+    public bool TryLetGo()
+    {
+        if (_held || Dirty) return false;
+        _page = null!;
+        return true;
+    }
+
+    /// <summary>Whether an edit made or copied this node since the last checkpoint: it has no page, and edits change it in place.</summary>
     public bool Dirty => Page.IsNone;
 
     /// <summary>The bytes the node's entries take in a page body.</summary>
@@ -129,13 +176,16 @@ internal sealed class BTreeNode
         if (header.Kind is not (PageKind.Leaf or PageKind.Internal)) return null;
         bool leaf = header.Kind == PageKind.Leaf;
         var starts = new int[header.Entries + 1];
-        var node = new BTreeNode(leaf, page, starts, header.Entries) { Marks = header.Marks, Page = pointer };
+        var node = new BTreeNode(leaf, page, starts, header.Entries, arrays: null) 
+        {
+            Marks = header.Marks, Page = pointer, RunGoesTo = leaf && header.Next <= header.Entries ? (int)header.Next : 0, LeadsToChains = (header.Flags & ChainsFlag) != 0,
+        };
         int at = starts[0] = node.FirstEntry;
         for (int i = 0; i < header.Entries; i++)
         {
             if (at + LeafEntryHeaderBytes > PageHeader.PageSize) return null;
             int keyLength = node.KeyLength(at);
-            if (keyLength > BTree.MaxKeyBytes) return null;
+            if (keyLength > BTree.MaxStoredKeyBytes) return null;
             if (leaf)
             {
                 uint word = BinaryPrimitives.ReadUInt32LittleEndian(page.AsSpan(at + 2));
@@ -152,19 +202,18 @@ internal sealed class BTreeNode
 
     // ── Changes, each to a node the edit owns ───────────────────────────────────────────────────────────────────
 
-    /// <summary>A copy the edit may change.</summary>
-    public BTreeNode Clone()
+    /// <summary>A copy the edit may change, in an array of <paramref name="arrays"/>.</summary>
+    public BTreeNode Clone(PageCache arrays)
     {
+        byte[] page = arrays.TakeArray();
+        _page.CopyTo(page, 0);
         var starts = new int[Count + 3];   // room for the entry the copy is made for, and for a split of the child below it
         Array.Copy(_starts, starts, Count + 1);
-        return new BTreeNode(IsLeaf, _page.AsSpan().ToArray(), starts, Count)
+        return new BTreeNode(IsLeaf, page, starts, Count, arrays)
         {
-            Marks = Marks, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
+            Marks = Marks, RunGoesTo = RunGoesTo, LeadsToChains = LeadsToChains, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
         };
     }
-
-    /// <summary>This node, on its page, with every child in memory (<see cref="ResidentTree"/>).</summary>
-    public BTreeNode WithChildren(BTreeNode[] children) => new(IsLeaf, _page, _starts, Count) { Marks = Marks, Page = Page, _nodes = children };
 
     /// <summary>Add <paramref name="key"/> with <paramref name="value"/> as leaf entry <paramref name="index"/>.</summary>
     public void InsertEntry(int index, ReadOnlySpan<byte> key, ReadOnlySpan<byte> value)
@@ -174,6 +223,7 @@ internal sealed class BTreeNode
         BinaryPrimitives.WriteUInt16LittleEndian(_page.AsSpan(_starts[index]), (ushort)key.Length);
         key.CopyTo(_page.AsSpan(_starts[index] + LeafEntryHeaderBytes));
         WriteValue(index, value, isInline);
+        RunGoesTo = index + 1;
     }
 
     /// <summary>Give leaf entry <paramref name="index"/> the value <paramref name="value"/>. The entry keeps the key it is stored under;
@@ -185,6 +235,15 @@ internal sealed class BTreeNode
         WriteValue(index, value, isInline);
     }
 
+    /// <summary>Set or clear a bit of leaf entry <paramref name="index"/>'s value, an <see cref="ExtentEntry"/>; false when the value does not have it.</summary>
+    public bool TryChangeBit(int index, int bit, bool set)
+    {
+        var slot = Slot(index);
+        if (!slot.IsInline || (uint)bit >= 8L * (slot.Inline.Length - ExtentEntry.BitsOffset)) return false;
+        ExtentEntry.Set(_page.AsSpan(ValueAt(index), slot.Inline.Length), bit, set);
+        return true;
+    }
+
     private void WriteValue(int index, ReadOnlySpan<byte> value, bool isInline)
     {
         int at = ValueAt(index);
@@ -192,6 +251,7 @@ internal sealed class BTreeNode
         if (isInline) value.CopyTo(_page.AsSpan(at));
         else
         {
+            LeadsToChains = true;
             PagePointer.None.Write(_page.AsSpan(at));
             BinaryPrimitives.WriteUInt32LittleEndian(_page.AsSpan(at + PagePointer.Bytes), (uint)value.Length);
         }
@@ -200,17 +260,21 @@ internal sealed class BTreeNode
     }
 
     /// <summary>Remove leaf entry <paramref name="index"/>.</summary>
-    public void RemoveEntry(int index) => Resize(index, 1, 0, 0);
+    public void RemoveEntry(int index)
+    {
+        Resize(index, 1, 0, 0);
+        if (index < RunGoesTo) RunGoesTo--;
+    }
 
     /// <summary>Whether a value of the leaf waits for its overflow chain.</summary>
     public bool HasPending => _pending is not null;
 
-    /// <summary>The chain the flush wrote for the pending value of leaf entry <paramref name="index"/>.</summary>
-    public void SetOverflow(int index, PagePointer head)
-    {
-        head.Write(_page.AsSpan(ValueAt(index)));
-        _pending![index] = null;
-    }
+    /// <summary>The chain a checkpoint makes for the pending value of leaf entry <paramref name="index"/> starts at <paramref name="head"/>. The value is still pending until the
+    /// checkpoint is made.</summary>
+    public void SetOverflow(int index, PagePointer head) => head.Write(_page.AsSpan(ValueAt(index)));
+
+    /// <summary>The page a checkpoint gives child <paramref name="index"/>, which is still in memory until the checkpoint is made.</summary>
+    public void SetPointer(int index, PagePointer page) => page.Write(_page.AsSpan(PointerAt(index)));
 
     /// <summary>Whether a child of the internal node is in memory.</summary>
     public bool HasNodes => _nodes is not null;
@@ -245,7 +309,7 @@ internal sealed class BTreeNode
     private void Resize(int index, int removed, int added, int length)
     {
         int end = End, start = _starts[index], after = start + (removed == 0 ? 0 : EntryBytes(index)), delta = start + length - after;
-        if (end + delta > _page.Length) Array.Resize(ref _page, Math.Max(end + delta, 2 * PageHeader.PageSize));
+        if (end + delta > _page.Length) Widen(end, end + delta);
         _page.AsSpan(after, end - after).CopyTo(_page.AsSpan(after + delta));
         if (delta < 0) _page.AsSpan(end + delta, -delta).Clear();
         if (Count + added - removed >= _starts.Length) Array.Resize(ref _starts, 2 * _starts.Length);
@@ -255,6 +319,26 @@ internal sealed class BTreeNode
         if (added == removed) return;
         if (IsLeaf) Shift(ref _pending, index, removed, added, Count);
         else Shift(ref _nodes, index + 1, removed, added, ChildCount);
+    }
+
+    /// <summary>An edit puts <paramref name="needed"/> bytes into the node, more than a page holds: go on in a wide array, until the split.</summary>
+    private void Widen(int end, int needed)
+    {
+        byte[] wide = _arrays!.TakeWide(needed);
+        _page.AsSpan(0, end).CopyTo(wide);
+        wide.AsSpan(end).Clear();
+        _arrays.GiveArray(_page);
+        _page = wide;
+    }
+
+    /// <summary>The first <paramref name="end"/> bytes are the node, and a page holds them: go on in an array of that size.</summary>
+    private void Narrow(int end)
+    {
+        byte[] page = _arrays!.TakeArray();
+        _page.AsSpan(0, end).CopyTo(page);
+        page.AsSpan(end).Clear();
+        _arrays.GiveArray(_page);
+        _page = page;
     }
 
     /// <summary>Move what <paramref name="beside"/> holds at and after <paramref name="index"/> with the entries; <paramref name="count"/> is
@@ -274,11 +358,15 @@ internal sealed class BTreeNode
     {
         separator = Key(kept).ToArray();
         int first = IsLeaf ? kept : kept + 1, from = IsLeaf ? _starts[first] : PointerAt(first), count = Count - first;
-        var page = new byte[Math.Max(PageHeader.PageSize, PageHeader.Bytes + End - from)];
+        int end = PageHeader.Bytes + End - from;
+        byte[] page = end <= PageHeader.PageSize ? _arrays!.TakeArray() : new byte[end];
+        page.AsSpan(0, PageHeader.Bytes).Clear();
         _page.AsSpan(from, End - from).CopyTo(page.AsSpan(PageHeader.Bytes));
+        page.AsSpan(end).Clear();
         var starts = new int[count + 3];
         for (int i = 0; i <= count; i++) starts[i] = _starts[first + i] - from + PageHeader.Bytes;
-        var right = new BTreeNode(IsLeaf, page, starts, count);
+        var right = new BTreeNode(IsLeaf, page, starts, count, _arrays) { RunGoesTo = Math.Max(0, RunGoesTo - kept), LeadsToChains = LeadsToChains };
+        if (RunGoesTo > kept) RunGoesTo = 0;
         if (_pending is not null) right._pending = Part(_pending, first, count, starts.Length);
         if (_nodes is not null) right._nodes = Part(_nodes, first, count + 1, starts.Length);
         Truncate(kept);
@@ -295,8 +383,8 @@ internal sealed class BTreeNode
     private void Truncate(int kept)
     {
         int end = _starts[kept];
-        if (_page.Length > PageHeader.PageSize && end <= PageHeader.PageSize) Array.Resize(ref _page, PageHeader.PageSize);
-        _page.AsSpan(end).Clear();
+        if (_page.Length > PageHeader.PageSize && end <= PageHeader.PageSize) Narrow(end);
+        else _page.AsSpan(end).Clear();
         if (_pending is not null) Array.Clear(_pending, kept, _pending.Length - kept);
         if (_nodes is not null) Array.Clear(_nodes, kept + 1, _nodes.Length - kept - 1);
         Count = kept;
@@ -307,7 +395,7 @@ internal sealed class BTreeNode
     public void Absorb(ReadOnlySpan<byte> separator, BTreeNode right)
     {
         int end = End, own = Count + (IsLeaf ? 0 : 1), body = end + (IsLeaf ? 0 : 2 + separator.Length), total = body + right.Bytes;
-        if (total > _page.Length) Array.Resize(ref _page, Math.Max(total, 2 * PageHeader.PageSize));
+        if (total > _page.Length) Widen(end, total);
         if (!IsLeaf)
         {
             BinaryPrimitives.WriteUInt16LittleEndian(_page.AsSpan(end), (ushort)separator.Length);
@@ -315,6 +403,7 @@ internal sealed class BTreeNode
         }
         right._page.AsSpan(PageHeader.Bytes, right.Bytes).CopyTo(_page.AsSpan(body));
         Count = own + right.Count;
+        LeadsToChains |= right.LeadsToChains;
         if (Count >= _starts.Length) Array.Resize(ref _starts, Count + 3);
         for (int i = 0; i <= right.Count; i++) _starts[own + i] = right._starts[i] - PageHeader.Bytes + body;
         if (IsLeaf) Join(ref _pending, own, right._pending, right.Count);
@@ -328,15 +417,19 @@ internal sealed class BTreeNode
         if (right is not null) Array.Copy(right, 0, beside, own, count);
     }
 
-    /// <summary>The page the flush writes, everything in place but the header. The node is not changed after this.</summary>
+    /// <summary>The page a checkpoint writes, everything in place but the header.</summary>
     public byte[] PageToWrite()
     {
         if (End > PageHeader.PageSize) throw new InvalidOperationException($"a page body holds {PageHeader.BodyBytes} bytes, not {Bytes}");
-        if (_page.Length > PageHeader.PageSize) Array.Resize(ref _page, PageHeader.PageSize);
-        _pending = null;
+        if (_page.Length > PageHeader.PageSize) Narrow(End);
         return _page;
     }
 
-    /// <summary>Let go of the children in memory: the tree reads them from their pages again.</summary>
-    public void ForgetChildren() => _nodes = null;
+    /// <summary>The checkpoint that wrote this node to <paramref name="page"/> is made: the node is that page from now on and is not changed again. Its children and its values
+    /// are read from their pages.</summary>
+    public void Settle(PagePointer page)
+    {
+        Page = page;
+        (_nodes, _pending) = (null, null);
+    }
 }

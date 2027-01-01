@@ -622,6 +622,15 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         Assert.Equal("BAD 0000000 00", survivor.ExpectLine());
         Assert.Equal(0, survivor.WaitForExit());
         Assert.Equal("C0000001C0000002S0000001S0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
+        using (var next = Start(programs.Build("race_victim", Victim())))   // the next OPEN takes away what the dead transaction left, and its own COMMIT the rest
+        {
+            next.Send("V");
+            next.Send("00001");
+            Assert.Equal("HELD 00", next.ExpectLine());
+            next.Send("V");
+            Assert.Equal(0, next.WaitForExit());
+        }
+        Assert.Equal("Z0000001C0000002S0000001S0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
         TheLastProcessTookTheLockDirectoryAway();
     }
 
@@ -673,9 +682,22 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
                 Assert.Equal("BAD 0000000 00", writer.ExpectLine());
                 Assert.Equal(0, writer.WaitForExit());
             }
-            foreach (var record in File.ReadAllText(SharedFile, Encoding.Latin1).Chunk(8))
-                (records.TryGetValue(record[0], out var of) ? of : records[record[0]] = []).Add(new string(record));
-            for (int i = 0; i < writers.Length; i++) Assert.Equal(Enumerable.Range(1, written[i]).Select(n => $"{"AB"[i]}{n:D7}"), records["AB"[i]]);
+            int[] last = new int[writers.Length];   // the programs count in seven digits, so the number after 9999999 is 0
+            using (var file = new BufferedStream(File.OpenRead(SharedFile), 1 << 20))
+            {
+                byte[] bytes = new byte[8];
+                while (file.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false) is var read and > 0)
+                {
+                    string record = Encoding.Latin1.GetString(bytes, 0, read);
+                    if ("AB".IndexOf(record[0]) is var writer and >= 0)
+                    {
+                        last[writer] = (last[writer] + 1) % 10_000_000;
+                        if (record != $"{"AB"[writer]}{last[writer]:D7}") Assert.Equal($"{"AB"[writer]}{last[writer]:D7}", record);
+                    }
+                    else (records.TryGetValue(record[0], out var of) ? of : records[record[0]] = []).Add(record);
+                }
+            }
+            Assert.Equal(written, last);
             foreach (char tag in "STU") Assert.Equal(from n in Enumerable.Range(1, Times) where n % 2 == 0 select $"{tag}{n:D7}", records[tag]);
         }
         finally { foreach (var writer in writers) writer.Dispose(); }
@@ -687,8 +709,8 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         }
     }
 
-    /// <summary>A COBOL-85 program writes a record and computes, with no statement that would send it. A transaction with RETRY FOREVER gets the end of the file all the same, behind the
-    /// record, while the program goes on computing.</summary>
+    /// <summary>A COBOL-85 program writes a record and computes, with no statement that would send it. A transaction with RETRY FOREVER gets the end of the file all the same while the
+    /// program goes on computing. The kill of the program loses what its areas hold, and nothing else.</summary>
     [Fact]
     public void A_process_that_computes_keeps_no_transaction_out()
     {
@@ -699,7 +721,7 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         Assert.Equal("WAITS 00", holder.ExpectLine());
         Race((programs.Build("race_retrying", Insistent("RACERTY", retries: true)), 'S', 4));
         holder.Kill();   // it has executed no statement since
-        Assert.Equal("C0000001H0000001S0000002S0000004", File.ReadAllText(SharedFile, Encoding.Latin1));
+        Assert.Equal("C0000001S0000002S0000004", File.ReadAllText(SharedFile, Encoding.Latin1));
     }
 
     /// <summary>A process whose record waits in its areas keeps no transaction from the end of the file once it is killed.</summary>

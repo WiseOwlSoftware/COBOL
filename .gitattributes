@@ -38,9 +38,9 @@ conformance-suite/cases/6.5-Logical-conversion/pb4310-lone-cr-ends-a-directive-l
 conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature.exp -text
 
 # The NIST differential's written-file goldens (tests/nist/valid-files/<TEST>/<file>, kb/Work PB804) are what a CCVS
-# program WROTE, compared byte for byte: a sequential or relative file's records carry no line terminator and an
-# indexed store is a binary file (a text file's host newline aside, NistOutputs.Canonical). An eol conversion would
-# change the bytes the comparison is about.
+# program WROTE, compared byte for byte: a sequential file's records carry no line terminator (a text file's host
+# newline aside, NistOutputs.Canonical). A relative or indexed file is there as the text of what it holds. An eol
+# conversion would change the bytes the comparison is about.
 tests/nist/valid-files/** -text
 
 # The repo-local NuGet feed (nuget-feed/README.md, kb/Work PB3504) holds a package, a zip archive: stored as-is.

@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE KEYED STORE ENGINE'S '30' THROUGH A COMPILED PROGRAM (docs/rearchitecture/DESIGN-runtime-library.md section 2.2.1.12's tree row "a record statement whose tree read meets a
-/// torn or stale page"). The engine answers a record statement whose tree read meets a TORN page with §2023:9.1.13.6 GR1's
+/// torn or stale page"). The engine answers a record statement that meets a TORN slot with §2023:9.1.13.6 GR1's
 /// '30' — <i>"A permanent error exists and no further information is available concerning the input-output operation"</i>
 /// — and the unit cases (<c>RelativeEngineTests</c>) see only the status. These run the program: a relative file is
-/// built and its record's leaf torn, then a program reads, reads next and writes through it, and each combination of a
+/// built and its record's slot torn, then a program reads, reads next and writes through it, and each combination of a
 /// USE procedure and a FILE STATUS clause is checked against the rules for what happens next.
 ///
 /// <para><b>Every expected value is derived from the rules, not observed.</b> '30' is not the invalid key condition, so
@@ -33,13 +33,13 @@ public sealed class RelativeEnginePermanentErrorWitnessTests
     private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(2023);
 
     /// <summary>A relative file of one record (RRN 4, <c>0004DDDD</c>) built through the registry exactly as the
-    /// program declares it, whose record leaf is then torn: every page that carries the record's bytes has one byte
-    /// flipped, so its checksum fails at the next read (2.2.1.6 R3).</summary>
+    /// program declares it, whose record is then torn in its slot: one of its bytes is flipped, so the slot's
+    /// checksum fails at the next read (2.2.1.6 R3). Nothing the OPEN needs is damaged.</summary>
     private static string TornFile()
     {
         string host = FileHarness.Tmp("pb3333-torn");
         FileHarness.Seed(host, FileOrg.Relative, [(4, "DDDD")]);
-        FileHarness.TearPagesCarrying(host, "0004DDDD"u8);
+        FileHarness.TearRecord(host, FileOrg.Relative, "0004DDDD"u8);
         return host;
     }
 
@@ -105,9 +105,9 @@ public sealed class RelativeEnginePermanentErrorWitnessTests
 
     /// <summary>§2002:9.1.12 GR5 and §2014:9.1.12 GR5: "Any specified exception procedures are executed. The permanent error condition remains in effect for all
     /// subsequent input-output operations on the file unless an implementor-defined technique is invoked to correct the permanent error condition"
-    /// (the technique is CLOSE, docs/CONFORMANCE.md DOC-A.1-105). Only the page that carries record 4 is torn: record 3000 is read before the
+    /// (the technique is CLOSE, docs/CONFORMANCE.md DOC-A.1-105). Only the slot of record 4 is torn: record 3000 is read before the
     /// error and again after the CLOSE and a new OPEN ('00'), so its '30' in between, with the USE procedure run again, is the condition in
-    /// effect and no fault of its own page.</summary>
+    /// effect and no fault of its own slot.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]
@@ -115,7 +115,7 @@ public sealed class RelativeEnginePermanentErrorWitnessTests
     {
         string host = FileHarness.Tmp($"pb3333-torn-{edition}");
         FileHarness.SeedRecords(host, FileOrg.Relative, 3000);
-        Assert.Equal(1, FileHarness.TearPagesCarrying(host, "0004AAAA"u8));
+        Assert.Equal(1, FileHarness.TearRecord(host, FileOrg.Relative, "0004AAAA"u8));
         try
         {
             var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRun($"""

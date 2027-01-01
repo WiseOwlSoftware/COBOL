@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Runtime.IO.Sharing;
+
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
@@ -13,34 +15,52 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// <para>Opened only through <see cref="HostFile.OpenConnectorWriteStream"/>, and only for a connector whose
 /// §2023:9.1.15 file lock admits another writer: one that holds the only writable handle there is cannot race
 /// anything and does not pay the repositioning.</para>
-/// <para>The look for the end and the write are one step to every other connector: two that found the same end would write one record over the other's. They are
-/// one step under <see cref="HostRegionLocks.AppendByte"/>, which is taken here, where the end is found, so that whatever sends a connector's areas (a WRITE, a CLOSE, a pause, a COMMIT, the
-/// end of the process) has it. It is the innermost lock: no other lock is asked for while it is held. A host with no byte locks (<see cref="HostRegionLocks.OpenTheEnd"/>)
-/// does not carry it; there the entry mutex, which the statement holds, is what keeps two writers apart (docs/conformance DOC-A.1-75). Where the byte cannot be had, because
-/// the file system has no locks or because another program has locked the whole file (<see cref="HostRegionLocks.HoldTheEnd"/>), the entry mutex or the transaction serves as well
-/// (<see cref="HoldsApart"/>). Without one of them a record whose WRITE is in progress is not written and its statement is unsuccessful: it could lie over another's, and nobody
-/// would be told. Records whose WRITE was successful are sent all the same (<see cref="OwesRecords"/>): kept back they would be lost for certain.</para>
+/// <para>The look for the end and the write are one step to every other connector: two that found the same end would write one record over the other's. Two things make them one,
+/// and each is enough. The host puts every write at the end by itself (<see cref="AppendsByItself"/>). And <see cref="HostRegionLocks.AppendByte"/> is held, which is taken here,
+/// where the end is found, so that whatever sends a connector's areas (a WRITE, a CLOSE, a pause, the end of the process) has it. It is the innermost lock: no other lock is
+/// waited for while it is held. The byte also keeps out a COMMIT that is putting its records there, which the first does not, and lets what the host took of a refused write be cut off
+/// again.</para>
+/// <para>A host with no byte locks has the first alone (<see cref="HostRegionLocks.OpenTheEnd"/>, docs/conformance DOC-A.1-75), and so has a statement that another program's lock on the
+/// whole file keeps from the byte. Where neither is to be had a record whose WRITE is in progress is not written and its statement is unsuccessful: it could lie over another's, and
+/// nobody would be told. Only when the process ends are the records sent without either: kept back they would be lost for certain, and what holds the byte then is a connector that was
+/// stopped in the middle of its write.</para>
 /// </summary>
-internal sealed class SharedAppendStream(FileStream inner) : Stream
+internal sealed class SharedAppendStream : Stream
 {
-    private readonly FileStream _inner = inner;
+    private readonly FileStream _inner;
 
     /// <summary>The endpoint of <see cref="HostRegionLocks.AppendByte"/> on this stream's own handle.</summary>
-    private readonly RegionLocks? _end = HostRegionLocks.OpenTheEnd(inner, writable: true);
+    private readonly RegionLocks? _end;
 
-    /// <summary>Whether the stream is on a device or a pipe: it has no end that two writers could both find, and none that a ROLLBACK cuts back.</summary>
-    internal bool IsOnADevice { get; } = inner.SafeFileHandle.Type != FileHandleType.RegularFile;
+    private readonly Func<RegionLockResult> _askForTheEnd;
+    private readonly Func<bool> _isPatient, _isEndingNow;
 
-    /// <summary>Whether the connector holds something else that keeps every other writer from the end of the file: the entry mutex, or its run unit's transaction.</summary>
-    internal Func<bool> HoldsApart { get; set; } = static () => false;
+    /// <summary>The stream over <paramref name="inner"/>, a handle that writes nowhere but at the end of the file from now on.</summary>
+    internal SharedAppendStream(FileStream inner)
+    {
+        _inner = inner;
+        IsOnADevice = inner.SafeFileHandle.Type != FileHandleType.RegularFile;
+        AppendsByItself = !IsOnADevice && UnixAppend.Begin(inner.SafeFileHandle);
+        _end = HostRegionLocks.OpenTheEnd(inner, writable: true);
+        (_askForTheEnd, _isPatient, _isEndingNow) = (AskForTheEnd, () => !AppendsByItself, () => IsEnding);
+    }
 
-    /// <summary>Whether the connector's areas hold records whose WRITE was successful.</summary>
-    internal Func<bool> OwesRecords { get; set; } = static () => false;
+    /// <summary>Whether the host puts each write of this handle at the end of the file as it stands, whatever offset the write names.</summary>
+    internal bool AppendsByItself { get; }
+
+    /// <summary>Whether the stream is on a device or a pipe: it has no end that two writers could both find.</summary>
+    internal bool IsOnADevice { get; }
 
     /// <summary>The process is being ended while this stream's connector still has records: nothing is waited for without a bound, on any thread.</summary>
     internal bool IsEnding { get => _isEnding; set => _isEnding = value; }
 
     private volatile bool _isEnding;
+
+    /// <summary>What to do about a last record that another writer left; null for a file whose records nobody told of.</summary>
+    internal LastRecord? LastRecord { get; set; }
+
+    /// <summary>Where this stream's last write ended; -1 before the first.</summary>
+    private long _writtenTo = -1;
 
     /// <summary>The whole point. Reposition at the current end, then write: another connector's record may
     /// have arrived since this stream's last write, and §2023:14.9.51.4 GR19 puts this record after it. What the host took of a write it
@@ -48,41 +68,91 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
     public override void Write(byte[] buffer, int offset, int count)
     {
         using var end = HoldTheEnd();
-        _inner.Seek(0, SeekOrigin.End);
-        if (ReleaseStart < 0) ReleaseStart = _inner.Position;
-        long at = _inner.Position;
+        long at = IsOnADevice ? 0 : _inner.Seek(0, SeekOrigin.End);
         try { _inner.Write(buffer, offset, count); }
-        catch (IOException)
+        catch (IOException) when (!IsOnADevice)
         {
-            CutBackTo(at, count);
+            CutBackTo(at, buffer.AsSpan(offset, count), end.IsHeld);
             throw;
         }
+        _writtenTo = at + count;
+        LastRecord?.IsAt(_writtenTo);
     }
 
     /// <summary>Hold the end of the file until the answer is disposed: a caller that asks a question about it, and writes what the answer decides, does both under one hold. Holds of
-    /// this stream nest, on any of its threads. Another program's lock on the whole file is waited out for a bounded time, except where the entry mutex or the transaction serves as well and
-    /// the host lets the write through such a lock; Windows refuses the write itself. Throws <see cref="IOException"/> where nothing keeps another writer from the end (the class remarks).</summary>
-    internal IDisposable HoldTheEnd()
+    /// this stream nest, on any of its threads. Another program's lock on the whole file is waited out for a bounded time where the host does not append by itself. Throws
+    /// <see cref="IOException"/> where nothing keeps another writer from the end (the class remarks).
+    /// <para>The last record is whole then, as far as anybody can make it so (<see cref="LastRecord"/>): the question and the write are about the end of the file that records are added at. What a dead
+    /// writer left of a record is filled up or cut off.</para></summary>
+    internal EndHeld HoldTheEnd()
     {
-        if (_end is not null && HostRegionLocks.HoldTheEnd(_end, AskForTheEnd, isPatient: () => HostFile.ShareModesAreMandatory || !HoldsApart(), isEnding: () => IsEnding) == RegionLockResult.Ok) return new EndHeld(this);
-        if (IsOnADevice || HoldsApart() || OwesRecords()) return new EndHeld(null);
+        for (bool hasEntered = false; ; hasEntered = true)
+        {
+            var held = HoldTheEndAsItIs();
+            if (LastRecord is not { } last || IsOnADevice || _holds > 1 || _inner.Length is var length && length == _writtenTo) return held;
+            if (!held.IsHeld)
+            {
+                if (!IsEnding) WaitForAWholeEnd(last);
+                return held;
+            }
+            bool isWhole = false;
+            try
+            {
+                bool isOfACommit = !hasEntered && last.MayBeOfAnUnfinishedCommit();
+                if (!isOfACommit) MakeTheLastRecordWhole(last, length);
+                if (!isOfACommit || IsEnding)
+                {
+                    isWhole = true;
+                    return held;
+                }
+            }
+            finally
+            {
+                if (!isWhole) held.Dispose();
+            }
+            last.Finish();   // which needs the end itself
+        }
+    }
+
+    /// <summary>The end is held, so no living program of this runtime is in the middle of its write there. That holds for one that takes no byte too: only a program that no lock keeps away writes
+    /// without it, and then this one does not have the byte either. Another tool is seen by what it writes (<see cref="EndOfTheRecords.Cut"/>).</summary>
+    private void MakeTheLastRecordWhole(LastRecord last, long length)
+    {
+        if (last.LackingBehind(length) is > 0 and var lacking)
+        {
+            _inner.Seek(0, SeekOrigin.End);
+            _inner.Write(new byte[lacking]);
+            _inner.Flush();
+            _writtenTo = length + lacking;
+        }
+        else if (last.EndBehind(_inner, length) is var end && end < length) _writtenTo = last.CutBehind(_inner, end);
+    }
+
+    /// <summary>Without the byte nobody knows whether an unfinished record at the end has a living writer: it is waited for, for about a second in all, and never cut off.</summary>
+    private void WaitForAWholeEnd(LastRecord last)
+    {
+        for (int wait = 1; ; wait *= 2)
+        {
+            try
+            {
+                long length = _inner.Length;
+                if (last.EndBehind(_inner, length) == length) return;
+            }
+            catch (TornRecordException) when (wait <= LongestWaitForAWholeEnd) { }
+            if (wait > LongestWaitForAWholeEnd) throw new IOException($"'{_inner.Name}' ends in an unfinished record, and nothing keeps its writer away: no record can be added behind it");
+            Thread.Sleep(wait);
+        }
+    }
+
+    /// <summary>The last and longest of the doubling waits for another program's record to be whole, in milliseconds.</summary>
+    internal const int LongestWaitForAWholeEnd = 512;
+
+    private EndHeld HoldTheEndAsItIs()
+    {
+        if (_end is not null && HostRegionLocks.HoldTheEnd(_end, _askForTheEnd, _isPatient, _isEndingNow) == RegionLockResult.Ok) return new EndHeld(this);
+        if (IsOnADevice || AppendsByItself || IsEnding) return default;
         throw new IOException($"nothing keeps two writers of '{_inner.Name}' apart: the host gives no lock, or another program has locked the whole file (DOC-A.1-75)");
     }
-
-    /// <summary><see cref="HoldTheEnd"/> for a question about the end and the claim that follows from it (<see cref="EndClaim"/>). Null where another program has locked the whole file, and
-    /// where the host has no lock here; <paramref name="answer"/> tells the two apart, <see cref="RegionLockResult.Held"/> for the program's lock and
-    /// <see cref="RegionLockResult.Unavailable"/> for the host.</summary>
-    internal IDisposable? TryHoldTheEnd(out RegionLockResult answer)
-    {
-        answer = _end is null ? RegionLockResult.Unavailable : HostRegionLocks.HoldTheEnd(_end, AskForTheEnd, isEnding: () => IsEnding);
-        return answer == RegionLockResult.Ok ? new EndHeld(this) : null;
-    }
-
-    /// <summary>Whether claims on the end of the file are made here (<see cref="HostRegionLocks.HasClaims"/>).</summary>
-    internal bool HasClaims => _end is not null;
-
-    /// <summary>Whether this stream holds the end of the file.</summary>
-    internal bool HoldsTheEnd => Volatile.Read(ref _holds) > 0;
 
     private RegionLockResult AskForTheEnd()
     {
@@ -97,15 +167,18 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
     /// <summary>How many holds of the end are not given back.</summary>
     private int _holds;
 
-    private sealed class EndHeld(SharedAppendStream? stream) : IDisposable
+    /// <summary>A hold of the end of the file, given back once by its owner.</summary>
+    internal readonly struct EndHeld(SharedAppendStream? stream) : IDisposable
     {
-        private SharedAppendStream? _stream = stream;
+        /// <summary>Whether <see cref="HostRegionLocks.AppendByte"/> is held; else the host's own append keeps the writers apart.</summary>
+        internal bool IsHeld => stream is not null;
 
+        /// <inheritdoc/>
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref _stream, null) is not { _end: { } end } held) return;
-            lock (end)
-                if (--held._holds == 0) end.Release(HostRegionLocks.AppendByte);
+            if (stream is null) return;
+            lock (stream._end!)
+                if (--stream._holds == 0) stream._end.Release(HostRegionLocks.AppendByte);
         }
     }
 
@@ -119,33 +192,32 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
         return question();
     }
 
-    /// <summary>Cut the part of a refused write of <paramref name="count"/> bytes that begins at <paramref name="at"/> off the file. No other
-    /// connector appends meanwhile (<see cref="Write(byte[], int, int)"/> holds the end of the file), and a file that
-    /// is longer than a part of the write can make it has got another program's bytes: it is left as it is. A host that refuses the cut leaves the part.</summary>
-    private void CutBackTo(long at, int count)
+    /// <summary>Cut what the host took of the refused write of <paramref name="records"/> at <paramref name="at"/> off the file. No other connector appends meanwhile where the end is
+    /// held (<paramref name="isHeld"/>); where it is not, what is cut is looked at first. A file that is longer than a part of the write can make it has another program's bytes, and is left
+    /// as it is. A host that refuses the cut leaves the part.</summary>
+    private void CutBackTo(long at, ReadOnlySpan<byte> records, bool isHeld)
     {
         try
         {
             long part = _inner.Length - at;
-            if (part > 0 && part < count) _inner.SetLength(at);
+            if (part > 0 && part < records.Length && (isHeld || Holds(at, records[..(int)part]))) _inner.SetLength(at);
             _inner.Position = at;
         }
-        catch (IOException) { }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    private bool Holds(long at, ReadOnlySpan<byte> part)
+    {
+        using var file = HostFile.OpenAuxiliary(_inner.Name, FileMode.Open, FileAccess.Read);
+        byte[] there = new byte[part.Length];
+        file.Position = at;
+        return file.ReadAtLeast(there, there.Length, throwOnEndOfStream: false) == there.Length && part.SequenceEqual(there);
     }
 
     /// <summary>The host stream this one writes through (<see cref="HostFile.FileOf"/>): its handle and the access the
     /// host granted it. Read those; never write through it, because a write that skips <see cref="Write(byte[], int, int)"/>
     /// skips the repositioning that is this type's reason to exist.</summary>
     internal FileStream Host => _inner;
-
-    /// <summary>The offset at which the first write since the last <see cref="NextRelease"/> landed, or -1 when
-    /// nothing has been written since: the physical place of the record a connector has just released, which
-    /// another run unit's appends may have moved past any count this run unit kept
-    /// (<c>SequentialConnector.ReleaseRecord</c>).</summary>
-    internal long ReleaseStart { get; private set; } = -1;
-
-    /// <summary>Begin measuring the next release's <see cref="ReleaseStart"/>.</summary>
-    internal void NextRelease() => ReleaseStart = -1;
 
     /// <inheritdoc/>
     public override void Write(ReadOnlySpan<byte> buffer) => Write(buffer.ToArray(), 0, buffer.Length);
@@ -175,7 +247,11 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
-        if (disposing) _inner.Dispose();
+        if (disposing)
+        {
+            _inner.Dispose();
+            LastRecord?.Dispose();
+        }
         base.Dispose(disposing);
     }
 }

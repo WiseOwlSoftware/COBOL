@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Security.Cryptography;
 using System.Text;
+using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.Mcs;
 
@@ -9,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.Mcs;
 /// The MCS directory, resolved once for both messaging facilities. <see cref="Resolve(string?)"/>
 /// names it: the configured directory, else the environment variable <c>WISEOWL_COBOL_MCS</c>, else the current directory, made absolute
 /// with <see cref="System.IO.Path.GetFullPath(string)"/>; files open at <see cref="Path"/>. <see cref="Canonical"/> resolves every symbolic
-/// link on the path (walking from the root, each existing component through <see cref="FileSystemInfo.ResolveLinkTarget"/>) and, on Windows,
+/// link on the path (walking from the root, <see cref="HostLinks"/>) and, on Windows,
 /// upper-cases the result with <see cref="string.ToUpperInvariant"/> because Windows file systems compare names without regard to case by
 /// default, so two spellings of one directory name one MCS. <see cref="Identity"/> (<c>&lt;h&gt;</c>) is the first 16 lower-case hex digits of the SHA-256 of
 /// the canonical form's UTF-8 bytes. The walk is lexical for <c>..</c> (<see cref="System.IO.Path.GetFullPath(string)"/> removes it first), and the canonical
@@ -19,9 +20,6 @@ internal sealed class McsDirectory
 {
     /// <summary>The environment variable that names the MCS directory.</summary>
     internal const string Variable = "WISEOWL_COBOL_MCS";
-
-    /// <summary>The most links one path may chain through before it is refused as a loop (Linux's own limit is 40).</summary>
-    private const int LinkLimit = 40;
 
     private readonly Lazy<string> _canonical;
     private readonly Lazy<string> _identity;
@@ -63,32 +61,10 @@ internal sealed class McsDirectory
 
     /// <summary>The canonical form of an absolute path: components that exist are resolved through their links (a link's target is itself walked,
     /// so a link in the middle of the target resolves too); components that do not exist are kept as written.</summary>
-    /// <exception cref="IOException">More than <see cref="LinkLimit"/> links chain: a loop.</exception>
+    /// <exception cref="IOException">The links lead in a circle.</exception>
     internal static string CanonicalOf(string absolute, bool upperCase)
     {
-        string resolved = Walk(absolute, links: 0);
+        string resolved = HostLinks.Follow(absolute, out _);
         return upperCase ? resolved.ToUpperInvariant() : resolved;
-    }
-
-    private static string Walk(string absolute, int links)
-    {
-        string root = System.IO.Path.GetPathRoot(absolute) ?? "";
-        string current = root;
-        string[] parts = absolute[root.Length..].Split(
-            [System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
-        foreach (string part in parts)
-        {
-            string next = System.IO.Path.Combine(current, part);
-            FileSystemInfo info = Directory.Exists(next) ? new DirectoryInfo(next) : new FileInfo(next);
-            if (info.Exists && info.LinkTarget is not null)
-            {
-                if (++links > LinkLimit) throw new IOException($"more than {LinkLimit} symbolic links in '{absolute}'");
-                string target = info.ResolveLinkTarget(returnFinalTarget: true)?.FullName
-                    ?? throw new IOException($"the link '{next}' has no target");
-                next = Walk(System.IO.Path.GetFullPath(target), links);
-            }
-            current = next;
-        }
-        return current;
     }
 }

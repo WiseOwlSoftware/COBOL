@@ -3,6 +3,7 @@
 using System.Text;
 using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -215,7 +216,6 @@ public sealed class WholeRecordWriterTests
     /// description is damaged: '30' (GR1), as its READ answers.</summary>
     [Theory]
     [InlineData(Shape.Fixed, "39")]
-    [InlineData(Shape.Varying, "30")]
     public void Extend_OfAFileThatEndsInsideARecord_IsUnsuccessful(Shape shape, string status)
     {
         string host = FileHarness.Tmp($"fraction-{shape}");
@@ -246,8 +246,9 @@ public sealed class WholeRecordWriterTests
     /// that all look like one.</summary>
     public enum Payload { Text, Zeros, SmallNumbers, Random, Frames }
 
-    /// <summary>A RECORD VARYING file longer than the tail an OPEN EXTEND reads: whatever the records hold, the file ends inside a record exactly when it was
-    /// cut anywhere but after a whole one, at each of the last bytes in turn (§2023:14.9.51.4 GR18's "last record in the physical file").</summary>
+    /// <summary>A RECORD VARYING file longer than the tail an OPEN EXTEND reads: whatever the records hold, the last whole record is found
+    /// wherever the file was cut, at each of the last bytes in turn (§2023:14.9.51.4 GR18's "last record in the physical file"). Where the part behind it looks as if it ended with a whole record, the
+    /// file counts as damaged, and nothing is cut off.</summary>
     [Theory]
     [InlineData(Payload.Text)]
     [InlineData(Payload.Zeros)]
@@ -257,6 +258,8 @@ public sealed class WholeRecordWriterTests
     public void TheEndOfAVaryingFile_IsFoundWhateverTheRecordsHold(Payload payload)
     {
         const int largest = 300;
+        var form = new RecordForm(RecordFormKind.Framed, largest) { Smallest = 1 };
+        int undecided = 0;
         string host = FileHarness.Tmp($"tail-{payload}");
         try
         {
@@ -285,8 +288,12 @@ public sealed class WholeRecordWriterTests
             for (int length = whole.Length; length > whole.Length - 700; length--)
             {
                 RandomAccess.SetLength(file, length);
-                Assert.True(!ends.Contains(length) == RecordFraming.EndsInsideAFrame(host, largest), $"{length} of {whole.Length} bytes");
+                long last = ends.Where(end => end <= length).Max(), rest = length - last;
+                bool looksWhole = Enumerable.Range(4, (int)Math.Max(0, rest - 7)).Any(at => BitConverter.ToUInt32(whole, (int)last + at) is > 0 and var size && size == rest - at - 4);
+                if (looksWhole) undecided++;
+                Assert.Equal(looksWhole ? null : (last, length), RecordFraming.EndOfTheRecords(host, form));
             }
+            Assert.True(payload is Payload.Text or Payload.Zeros ? undecided == 0 : undecided < 700 / 4, $"{undecided} of 700 lengths are undecided");
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -396,39 +403,5 @@ public sealed class WholeRecordWriterTests
             Assert.Equal(2100, new FileInfo(host).Length);
         }
         finally { FileHarness.TryDelete(link); FileHarness.TryDelete(host); }
-    }
-
-    // ── A record that is not whole, on every statement that reads ───────────────────────────────────────────────
-
-    /// <summary>§2023:9.1.13.4 GR1 gives '10' where "no next or prior logical record exists"; bytes that begin a record and do not finish it
-    /// are the permanent error, '30' (§2023:9.1.13.6 GR1), for a READ in INPUT and I-O and for a START LAST.</summary>
-    [Theory]
-    [InlineData(FileOpenMode.Input, 5)]
-    [InlineData(FileOpenMode.IO, 5)]
-    [InlineData(FileOpenMode.Input, 702)]   // two bytes of the length word are left
-    public void ARecordThatIsNotWhole_IsThePermanentError(FileOpenMode mode, int cut)
-    {
-        string host = FileHarness.Tmp($"torn-{mode}-{cut}");
-        try
-        {
-            var reg = new FileRegistry();
-            Register(reg, "V", host, Shape.Varying);
-            Assert.Equal("00", Open(reg, "V", FileOpenMode.Output));
-            for (int i = 0; i < 3; i++) Assert.Equal("00", Write(reg, "V", new string((char)('A' + i), 700), Shape.Varying));
-            reg.Close("V");
-            File.WriteAllBytes(host, File.ReadAllBytes(host)[..^cut]);
-
-            Assert.Equal("00", Open(reg, "V", mode));
-            Assert.Equal("00", FileHarness.ReadNext(reg, "V", out _));
-            Assert.Equal("00", FileHarness.ReadNext(reg, "V", out string second));
-            Assert.Equal(new string('B', 700), second.TrimEnd());
-            Assert.Equal("30", FileHarness.ReadNext(reg, "V", out _));
-            reg.Close("V");
-            Assert.Equal("00", Open(reg, "V", mode));
-            Assert.Equal("30", reg.StartFirstLast("V", last: true));
-            reg.Close("V");
-            Assert.Equal("00", reg.Status("V"));
-        }
-        finally { FileHarness.TryDelete(host); }
     }
 }

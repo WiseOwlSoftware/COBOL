@@ -17,10 +17,7 @@
 # it is one), and a predecessor that does not run to a normal end, or has no compiled program, makes the CONSUMER's
 # verdict that failure, named (guard_predecessor_verdict — NistRunner's `[chain p] …` failures).
 # Programs sharing ONE directory would let a consumer run over whatever the members before it left: IX115A,
-# which declares only IX109A, would run over the tf024.txt that IX110A and IX114A had opened I-O. That agrees with
-# NistRunner only while an OPEN and a CLOSE that change no record leave the file's bytes alone. The keyed-store engine's
-# writable OPEN writes its fence (DESIGN-runtime-library 2.2.1.6), so IX114A-IX120A write a tf024.txt that differs
-# from the golden the C# arm captures over IX109A's file alone.
+# which declares only IX109A, would run over the tf024.txt that IX110A had rewritten, and NistRunner would not.
 #
 # ⛔ THE EVIDENCE RULES (plan §11 A12b/A12d; DESIGN-test-build-ci.md §3.10) live in scripts/guard-verdict.sh and
 # cover all THREE arms — compile, run and compare. Read that file's header for what each one requires and why.

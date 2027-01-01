@@ -261,7 +261,7 @@ public sealed class MessageControlTests : IDisposable
         Session();
         using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite))
             Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(stream.SafeFileHandle), StoreKind.Of(StoreKit.Relative), coherent: true,
-                HoldingsKeyOrder.RecordNumbers, out _, out _));
+                StoreOrders.RecordNumbers, out _));
         byte[] before = Bytes(path);
         var session = Open();
         Assert.Equal("92", InputStatus(session.AcceptMessageCount(InputArea("Q1"))));
@@ -625,7 +625,8 @@ public sealed class MessageControlTests : IDisposable
                 Assert.True(denial.Verdict == HostCapability.DenialVerdict.BypassedByThisIdentity, denial.Because);
                 return;
             }
-            using var endpoint = SidecarRegionLocks.ForPath(store);
+            using var file = new FileStream(store, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+            using var endpoint = SidecarRegionLocks.Host.Open(file.SafeFileHandle, store, writable: true);
             Assert.Equal(RegionLockResult.Held, endpoint.Hold(HostRegionLocks.OwnerLivenessByte(1), exclusive: true, wait: false));
             Assert.Equal(RegionLockResult.Unavailable, HostRegionLocks.HoldStoreMutex(endpoint));
         }

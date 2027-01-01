@@ -89,7 +89,7 @@ internal sealed class MediumFault : IDisposable
     public void Dispose() => PageMediumObserver.Value = _previous;
 }
 
-/// <summary>What the message store holds, read through a READ-ONLY <see cref="PagedFile"/> over a handle of its own (the adoption rule of 2.2.1.6 R6, in memory): the rows by tag, and
+/// <summary>What the message store holds, read through a READ-ONLY <see cref="PagedFile"/> over a handle of its own (the newest meta and the records behind it, in memory): the rows by tag, and
 /// the logical content a crash or a refusal must leave whole, with the devices beside it.</summary>
 internal static class McsInspector
 {
@@ -97,9 +97,9 @@ internal static class McsInspector
     internal static List<(byte[] Key, byte[] Value)> Rows(string directory)
     {
         using var stream = new FileStream(Path.Combine(directory, "mcs.store"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        Assert.Equal(StoreStatus.Ok, PagedFile.Open(new HandlePageMedium(stream.SafeFileHandle), writable: false, coherent: true, KeyOrders.Ordinal, out var file,
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(new HandlePageMedium(stream.SafeFileHandle), writable: false, coherent: true, StoreOrders.Messages, out var file,
             messageStore: true));
-        var tree = new PagedTree(file!, KeyOrders.Ordinal, file!.Meta.PrimeRoot);
+        var tree = file!.Tree(TreeId.Prime);
         var rows = new List<(byte[], byte[])>();
         Assert.Equal(StoreStatus.Ok, tree.First(out var cursor));
         while (cursor.HasCurrent)

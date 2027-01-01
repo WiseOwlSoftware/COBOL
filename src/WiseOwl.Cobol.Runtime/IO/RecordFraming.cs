@@ -3,6 +3,7 @@
 using System.Buffers.Binary;
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Runtime.Values;
 
 namespace WiseOwl.Cobol.Runtime.IO;
@@ -53,8 +54,18 @@ internal interface IFrameMedium
     bool Holds(long bytes);
 }
 
-/// <summary>A sequential file of length-framed records does not hold the whole of a record it says it holds: the bytes after the last
-/// whole record are not the end of the file, so no reader answers the at end condition for them (§2023:9.1.13.4 GR1: '10' only when
+/// <summary>What the one frame decoder reads a stream-level file through.</summary>
+internal interface IFramedFile : IFrameMedium
+{
+    /// <summary>The place in the file that is read next.</summary>
+    long At { get; }
+
+    /// <summary>Whether the file ends in an unfinished record that begins at <paramref name="at"/> (<see cref="RecordFraming.EndsInAnUnfinishedRecord"/>).</summary>
+    bool EndsUnfinishedAt(long at);
+}
+
+/// <summary>A sequential file of length-framed records has bytes where a record should be that are none, and that no writer left unfinished either
+/// (<see cref="RecordFraming.EndsInAnUnfinishedRecord"/>): the file is damaged, and there may be records behind them, so no reader answers the at end condition (§2023:9.1.13.4 GR1: '10' only when
 /// <i>"no next or prior logical record exists in the physical file"</i>). An <see cref="IOException"/>, so every statement that reads the
 /// medium answers it as the permanent error it is (§2023:9.1.13.6 GR1, '30').</summary>
 internal sealed class TornRecordException()
@@ -216,11 +227,12 @@ internal static class RecordFraming
     /// auxiliary stream, because it runs where the connector's own handle is a writer.</para>
     /// <para><paramref name="from"/> and <paramref name="to"/> bound the walk to the frames that START in
     /// [<paramref name="from"/>, <paramref name="to"/>): <paramref name="from"/> shall be a frame boundary (the count of only the frames another run unit
-    /// appended since the last count starts at such a boundary). A torn frame has no count: <see cref="TornRecordException"/>.</para></summary>
-    public static long CountFrames(Stream fs, long from = 0, long to = long.MaxValue)
+    /// appended since the last count starts at such a boundary). A record that a dead writer left unfinished at the end is none, and a damaged frame has no count:
+    /// <see cref="TornRecordException"/>.</para></summary>
+    public static long CountFrames(Stream fs, long from = 0, long to = long.MaxValue, RecordForm form = default)
     {
         fs.Seek(from, SeekOrigin.Begin);
-        var medium = new StreamMedium(fs);
+        var medium = new StreamMedium(fs, form);
         long frames = 0;
         for (long at = from; at < to && ReadStreamFrame(ref medium, out _); at = fs.Position)
             frames++;
@@ -240,40 +252,140 @@ internal static class RecordFraming
     /// statement is successfully executed but the physical record from the file is shorter than or longer than the
     /// minimum or maximum length of records allowed for the fixed file attributes for that file") a successful
     /// completion that a '39' at the OPEN would make unreachable.</para>
-    /// <para>Only the first frame is tested of a file that is read: a torn frame further on is the permanent error of the READ
+    /// <para>Only the first frame is tested of a file that is read: a damaged frame further on is the permanent error of the READ
     /// that meets it ('30', <see cref="TornRecordException"/>), and a full walk would cost every OPEN a pass over the file. It is
-    /// also what the surveyed implementation does. A file shorter than one length word states nothing and is not a conflict.
-    /// What an OPEN EXTEND asks besides is <see cref="EndsInsideAFrame"/>. An I/O failure likewise answers "no conflict": the authority
+    /// also what the surveyed implementation does. A file that holds nothing but the beginning of a record, whose writer died, is such a file without a record for who reads it, and a READ finds the
+    /// end of the file. Nothing proves it, so for who <paramref name="adds"/> records to it, and would cut that beginning off, it is none.
+    /// What an OPEN EXTEND asks besides is <see cref="EndOfTheRecords(string, RecordForm)"/>. An I/O failure likewise answers "no conflict": the authority
     /// statuses are the connector's own stream's to raise.</para></summary>
-    public static bool StreamFramingParses(string path) => Answered(path, whenRefused: true, static fs =>
+    public static bool StreamFramingParses(string path, RecordForm form, bool adds = false) => Answered(path, whenRefused: true, fs =>
     {
-        var first = new StreamMedium(fs);
-        return !first.Holds(4) || ReadStreamFrame(ref first, out _);   // fewer than a length word: nothing is claimed
-    });
+        var first = new StreamMedium(fs, form);
+        if (first.Holds(4) && !ReadStreamFrame(ref first, out _) && adds) return false;   // fewer than a length word: nothing is claimed
+        return true;
+    }, whenDamaged: false);
 
-    /// <summary>Does the framed file at <paramref name="path"/> end inside a RECORD? An OPEN EXTEND asks: the records it adds are the
-    /// successors of the last record (§2023:14.9.51.4 GR18), and appended after a fraction they would be read as part of it, unreachable.
+    /// <summary>Where the last whole record of the framed file at <paramref name="path"/> ends, and how long the file is; null when it is damaged, and -1 for both when the host does not let it be read. An
+    /// OPEN EXTEND asks: the records it adds are the successors of the last record (§2023:14.9.51.4 GR18), and appended behind a fraction they would be read as part of it, unreachable.</summary>
+    public static (long End, long Length)? EndOfTheRecords(string path, RecordForm form) => Answered<(long, long)?>(path, whenRefused: (-1, -1), fs =>
+    {
+        long length = fs.Length;
+        return (EndOfTheRecords(PlacesOf(fs), from: null, length, form), length);
+    }, whenDamaged: null);
+
+    /// <summary>Where the last whole record of a framed file of <paramref name="length"/> bytes ends: at the end of the file, or before the record that a dead writer left unfinished there. Throws
+    /// <see cref="TornRecordException"/> for a file that is damaged. Something known says that a record begins at <paramref name="from"/>: a record found whole before it, or a COMMIT that was decided. Null when nothing
+    /// does. Then a file that holds the beginning of one record and no whole one counts as damaged: whoever asks adds records, and nothing shows that the file is one of records with a length word. Any
+    /// few bytes look like that beginning.
     /// <para>The cost is the tail's where the tail says it (<see cref="TailEndsAtAFrame"/>), whatever the size of the file; the format
     /// holds no frame's end, so where the tail can be read in more than one way the whole file is walked, through one buffer. A head damaged
-    /// further forward is not this question's: the READ that meets it is the permanent error (<see cref="TornRecordException"/>).</para></summary>
-    /// <param name="path">The physical file.</param>
-    /// <param name="largestRecord">The largest record the connector describes.</param>
-    public static bool EndsInsideAFrame(string path, int largestRecord) => !Answered(path, whenRefused: true, fs =>
+    /// further forward is not this question's: the READ that meets it is the permanent error.</para></summary>
+    internal static long EndOfTheRecords(RecordForm.ReadAt file, long? from, long length, RecordForm form)
     {
-        long largestFrame = largestRecord + (long)HeadAllowance;
-        long window = Math.Max(FramingWalkBuffer, 4 * largestFrame);
-        if (fs.Length > window && window <= LargestTailWindow)
+        long begin = from ?? 0;
+        int window = TailWindow(form);
+        long largestFrame = LargestFrame(form);
+        if (length - begin > window && 4 * largestFrame <= window)
         {
             var tail = new byte[window];
-            fs.Seek(-window, SeekOrigin.End);
-            if (FillExactly(fs, tail) && TailEndsAtAFrame(tail, (int)largestFrame)) return true;
-            fs.Seek(0, SeekOrigin.Begin);
+            if (file(length - window, tail) == window && TailEndsAtAFrame(tail, (int)largestFrame)) return length;
         }
-        using var walked = new BufferedStream(fs, FramingWalkBuffer);
-        var medium = new StreamMedium(walked);
-        while (ReadStreamFrame(ref medium, out _)) { }
+        var medium = new WalkedMedium(file, begin, length);
+        while (medium.At < length)
+        {
+            long at = medium.At;
+            if (ReadFrame(ref medium, ordinalSlots: 0, out _)) continue;
+            if (begin > 0) return EndOfTheRecords(file, from: null, length, form);   // other content since, perhaps, in which no record begins at that place
+            return (at > 0 || from is not null) && EndsInAnUnfinishedRecord(file, at, length, form) ? at : throw new TornRecordException();
+        }
+        return length;
+    }
+
+    private static long LargestFrame(RecordForm form) => form.Length + (long)HeadAllowance;
+
+    /// <summary>How many bytes at the end of a file tell whether it ends with a whole record: four of the largest frames, between <see cref="FramingWalkBuffer"/> and <see cref="LargestTailWindow"/>.</summary>
+    private static int TailWindow(RecordForm form) => (int)Math.Clamp(4 * LargestFrame(form), FramingWalkBuffer, LargestTailWindow);
+
+    /// <summary>Whether what stands from <paramref name="at"/> to the end of a framed file of <paramref name="length"/> bytes, where a record should begin and no whole one does, is the beginning of one
+    /// whose writer died in the write, and not a damaged frame with other records behind it. Both look alike where they begin: a head that promises more than there is. What follows tells them apart.
+    /// Whole records behind a damaged one lead, frame after frame, exactly to the end of the file. So:
+    /// <list type="bullet">
+    /// <item>the head, as far as it is there, is one of a record that the connector describes, which is more than what is there;</item>
+    /// <item>from no place behind it do frames of described sizes lead to the end of the file.</item>
+    /// </list>
+    /// The bytes of an unfinished record can look like such frames. Then the answer is no, and the file counts as damaged: nothing is cut off that could be a record. Of a file whose last record alone
+    /// has a damaged length the bytes do not say it: that record is taken for unfinished. The sizes are fixed file attributes (§2023:9.1.6), so those of the connector are the file's.</summary>
+    internal static bool EndsInAnUnfinishedRecord(RecordForm.ReadAt file, long at, long length, RecordForm form)
+    {
+        int window = (int)Math.Min(length, TailWindow(form));
+        long rest = length - at;
+        if (form.Kind is not RecordFormKind.Framed || rest > Math.Min(window, LargestFrame(form))) return false;
+        var tail = new byte[window];
+        if (file(length - window, tail) < window || HeadOfARecord(tail.AsSpan((int)(window - rest)), form) is not { } head) return false;
+        for (int from = window - 4; from >= window - rest + head; from--)
+        {
+            // Of the frames that lead to the end the last one ends there, so to find that one is enough.
+            var medium = new TailMedium(tail, from);
+            if (ReadFrame(ref medium, ordinalSlots: 0, out var found) && found.PayloadLength >= form.Smallest && medium.At == window) return false;
+        }
         return true;
-    });
+    }
+
+    /// <summary>How long the head of the frame is that <paramref name="bytes"/> begin, when they are the beginning of one of a described size; null when they are not.</summary>
+    private static int? HeadOfARecord(ReadOnlySpan<byte> bytes, RecordForm form)
+    {
+        if (bytes.Length < 4) return 4;
+        uint word = BinaryPrimitives.ReadUInt32LittleEndian(bytes), payload = word & ~ExtentFlag;
+        if (payload > form.Length || payload < form.Smallest) return null;
+        if ((word & ExtentFlag) == 0) return 4;
+        if (bytes.Length < 8) return 8;
+        uint count = BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..]) & ~PaddedFlag;
+        if (count > HeadAllowance / 8) return null;
+        for (int k = 0; k < count && bytes.Length >= 16 + (8 * k); k++)
+            if (BinaryPrimitives.ReadInt32LittleEndian(bytes[(12 + (8 * k))..]) < 0) return null;
+        return 8 + (8 * (int)count);
+    }
+
+    private static RecordForm.ReadAt PlacesOf(Stream file) => (at, into) =>
+    {
+        file.Position = at;
+        return file.ReadAtLeast(into, into.Length, throwOnEndOfStream: false);
+    };
+
+    /// <summary>A framed file walked from a place on, through one buffer: a payload is passed over.</summary>
+    private struct WalkedMedium(RecordForm.ReadAt file, long at, long end) : IFrameMedium
+    {
+        private byte[] _buffer = [];
+        private long _from;
+        private int _held;
+
+        internal long At { get; private set; } = at;
+
+        public bool Fill(Span<byte> into)
+        {
+            if (!Holds(into.Length)) return false;
+            if (At < _from || At + into.Length > _from + _held)
+            {
+                int wanted = (int)Math.Min(end - At, Math.Max(FramingWalkBuffer, into.Length));
+                if (_buffer.Length < wanted) _buffer = new byte[wanted];
+                (_from, _held) = (At, file(At, _buffer.AsSpan(0, wanted)));
+                if (_held < into.Length) return false;
+            }
+            _buffer.AsSpan((int)(At - _from), into.Length).CopyTo(into);
+            At += into.Length;
+            return true;
+        }
+
+        public bool TakePayload(int length)
+        {
+            At += length;
+            return true;
+        }
+
+        public readonly bool Holds(long bytes) => bytes <= end - At;
+
+        public readonly bool AtEnd => At >= end;
+    }
 
     /// <summary>Whether the last bytes of a framed file, <paramref name="tail"/>, show that it ends at a frame's end. A frame of at most
     /// <paramref name="largestFrame"/> bytes starts somewhere in the first that many of them, and which offset it is, the bytes do not say; so
@@ -326,16 +438,16 @@ internal static class RecordFraming
         public readonly bool AtEnd => At >= tail.Length;
     }
 
-    /// <summary>What <paramref name="question"/> answers about the framed file at <paramref name="path"/>: false when it meets a torn frame,
+    /// <summary>What <paramref name="question"/> answers about the framed file at <paramref name="path"/>: <paramref name="whenDamaged"/> when it meets a damaged frame,
     /// <paramref name="whenRefused"/> when the host refuses the file.</summary>
-    private static bool Answered(string path, bool whenRefused, Func<Stream, bool> question)
+    private static T Answered<T>(string path, T whenRefused, Func<Stream, T> question, T whenDamaged)
     {
         try
         {
             using var fs = HostFile.OpenAuxiliary(path, FileMode.Open, FileAccess.Read);
             return question(fs);
         }
-        catch (TornRecordException) { return false; }
+        catch (TornRecordException) { return whenDamaged; }
         catch (IOException) { return whenRefused; }
         catch (UnauthorizedAccessException) { return whenRefused; }
         catch (ArgumentException) { return whenRefused; }
@@ -345,7 +457,7 @@ internal static class RecordFraming
     /// <summary>The largest frame head the tail's reading allows for: a length word and the extent table of 127 components.</summary>
     private const int HeadAllowance = 1024;
 
-    /// <summary>The largest tail read at once; a description of larger records has the whole file walked.</summary>
+    /// <summary>The largest tail read at once; a description of larger records has the whole file walked for its end.</summary>
     private const int LargestTailWindow = 16 * 1024 * 1024;
 
     /// <summary>The bytes the walk of a whole file reads at a time.</summary>
@@ -360,7 +472,7 @@ internal static class RecordFraming
     /// the dominant cost of an O(file) walk. Bytes another run unit appends during the
     /// walk lie past the snapshot and end the data there, as an append that has not completed does; the frame
     /// index and the record count this walk produces are point-in-time answers already.</para></summary>
-    internal readonly struct StreamMedium(Stream fs) : IFrameMedium
+    internal readonly struct StreamMedium(Stream fs, RecordForm form = default) : IFramedFile
     {
         /// <summary>The stream's length when the walk began: the end of the data this medium reads.</summary>
         private readonly long _end = fs.Length;
@@ -376,12 +488,47 @@ internal static class RecordFraming
         public bool Holds(long bytes) => bytes <= _end - fs.Position;
 
         public bool AtEnd => fs.Position >= _end;
+
+        public long At => fs.Position;
+
+        public bool EndsUnfinishedAt(long at) => EndsInAnUnfinishedRecord(PlacesOf(fs), at, _end, form);
     }
 
     private static bool FillExactly(Stream s, Span<byte> buf) =>
         s.ReadAtLeast(buf, buf.Length, throwOnEndOfStream: false) == buf.Length;
 
     // ── The frame head: one encoder, one decoder, for both media ────────────────────────────
+
+    /// <summary>Where the frame that begins at <paramref name="at"/> of <paramref name="data"/> ends as its head has it, which can be behind the end of the data; null when there is no whole
+    /// head.</summary>
+    internal static long? EndOfFrame(RecordForm.ReadAt data, long at)
+    {
+        var medium = new PlacedMedium(data) { At = at };
+        return ReadFrame(ref medium, 0, out _) ? medium.At : null;
+    }
+
+    /// <summary>Data that is read by place, for whoever asks only where a frame ends.</summary>
+    private struct PlacedMedium(RecordForm.ReadAt data) : IFrameMedium
+    {
+        internal long At;
+
+        public bool Fill(Span<byte> into)
+        {
+            if (data(At, into) < into.Length) return false;
+            At += into.Length;
+            return true;
+        }
+
+        public bool TakePayload(int length)
+        {
+            At += length;
+            return true;
+        }
+
+        public readonly bool Holds(long bytes) => true;
+
+        public readonly bool AtEnd => false;
+    }
 
     /// <summary>The one frame decoder. Reads the frame at <paramref name="medium"/>'s position (its length word,
     /// its extent table when bit 31 says one follows, <paramref name="ordinalSlots"/> release ordinals, and its
@@ -419,17 +566,16 @@ internal static class RecordFraming
     }
 
     /// <summary><see cref="ReadFrame"/> over a STREAM-LEVEL file, whose frames carry no release ordinals: true for a
-    /// record's frame, false at the end of the data, and <see cref="TornRecordException"/> for bytes that are neither. The one answer for the forward READ (<see cref="VaryingRecordCodec.ReadPhysicalRecord"/>), the record count and
+    /// record's frame, false at the end of the data, and before a record there that its writer left unfinished, which is no record of anybody: no WRITE of it was answered, or the writer lost it with the
+    /// others that it still held. <see cref="TornRecordException"/> for bytes that are neither. The one answer for the forward READ (<see cref="VaryingRecordCodec.ReadPhysicalRecord"/>), the record count and
     /// the backward-READ index (<see cref="FrameIndex"/>) and the OPEN's framing check (<see cref="StreamFramingParses"/>).</summary>
     public static bool ReadStreamFrame<TMedium>(ref TMedium medium, out FrameHead head)
-        where TMedium : struct, IFrameMedium
+        where TMedium : struct, IFramedFile
     {
-        if (medium.AtEnd)
-        {
-            head = default;
-            return false;
-        }
-        return ReadFrame(ref medium, ordinalSlots: 0, out head) ? true : throw new TornRecordException();
+        head = default;
+        if (medium.AtEnd) return false;
+        long at = medium.At;
+        return ReadFrame(ref medium, ordinalSlots: 0, out head) || (medium.EndsUnfinishedAt(at) ? false : throw new TornRecordException());
     }
 
     /// <summary>The extent table that follows a length word: its count, then (fixed-run offset, length) per

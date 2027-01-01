@@ -11,46 +11,31 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// asks it checks the engine rather than repeating it.</summary>
 internal static class TransactionTrees
 {
-    /// <summary>⛔ The drift test of 2.2.1.12: the HOLDINGS tree's key set equals the union of the UNDO
-    /// trees' key sets, on the file as <paramref name="reg"/>'s store last saw it.</summary>
+    /// <summary>⛔ The drift test of 2.2.1.12: the HOLDINGS tree's keys are the UNDO tree's without the transaction's id, on the file as <paramref name="reg"/>'s store last
+    /// saw it, and every transaction the UNDO tree names is in the TRANSACTIONS tree.</summary>
     public static void AssertHoldingsAreTheUndoKeys(FileRegistry reg, string name = "F")
     {
         var file = reg.PagedStoreOf(name)!;
-        var holdings = Keys(file, file.Meta.HoldingsRoot);
-        var undo = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var (_, value) in Entries(file, file.Meta.TransactionsRoot))
-            undo.UnionWith(Keys(file, TransactionKeys.PointerOf(value)));
-        Assert.Equal(undo, holdings);
+        var undo = Keys(file.Tree(TreeId.Undo));
+        Assert.Equal(new SortedSet<string>(undo.Select(static key => key[(2 * sizeof(ulong))..]), StringComparer.Ordinal), Keys(file.Tree(TreeId.Holdings)));
+        Assert.Subset(Keys(file.Tree(TreeId.Transactions)), new HashSet<string>(undo.Select(static key => key[..(2 * sizeof(ulong))])));
     }
 
-    /// <summary>Nothing of any transaction is left in the file as <paramref name="reg"/>'s store last saw it: the
-    /// TRANSACTIONS and HOLDINGS trees are empty.</summary>
+    /// <summary>Nothing of any transaction is left in the file as <paramref name="reg"/>'s store last saw it: its three
+    /// trees are empty.</summary>
     public static void AssertNoTransactionLeft(FileRegistry reg, string name = "F")
     {
-        var meta = reg.PagedStoreOf(name)!.Meta;
-        Assert.True(meta.HoldingsRoot.IsNone, "the HOLDINGS tree is empty once no transaction is open");
-        Assert.True(meta.TransactionsRoot.IsNone, "the TRANSACTIONS tree is empty once no transaction is open");
+        var file = reg.PagedStoreOf(name)!;
+        Assert.True(file.Tree(TreeId.Holdings).IsEmpty, "the HOLDINGS tree is empty once no transaction is open");
+        Assert.True(file.Tree(TreeId.Undo).IsEmpty, "the UNDO tree is empty once no transaction is open");
+        Assert.True(file.Tree(TreeId.Transactions).IsEmpty, "the TRANSACTIONS tree is empty once no transaction is open");
     }
 
-    /// <summary>The root of every open transaction's UNDO tree, from the TRANSACTIONS tree as <paramref name="file"/> last
-    /// saw it.</summary>
-    public static IEnumerable<PagePointer> UndoRoots(PagedFile file) =>
-        Entries(file, file.Meta.TransactionsRoot).Select(e => TransactionKeys.PointerOf(e.Value));
-
-    private static SortedSet<string> Keys(PagedFile file, PagePointer root) =>
-        new(Entries(file, root).Select(e => Convert.ToHexString(e.Key)), StringComparer.Ordinal);
-
-    private static List<(byte[] Key, byte[] Value)> Entries(PagedFile file, PagePointer root)
+    private static HashSet<string> Keys(BTree tree)
     {
-        var entries = new List<(byte[], byte[])>();
-        if (root.IsNone) return entries;
-        Assert.Equal(StoreStatus.Ok, new PagedTree(file, KeyOrders.Ordinal, root).First(out var cursor));
-        while (cursor.HasCurrent)
-        {
-            Assert.Equal(StoreStatus.Ok, cursor.ReadValue(out var value));
-            entries.Add((cursor.Key, value));
-            Assert.Equal(StoreStatus.Ok, cursor.Next());
-        }
-        return entries;
+        var keys = new HashSet<string>();
+        Assert.Equal(StoreStatus.Ok, tree.First(out var cursor));
+        for (; cursor.HasCurrent; Assert.Equal(StoreStatus.Ok, cursor.Next())) keys.Add(Convert.ToHexString(cursor.Key));
+        return keys;
     }
 }

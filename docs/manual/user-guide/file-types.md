@@ -130,15 +130,38 @@ first of bin A1: B200 02
 
 ## How relative and indexed files are stored
 
-Both organizations use one engine. The file is a sequence of 4,096-byte pages that hold B+ trees: one tree for a relative
-file, and for an indexed file one for the prime key and one for each alternate key. The format is Wise Owl COBOL's own.
+Both organizations use one engine. The file is a sequence of 4,096-byte pages. An indexed file has a B+ tree for the prime key, with the records, and
+one for each alternate key. The records of a relative file are in slots of one size, and the slot is found from the record number. The format is Wise Owl COBOL's own.
 A file of another format, including a file made by another compiler, is refused at OPEN with status `39`, and the file is
 left as it was. Copy a relative or indexed file only when no program has it open.
 
-A keyed READ, WRITE, REWRITE or DELETE reads and writes a number of pages that grows with the depth of the tree, not with
-the number of records, and OPEN does not read the records. A statement never overwrites a page that the last committed
-state uses, so a program that is killed leaves the file as it was after its last completed statement
+A file made with 1.0.0-preview.1 or preview.2 is read as it is by OPEN INPUT. The first OPEN that may write gives it the format of this version, in place, and from then on the
+programs of those previews refuse it with status `39`. The conversion reads the whole file once.
+
+A keyed READ, WRITE, REWRITE or DELETE reads a number of pages that grows with the depth of the tree, not with
+the number of records, and OPEN does not read the records. A statement that changes the file adds one short entry to a log, which is part of the file. The changed pages are written later, many at once, beside
+those they replace. So a program that is killed leaves the file as it was after its last completed statement
 ([Files and I-O](../files/#files-that-are-damaged-or-incomplete) says what a power failure can take).
+
+The file is larger than its records. An indexed file that was loaded in random order has pages that are about 60 % full. Beside them it has the log and pages that are
+free again, together at most about 120 MB however large the file is: 60 to 75 MB in a file of 1,000,000 records, and up to about 20 MB in a small one that changes much. They are used again, so a program that changes the same records over and over does not make the file grow.
+
+The pages that a program uses stay in memory: at most an eighth of the memory of the machine and at most 256 MB, for all its files together. The program itself takes memory beside them. `WISEOWL_COBOL_STORE_CACHE` sets another limit
+([Environment variables](../environment-variables/#files)). A program that reads a large file in random order is faster with more.
+
+What a statement takes depends on the disk, on what else the computer does, and on how many keys the file has. The table has measured times, in microseconds (millionths of a second) for one statement,
+from the fastest run to the slowest. Each run loaded an indexed file of 1,000,000 records of 80 bytes in random order, and then read, rewrote and deleted 100,000 records chosen at random. Nobody else had the file
+open. The computer had an Intel Core i9-13900K, 128 GB of memory and NVMe solid-state disks. Linux ran in WSL 2 on it. Other programs were busy at the time, so the ranges are wide.
+
+| | WRITE | READ | REWRITE | DELETE |
+|---|---|---|---|---|
+| Linux (ext4), prime key only | 8 to 17 | 3 to 9 | 8 to 18 | 7 to 14 |
+| Linux (ext4), one alternate key | 14 to 34 | 3 to 6 | 9 to 26 | 14 to 41 |
+| Linux (ext4), three alternate keys | 42 to 69 | 5 to 14 | 12 to 25 | 42 to 71 |
+| Windows (NTFS), prime key only | 14 to 16 | 6 to 7 | 19 to 27 | 19 to 34 |
+| Windows (NTFS), one alternate key | 32 to 45 | 7 to 10 | 20 to 52 | 40 to 62 |
+
+The REWRITE statements left the alternate keys as they were. One that changes an alternate key takes longer. When the disk cannot take the changed pages as fast as the program changes them, the program waits for it. On a disk that is fully busy a single statement or CLOSE on a relative or indexed file can take seconds, because the changes are brought to the disk in between: up to 9 seconds were measured while two programs wrote gigabytes to the same disk.
 
 The limits are the host's: a WRITE or REWRITE that would take the file past the largest file the file system holds, or
 past 16 TiB, is status `24`, and the file is unchanged (Annex A.1 item 107).
@@ -224,15 +247,15 @@ With neither, OPEN INPUT takes `READ ONLY` and every other open mode takes `NO O
 the mode refuses is status `61`, and a DELETE FILE of a file another connector has open is `62`. COBOL-85 has no file
 sharing: at `--std 85` a second OPEN of a file the run unit has open is status `41`.
 
-On a Windows drive mounted in WSL (`/mnt/c`), file sharing works but commit control does not: the first change of a file
-under APPLY COMMIT is status `30` there. Keep such files on the Linux disk.
+Under WSL, file sharing and APPLY COMMIT work on the Linux disk and on a mounted Windows drive (`/mnt/c`).
 
 Record locks are taken only through a file whose SELECT entry has a LOCK MODE clause, open in a sharing mode other than
 `NO OTHER`. A file without the clause takes none, but still respects the locks of others (Annex A.1 item 153). A
 statement that meets a record another file connector has locked is status `51`; a RETRY phrase tries again, every 100
 milliseconds against another run unit, for at most one day. A run unit holds at most 255 record locks and one
 file connector at most 15 (status `53` and `54`, Annex A.1 items 154 and 155); the locks of a file under APPLY COMMIT do
-not count. Status `52`, deadlock, is detected only
+not count. A READ of a file that other programs may have open asks each time whether another program has locked a
+record; `SHARING WITH NO OTHER` does without that question. Status `52`, deadlock, is detected only
 for `RETRY FOREVER` waiting on a record that another connector of the same run unit holds (item 109).
 
 ```cobol title="shrdemo.cob" edition=2023 format=fixed
@@ -295,8 +318,9 @@ after UNLOCK: 00
 last COMMIT permanent; ROLLBACK undoes them. ROLLBACK also closes a file that was opened after the last COMMIT and gives
 the FILE STATUS items the values they had then, so a program that goes on after a ROLLBACK needs a COMMIT after the OPEN,
 or opens the file again. Commit control applies to sequential, line sequential, relative and indexed files. A
-run unit that ends normally commits, one that ends abnormally rolls back, and a run unit that is killed has its
-unfinished transaction rolled back by the next program that opens the file.
+run unit that ends normally commits, one that ends abnormally rolls back, and the changes that a killed run unit had not
+committed are gone when the next program opens the file. [Transactions](../files/#transactions) says what a COMMIT over several files promises, and what a
+kill and a power failure can cost.
 
 ```cobol title="comdemo.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
