@@ -39,6 +39,9 @@ internal sealed class PagedFile : ILogPages
     /// <summary>How many pages a file grows by: half of what it has, between these.</summary>
     private const ulong LeastGrowth = 12, MostGrowth = 256;
 
+    /// <summary>The fewest changed nodes for which a checkpoint makes room ahead of the statements.</summary>
+    private const int LeastAhead = 64;
+
     private readonly StatementLog _log;
     private BTree? _transactions, _undo, _holdings;
 
@@ -1117,9 +1120,10 @@ internal sealed class PagedFile : ILogPages
         if (_log.Reserve(0, takesFree: true) != LogRoom.Ready) return StoreStatus.PermanentError;
         if (!wait) _log.MakeNextReady();
         if (!SeeGrowth()) return StoreStatus.PermanentError;
-        // Windows holds up whoever makes the file longer while it writes the file to its disk. So there is room now for every node the statements can change before one waits for the sync, for the lists of
-        // the pages they free and for the statement that passes the limit; in a small file for half as many as it has pages. They can do without: it is no error when there is no room for that.
-        int changes = Pages.ChangedForWaiting;
+        // Windows holds up whoever makes the file longer while it writes the file to its disk. So there is room now for the nodes the statements can change before one waits for the sync: as many for
+        // each byte of log as since the last checkpoint, over the log they may write until then, with the lists of the pages they free and the statement that passes the limit; in a small file for half as
+        // many as it has pages. A file whose statements change the same few nodes so stays small. They can do without: it is no error when there is no room, or when they change more.
+        int changes = Math.Min(Pages.ChangedForWaiting, (MostLogCaps + 1) * _dirty + LeastAhead);
         if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 2, (ulong)(changes + changes / 32 + 32)), ahead: false);
         // The meta names spare extents of one size, those of the content the statements go on in.
         uint extentPages = Current.Kind.Slots?.PagesPerExtent ?? 0;
