@@ -159,7 +159,8 @@ internal sealed class FaultProof
     {
         int syncs = _syncs;
         bool ofRecord = step.Verb is not (Verb.Open or Verb.Close or Verb.Commit or Verb.Rollback);
-        if (!ofRecord || _random.Next(6) == 0 || Changed > 2 * CachePages) AnswerSync();
+        // A statement waits for a checkpoint that is on its way when too much is changed or the log has no segment left, and the proof has one thread.
+        if (!ofRecord || _random.Next(6) == 0 || Changed > 2 * CachePages || Store is { IsLogNearlyFull: true }) AnswerSync();
         if (_medium is not null) _medium.Holds = Late && ofRecord;
         var got = _engine.Run(step);
         if (_medium is not null) _medium.Holds = false;

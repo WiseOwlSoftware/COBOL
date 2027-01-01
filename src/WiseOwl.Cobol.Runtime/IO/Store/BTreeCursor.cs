@@ -8,7 +8,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// no sibling pointers, <see cref="BTree"/>). A cursor whose tree changed since it was positioned (an edit, a flush,
 /// a discard, an adoption, the tree's change counter moved, whether or not its root did) re-seeks from its current
 /// key, strictly above it for <see cref="Next"/>, strictly below for <see cref="Previous"/>, so a step never walks
-/// a superseded path, nor a node an edit changed in place under it.</summary>
+/// a superseded path, nor a node an edit changed in place under it. It does the same when a page of its path has left the cache: a cursor can live as long as its file is open, and keeps
+/// no page in memory.</summary>
 internal sealed class BTreeCursor
 {
     private readonly BTree _tree;
@@ -20,25 +21,26 @@ internal sealed class BTreeCursor
     /// <summary>Whether the cursor is on an entry.</summary>
     public bool HasCurrent { get; private set; }
 
-    /// <summary>The leaf that holds the current entry's key, and where. A leaf that has its page is never changed, so the key is read in it whatever the
-    /// tree does next; a leaf the pending edit still changes is not kept, and its key is copied (<see cref="_copied"/>).</summary>
-    private BTreeNode? _leaf;
-    private int _at;
-    private byte[]? _copied;
+    /// <summary>The current entry's key, in the first <see cref="_keyBytes"/> bytes: the leaf it was read in may change or leave the cache.</summary>
+    private byte[] _key = [];
+    private int _keyBytes;
 
     /// <summary>The current entry's key as its leaf held it when the cursor was positioned (empty with no current entry).</summary>
-    private ReadOnlySpan<byte> CurrentKey => _leaf is { } leaf ? leaf.Key(_at) : _copied;
+    private ReadOnlySpan<byte> CurrentKey => _key.AsSpan(0, _keyBytes);
+
+    /// <summary>Whether the path is still the way to the current entry: the tree has not changed since, and every node of it has its bytes.</summary>
+    private bool IsOnItsPath => _tree.Version == _positionedAt && !_path.HasGone;
 
     /// <summary>The current entry's key in an array of the caller's own (empty with no current entry).</summary>
     public byte[] Key => CurrentKey.ToArray();
 
     /// <summary>The current entry's value, its overflow chain read and verified when it has one. When the tree changed
-    /// since the cursor was positioned the value is looked up by the current key (the path's nodes may have changed
+    /// since the cursor was positioned, or a page of the path is gone, the value is looked up by the current key (the path's nodes may have changed
     /// in place); a current entry the change deleted is the caller's defect and is refused loudly.</summary>
     public StoreStatus ReadValue(out byte[] value)
     {
         if (!HasCurrent) throw new InvalidOperationException("the cursor has no current entry");
-        if (_tree.Version != _positionedAt)
+        if (!IsOnItsPath)
         {
             var looked = _tree.TryGet(CurrentKey, out var current);
             if (looked == StoreStatus.Ok && current is null)
@@ -65,7 +67,8 @@ internal sealed class BTreeCursor
     private StoreStatus Step(bool forward)
     {
         if (!HasCurrent) return StoreStatus.Ok;
-        if (_tree.Version != _positionedAt)
+        _tree.Recycle();
+        if (!IsOnItsPath)
         {
             var key = Key;
             return Guard(() => Position(key, forward ? SeekRelation.GreaterThan : SeekRelation.LessThan, prefix: false));
@@ -100,7 +103,7 @@ internal sealed class BTreeCursor
     internal bool TryGoOnFrom(BTreeCursor last, ReadOnlySpan<byte> probe, SeekRelation relation, out StoreStatus status)
     {
         status = StoreStatus.Ok;
-        if (!last.HasCurrent || last._positionedAt != _tree.Version) return false;
+        if (!last.HasCurrent || !last.IsOnItsPath) return false;
         var (leaf, at, _) = last._path.Last;
         int found = Holds(leaf, at, probe) ? at : Holds(leaf, at - 1, probe) ? at - 1 : Holds(leaf, at + 1, probe) ? at + 1 : -1;
         if (found < 0) return false;
@@ -193,10 +196,10 @@ internal sealed class BTreeCursor
         while (!node.IsLeaf)
         {
             int child = KeySearch.Bound(node, probe, internalOrEqual);
-            StandOn(node, child);
+            _path.Add(node, child);
             node = _tree.Load(node.Child(child));
         }
-        StandOn(node, KeySearch.Bound(node, probe, leafOrEqual));
+        _path.Add(node, KeySearch.Bound(node, probe, leafOrEqual));
         _tree.CountSearches(_path.Count);
         Settle(forward: true);
     }
@@ -235,7 +238,7 @@ internal sealed class BTreeCursor
     {
         _path.Clear();
         HasCurrent = false;
-        (_leaf, _copied) = (null, null);
+        _keyBytes = 0;
     }
 
     /// <summary>From a leaf position that may lie past either end of its leaf, move to the nearest entry in the
@@ -248,9 +251,10 @@ internal sealed class BTreeCursor
             if (at >= 0 && at < leaf.Count)
             {
                 HasCurrent = true;
-                _leaf = leaf.Dirty ? null : leaf;
-                _at = at;
-                _copied = leaf.Dirty ? leaf.Key(at).ToArray() : null;
+                var key = leaf.Key(at);
+                if (key.Length > _key.Length) _key = new byte[key.Length];
+                key.CopyTo(_key);
+                _keyBytes = key.Length;
                 return;
             }
             if (!(forward ? CrossForward() : CrossBackward()))
@@ -295,22 +299,15 @@ internal sealed class BTreeCursor
         return false;
     }
 
-    /// <summary>Go down to <paramref name="node"/>. A cursor outlives the operation that moved it.</summary>
-    private void StandOn(BTreeNode node, int index)
-    {
-        node.Hold();
-        _path.Add(node, index);
-    }
-
     private void Descend(BTreeChild from, bool leftmost)
     {
         var node = _tree.Load(from);
         while (!node.IsLeaf)
         {
             int child = leftmost ? 0 : node.Count;
-            StandOn(node, child);
+            _path.Add(node, child);
             node = _tree.Load(node.Child(child));
         }
-        StandOn(node, leftmost ? 0 : node.Count - 1);
+        _path.Add(node, leftmost ? 0 : node.Count - 1);
     }
 }
