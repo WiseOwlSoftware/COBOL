@@ -60,10 +60,16 @@ internal sealed class FaultHostMedium : IHostMedium
         internal Dictionary<string, List<(long At, long Length)>> WrittenSinceARefusedSync { get; } = new(HostFile.PhysicalFileComparer);
 
         /// <summary>Where a removed file waits whose removal is not durable: a power loss brings back THAT file, with its identity.</summary>
-        internal Dictionary<string, string> Removed { get; } = new(HostFile.PhysicalFileComparer);
+        internal Dictionary<string, (string Waits, byte[] Bytes)> Removed { get; } = new(HostFile.PhysicalFileComparer);
 
         /// <summary>The path that a file had before it was given this one, where no directory has been made durable since: a power loss gives it the old one again.</summary>
         internal Dictionary<string, string> Moved { get; } = new(HostFile.PhysicalFileComparer);
+
+        /// <summary>The file at <paramref name="path"/> keeps its name from here on, whether its directory is made durable or not.</summary>
+        internal void NameIsDurable(string path)
+        {
+            if (Durable.TryGetValue(path, out var file)) file.Exists = true;
+        }
     }
 
     private readonly Disk _own = new();
@@ -148,6 +154,13 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Every counted operation, in order: its kind and its file's name.</summary>
     internal List<string> Log { get; } = [];
 
+    /// <summary>Run in the middle of a write of more than one byte, with its log entry and whether the part that is in the file ends at the border of two blocks: there a run unit can die. Else the part
+    /// is half of the write, which others may see, but which no death leaves.</summary>
+    internal Action<string, bool>? InAWrite { get; init; }
+
+    /// <summary>Run before a stream reads, with <c>read name</c>.</summary>
+    internal Action<string>? BeforeARead { get; init; }
+
     /// <summary>As <see cref="BeforeOperation"/>, for a test that has the medium before it has what is to be asked.</summary>
     internal Action<string>? WhenOperated { get; set; }
 
@@ -167,7 +180,7 @@ internal sealed class FaultHostMedium : IHostMedium
             case Fault.Die or Fault.DieInPart: Kill(); throw new Death();
             case Fault.Power: Kill(); LosePower(keepData: false); throw new Death();
             case Fault.PowerKeepingData: Kill(); LosePower(keepData: true); throw new Death();
-            case Fault.PowerKeepingSome: Kill(); LosePower(keepData: false, new Random(Seed)); throw new Death();
+            case Fault.PowerKeepingSome: Kill(); LosePower(keepData: false, Dice(Seed)); throw new Death();
         }
     }
 
@@ -225,28 +238,32 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Every file the medium touched keeps only what was synced (the bytes of its last sync; its name only when a
     /// directory sync made it durable) — or, with <paramref name="keepData"/>, the adversarial subset for a write-ahead rule:
     /// every PHYSICAL file keeps everything the operating environment was handed (its cache reached the medium), while the
-    /// files in the lock directory keep only what was synced; or, with <paramref name="dice"/>, any part of what was written since.</summary>
-    private void LosePower(bool keepData, Random? dice = null)
+    /// files in the lock directory keep only what was synced; or, with <paramref name="survives"/>, any part of what was written since: it is asked for each part whether the medium has it.</summary>
+    private void LosePower(bool keepData, Func<bool>? survives = null)
     {
         if (On is { } machine) machine.Boot = Guid.NewGuid();
         foreach (var (to, from) in OnDisk.Moved.ToArray())
         {
-            if (dice is not null && dice.Next(2) == 0) MoveIsDurable(to, from);   // both names, or neither
+            if (survives?.Invoke() is true) MoveIsDurable(to, from);   // both names, or neither
             else if (!File.Exists(from) && File.Exists(to)) HardLink.Create(from, to);
         }
         OnDisk.Moved.Clear();
         foreach (var (path, durable) in OnDisk.Durable.OrderBy(d => d.Key, StringComparer.Ordinal))
         {
             if (keepData && !InLockDirectory(path)) continue;
-            if (dice is not null)
+            if (survives is not null)
             {
-                if (OnDisk.Unsynced.TryGetValue(path, out var since)) durable.Bytes = WithSomeOf(durable.Bytes, since, dice);
-                if (File.Exists(path) != durable.Exists && dice.Next(2) == 0) durable.Exists = !durable.Exists;
+                if (OnDisk.Unsynced.TryGetValue(path, out var since)) durable.Bytes = WithSomeOf(durable.Bytes, since, survives);
+                if (File.Exists(path) != durable.Exists && survives()) durable.Exists = !durable.Exists;
             }
             if (durable.Exists)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                if (OnDisk.Removed.Remove(path, out string? waits)) File.Move(waits, path, overwrite: true);
+                if (OnDisk.Removed.Remove(path, out var aside))
+                {
+                    File.Move(aside.Waits, path, overwrite: true);
+                    durable.Bytes = aside.Bytes;
+                }
                 File.WriteAllBytes(path, durable.Bytes);
             }
             else if (File.Exists(path)) File.Delete(path);
@@ -259,7 +276,7 @@ internal sealed class FaultHostMedium : IHostMedium
     {
         OnDisk.Durable[to] = new() { Exists = true, Bytes = OnDisk.Durable[from].Bytes };
         OnDisk.Durable[from].Exists = false;
-        if (OnDisk.Removed.Remove(to, out string? waits)) File.Delete(waits);
+        if (OnDisk.Removed.Remove(to, out var aside)) File.Delete(aside.Waits);
         OnDisk.Moved.Remove(to);
     }
 
@@ -300,21 +317,33 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>The smallest unit that a medium writes whole or not at all.</summary>
     private const int Block = 512;
 
-    private static byte[] WithSomeOf(byte[] kept, List<(long At, byte[]? Bytes)> since, Random dice)
+    /// <summary>What the medium has of <paramref name="kept"/> and the writes <paramref name="since"/>. The host writes a block as it stands in its cache, so a write that has arrived brings with it what
+    /// was written to that block before.</summary>
+    private static byte[] WithSomeOf(byte[] kept, List<(long At, byte[]? Bytes)> since, Func<bool> survives)
     {
+        var inCache = new Dictionary<long, List<(long At, byte[] Bytes)>>();
         foreach (var (at, bytes) in since)
         {
             if (bytes is null)
             {
-                if (dice.Next(2) == 0) Array.Resize(ref kept, (int)at);
+                if (!survives()) continue;
+                Array.Resize(ref kept, (int)at);
+                foreach (long block in inCache.Keys.Where(b => b >= at / Block).ToArray()) inCache.Remove(block);
                 continue;
             }
             for (int from = 0, to; from < bytes.Length; from = to)
             {
-                to = (int)Math.Min(bytes.Length, ((at + from) / Block + 1) * Block - at);
-                if (dice.Next(2) == 0) continue;
-                if (kept.Length < at + to) Array.Resize(ref kept, (int)at + to);
-                bytes.AsSpan(from, to - from).CopyTo(kept.AsSpan((int)at + from));
+                long block = (at + from) / Block;
+                to = (int)Math.Min(bytes.Length, (block + 1) * Block - at);
+                if (!inCache.TryGetValue(block, out var waiting)) inCache[block] = waiting = [];
+                waiting.Add((at + from, bytes[from..to]));
+                if (!survives()) continue;
+                foreach (var (place, written) in waiting)
+                {
+                    if (kept.Length < place + written.Length) Array.Resize(ref kept, (int)place + written.Length);
+                    written.CopyTo(kept.AsSpan((int)place));
+                }
+                waiting.Clear();
             }
         }
         return kept;
@@ -341,15 +370,26 @@ internal sealed class FaultHostMedium : IHostMedium
         Written(path, at, bytes);
     }
 
-    /// <summary>The power fails now, whatever the fault was.</summary>
-    internal void FailPower()
+    /// <summary>The power fails now, whatever the fault was. <paramref name="survives"/>: whether the medium has the next part of what was not synced; null: it has nothing of that.</summary>
+    internal void FailPower(Func<bool>? survives = null)
     {
         Kill();
-        LosePower(keepData: false);
+        LosePower(keepData: false, survives);
     }
+
+    private static Func<bool> Dice(int seed)
+    {
+        var dice = new Random(seed);
+        return () => dice.Next(2) == 0;
+    }
+
+    /// <summary>The path of the file that a symbolic link at <paramref name="path"/> leads to, which may not be there: the medium has one file, whatever names lead to it.</summary>
+    internal static string EndOf(string path) =>
+        new FileInfo(path) is { LinkTarget: not null } link ? link.ResolveLinkTarget(returnFinalTarget: true)!.FullName : path;
 
     private FileStream Open(string kind, string path, FileMode mode, FileAccess access, FileShare share, FileOptions options)
     {
+        path = EndOf(path);
         Track(path);
         if (access != FileAccess.Read) Operation(kind, path);
         else if (_dead) throw new Death();
@@ -399,7 +439,8 @@ internal sealed class FaultHostMedium : IHostMedium
         {
             string waits = Path.Combine(Path.GetTempPath(), $"wo-removed-{Guid.NewGuid():N}");
             File.Move(hostPath, waits);
-            OnDisk.Removed[hostPath] = waits;
+            OnDisk.Removed[hostPath] = (waits, OnDisk.Durable[hostPath].Bytes);
+            OnDisk.Durable[hostPath].Bytes = [];   // a file that is made there later has nothing of this one
         }
         else File.Delete(hostPath);
     }
@@ -417,7 +458,7 @@ internal sealed class FaultHostMedium : IHostMedium
             {
                 string waits = Path.Combine(Path.GetTempPath(), $"wo-removed-{Guid.NewGuid():N}");
                 HardLink.Create(waits, to);
-                OnDisk.Removed[to] = waits;
+                OnDisk.Removed[to] = (waits, OnDisk.Durable[to].Bytes);
             }
             OnDisk.Moved[to] = from;
         }
@@ -437,7 +478,7 @@ internal sealed class FaultHostMedium : IHostMedium
             if (HostFile.PhysicalFileComparer.Equals(Path.GetDirectoryName(path), directory))
             {
                 durable.Exists = File.Exists(path);
-                if (OnDisk.Removed.Remove(path, out string? waits)) File.Delete(waits);
+                if (OnDisk.Removed.Remove(path, out var aside)) File.Delete(aside.Waits);
             }
     }
 
@@ -446,7 +487,9 @@ internal sealed class FaultHostMedium : IHostMedium
         if (_dead) throw new Death();
         OnListing?.Invoke();
         if (RefusesListing) throw new UnauthorizedAccessException($"the test medium refuses the listing of {directory}");
-        return HostMedium.Production.ListNames(directory, prefix);
+        var names = HostMedium.Production.ListNames(directory, prefix);
+        // Some names are random, and a run that is to repeat itself meets them in the order in which they were made.
+        return On is null || names.Count < 2 ? names : [.. names.OrderBy(n => File.GetCreationTimeUtc(Path.Combine(directory, n))).ThenBy(static n => n, StringComparer.Ordinal)];
     }
 
     public RegionLockResult PublishHolder(string directory, string name, out SidecarLockFiles.LockFileHolder? holder)
@@ -522,7 +565,11 @@ internal sealed class FaultHostMedium : IHostMedium
             bool outer = !_inside;
             _inside = true;
             long at = CanSeek ? Position : 0;
-            try { base.Write(buffer, offset, count); }
+            try
+            {
+                int first = outer ? StopInTheMiddle(buffer.AsSpan(offset, count)) : 0;
+                base.Write(buffer, offset + first, count - first);
+            }
             finally { if (outer) _inside = false; }
             if (outer) _medium.Written(_path, at, buffer.AsSpan(offset, count));
         }
@@ -543,9 +590,28 @@ internal sealed class FaultHostMedium : IHostMedium
             bool outer = !_inside;
             _inside = true;
             long at = CanSeek ? Position : 0;
-            try { base.Write(buffer); }
+            try { base.Write(buffer[(outer ? StopInTheMiddle(buffer) : 0)..]); }
             finally { if (outer) _inside = false; }
             if (outer) _medium.Written(_path, at, buffer);
+        }
+
+        /// <summary>Write the first part of <paramref name="buffer"/> where somebody is to act in the middle of a write. Returns how many bytes that is.</summary>
+        private int StopInTheMiddle(ReadOnlySpan<byte> buffer)
+        {
+            if (_medium.InAWrite is not { } act || buffer.Length < 2) return 0;
+            long toTheBlocksEnd = CanSeek ? CacheBlock - Position % CacheBlock : long.MaxValue;
+            bool isAtTheBorder = toTheBlocksEnd < buffer.Length;
+            int part = isAtTheBorder ? (int)toTheBlocksEnd : buffer.Length / 2;
+            base.Write(buffer[..part]);
+            base.Flush(false);
+            act($"write {System.IO.Path.GetFileName(_path)}", isAtTheBorder);
+            return part;
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (!_inside) _medium.BeforeARead?.Invoke($"read {System.IO.Path.GetFileName(_path)}");
+            return base.Read(buffer, offset, count);
         }
 
         public override void WriteByte(byte value) => Write([value], 0, 1);

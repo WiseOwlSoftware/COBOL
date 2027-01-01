@@ -1377,6 +1377,11 @@ COMMIT over every file of a run unit, keyed files included. What happens inside 
 `scripts/models/commit_model.py` executes the protocol: every order of steps, with two to four faults (a kill, a refusal, a
 power failure) and the steps of other programs at any operation. The tests run the real code over the fault-injecting medium
 (`FaultHostMedium`) in the same way.
+`CommitProofTests` runs several run units over it, each stopped before every write, sync, cut, rename, removal and lock, and
+searches the orders in which they go on, with deaths, refusals and the disk states that a power failure permits.
+`FileLifeProofTests` does the same with files that a transaction creates, replaces or deletes, with symbolic links and with
+records of varying length. A test run makes a few runs of each case and repeats those in which a wrong rule was once wrong. A
+change of the protocol runs both with `WISEOWL_COBOL_TEST_WHOLE_SWEEP` set to the number of runs of each case.
 
 **The idea.** Until the COMMIT nobody else sees a change and nothing is written to the file. The COMMIT writes all changes of one
 file as one section into a log beside the file and syncs the log. That sync is the decision, and the only one an ordinary COMMIT
