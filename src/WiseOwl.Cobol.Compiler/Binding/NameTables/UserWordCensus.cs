@@ -25,6 +25,7 @@ internal sealed class UserWordCensus
 {
     private readonly Dictionary<CobolName, UserWordKind> _firstType = [];
     private readonly HashSet<CobolName> _conflictReported = [];
+    private readonly HashSet<CobolName> _reusedProgramNames = [];
 
     /// <summary>Record one declaration or one use of <paramref name="word"/> as <paramref name="kind"/>. §2023:8.3.2.2 says
     /// "used": a word an element references as a type another element declares (the class-name a method INVOKEs, a
@@ -41,6 +42,11 @@ internal sealed class UserWordCensus
         if (UserWordKinds.MayShareOneName.Contains(kind)) _sharedName.Add((key, kind));
         if (_firstType.TryAdd(key, kind)) return null;
         var first = _firstType[key];
+        if (IsProgramNameReused(first, kind) && edition.Relaxes(RelaxedRules.ProgramNameReused))
+        {
+            if (first == UserWordKind.ProgramName) _firstType[key] = kind;   // a third type is compared with the word's use beside the program-name
+            return _reusedProgramNames.Add(key) ? first : null;
+        }
         return UserWordKinds.MayBeOneWord(first, kind, edition) || !_conflictReported.Add(key) ? null : first;
     }
 
@@ -57,10 +63,16 @@ internal sealed class UserWordCensus
     public static void Report(EditionContext edition, string word, UserWordKind first, UserWordKind second)
     {
         var refusal = Conflict(word, first, second, edition.Edition);
-        if (first == UserWordKind.ProgramName && NamesAnItemOrAProcedure(second) || second == UserWordKind.ProgramName && NamesAnItemOrAProcedure(first))
+        if (IsProgramNameReused(first, second))
             edition.Relaxed(RelaxedRules.ProgramNameReused, refusal);
         else
             edition.Error(refusal);
+    }
+
+    /// <summary>Whether the two types are the program-name and a name of an item, a file or a procedure: the pair of <see cref="RelaxedRules.ProgramNameReused"/>.</summary>
+    private static bool IsProgramNameReused(UserWordKind first, UserWordKind second)
+    {
+        return first == UserWordKind.ProgramName && NamesAnItemOrAProcedure(second) || second == UserWordKind.ProgramName && NamesAnItemOrAProcedure(first);
 
         static bool NamesAnItemOrAProcedure(UserWordKind kind) => kind is UserWordKind.DataName or UserWordKind.RecordName or UserWordKind.ConditionName
             or UserWordKind.IndexName or UserWordKind.FileName or UserWordKind.ParagraphName or UserWordKind.SectionName;
