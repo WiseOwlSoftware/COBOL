@@ -718,9 +718,9 @@ internal sealed class PagedFile
 
     /// <summary>The content that the statement <paramref name="edits"/> begins: empty, of <paramref name="kind"/>, its trees in <paramref name="orders"/>. It is <see cref="New"/> when the statement is done, and
     /// there is none before.</summary>
-    public ContentState Begin(StatementEdits edits, StoreKind kind, StoreOrders orders)
+    public ContentState Begin(StatementEdits edits, StoreKind kind, StoreOrders orders, bool isOnlyOne)
     {
-        var begun = ContentState.Empty(ContentMint, kind);
+        var begun = ContentState.Empty(ContentMint, kind) with { IsOnlyOne = isOnlyOne };
         _ordersOfNew = kind.Conflicts(Current.Kind) ? (begun.Number, orders) : null;
         edits.Begin(begun);
         return begun;

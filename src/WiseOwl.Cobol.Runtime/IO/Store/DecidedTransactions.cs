@@ -23,6 +23,19 @@ internal static class DecidedTransactions
         finally { handle.Close(); }
     }
 
+    /// <summary>Whether the store in <paramref name="pages"/> has a transaction that is prepared and was not refused by the log that decides (<see cref="Sharing.CommitAnswers.Ask"/>): what it did is the file's, and whoever
+    /// opens the file commits it.</summary>
+    internal static bool AreAwaited(IHostMedium medium, IPageMedium pages)
+    {
+        if (PagedFile.Open(pages, writable: false, coherent: false, StoreOrders.OfTransactions, out var store) != StoreStatus.Ok || KeyedStore.TransactionIds(store!, out var ids) != StoreStatus.Ok) return true;
+        foreach (ulong id in ids)
+        {
+            if (TransactionEntry.Of(store!, id, out var entry) != StoreStatus.Ok) return true;
+            if (entry?.Prepared is { } commit && (commit.IsDecided || CommitAnswers.Ask(medium, commit.First, commit.Id) is not CommitDecision.NotCommitted)) return true;
+        }
+        return false;
+    }
+
     private static bool Note(string path, StoreHandle handle, Predicate<TransactionId> isDecided)
     {
         var file = new RunUnitPageMedium();

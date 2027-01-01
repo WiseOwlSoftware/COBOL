@@ -53,7 +53,7 @@ public sealed class StoreContentTests
         {
             case 0:
                 if (store.New is { } before) edits.Drop(before.Number);
-                store.Begin(edits, Kinds[random.Next(Kinds.Length)], Orders);
+                store.Begin(edits, Kinds[random.Next(Kinds.Length)], Orders, isOnlyOne: false);
                 model.New = [];
                 return store.Execute(edits, out _);
             case 1 when store.New is { } made:
@@ -140,7 +140,7 @@ public sealed class StoreContentTests
         for (int round = 0; round < 40; round++)
         {
             var edits = new StatementEdits().Clear();
-            uint number = store.Begin(edits, Kinds[0], Orders).Number;
+            uint number = store.Begin(edits, Kinds[0], Orders, isOnlyOne: false).Number;
             Assert.Equal(StoreStatus.Ok, store.Execute(edits, out _));
             for (int n = 1; n <= 4000; n++)
             {

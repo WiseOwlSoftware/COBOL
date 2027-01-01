@@ -160,6 +160,7 @@ internal sealed record MetaPage(
     private const int SegmentCountOffset = 172;
     private const int HeldOffset = 173;
     private const int StartSegmentOffset = 174;
+    private const int IsOnlyOneOffset = 175;   // of a content's own page (ContentPage) alone
     private const int StartOffset = 176;
     private const int NextSequenceOffset = 180;
     private const int ChainOffset = 188;
@@ -247,6 +248,7 @@ internal sealed record MetaPage(
         content.Prime.Write(s[PrimeRootOffset..]);
         content.LongFrames.Write(s[LongFramesOffset..]);
         content.Since.Write(s[SinceOffset..]);
+        s[IsOnlyOneOffset] = content.IsOnlyOne ? (byte)1 : (byte)0;
         BinaryPrimitives.WriteUInt32LittleEndian(s[ContentOffset..], content.Number);
         if (content.Kind.Slots is { } layout)
         {
@@ -279,7 +281,7 @@ internal sealed record MetaPage(
             }
         }
         return new ContentState(BinaryPrimitives.ReadUInt32LittleEndian(page[ContentOffset..]), kind, PagePointer.Read(page[PrimeRootOffset..]), alternates, PagePointer.Read(page[LongFramesOffset..]),
-            PagePointer.Read(page[SinceOffset..]));
+            PagePointer.Read(page[SinceOffset..])) { IsOnlyOne = page[IsOnlyOneOffset] != 0 };
     }
 
     /// <summary>The meta <paramref name="page"/> holds as slot <paramref name="self"/>, or null when it does not

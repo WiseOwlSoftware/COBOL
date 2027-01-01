@@ -11,13 +11,16 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <param name="Since">The root of the tree of the records that other programs wrote while a transaction was giving the store this content (<see cref="TreeId.Since"/>).</param>
 internal sealed record ContentState(uint Number, StoreKind Kind, PagePointer Prime, IReadOnlyList<PagePointer> Alternates, PagePointer LongFrames, PagePointer Since)
 {
+    /// <summary>The transaction that gives the store this content made the file, so nobody has another one to see (<see cref="StoreContent.IsOnlyOne"/>). Nothing of the current content.</summary>
+    public bool IsOnlyOne { get; init; }
+
     /// <summary>A content with no record.</summary>
     public static ContentState Empty(uint number, StoreKind kind) =>
         new(number, kind, PagePointer.None, Enumerable.Repeat(PagePointer.None, kind.AlternateKeyCount).ToArray(), PagePointer.None, PagePointer.None);
 }
 
 /// <summary>The records of a store: the trees they are in, and the slots of a relative file. A store has one content that everybody works in (<see cref="PagedFile.Current"/>), and while a transaction
-/// replaces it (§2023:14.9.27.4 GR18 under APPLY COMMIT) a second one (<see cref="PagedFile.New"/>), which that transaction alone sees. The trees of the transactions are the store's.</summary>
+/// replaces it (§2023:14.9.27.4 GR18 under APPLY COMMIT) a second one (<see cref="PagedFile.New"/>), which that transaction alone sees, or, in a file that the transaction created, everybody. The trees of the transactions are the store's.</summary>
 internal sealed class StoreContent
 {
     /// <summary>The number of the content a store is created with; those that transactions give it follow.</summary>
@@ -52,6 +55,9 @@ internal sealed class StoreContent
 
     /// <inheritdoc cref="ContentState.Kind"/>
     public StoreKind Kind => _from.Kind;
+
+    /// <inheritdoc cref="ContentState.IsOnlyOne"/>
+    public bool IsOnlyOne => _from.IsOnlyOne;
 
     /// <summary>The slots of a relative file's records; null when the records are in the trees.</summary>
     public RecordSlots? Slots { get; private set; }
@@ -133,7 +139,7 @@ internal sealed class StoreContent
     public void BecomeCurrent(DroppedTrees dropped)
     {
         Leave(dropped, _since, _from.Since, 0);
-        _from = _from with { Since = PagePointer.None };
+        _from = _from with { Since = PagePointer.None, IsOnlyOne = false };
     }
 
     private static void Leave(DroppedTrees dropped, BTree? tree, PagePointer root, uint extentPages)

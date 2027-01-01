@@ -52,6 +52,7 @@ public sealed class CommitOverSeveralFilesTests
         ["no plain file, again"] = new(true, R, I),
         ["two plain files, again"] = new(true, P, Q),
         ["created, replaced, deleted"] = new(false, P with { Change = Change.Create }, I, Q with { Change = Change.Replace }, new("D", FileOrg.Sequential, Change.Delete)),
+        ["created stores"] = new(false, R with { Change = Change.Create }, I with { Change = Change.Create }),
         ["another in its place"] = new(false, I with { Change = Change.PutInPlace }),
         ["others in their places"] = new(false, P, R with { Change = Change.PutInPlace }, I, new("J", FileOrg.Indexed, Change.PutInPlace)),
     };
@@ -336,6 +337,12 @@ public sealed class CommitOverSeveralFilesTests
     [InlineData("two plain files, again", true, true)]
     [InlineData("created, replaced, deleted", false, false)]
     [InlineData("created, replaced, deleted", true, true)]
+    [InlineData("created stores", false, false)]
+    [InlineData("created stores", true, true)]
+    [InlineData("another in its place", false, false)]
+    [InlineData("another in its place", true, true)]
+    [InlineData("others in their places", false, false)]
+    [InlineData("others in their places", true, true)]
     public void A_second_death_changes_nothing_of_what_was_decided(string name, bool losesPower, bool losesPowerAgain)
     {
         var scene = Scenes[name];
@@ -379,6 +386,12 @@ public sealed class CommitOverSeveralFilesTests
     [InlineData("two plain files, again", true, true)]
     [InlineData("created, replaced, deleted", false, false)]
     [InlineData("created, replaced, deleted", true, true)]
+    [InlineData("created stores", false, false)]
+    [InlineData("created stores", true, true)]
+    [InlineData("another in its place", false, false)]
+    [InlineData("another in its place", true, true)]
+    [InlineData("others in their places", false, false)]
+    [InlineData("others in their places", true, true)]
     public void A_commit_that_was_answered_survives_a_death_in_the_next_open_and_in_the_one_after(string name, bool losesPower, bool losesPowerAgain)
     {
         var scene = Scenes[name];

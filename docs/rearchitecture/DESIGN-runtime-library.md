@@ -2755,13 +2755,17 @@ control gives a file that stands a new content, and the old one has to come back
 - **Who sees what.** The connectors under commit control see the new content, everybody else the current one. The run units that Table 19 admits beside an OPEN OUTPUT go on in the file as it was,
   and a record that one of them writes meanwhile goes into both contents, with its key in the tree `TreeId.Since` of the new one: it is in the file after the COMMIT and after the ROLLBACK. A REWRITE or DELETE
   of such a record is done in both as well. A number or key that either content has is taken for everybody.
+- **A file that the transaction created** has no content before the new one, which is marked so (`StoreContent.IsOnlyOne`): everybody sees it. The transaction holds its records there like the ones it adds to any file, '51'
+  for another connector (DOC-A.1-152), but has no entry for each of them: a record there that is not in `TreeId.Since` is the transaction's (`KeyedStore.GiverOf`). An empty file that was there before is no created one,
+  and the others see that it has no record.
 - **Other attributes.** A new content with other attributes than the current one refuses every other OPEN with '39' until the transaction ends, for a record of one content could not be put into the other. A program
   that does not know the collating sequences of a content passes over its edits; the content is then behind (`StoreContent.IsBehind`), and the log keeps them until somebody who knows the
   sequences has made a checkpoint. The order of record numbers needs no description, so slots are never passed over.
   A run unit that was killed can have left such edits, and nobody else may come: the transaction of an OPEN OUTPUT that finds them (`PagedFile.IsLeftBehindFor`) then does not begin a content in that store, whose log
   would grow until the OPEN OUTPUT's transaction ends, but puts another file in its place, as it does for a file that holds no store. Where the file is open elsewhere, that run unit makes the checkpoints.
 - **A file that is not there** is made with an empty store first and noted as made by the transaction. Its store's part of the COMMIT or ROLLBACK is the whole of it (`StoreCreation`): the directory is synced before
-  the COMMIT, and a ROLLBACK removes the file unless it is another program's now or has a record of one (`PagedFile.HasNoRecords`). The death of the run unit does the same at the next entry.
+  the COMMIT, and a ROLLBACK removes the file unless it is another program's now or has a record of one (`PagedFile.HasNoRecords`). The death of the run unit does the same at the next entry, unless the store
+  has the transaction prepared for a COMMIT over several files and the log that decides does not say that it was refused (`DecidedTransactions.AreAwaited`): then the OPEN commits it.
 - **After a DELETE FILE** in the same transaction the OPEN OUTPUT takes the removal back and replaces the content.
 - **A file that holds no relative or indexed store**, or a damaged one, has no room for a new content. An OPEN OUTPUT without commit control makes the file anew (`PagedFile.Create`). Under commit
   control the transaction does what a DELETE FILE and a creation do (`KeyedConnector.PutsAnotherFileInPlace`): it notes the old file as removed, which stays where it is, held against everybody, and

@@ -71,7 +71,7 @@ internal abstract partial class KeyedConnector
         }
         else if (Lock(FileTaking.Existing) is { } refused) return refused;
         if (Attach(create: false) is { } unattached) return unattached;
-        var replaced = InStoreMutex(() => AttachedStore.ReplaceContent(DeclaredAttributes, Orders, _storeHandle!.Regions));
+        var replaced = InStoreMutex(() => AttachedStore.ReplaceContent(DeclaredAttributes, Orders, _storeHandle!.Regions, isCreated: Changes is { Changes.Created: not null }));
         if (replaced == StoreStatus.UnfinishedTransaction) return held;
         if (Failed(replaced) is { } failed) return failed;
         if (changes is { Changes: { Removed: not null, NewFile: null } })
