@@ -59,6 +59,38 @@ public sealed class PendingCheckpointTests
         store.Account();
     }
 
+    /// <summary>Windows lets a call that makes a file longer, or maps it, wait until the sync on its way has ended. So a checkpoint takes the room for the statements that go on beside it before it
+    /// syncs: none of them asks the host for more, as long as no statement has to wait for the checkpoint itself.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Statements_beside_a_checkpoint_on_its_way_neither_lengthen_nor_map_the_file(bool maps)
+    {
+        const int records = 60_000, memory = 1_600;
+        string text = new('x', 300);
+        var medium = new MemoryPageMedium();
+        var handle = medium.Open("A");
+        handle.Maps = maps;
+        var store = Created(handle, memory);
+        static int Key(int n) => (int)(n * 7_919L % records);
+        int n = 0, checkpoints = 0;
+        for (; n < records / 2; n++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, Key(n), text));
+        handle.HoldSyncs = true;
+        for (; n < records; n++)
+        {
+            bool underWay = handle.IsHoldingSync;
+            int before = handle.Operations.Count, views = handle.ViewsMade;
+            Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, Key(n), text));
+            if (!underWay) continue;
+            Assert.DoesNotContain(handle.Operations.Skip(before), static operation => operation[0] == 'A');
+            Assert.Equal(views, handle.ViewsMade);
+            if (store.Dirty < store.Pages.ChangedForWaiting - 8) continue;
+            handle.Answer();
+            checkpoints++;
+        }
+        Assert.True(checkpoints >= 2, $"{checkpoints} checkpoints");
+    }
+
     /// <summary>The program dies with a checkpoint on its way: every answered statement is there. The power fails: the file is the last one that was synced and some number of statements after it.</summary>
     [Fact]
     public void A_death_and_a_power_failure_with_a_checkpoint_on_its_way_fall_back_to_the_meta_before_it()
@@ -228,11 +260,11 @@ public sealed class PendingCheckpointTests
         Assert.Equal(content, StoreKit.Show(Opened(medium.Open("B"))));
     }
 
-    /// <summary>A host that does not answer does not let the changes in memory grow without end: a statement waits when they and the sixteen pages that a store keeps are all of the memory.</summary>
+    /// <summary>A host that does not answer does not let the changes in memory grow without end: a statement waits when they are three quarters of the memory.</summary>
     [Fact]
-    public async Task A_statement_waits_when_the_changes_fill_the_memory_and_the_host_has_not_answered()
+    public async Task A_statement_waits_when_the_changes_are_most_of_the_memory_and_the_host_has_not_answered()
     {
-        const int memory = 400, full = memory - 16;
+        const int memory = 400, full = 300;
         var medium = new MemoryPageMedium();
         var handle = medium.Open("A");
         var store = Created(handle, memory);

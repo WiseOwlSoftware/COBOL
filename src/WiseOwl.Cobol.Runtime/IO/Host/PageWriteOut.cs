@@ -13,17 +13,21 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// whatever the device could do at once: 12,000 of them took 230 ms on NTFS and 810 ms on ReFS, and 100 and 220 ms when several threads had written them out before it.
 /// <para>It promises nothing. <c>FlushFileBuffers</c> follows and finds little to do, and its answer alone says that the bytes are durable. A page the device refuses here is a refusal of the sync all the
 /// same: nothing says that the host would ask the device for it again.</para>
+/// <para>It goes through a view of the file, so it is for a file held alone on a disk <see cref="HostSpace.WritesThroughMapping"/> knows: nobody can shorten a file with a view on it.</para>
 /// </summary>
 internal sealed class PageWriteOut
 {
+    /// <summary>What <c>FlushViewOfFile</c> answers now and then while the host itself writes the same pages out. They are still to be written, and the sync writes them.</summary>
+    private const int ERROR_LOCK_VIOLATION = 33;
+
     /// <summary>With fewer stretches than this the threads take longer than they save.</summary>
     private const int WorthThreads = 64;
 
     /// <summary>As many pages on their way at once. More were faster on ReFS and slower on NTFS.</summary>
     private const int Threads = 8;
 
-    /// <summary>More stretches than this are not remembered (16 MiB of memory): the sync finds the rest itself.</summary>
-    private const int MostStretches = 1 << 20;
+    /// <summary>More stretches than this are not remembered (1 MiB of memory): the sync finds the rest itself.</summary>
+    private const int MostStretches = 1 << 16;
 
     private readonly Lock _gate = new();
     private List<(long At, long Bytes)> _written = [];
@@ -31,7 +35,6 @@ internal sealed class PageWriteOut
     /// <summary><paramref name="bytes"/> bytes were written at <paramref name="at"/>.</summary>
     public void Wrote(long at, int bytes)
     {
-        if (!OperatingSystem.IsWindows()) return;
         lock (_gate)
         {
             if (_written.Count > 0 && _written[^1] is var last && last.At + last.Bytes == at) _written[^1] = (last.At, last.Bytes + bytes);
@@ -68,7 +71,8 @@ internal sealed class PageWriteOut
             void Work()
             {
                 for (int i; Volatile.Read(ref refused) == 0 && (i = Interlocked.Increment(ref next)) < written.Count;)
-                    if (!Kernel32.FlushViewOfFile(start + (nint)(written[i].At - from), (nuint)written[i].Bytes)) Interlocked.CompareExchange(ref refused, Marshal.GetLastPInvokeError(), 0);
+                    if (!Kernel32.FlushViewOfFile(start + (nint)(written[i].At - from), (nuint)written[i].Bytes) && Marshal.GetLastPInvokeError() is var error and not ERROR_LOCK_VIOLATION)
+                        Interlocked.CompareExchange(ref refused, error, 0);
             }
             // Threads of their own: each waits for the device nearly all the time, and the program's own work can need every thread of the pool.
             var others = new Thread[Threads - 1];

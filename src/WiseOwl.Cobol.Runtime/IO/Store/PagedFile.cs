@@ -872,11 +872,11 @@ internal sealed class PagedFile
     /// <summary>Whether what is in memory is all of the store: the orders of all its trees are known, or those that are not had no statement.</summary>
     private bool KnowsAll => !Orders.TransactionsAlone && !Current.IsBehind && New is not { IsBehind: true };
 
-    private bool IsCheckpointDue => KnowsAll && (_dirty > Pages.ChangedForCheckpoint(_pageCount) || _log.BytesSinceStart - (_pending?.LogBytes ?? 0) > LogCap
+    private bool IsCheckpointDue => KnowsAll && (_dirty > Pages.ChangedForCheckpoint || _log.BytesSinceStart - (_pending?.LogBytes ?? 0) > LogCap
         || _slotEdits > DueSlots);
 
     /// <summary>What is in memory or in the log is so much that a statement waits for a checkpoint that is on its way.</summary>
-    private bool IsFull => _dirty > Pages.ChangedForWaiting(_pageCount) || _log.BytesSinceStart > MostLogCaps * LogCap || _slotEdits > MostLogCaps * DueSlots;
+    private bool IsFull => _dirty > Pages.ChangedForWaiting || _log.BytesSinceStart > MostLogCaps * LogCap || _slotEdits > MostLogCaps * DueSlots;
 
     /// <summary>A CLOSE of the file: what this run unit changed since the last checkpoint is made durable by one, with one wait. A file it did not change is left as it is.
     /// The views of the log are given back, whatever the answer: one of them keeps the file open. The log makes another at its next record.</summary>
@@ -1011,9 +1011,10 @@ internal sealed class PagedFile
         if (_log.Reserve(0) != LogRoom.Ready) return StoreStatus.PermanentError;
         if (!wait) _log.MakeNextReady();
         if (!SeeGrowth()) return StoreStatus.PermanentError;
-        // Windows holds up whoever makes the file longer while it writes the file to its disk. So there is room now for every node the statements can change before one waits for the sync, and a small file
-        // has no more nodes than pages. They can do without: it is no error when there is no room for that.
-        if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 2, (ulong)Pages.ChangedForWaiting(_pageCount)), ahead: false);
+        // Windows holds up whoever makes the file longer while it writes the file to its disk. So there is room now for every node the statements can change before one waits for the sync, for the lists of
+        // the pages they free and for the statement that passes the limit; in a small file for half as many as it has pages. They can do without: it is no error when there is no room for that.
+        int changes = Pages.ChangedForWaiting;
+        if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 2, (ulong)(changes + changes / 32 + 32)), ahead: false);
         // The meta names spare extents of one size, those of the content the statements go on in.
         uint extentPages = Current.Kind.Slots?.PagesPerExtent ?? 0;
         if (extentPages > 0)
