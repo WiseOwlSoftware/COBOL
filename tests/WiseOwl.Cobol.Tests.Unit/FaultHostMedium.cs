@@ -384,7 +384,7 @@ internal sealed class FaultHostMedium : IHostMedium
     }
 
     /// <summary>The path of the file that a symbolic link at <paramref name="path"/> leads to, which may not be there: the medium has one file, whatever names lead to it.</summary>
-    private static string EndOf(string path) =>
+    internal static string EndOf(string path) =>
         new FileInfo(path) is { LinkTarget: not null } link ? link.ResolveLinkTarget(returnFinalTarget: true)!.FullName : path;
 
     private FileStream Open(string kind, string path, FileMode mode, FileAccess access, FileShare share, FileOptions options)

@@ -32,6 +32,7 @@ internal sealed class ScenePages(FaultHostMedium.Machine machine)
     /// <summary>Do a statement that may open the file at <paramref name="path"/>, for <paramref name="actor"/>, whose every write, sync and cut of a page is a step, or for nobody of the scene.</summary>
     internal void Open(FileRegistry registry, FileOrg org, string path, Interleaving.Actor? actor, Action open)
     {
+        path = FaultHostMedium.EndOf(path);   // the OPEN follows a link
         PageMediumObserver.AtPath = at =>
             HostFile.IdentityAt(at) is { } file && Known(file) is { } pages && pages.Open("asks").Length > 0 ? new SteppingPageMedium(() => pages, at, machine, actor) : null;
         if (org is not FileOrg.Sequential)   // the pages are asked for when the file is there

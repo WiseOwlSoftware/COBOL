@@ -33,8 +33,10 @@ public sealed class FileLifeProofTests(ITestOutputHelper output) : ProofTests(ou
         ["deleted"] = new(OneOfEach, [Dies(Commits(Each(Delete)), Commits(Each(Replace)))]),
         ["deleted and made anew"] = new(OneOfEach, [Dies(RollsBack(Each(Delete)), Commits([.. Each(Delete), .. Each(Replace)]))]),
         ["one of each deed"] = new(OneOfEach, [Dies(Commits((0, Delete), (1, Replace), (2, Add)), Commits((0, Add), (1, Delete), (2, Replace)), Commits((0, Replace), (1, Add), (2, Delete)))]),
-        ["by a link"] = new(OneOfEach, [Dies(Lifetime), Lives(Commits(Each(Add)))], LinkedFor: "DA" + LifeRun.Afterwards),
-        ["created by a link"] = new(OneOfEach, [Dies(RollsBack(Each(Replace)), Commits(Each(Replace)))], AreThere: false, LinkedFor: "D"),
+        ["by a link"] = new(OneOfEach, [Dies(Lifetime), Lives(Commits(Each(Add)))], LinkedFor: "D"),
+        ["created by a link"] = new(OneOfEach, [Dies(Lifetime)], AreThere: false, LinkedFor: "D"),
+        ["by the name, and a link is used afterwards"] = new(OneOfEach, [Dies(Lifetime), Lives(Commits(Each(Add)))], LinkedFor: "A" + LifeRun.Afterwards),
+        ["by a link, of another form"] = new(OneOfEach, [Dies(Commits(Each(Replace)), Commits(Each(Add)))], LinkedFor: "D", IsOfAnotherForm: true),
         ["created, and another adds"] = new(OneOfEach, [Dies(Commits(Each(Replace))), Lives(Commits(Each(Add)))], AreThere: false),
         ["replaced, and another adds"] = new(OneOfEach, [Dies(Commits(Each(Replace))), Lives(Commits(Each(Add)))]),
         ["deleted, and another adds"] = new(OneOfEach, [Dies(Commits(Each(Delete))), Lives(Commits(Each(Add)))]),
@@ -65,9 +67,9 @@ public sealed class FileLifeProofTests(ITestOutputHelper output) : ProofTests(ou
 
     public static TheoryData<string> Of(params string[] scenes) => [.. scenes];
 
-    public static TheoryData<string> Alone => Of("created", "created by adding", "created and rolled back", "replaced", "replaced, of another form", "deleted", "deleted and made anew", "one of each deed", "created by a link");
+    public static TheoryData<string> Alone => Of("created", "created by adding", "created and rolled back", "replaced", "replaced, of another form", "deleted", "deleted and made anew", "one of each deed", "created by a link", "by a link, of another form");
 
-    public static TheoryData<string> Several => Of("by a link", "created, and another adds", "replaced, and another adds", "deleted, and another adds", "varying", "changed afterwards without a COMMIT");
+    public static TheoryData<string> Several => Of("by a link", "by the name, and a link is used afterwards", "created, and another adds", "replaced, and another adds", "deleted, and another adds", "varying", "changed afterwards without a COMMIT");
 
     [Theory]
     [MemberData(nameof(Alone))]

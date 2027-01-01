@@ -41,8 +41,7 @@ internal sealed record LifePlan(string Name, Transaction[] Transactions, bool Ma
 /// <param name="Files">The organization of each file.</param>
 /// <param name="Units">The run units, the one that goes first before the others.</param>
 /// <param name="AreThere">The files are there before the first run unit begins, with one record each.</param>
-/// <param name="LinkedFor">The names of the run units that reach each file by a symbolic link in another directory, and <see cref="LifeRun.Afterwards"/> when those who come afterwards do. The log is beside the link
-/// (DESIGN-runtime-library.md 2.2.2.13), so a scene whose run units come by different names shows that limit.</param>
+/// <param name="LinkedFor">The names of the run units that reach each file by a symbolic link in another directory, and <see cref="LifeRun.Afterwards"/> when those who come afterwards do.</param>
 /// <param name="IsVarying">A sequential file has records of varying length, and a death in the middle of a WRITE leaves the part of it that is in the first of two blocks of the host's cache.</param>
 /// <param name="IsOfAnotherForm">What is there as a relative or indexed file is a text, so an OPEN OUTPUT puts another file in its place.</param>
 internal sealed record LifeScene(FileOrg[] Files, LifePlan[] Units, bool AreThere = true, string LinkedFor = "", bool IsVarying = false, bool IsOfAnotherForm = false);
