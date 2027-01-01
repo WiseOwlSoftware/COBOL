@@ -184,7 +184,11 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
     public bool ArePagesOnTheirWay => _onTheirWay is { AreWritten: false };
 
     /// <summary>The checkpoint is over: nothing asks for its pages here any more.</summary>
-    public void ForgetPagesOnTheirWay() => _onTheirWay = null;
+    public void ForgetPagesOnTheirWay()
+    {
+        _onTheirWay = null;
+        _cache.LetGoOfWritten();
+    }
 
     /// <summary>Hold <paramref name="page"/>, which a checkpoint of this store wrote, in the cache, as the node <paramref name="node"/> when it is one.</summary>
     public void Keep(uint number, byte[] page, BTreeNode? node) => _cache.PutChanged(number, page).Node = node;

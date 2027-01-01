@@ -227,6 +227,42 @@ public sealed class PendingCheckpointTests
         StoreKit.AssertNoNeededPageWritten(medium);
     }
 
+    /// <summary>A disk so slow that every statement runs while the pages of a checkpoint are still to be written, or waits for the answer: the one that waited begins the next checkpoint at once, so none
+    /// finds them written. The arrays of the pages that left the cache meanwhile are used again all the same. Otherwise the process would grow with every checkpoint.</summary>
+    [Fact]
+    public void Statements_that_only_run_while_pages_are_written_leave_no_array_behind()
+    {
+        const int records = 6_000, limit = 1_200, checkpoints = 12;
+        var handle = new MemoryPageMedium().Open("A");
+        var memory = new StoreMemory(limit, static () => false);
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, memory));
+        for (int i = 0; i < records; i++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, i, new string('x', 200)));
+        Assert.Equal(StoreStatus.Ok, store!.MakeCheckpoint());
+        int made = memory.ArraysMade, answers = 0;
+        handle.HoldSyncs = true;
+        var random = new Random(1);
+        var status = StoreStatus.Ok;
+        var statements = new Thread(() =>
+        {
+            while (Volatile.Read(ref answers) < checkpoints && status == StoreStatus.Ok) status = StoreKit.Put(store, random.Next(records), new string('y', 200));
+        }) { IsBackground = true };
+        statements.Start();
+        while (answers < checkpoints && statements.IsAlive)
+            // Only a statement that waits for the answer sleeps for long.
+            if (Waits() && Thread.Yield() && Waits())
+            {
+                handle.Answer();
+                Interlocked.Increment(ref answers);
+                while (handle.IsHoldingSync && Waits()) Thread.Yield();
+            }
+            else Thread.Sleep(1);
+        statements.Join();
+        Assert.Equal(StoreStatus.Ok, status);
+        Assert.InRange(memory.ArraysMade - made, 0, limit);
+
+        bool Waits() => handle.IsHoldingSync && (statements.ThreadState & ThreadState.WaitSleepJoin) != 0;
+    }
+
     /// <summary>The host refuses a page of the checkpoint (the first, one in the middle) before it was asked for the sync. Nothing it had is in doubt: a statement that is refused the page again has
     /// done nothing and answers '30', the next one writes all pages, and the store goes on. Somebody who finds the file in between has every statement.</summary>
     [Theory]

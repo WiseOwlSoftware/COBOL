@@ -273,11 +273,7 @@ internal sealed class PageCache
     /// pages that <paramref name="beingWritten"/> holds.</summary>
     public void Recycle(CheckpointPages? beingWritten = null)
     {
-        if (_leftUnwritten.Count > 0 && beingWritten is not { AreWritten: false })
-        {
-            _left.AddRange(_leftUnwritten);
-            _leftUnwritten.Clear();
-        }
+        if (_leftUnwritten.Count > 0 && beingWritten is not { AreWritten: false }) LetGoOfWritten();
         if (_left.Count == 0 && _leftArrays.Count == 0) return;
         foreach (var entry in _left)
             if (beingWritten is not null && beingWritten.Holds(entry.Page)) _leftUnwritten.Add(entry);
@@ -285,6 +281,14 @@ internal sealed class PageCache
         _left.Clear();
         foreach (byte[] array in _leftArrays) Keep(array);
         _leftArrays.Clear();
+    }
+
+    /// <summary>A checkpoint has written its pages: those that left the cache meanwhile are as the others that did. Its end says so as well, for the statements can have run while it wrote and waited from then on,
+    /// and the next one they find is another.</summary>
+    public void LetGoOfWritten()
+    {
+        _left.AddRange(_leftUnwritten);
+        _leftUnwritten.Clear();
     }
 
     /// <summary>Nobody reads <paramref name="array"/> any more.</summary>
