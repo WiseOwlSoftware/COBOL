@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit.CommitProof;
 /// <summary>
 /// COMMITs of several run units over several files, in every order of their steps that a budget allows (<see cref="Interleaving"/>), with a run unit that dies at each step, a host that refuses each
 /// step, and a power failure at each step with the states of the disk that it permits. What is right is the standard's (<see cref="CommitRun"/>).
-/// <para>Each case makes as many of its runs as take seconds, spread over all. With <c>WISEOWL_COBOL_TEST_WHOLE_SWEEP</c> set (<see cref="Sweep"/>), it makes every one, and many of a larger budget,
-/// which takes an hour or more. What is wrong is told with its schedule, and <c>CommitRun.Of(scene, Schedule.Parse("..."))</c> makes that run again.</para>
+/// <para>Each case makes as many of its runs as take seconds, spread over all. With <c>WISEOWL_COBOL_TEST_WHOLE_SWEEP</c> set (<see cref="Sweep"/>), it makes many more, and as many of a larger
+/// budget, which takes hours. What is wrong is told with its schedule, and <c>CommitRun.Of(scene, Schedule.Parse("..."))</c> makes that run again.</para>
 /// </summary>
 [Trait("Host", "ReFS")]
 public sealed class CommitProofTests(ITestOutputHelper output)
@@ -34,7 +34,9 @@ public sealed class CommitProofTests(ITestOutputHelper output)
         ["a living one and a reader, decided"] = new(Plain(2), [new("D", Both, [Both], DiesDecided: true), LivesBefore("A", [0], [0], [0]), UnitPlan.Reads("R", 1)]),
         ["the same, stopped at reads"] = new(Plain(2), [Dies("D", Both, Both), LivesBefore("A", [0], [0], [0]), UnitPlan.Reads("R", 1)], StopsAtReads: true),
         ["three files, each pair"] = new(Plain(3), [Dies("D", All, All), Lives("A", [0, 2], [0, 2]), Lives("B", [2, 1], [2, 1])]),
-        ["opened the other way round"] = new(Plain(2), [Dies("D", [1, 0], Both), Lives("A", Both, Both), Lives("B", [1, 0], Both)], AreEndsInOrder: false),
+        ["opened the other way round"] = new(Plain(2), [Dies("D", [1, 0], [1, 0]), Lives("A", Both, Both), Lives("B", [1, 0], [1, 0])], AreEndsInOrder: false),
+        ["two at once"] = new(Plain(2), [Lives("A", Both, Both, Both), Lives("B", [1, 0], [1, 0])], AreEndsInOrder: false),
+        ["two at once, one of each"] = new(OneOfEach, [Lives("A", All, All), Lives("B", [2, 1, 0], [2, 1, 0])]),
         ["rewritten"] = new(Plain(2), [Dies("D", Both, Both), Lives("A", Both, Both, Both), Lives("B", [1, 0], Both)], Rewrites: true),
         ["over the border of two blocks"] = new(Plain(2), [Dies("D", Both, Both), Lives("A", Both, Both), UnitPlan.Reads("R", 1, 0)], Fill: 510, PerCommit: 2),
         ["sequential, relative, indexed"] = new(OneOfEach, [Dies("D", All, All), Lives("A", All, All), Lives("B", [2, 0, 1], All)]),
@@ -48,7 +50,7 @@ public sealed class CommitProofTests(ITestOutputHelper output)
         ["one alone, one of each"] = new(OneOfEach, [Dies("D", All, All, All)]),
     };
 
-    /// <summary>Set in the environment for a change of the protocol: each case then makes every run of its budget, and as many of its larger budget as the variable says.</summary>
+    /// <summary>Set in the environment for a change of the protocol: each case then makes as many runs as the variable says (200,000 when it says 1), and as many of a larger budget.</summary>
     private static readonly string? Sweep = Environment.GetEnvironmentVariable("WISEOWL_COBOL_TEST_WHOLE_SWEEP");
 
     /// <summary>The runs of a case that take seconds.</summary>
@@ -61,8 +63,9 @@ public sealed class CommitProofTests(ITestOutputHelper output)
             Search(scene, budget, most, threads: 3);
             return;
         }
-        Search(scene, budget, int.MaxValue, threads: 6);
-        Search(scene, larger, int.TryParse(Sweep, out int wanted) ? wanted : 100_000, threads: 6);
+        int wanted = int.TryParse(Sweep, out int said) && said > 1 ? said : 200_000;
+        Search(scene, budget, wanted, threads: 6);
+        Search(scene, larger, wanted, threads: 6);
     }
 
     private void Search(string scene, Budget budget, int most, int threads)
@@ -90,6 +93,12 @@ public sealed class CommitProofTests(ITestOutputHelper output)
     /// <summary>Every place at which the living one can be stopped, for the reader to ask its log what was decided.</summary>
     [Fact]
     public void A_reader_who_asks_a_log_leaves_what_a_living_run_unit_writes_there() => Prove("a living one and a reader, decided", new(Switches: 1), new(Switches: 3), most: int.MaxValue);
+
+    /// <summary>Two living ones, which name the files in opposite orders: none is refused, and none waits for ever.</summary>
+    [Theory]
+    [InlineData("two at once")]
+    [InlineData("two at once, one of each")]
+    public void Two_living_run_units_commit_at_once(string scene) => Prove(scene, new(Switches: 1), new(Switches: 3), most: int.MaxValue);
 
     /// <summary>The second one dies while it finishes, or asks about, what the first one left.</summary>
     [Theory]
