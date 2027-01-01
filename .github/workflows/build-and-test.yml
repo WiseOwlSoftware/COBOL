@@ -87,7 +87,7 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.run_matrix == 'true' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 35   # about 2x the longest recent shard run
+    timeout-minutes: 50   # the longest shard runs take 30 to 35 on a slow runner
     strategy:
       fail-fast: false
       matrix:
