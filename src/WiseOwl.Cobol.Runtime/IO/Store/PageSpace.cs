@@ -11,6 +11,12 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 internal sealed class PageSpace
 {
     private PageSet _free = new(), _waiting = new();
+
+    /// <summary>The sets a checkpoint works with, kept for the next one, because new ones of thousands of entries bring on full collections: what becomes <see cref="_free"/>, what becomes
+    /// <see cref="_waiting"/>, and what its meta lists as free.</summary>
+    private PageSet _nextFree = new(), _nextWaiting = new();
+    private readonly PageSet _listed = new();
+
     private readonly HashSet<uint> _given = [];
     private readonly List<PageRun> _spare = [];
 
@@ -109,21 +115,30 @@ internal sealed class PageSpace
         for (; extents > 0; extents--, Count += pages) _spare.Add(new PageRun((uint)Count, pages));
     }
 
-    /// <summary>What a checkpoint gives up: the pages given up so far, and <paramref name="lists"/>, which are in use.</summary>
+    /// <summary>What a checkpoint gives up: the pages given up so far, and <paramref name="lists"/>, which are in use. The set is the checkpoint's until it has ended, or the next one is begun.</summary>
     public PageSet Given(IEnumerable<uint> lists)
     {
-        var given = new PageSet();
-        given.Add(_given.Concat(lists).Select(static page => new PageRun(page, 1)));
-        return given;
+        _nextWaiting.Clear();
+        _nextWaiting.Add(_given.Concat(lists).Select(static page => new PageRun(page, 1)));
+        return _nextWaiting;
     }
 
-    /// <summary>A copy of the free pages, for a checkpoint to take what it writes from.</summary>
-    public PageSet CopyOfFree() => _free.Copy();
+    /// <summary>A copy of the free pages, for a checkpoint to take what it writes from. It is the checkpoint's until it is written, or the next one is begun.</summary>
+    public PageSet CopyOfFree() => _free.CopyTo(_nextFree);
+
+    /// <summary>What is free when a checkpoint has ended that leaves <paramref name="free"/> and gives back <paramref name="dropped"/>: what its meta lists. It is another set than <paramref name="free"/>.</summary>
+    public PageSet FreeAtTheEnd(PageSet free, IEnumerable<PageRun> dropped)
+    {
+        var listed = free.CopyTo(_listed);
+        listed.Add(_waiting.Ascending);
+        listed.Add(dropped);
+        return listed;
+    }
 
     /// <summary>A checkpoint is written: <paramref name="free"/> is what it left of the free pages, and what was given up is the checkpoint's until it has ended (<see cref="End"/>).</summary>
     public void Begin(PageSet free)
     {
-        _free = free;
+        (_free, _nextFree) = (free, _free);
         _given.Clear();
         RunsGiven = 0;
     }
@@ -132,7 +147,7 @@ internal sealed class PageSpace
     public void End(PageSet given)
     {
         _free.Add(_waiting.Ascending);
-        _waiting = given;
+        (_waiting, _nextWaiting) = (given, _waiting);
     }
 
     /// <summary>Every page that is not in use, and its state (what the tests ask).</summary>

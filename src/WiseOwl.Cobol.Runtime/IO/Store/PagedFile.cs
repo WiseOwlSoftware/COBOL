@@ -52,6 +52,9 @@ internal sealed class PagedFile : ILogPages
     /// <summary>The pages nobody uses, by what may be done with them, and how many pages the store counts. Spare extents are kept from the free pages: the checkpoints would write pages there.</summary>
     private readonly PageSpace _space = new();
 
+    /// <summary>The pages a checkpoint writes, kept for the next one.</summary>
+    private readonly CheckpointPages _checkpointPages = new();
+
     /// <summary>The records everybody works with.</summary>
     public StoreContent Current { get; private set; } = null!;
 
@@ -981,6 +984,9 @@ internal sealed class PagedFile : ILogPages
 
         /// <summary>Meanwhile another run unit's sync was refused: it can have taken pages of the checkpoint, which this one's sync then says are written.</summary>
         public bool LossMet { get; set; }
+
+        /// <summary>Its pages.</summary>
+        public required CheckpointPages Pages { get; init; }
     }
 
     /// <summary>The checkpoint on its way; there is one at most.</summary>
@@ -1120,7 +1126,8 @@ internal sealed class PagedFile : ILogPages
         catch (TornPage) { return StoreStatus.PermanentError; }
         _space.FreeSpares(keepsSpares ? SlotState.MostSpare : 0, extentPages);
         var given = _space.Given(_lists.Select(static page => page.Page));
-        var checkpoint = new Checkpoint(Math.Max(slots.Highest, Math.Max(Meta.Generation, _highestMet)) + 1, _space.CopyOfFree());
+        _checkpointPages.Clear();   // of one that was given up
+        var checkpoint = new Checkpoint(Math.Max(slots.Highest, Math.Max(Meta.Generation, _highestMet)) + 1, _space.CopyOfFree(), _checkpointPages);
         var meta = Meta.With(Current.Stage(checkpoint)) with
         {
             Generation = checkpoint.Generation,
@@ -1142,18 +1149,16 @@ internal sealed class PagedFile : ILogPages
         meta = meta with { NewContent = New is { } begun ? ContentPage.Write(checkpoint, begun.Stage(checkpoint)) : PagePointer.None, Dropped = _dropped.Write(checkpoint, lists) };
         if (!meta.NewContent.IsNone) lists.Add(meta.NewContent);
         var pending = FreeList.Write(checkpoint, FreeList.PagesFor(given.Runs), () => given, lists);
-        PageSet free = checkpoint.Free;
-        var freeList = FreeList.Write(checkpoint, FreeList.PagesFor(checkpoint.Free.Runs + _space.Waiting.Runs + dropped.Count), () =>
-        {
-            free = checkpoint.Free.Copy();
-            free.Add(_space.Waiting.Ascending);
-            free.Add(dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));
-            return free;
-        }, lists);
+        var freeList = FreeList.Write(checkpoint, FreeList.PagesFor(checkpoint.Free.Runs + _space.Waiting.Runs + dropped.Count),
+            () => _space.FreeAtTheEnd(checkpoint.Free, dropped.Select(static segment => new PageRun(segment.First, segment.Pages))), lists);
         meta = meta with { FreeList = freeList, PendingList = pending, Log = log };
 
         _wroteAhead = true;
-        if (!checkpoint.Write(Pages) || !Announce(LogKind.CheckpointSyncing)) return StoreStatus.PermanentError;
+        // Where there are others the pages are written before the record, in the same hold of the mutex: whoever meets the record takes none of the free pages. A store that is alone knows
+        // which ones they are, and they are written beside the statements, by the thread that waits for the medium.
+        bool beside = !wait && !Coherent;
+        checkpoint.Pages.Close();
+        if (!beside && !Pages.TryWrite(checkpoint.Pages) || !Announce(LogKind.CheckpointSyncing)) return StoreStatus.PermanentError;
         meta = meta with { Log = log with { Start = _log.StateFrom(log.Segments[0], []).Start } };   // behind the record: what follows it is not in these pages
         _unknownFrom = meta.Log.Start.Next;
         checkpoint.Settle(Pages);
@@ -1168,10 +1173,11 @@ internal sealed class PagedFile : ILogPages
         {
             var answer = new TaskCompletionSource<bool>();
             _owed = (() => Pages.TryWrite(changed) && _log.Sync(), answer);
-            _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, answer.Task) { OthersGoOn = true };
+            _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, answer.Task) { OthersGoOn = true, Pages = checkpoint.Pages };
             return StoreStatus.Ok;
         }
-        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, wait ? Task.FromResult(Pages.TryWrite(changed) && Wait()) : Pages.BeginSync(changed, _log.Views));
+        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed,
+            wait ? Task.FromResult(Pages.TryWrite(changed) && Wait()) : Pages.BeginSync(checkpoint.Pages, changed, _log.Views)) { Pages = checkpoint.Pages };
         return StoreStatus.Ok;
     }
 
@@ -1189,10 +1195,15 @@ internal sealed class PagedFile : ILogPages
     private StoreStatus EndCheckpoint(PendingCheckpoint pending)
     {
         _pending = null;
-        if (!pending.Answer.GetAwaiter().GetResult())
+        bool isWritten = pending.Answer.GetAwaiter().GetResult();
+        // A page was refused, so there was no sync: nothing the medium had is in doubt, and the pages are all here. Once more, and the statement waits.
+        if (!isWritten && Pages.ArePagesOnTheirWay) isWritten = Pages.TryWriteAgain(pending.Pages, pending.Slots, _log.Views);
+        if (!isWritten)
         {
             _changed = true;
-            return AfterRefusedSync();
+            if (!Pages.ArePagesOnTheirWay) return AfterRefusedSync();
+            _pending = pending;   // the next statement tries again
+            return StoreStatus.PermanentError;
         }
         if (pending.OthersGoOn && (pending.LossMet || _syncUnanswered))
         {
@@ -1210,6 +1221,8 @@ internal sealed class PagedFile : ILogPages
             (_pending, _changed) = (pending, true);
             return StoreStatus.PermanentError;
         }
+        Pages.ForgetPagesOnTheirWay();
+        pending.Pages.Clear();
         Meta = pending.Meta;
         _wroteAhead = false;
         StandOnMeta();

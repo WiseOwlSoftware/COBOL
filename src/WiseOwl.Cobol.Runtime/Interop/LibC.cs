@@ -96,6 +96,13 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Fdatasync(int fd);
 
+    /// <summary><c>sync_file_range(2)</c>: with <see cref="SYNC_FILE_RANGE_WRITE"/> it begins to write what is changed in a stretch of the file, and promises nothing. Linux 64-bit only.</summary>
+    [LibraryImport(Library, EntryPoint = "sync_file_range", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int SyncFileRange(int fd, long offset, long length, uint flags);
+
+    internal const uint SYNC_FILE_RANGE_WRITE = 2;
+
     /// <summary><c>fcntl(2)</c> with a <see cref="Flock"/> argument: the record-lock commands. Linux 64-bit only
     /// (<see cref="HostAbi.IsLinux64"/>): <c>fcntl</c> is variadic, which this fixed signature calls correctly on Linux
     /// x86-64 and arm64 and not on Apple's arm64, and <see cref="Flock"/> is that host's layout.</summary>
