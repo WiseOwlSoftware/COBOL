@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.Interop;
 /// calls is declared here once, source-generated (<see cref="LibraryImportAttribute"/>), loaded from System32 only
 /// (<see cref="DllImportSearchPath.System32"/>: never a <c>kernel32.dll</c> beside the application), with its <c>BOOL</c>
 /// returns and its string marshalling (UTF-16) stated in the declaration. These are the host's words only; what an answer
-/// means is decided by the class that asks: <c>WindowsByteRangeLocks</c>, <c>HostFileIdentity</c>, <c>WindowsFileSizeLimit</c>, <c>FolderNamesWatch</c>.
+/// means is decided by the class that asks: <c>WindowsByteRangeLocks</c>, <c>HostFileIdentity</c>, <c>WindowsFileSizeLimit</c>, <c>FolderNamesWatch</c>, <c>PageWriteOut</c>.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static partial class Kernel32
@@ -62,6 +62,12 @@ internal static partial class Kernel32
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GetOverlappedResult(SafeFileHandle file, ref Overlapped overlapped, out uint bytes,
         [MarshalAs(UnmanagedType.Bool)] bool wait);
+
+    /// <summary><c>FlushViewOfFile</c>: write the changed pages of <paramref name="bytes"/> bytes from <paramref name="address"/> on, which lie in a view of a file, and wait until the device has them.</summary>
+    [LibraryImport(Library, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool FlushViewOfFile(nint address, nuint bytes);
 
     /// <summary><c>GetStdHandle</c>: the process's standard handle of a number (-11 is standard output). The handle is the
     /// process's, not the caller's to close.</summary>
