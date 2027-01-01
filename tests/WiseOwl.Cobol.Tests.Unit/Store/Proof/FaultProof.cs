@@ -268,6 +268,7 @@ internal sealed class FaultProof
     {
         _medium?.Die();
         _engine.Forget();
+        _pages.ViewsAreGone();
         _medium = null;
     }
 

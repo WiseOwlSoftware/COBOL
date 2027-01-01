@@ -8,40 +8,68 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit.Store.Proof;
 
 /// <summary>
-/// One program after another COMMITs over the same files, a sequential one and some relative and indexed ones, on one disk that is full for most of the time; each is killed at a random operation or
-/// refused one, and now and then the power fails. What one leaves the next one finds: the logs that could not be shortened, and the files as large as they can be. So a file comes into states that one
-/// fault on a file in order does not show.
-/// <para>A transaction adds a record with the next number to every file, changes the one before and removes an old one from the relative and indexed files. What must hold, by §2023:14.9.7.4 GR3,
-/// §2023:9.1.18.1 and §2023:9.1.18.5: every file is as after the same number of COMMITs, and that is the number of those that were answered, or one more when the last one got no answer. On the full
-/// disk a file may refuse to be opened ('30'); when there is room again it may not.</para>
+/// Programs COMMIT over the same files, a sequential one and some relative and indexed ones, on one disk that is full for most of the time; each is killed at a random operation or refused one, and now
+/// and then the power fails. In some scenarios one program works at a time, in others up to three, statement by statement in turn: one that comes back finds the files in use, and transactions in them
+/// that nobody has decided. What one leaves the next one finds: the logs that could not be shortened, and the files as large as they can be. So a file comes into states that one fault on a file in
+/// order does not show.
+/// <para>A transaction adds the writer's record with the next number to every file, changes the one before and removes an old one from the relative and indexed files. What must hold, by
+/// §2023:14.9.7.4 GR3, §2023:9.1.18.1 and §2023:9.1.18.5: a writer's records in every file are as after the same number of its COMMITs, and that is the number of those that were answered, or one more when
+/// the last one got no answer. On the full disk a file may refuse to be opened ('30'); when there is room again it may not.</para>
 /// </summary>
 internal sealed class SeveralFilesProof : IDisposable
 {
-    /// <summary>As many of the last records a relative or indexed file has.</summary>
+    /// <summary>As many of a writer's last records a relative or indexed file has.</summary>
     private const int Kept = 20;
 
     private const int Width = 300;
 
+    /// <summary>The largest key that <see cref="FileHarness"/> can write.</summary>
+    private const int LargestKey = 9999;
+
     private sealed record ProofFile(string Name, FileOrg Org, string Path, MemoryPageMedium Pages);
+
+    /// <summary>One program that is run again and again. Its run unit of now is one process: it dies as a whole, and the others live on.</summary>
+    private sealed class Writer(int index)
+    {
+        public int Index => index;
+
+        /// <summary>The COMMITs that were answered, and those that may be in the files.</summary>
+        public int Answered { get; set; }
+
+        public int Possible { get; set; }
+
+        public FileRegistry Unit { get; set; } = new();
+
+        public FaultHostMedium Host { get; set; } = new();
+
+        /// <summary>The operation at which the run unit of now dies, and whether it is dead: no medium takes anything from it then.</summary>
+        public int DiesIn { get; set; } = int.MaxValue;
+
+        public bool IsDead { get; set; }
+
+        /// <summary>One operation of any medium: whether the run unit is alive behind it.</summary>
+        public bool Goes()
+        {
+            if (!IsDead && DiesIn-- <= 0) IsDead = true;
+            return !IsDead;
+        }
+    }
 
     private readonly Random _random;
     private readonly string _directory = ScratchDirectory.Create("several-");
     private readonly ProofFile[] _files;
+    private readonly Writer[] _writers;
     private readonly FaultHostMedium.Machine _machine = new();
     private readonly bool _maps;
     private readonly StringBuilder _told = new();
 
+    /// <summary>The one whose statement it is.</summary>
+    private Writer _now;
+
     /// <summary>What all files together can have on the disk.</summary>
     private long _room = long.MaxValue;
 
-    private FaultHostMedium _host = new();
-
-    /// <summary>The operation at which the run unit of now dies, and whether it is dead: no medium takes anything from it then.</summary>
-    private int _diesIn;
-    private bool _isDead;
-
-    /// <summary>The COMMITs that were answered, and those that may be in the files.</summary>
-    private int _answered, _possible;
+    private bool _powerFails;
 
     private SeveralFilesProof(int seed)
     {
@@ -49,6 +77,8 @@ internal sealed class SeveralFilesProof : IDisposable
         _maps = seed % 2 == 0;
         string[] names = (seed % 3) switch { 0 => ["I", "R"], 1 => ["S", "I", "R"], _ => ["R", "S", "Q", "I"] };
         _files = [.. names.Select(name => new ProofFile(name, name switch { "S" => FileOrg.Sequential, "I" => FileOrg.Indexed, _ => FileOrg.Relative }, Path.Combine(_directory, name + ".dat"), new()))];
+        _writers = [.. Enumerable.Range(0, 1 + seed / 6 % 3).Select(static i => new Writer(i))];
+        _now = _writers[0];
     }
 
     /// <summary>The run units that were killed, those that were refused something, and the OPENs that the full disk refused.</summary>
@@ -60,14 +90,14 @@ internal sealed class SeveralFilesProof : IDisposable
 
     public string Told => _told.ToString();
 
-    /// <summary>Let <paramref name="programs"/> programs run one after the other. Answers what went wrong, or null.</summary>
-    public static string? Run(int seed, int programs, out SeveralFilesProof proof)
+    /// <summary>Let the writers run <paramref name="rounds"/> times, and look at the files after each. Answers what went wrong, or null.</summary>
+    public static string? Run(int seed, int rounds, out SeveralFilesProof proof)
     {
         using var made = proof = new SeveralFilesProof(seed);
         string? wrong;
         PageMediumObserver.AtPath = path => Array.Find(made._files, f => f.Path == path) is { } file ? made.PagesOf(file) : null;
         PageMediumObserver.Memory = new(16);
-        try { wrong = made.RunAll(programs); }
+        try { wrong = made.RunAll(rounds); }
         catch (Exception e) when (e is not OutOfMemoryException) { wrong = e.ToString(); }
         finally { (PageMediumObserver.AtPath, PageMediumObserver.Memory) = (null, null); }
         return wrong is null ? null : $"seed {seed}: {wrong}\n{made._told}";
@@ -75,23 +105,23 @@ internal sealed class SeveralFilesProof : IDisposable
 
     public void Dispose() => ScratchDirectory.Remove(_directory);
 
-    private string? RunAll(int programs)
+    private string? RunAll(int rounds)
     {
-        var first = NewRunUnit(covered: false);
+        Start(_now, covered: false, int.MaxValue);
         foreach (var file in _files)
         {
-            if (Open(first, file, FileOpenMode.Output) is not "00" and var status) return $"OPEN OUTPUT of {file.Name}: {status}";
-            first.Close(file.Name);
+            if (Open(_now, file, FileOpenMode.Output) is not "00" and var status) return $"OPEN OUTPUT of {file.Name}: {status}";
+            _now.Unit.Close(file.Name);
         }
-        first.CloseAll();
-        _host.SyncDirectory(_directory);   // the files are there before the first fault
-        for (int i = 1; i <= programs; i++)
+        _now.Unit.CloseAll();
+        _now.Host.SyncDirectory(_directory);   // the files are there before the first fault
+        for (int i = 1; i <= rounds; i++)
         {
             bool wasFull = _room != long.MaxValue;
             if (!wasFull && i > 1 || _random.Next(8) == 0) _room = wasFull ? long.MaxValue : Used() + _random.Next(0, 30) * PageHeader.PageSize;
-            _told.AppendLine($"  -- program {i}, {(_room == long.MaxValue ? "room" : $"{(_room - Used()) / PageHeader.PageSize} pages left")}, {_answered} to {_possible} COMMITs");
-            if (Program() is { } wrong) return $"program {i}: {wrong}";
-            if (Look() is { } other) return $"after program {i}: {other}";
+            _told.AppendLine($"  -- round {i}, {(_room == long.MaxValue ? "room" : $"{(_room - Used()) / PageHeader.PageSize} pages left")}");
+            if (Round() is { } wrong) return $"round {i}: {wrong}";
+            if (Look() is { } other) return $"after round {i}: {other}";
         }
         return null;
     }
@@ -103,29 +133,22 @@ internal sealed class SeveralFilesProof : IDisposable
         return used + _files.Sum(static f => f.Pages.Length);
     }
 
-    private FileRegistry NewRunUnit(bool covered, int diesIn = int.MaxValue)
+    /// <summary>A new run unit of <paramref name="writer"/>.</summary>
+    private void Start(Writer writer, bool covered, int diesIn)
     {
-        (_isDead, _diesIn) = (false, diesIn);
-        _host = new FaultHostMedium { On = _machine };
-        _host.WhenOperated = operation =>
+        (writer.IsDead, writer.DiesIn) = (false, diesIn);
+        writer.Host = new FaultHostMedium { On = _machine };
+        writer.Host.WhenOperated = operation =>
         {
-            if (!Goes()) throw new FaultHostMedium.Death();
+            if (!writer.Goes()) throw new FaultHostMedium.Death();
             if (operation.StartsWith("write", StringComparison.Ordinal)) NeedsRoom(1);
         };
-        var unit = new FileRegistry { Medium = _host };
+        writer.Unit = new FileRegistry { Medium = writer.Host };
         foreach (var file in _files)
         {
-            FileHarness.Register(unit, file.Name, file.Path, file.Org, recordWidth: Width);
-            if (covered) unit.Transactions.RegisterCommitControl(file.Name);
+            FileHarness.Register(writer.Unit, file.Name, file.Path, file.Org, recordWidth: Width);
+            if (covered) writer.Unit.Transactions.RegisterCommitControl(file.Name);
         }
-        return unit;
-    }
-
-    /// <summary>One operation of any medium: whether the run unit is alive behind it.</summary>
-    private bool Goes()
-    {
-        if (!_isDead && _diesIn-- <= 0) _isDead = true;
-        return !_isDead;
     }
 
     private void NeedsRoom(long more)
@@ -137,107 +160,174 @@ internal sealed class SeveralFilesProof : IDisposable
     {
         var handle = file.Pages.Open(Guid.NewGuid().ToString("N"));
         handle.Maps = _maps;
-        return new FatedMedium(handle, this);
+        return new FatedMedium(handle, file.Pages, _now, this);
     }
 
-    private string Open(FileRegistry unit, ProofFile file, FileOpenMode mode)
+    private string Open(Writer writer, ProofFile file, FileOpenMode mode)
     {
         if (file.Org is not FileOrg.Sequential) PageMediumObserver.Value = _ => PagesOf(file);
-        try { unit.OpenStatic(file.Name, mode); }
+        try { writer.Unit.OpenStatic(file.Name, mode); }
         finally { PageMediumObserver.Value = null; }
-        return unit.Status(file.Name);
+        return writer.Unit.Status(file.Name);
     }
 
-    private static string Text(int number, bool changed) => $"{(changed ? "changed" : "new")} {number}".PadRight(Width - 4, (char)('a' + number % 26));
+    private int KeyOf(int writer, int number) => (number - 1) * _writers.Length + writer + 1;
 
-    /// <summary>A program that COMMITs until it is refused something, killed, or has done enough.</summary>
-    private string? Program()
+    private static string Text(int writer, int number, bool changed) =>
+        $"{writer}{(changed ? "changed" : "new")} {number}".PadRight(Width - 4, (char)('a' + number % 26));
+
+    /// <summary>The writers work in turn, statement by statement, until each has ended or died as often as it may, or the power fails.</summary>
+    private string? Round()
     {
-        if (_answered != _possible) return null;   // nobody could read the files, so nobody knows the next number
-        int next = _answered + 1, last = next + _random.Next(1, 60);
-        var unit = NewRunUnit(covered: true, _random.Next(6) == 0 ? int.MaxValue : _random.Next(1, _random.Next(2) == 0 ? 60 : 600));
-        bool isInOrder = false;
-        try
+        _powerFails = false;
+        var lives = _writers.Select(w => (Writer: w, Left: _writers.Length == 1 ? 1 : _random.Next(1, 4), Life: (IEnumerator<string?>?)null)).ToList();
+        while (!_powerFails && lives.Count > 0)
         {
-            foreach (var file in _files)
-                if (Open(unit, file, file.Org is FileOrg.Sequential ? FileOpenMode.Extend : FileOpenMode.IO) is not "00" and var status)
-                {
-                    RefusedOpens++;
-                    return Refused(status, $"OPEN of {file.Name}");
-                }
-            if (unit.Transactions.Commit() is { } notOpened) return Refused(unit.Status(notOpened), "COMMIT of the OPENs");   // a ROLLBACK closes what was opened since (§2023:14.9.36.4 GR3)
-            for (; next <= last && !_isDead; next++)
+            int at = _random.Next(lives.Count);
+            var (writer, left, life) = lives[at];
+            _now = writer;
+            if (life is null)
             {
-                bool isTakenBack = _random.Next(7) == 0;
-                foreach (var file in _files)
-                    foreach (var (what, status) in Change(unit, file, next))
-                        if (status != "00") return Refused(status, $"{what} {file.Name} {next}");
-                if (isTakenBack)
+                if (left == 0)
                 {
-                    if (unit.Transactions.Rollback() is { } notTakenBack) return Refused(unit.Status(notTakenBack), $"ROLLBACK {next}");
-                    next--;
+                    lives.RemoveAt(at);
                     continue;
                 }
-                _possible = next;
-                string? refused = unit.Transactions.Commit();
-                if (_isDead) break;
-                if (refused is not null)
-                {
-                    string? wrong = Refused(unit.Status(refused), $"COMMIT {next}");
-                    _ = unit.Transactions.Rollback();
-                    return wrong;
-                }
-                _answered = next;
+                lives[at] = (writer, left - 1, life = Life(writer));
             }
-            isInOrder = true;
-            return null;
+            if (!life.MoveNext()) lives[at] = lives[at] with { Life = null };
+            else if (life.Current is { } wrong) return $"writer {writer.Index}: {wrong}";
         }
-        catch (Exception) when (_isDead) { return null; }
-        finally { End(unit, isInOrder); }
+        if (!_powerFails) return null;
+        foreach (var (writer, _, life) in lives)
+            if (life is not null) Die(writer);
+        _now.Host.FailPower();
+        double kept = _random.Next(3) * 0.5;
+        foreach (var file in _files)
+        {
+            file.Pages.ViewsAreGone();
+            file.Pages.PowerLoss(_ => _random.NextDouble() < kept);
+        }
+        return null;
     }
 
-    private static IEnumerable<(string What, string Status)> Change(FileRegistry unit, ProofFile file, int number)
+    /// <summary>The status a statement of <paramref name="writer"/> gets; null when it died in it, which nobody hears.</summary>
+    private static string? Do(Writer writer, Func<string> statement)
     {
-        yield return ("WRITE", FileHarness.Write(unit, file.Name, file.Org, number, Text(number, changed: false)));
-        if (file.Org is FileOrg.Sequential) yield break;
-        if (number > 1) yield return ("REWRITE", FileHarness.Rewrite(unit, file.Name, file.Org, number - 1, Text(number - 1, changed: true)));
-        if (number > Kept) yield return ("DELETE", FileHarness.Delete(unit, file.Name, file.Org, number - Kept));
+        try
+        {
+            string status = statement();
+            return writer.IsDead ? null : status;
+        }
+        catch (Exception) when (writer.IsDead) { return null; }
     }
 
-    /// <summary>What is wrong with a refusal: nothing when the disk is full, and nothing when the run unit is dead, which nobody hears.</summary>
-    private string? Refused(string status, string what)
+    /// <summary>One run unit: it COMMITs until it is refused something, killed, or has done enough. Answers null after each statement, or what was wrong with it.</summary>
+    private IEnumerator<string?> Life(Writer writer)
     {
-        _told.AppendLine($"    {what}: {(_isDead ? "death" : status)}");
-        if (_isDead) return null;
-        Refusals++;
-        return _room != long.MaxValue && status[0] == '3' ? null : $"{what} was answered {status}";
+        Start(writer, covered: true, _random.Next(6) == 0 ? int.MaxValue : _random.Next(1, _random.Next(2) == 0 ? 60 : 600));
+        string? status = "00";
+        foreach (var (what, statement) in Statements(writer))
+        {
+            status = Do(writer, statement);
+            if (status is "00")
+            {
+                yield return null;
+                continue;
+            }
+            _told.AppendLine($"    {writer.Index} {what}: {status ?? "death"}");
+            if (status is null) break;
+            Refusals++;
+            if (what.StartsWith("OPEN", StringComparison.Ordinal)) RefusedOpens++;
+            if (_room == long.MaxValue || status[0] != '3') yield return $"{what} was answered {status}";
+            if (what.StartsWith("COMMIT", StringComparison.Ordinal)) _ = Do(writer, () => writer.Unit.Transactions.Rollback() ?? "00");
+            break;
+        }
+        End(writer, isInOrder: status is "00");
+    }
+
+    /// <summary>What <paramref name="writer"/> does, a statement at a time; the next is asked for when the one before was answered '00'.</summary>
+    private IEnumerable<(string What, Func<string> Statement)> Statements(Writer writer)
+    {
+        var unit = writer.Unit;
+        string Commit() => unit.Transactions.Commit() is { } refused ? unit.Status(refused) : "00";
+        foreach (var file in _files)
+            yield return ($"OPEN of {file.Name}", () => Open(writer, file, file.Org is FileOrg.Sequential ? FileOpenMode.Extend : FileOpenMode.IO));
+        yield return ("COMMIT of the OPENs", Commit);   // a ROLLBACK closes what was opened since (§2023:14.9.36.4 GR3)
+        int found = -1;
+        foreach (var file in _files.Where(static f => f.Org is not FileOrg.Sequential))
+            yield return ($"READ of {file.Name}", () =>
+            {
+                string status = LastOf(writer, file, out int last);
+                if (status != "00") return status;
+                if (found >= 0 && found != last) return $"{last} COMMITs, and another file has {found}";
+                found = last;
+                return last < writer.Answered || last > writer.Possible ? $"{last} COMMITs, and {writer.Answered} were answered of {writer.Possible}" : "00";
+            });
+        writer.Answered = writer.Possible = found;
+        int end = Math.Min(found + _random.Next(2, 61), LargestKey / _writers.Length);
+        for (int next = found + 1; next < end;)
+        {
+            bool isTakenBack = _random.Next(7) == 0;
+            int number = next;
+            foreach (var file in _files)
+            {
+                yield return ($"WRITE {file.Name} {number}", () => FileHarness.Write(unit, file.Name, file.Org, KeyOf(writer.Index, number), Text(writer.Index, number, changed: false)));
+                if (file.Org is FileOrg.Sequential) continue;
+                if (number > 1) yield return ($"REWRITE {file.Name} {number}", () => FileHarness.Rewrite(unit, file.Name, file.Org, KeyOf(writer.Index, number - 1), Text(writer.Index, number - 1, changed: true)));
+                if (number > Kept) yield return ($"DELETE {file.Name} {number}", () => FileHarness.Delete(unit, file.Name, file.Org, KeyOf(writer.Index, number - Kept)));
+            }
+            if (isTakenBack)
+            {
+                yield return ($"ROLLBACK {number}", () => unit.Transactions.Rollback() is { } refused ? unit.Status(refused) : "00");
+                continue;
+            }
+            writer.Possible = number;
+            yield return ($"COMMIT {number}", Commit);
+            writer.Answered = number;
+            next++;
+        }
+    }
+
+    /// <summary>The last number <paramref name="writer"/> has in <paramref name="file"/>, looked for among those that can be the last and the one before them.</summary>
+    private string LastOf(Writer writer, ProofFile file, out int last)
+    {
+        for (last = writer.Possible; last > 0 && last >= writer.Answered - 1; last--)
+        {
+            string status = FileHarness.Read(writer.Unit, file.Name, file.Org, KeyOf(writer.Index, last), out _, ignoringLock: true);
+            if (status != "23") return status;
+        }
+        return "00";
     }
 
     /// <summary>The run unit ends, or its death is carried out, and sometimes the power goes with it.</summary>
-    private void End(FileRegistry unit, bool isInOrder)
+    private void End(Writer writer, bool isInOrder)
     {
-        if (!_isDead && isInOrder && _random.Next(2) == 0)
+        if (!writer.IsDead && isInOrder && _random.Next(2) == 0)
         {
-            try { unit.CloseAll(); }
-            catch (Exception) when (_isDead) { }
-            if (!_isDead) return;
+            try { writer.Unit.CloseAll(); }
+            catch (Exception) when (writer.IsDead) { }
+            if (!writer.IsDead) return;
         }
+        _powerFails = _random.Next(3 * _writers.Length) == 0;
+        Die(writer);
+        _told.AppendLine($"    {writer.Index} dies{(_powerFails ? " with the power" : "")}, {writer.Answered} COMMITs answered, {writer.Possible} possible");
+    }
+
+    private void Die(Writer writer)
+    {
         Kills++;
-        _isDead = true;
-        bool losesPower = _random.Next(3) == 0;
-        _told.AppendLine($"    dies{(losesPower ? " with the power" : "")}, {_answered} COMMITs answered, {_possible} possible");
-        if (losesPower) _host.FailPower();
-        else _host.Kill();
-        try { unit.CloseAll(); }
+        writer.IsDead = true;
+        writer.Host.Kill();
+        // The connectors give back what only the process of the test has of them.
+        try { writer.Unit.CloseAll(); }
         catch (FaultHostMedium.Death) { }
-        if (!losesPower) return;
-        double kept = _random.Next(3) * 0.5;
-        foreach (var file in _files) file.Pages.PowerLoss(_ => _random.NextDouble() < kept);
     }
 
     /// <summary>What another program finds: on the full disk first, and when that refuses it, on one with room.</summary>
     private string? Look()
     {
+        foreach (var file in _files) file.Pages.ViewsAreGone();
         if (Find(out string? refused) is { } wrong) return wrong;
         if (refused is null) return null;
         _told.AppendLine($"    on the full disk: {refused}");
@@ -252,46 +342,61 @@ internal sealed class SeveralFilesProof : IDisposable
     {
         refused = null;
         var mode = _random.Next(2) == 0 ? FileOpenMode.Input : FileOpenMode.IO;
-        var unit = NewRunUnit(covered: false);
-        var counts = new List<(string Name, int Count)>();
+        int[]? found = null;
+        _now = _writers[0];
+        Start(_now, covered: false, int.MaxValue);
         try
         {
             foreach (var file in _files)
             {
-                string status = Open(unit, file, file.Org is FileOrg.Sequential ? FileOpenMode.Input : mode);
+                string status = Open(_now, file, file.Org is FileOrg.Sequential ? FileOpenMode.Input : mode);
                 var records = new List<string>();
                 while (status == "00")
-                    if ((status = FileHarness.ReadNext(unit, file.Name, out string record)) == "00") records.Add(record);
+                    if ((status = FileHarness.ReadNext(_now.Unit, file.Name, out string record)) == "00") records.Add(record);
                 if (status != "10")
                 {
                     if (status[0] != '3') return $"{mode} of {file.Name} was answered {status}";
                     refused ??= $"{mode} of {file.Name} was answered {status}";
                     continue;
                 }
-                int count = records.Count == 0 ? 0 : int.Parse(records[^1].AsSpan(0, 4), System.Globalization.CultureInfo.InvariantCulture);
-                if (!records.SequenceEqual(After(file, count))) return $"{file.Name} has records that no number of COMMITs gives: {string.Join(' ', records.Select(static r => r[..14]))}";
-                counts.Add((file.Name, count));
+                int[] counts = [.. _writers.Select(w => CountOf(w.Index, records))];
+                if (!IsAfter(file, records, counts)) return $"{file.Name} has records that no number of COMMITs gives: {string.Join(' ', records.Select(static r => r[..15]))}";
+                if (found is not null && !found.SequenceEqual(counts)) return $"the files are not of one COMMIT: {file.Name} has {string.Join(' ', counts)}, the one before {string.Join(' ', found)}";
+                found = counts;
             }
         }
-        finally { unit.CloseAll(); }
-        string all = string.Join(", ", counts.Select(static c => $"{c.Name} {c.Count}"));
-        if (counts.Count == 0) return null;
-        int found = counts[0].Count;
-        if (counts.Any(c => c.Count != found)) return $"the files are not of one COMMIT: {all}";
-        if (found < _answered || found > _possible) return $"{all} COMMITs, and {_answered} were answered of {_possible}";
-        if (refused is null) _answered = _possible = found;
+        finally { _now.Unit.CloseAll(); }
+        if (found is null) return null;
+        foreach (var writer in _writers)
+        {
+            int count = found[writer.Index];
+            if (count < writer.Answered || count > writer.Possible) return $"{count} COMMITs of writer {writer.Index}, and {writer.Answered} were answered of {writer.Possible}";
+            if (refused is null) writer.Answered = writer.Possible = count;
+        }
         return null;
     }
 
-    /// <summary>The records of <paramref name="file"/> after <paramref name="count"/> COMMITs.</summary>
-    private static IEnumerable<string> After(ProofFile file, int count)
+    /// <summary>The number of the last of <paramref name="records"/> that is <paramref name="writer"/>'s.</summary>
+    private int CountOf(int writer, List<string> records) =>
+        records.FindLast(r => r[4] == '0' + writer) is { } last ? (int.Parse(last.AsSpan(0, 4), System.Globalization.CultureInfo.InvariantCulture) - 1) / _writers.Length + 1 : 0;
+
+    /// <summary>Whether <paramref name="records"/> are those of <paramref name="file"/> after <paramref name="counts"/> COMMITs of each writer: a sequential file has each writer's in their order, the
+    /// others have all in the order of the keys.</summary>
+    private bool IsAfter(ProofFile file, List<string> records, int[] counts)
     {
         bool isSequential = file.Org is FileOrg.Sequential;
-        for (int n = isSequential ? 1 : Math.Max(1, count - Kept + 1); n <= count; n++) yield return $"{n:D4}{Text(n, changed: !isSequential && n < count)}";
+        var after = _writers.Select(w => After(w.Index, counts[w.Index], isSequential).ToList()).ToList();
+        if (!isSequential) return records.SequenceEqual(after.SelectMany(static r => r).Order(StringComparer.Ordinal));
+        return records.Count == after.Sum(static r => r.Count) && _writers.All(w => records.Where(r => r[4] == '0' + w.Index).SequenceEqual(after[w.Index]));
+    }
+
+    private IEnumerable<string> After(int writer, int count, bool isSequential)
+    {
+        for (int n = isSequential ? 1 : Math.Max(1, count - Kept + 1); n <= count; n++) yield return $"{KeyOf(writer, n):D4}{Text(writer, n, changed: !isSequential && n < count)}";
     }
 
     /// <summary>The pages of a store on the one disk, of a run unit that can be dead: it is told nothing of that, and nothing it does reaches the medium.</summary>
-    private sealed class FatedMedium(MemoryPageMedium.Handle handle, SeveralFilesProof disk) : IPageMedium
+    private sealed class FatedMedium(MemoryPageMedium.Handle handle, MemoryPageMedium pages, Writer writer, SeveralFilesProof disk) : IPageMedium
     {
         public long Length => handle.Length;
 
@@ -301,48 +406,50 @@ internal sealed class SeveralFilesProof : IDisposable
 
         public void Write(uint page, ReadOnlySpan<byte> source)
         {
-            if (disk.Goes()) handle.Write(page, source);
+            if (writer.Goes()) handle.Write(page, source);
         }
 
         public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => PageWiseMedium.WriteRun(this, first, pages);
 
         public void WriteAt(long offset, ReadOnlySpan<byte> source)
         {
-            if (disk.Goes()) handle.WriteAt(offset, source);
+            if (writer.Goes()) handle.WriteAt(offset, source);
         }
 
         public void Allocate(long length)
         {
-            if (!disk.Goes()) return;
+            if (!writer.Goes()) return;
             if (length > Length) disk.NeedsRoom(length - Length);
             handle.Allocate(length);
         }
 
-        public ILogView? Map(long offset, int length, int? storedFrom) => handle.Map(offset, length, storedFrom) is { } view ? new FatedView(view, disk) : null;
+        public ILogView? Map(long offset, int length, int? storedFrom) => handle.Map(offset, length, storedFrom) is { } view ? new FatedView(view, writer) : null;
 
         public void Sync()
         {
-            if (disk.Goes()) handle.Sync();
+            if (!writer.Goes()) return;
+            if (disk._writers.Length > 1) pages.ViewsAreGone();   // only Linux has views of a file that others may have open, and there a sync covers everybody's
+            handle.Sync();
         }
 
         public void SetLength(long bytes)
         {
-            if (disk.Goes()) handle.SetLength(bytes);
+            if (writer.Goes()) handle.SetLength(bytes);
         }
     }
 
-    private sealed class FatedView(ILogView view, SeveralFilesProof disk) : ILogView
+    private sealed class FatedView(ILogView view, Writer writer) : ILogView
     {
         public void Write(int at, ReadOnlySpan<byte> source)
         {
-            if (disk.Goes()) view.Write(at, source);
+            if (writer.Goes()) view.Write(at, source);
         }
 
         public void Read(int at, Span<byte> destination) => view.Read(at, destination);
 
         public void Flush()
         {
-            if (disk.Goes()) view.Flush();
+            if (writer.Goes()) view.Flush();
         }
 
         public void Dispose() => view.Dispose();

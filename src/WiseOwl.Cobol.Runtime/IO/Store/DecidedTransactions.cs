@@ -27,6 +27,8 @@ internal static class DecidedTransactions
     /// opens the file commits it.</summary>
     internal static bool AreAwaited(IHostMedium medium, IPageMedium pages)
     {
+        if (!PagedFile.TryAskWhetherNeverMade(pages, out bool never)) return true;
+        if (never) return false;
         if (PagedFile.Open(pages, writable: false, coherent: false, StoreOrders.OfTransactions, out var store) != StoreStatus.Ok || KeyedStore.TransactionIds(store!, out var ids) != StoreStatus.Ok) return true;
         foreach (ulong id in ids)
         {

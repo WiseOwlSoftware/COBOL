@@ -208,6 +208,9 @@ internal sealed class MemoryPageMedium
     /// <summary>The writes made through a view that was not flushed since.</summary>
     private readonly HashSet<long> _unflushed = [];
 
+    /// <summary>The processes that had views are gone. What they stored and did not flush is the host's, and the next sync of the file, whoever asks for it, covers it as it covers a write.</summary>
+    public void ViewsAreGone() => _unflushed.Clear();
+
     private void FlushViews(long offset, int length)
     {
         uint first = (uint)(offset / PageHeader.PageSize), end = (uint)((offset + length + PageHeader.PageSize - 1) / PageHeader.PageSize);
