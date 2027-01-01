@@ -163,7 +163,7 @@ internal sealed class FileViewStream : Stream
             var held = HoldTheEnd();
             if (!_admitsAnotherWriter || hasEntered || !LogDirectoryExists() || PendingCommits.IsQuiet(_medium, _logDirectory!.FullName, _identity)) return held;
             held.Dispose();
-            if (PendingCommits.Enter(_medium, _hostPath) is not PendingCommit.None) throw new IOException($"a COMMIT of '{_hostPath}' is unfinished (§2023:9.1.18.3)");
+            if (PendingCommits.Enter(_medium, _hostPath) is not PendingCommit.None) throw PendingCommits.Unfinished(_hostPath);
         }
     }
 

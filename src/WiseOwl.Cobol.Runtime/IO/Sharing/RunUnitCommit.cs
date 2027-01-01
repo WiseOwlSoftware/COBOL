@@ -87,7 +87,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         var log = logs.Of(HostPath, _identity, out _wasKept);
         _keeper = new(medium, HostPath, locks, log, own);
         if (again && Changes.Removed is not null) GiveTheHandlesBack();
-        if (_keeper.CatchUp() is not PendingCommit.None) throw new IOException($"an earlier COMMIT of '{HostPath}' cannot be finished (§2023:9.1.18.3)");
+        if (_keeper.CatchUp() is not PendingCommit.None) throw PendingCommits.Unfinished(HostPath);
         if (again)
         {
             Conclude();
