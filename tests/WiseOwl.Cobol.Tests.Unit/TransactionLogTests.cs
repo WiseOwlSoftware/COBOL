@@ -230,6 +230,152 @@ public sealed class TransactionLogTests : IDisposable
         Assert.Equal("aaaadddddddd" + new string('e', 40), Contents());
     }
 
+    /// <summary>The same for a record that the COMMIT rewrote: a later REWRITE of another program stays (§2023:14.9.35.4 GR4).</summary>
+    [Fact]
+    public void A_record_that_another_program_rewrote_after_the_commit_stays_as_it_is()
+    {
+        File.WriteAllText(DataFile, "aaaabbbb");
+        var medium = new FaultHostMedium
+        {
+            WhenOperated = o =>
+            {
+                if (o.StartsWith("write log-", StringComparison.Ordinal) && Contents() == "aaaaBBBBdddd") throw new FaultHostMedium.Death();
+            },
+        };
+        Assert.Throws<FaultHostMedium.Death>(() => new OneFileRunUnit(DataFile, medium).Commit(log => log.Rewritten(4, 2, "bbbb"u8, "BBBB"u8), "dddd"));
+        medium.Kill();
+        using (var other = new FileStream(DataFile, FileMode.Open, FileAccess.Write))
+        {
+            other.Position = 4;
+            other.Write("ZZZZ"u8);
+        }
+        Assert.Equal(PendingCommit.None, PendingCommits.Enter(HostMedium.Production, DataFile));
+        Assert.Equal("aaaaZZZZdddd", Contents());
+    }
+
+    /// <summary>Another program added a record between two COMMITs, and the power fails. The place of the second COMMIT's record is behind that record, which the medium may lack: it comes back from the log,
+    /// and no reader finds a record there that nobody wrote.</summary>
+    [Theory]
+    [InlineData(nameof(RecordFormKind.Fixed))]
+    [InlineData(nameof(RecordFormKind.Lines))]
+    [InlineData(nameof(RecordFormKind.Framed))]
+    public void A_record_of_another_program_before_a_commit_comes_back_with_it(string form)
+    {
+        var kind = Enum.Parse<RecordFormKind>(form);
+        File.WriteAllBytes(DataFile, OneFileRunUnit.Bytes(kind, "aaaa"));
+        var a = new OneFileRunUnit(DataFile, new FaultHostMedium { LosesPower = true, On = new() }, kind);
+        Assert.Equal(CommitProgress.Committed, a.Commit("dddd"));
+        a.Medium.AnotherAppends(DataFile, OneFileRunUnit.Bytes(kind, "oooo"));
+        Assert.Equal(CommitProgress.Committed, a.Commit("eeee"));
+        a.Medium.FailPower();
+        Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium { On = a.Medium.On }, DataFile));
+        Assert.Equal(OneFileRunUnit.Bytes(kind, "aaaa", "dddd", "oooo", "eeee"), File.ReadAllBytes(DataFile));
+    }
+
+    /// <summary>After a power failure the file is as long as the COMMIT made it and has zeros where its records belong, and a program that knows the file by another name writes its own record over the
+    /// first. The COMMIT's records go behind that one, and what is left of their old place goes.</summary>
+    [Fact]
+    public void What_is_left_of_the_place_of_records_that_move_is_cut()
+    {
+        File.WriteAllText(DataFile, "aaaa");
+        var medium = new FaultHostMedium { LosesPower = true, On = new(), WhenOperated = static o => { if (o == "write DATA") throw new FaultHostMedium.Death(); } };
+        Assert.Throws<FaultHostMedium.Death>(() => new OneFileRunUnit(DataFile, medium).Commit("dddd", "eeee", "ffff"));
+        medium.FailPower();
+        using (var file = new FileStream(DataFile, FileMode.Open, FileAccess.Write))
+        {
+            file.Position = 4;
+            file.Write("ZZZZ\0\0\0\0\0\0\0\0"u8);
+        }
+        Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium { On = medium.On }, DataFile));
+        Assert.Equal("aaaaZZZZddddeeeeffff", Contents());
+    }
+
+    /// <summary>A run unit is killed before the sync that decides its COMMIT, and the next program finds the COMMIT in the operating system's memory only. The power fails anywhere in what that program does:
+    /// the file has the whole COMMIT or nothing of it (§2023:9.1.18.3).</summary>
+    [Fact]
+    public void A_commit_that_only_memory_has_is_on_the_medium_before_the_file_changes()
+    {
+        bool isOver = false;
+        for (int at = 1; !isOver; at++)
+        {
+            File.WriteAllText(DataFile, "aaaa");
+            var medium = new FaultHostMedium
+            {
+                LosesPower = true,
+                On = new(),
+                BeforeOperation = static o => { if (o.StartsWith("sync log-", StringComparison.Ordinal)) throw new FaultHostMedium.Death(); },
+            };
+            Assert.Throws<FaultHostMedium.Death>(() => new OneFileRunUnit(DataFile, medium).Commit("dddd", "eeee"));
+            medium.Kill();
+            var next = new FaultHostMedium(FaultHostMedium.Fault.PowerKeepingData, at) { On = medium.On };
+            try
+            {
+                Assert.Equal(PendingCommit.None, PendingCommits.Enter(next, DataFile));
+                isOver = !next.Fired;
+            }
+            catch (FaultHostMedium.Death) { }
+            next.Kill();
+            Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium { On = medium.On }, DataFile));
+            Assert.True(Contents() is "aaaa" or "aaaaddddeeee", $"the power failed at {at}: {Contents()}");
+            Assert.False(Directory.Exists(Beside));
+        }
+        Assert.Equal("aaaaddddeeee", Contents());
+    }
+
+    /// <summary>The host refuses the note that the place for the records is made, and by then a program that knows the file by another name has read the first of them, binary zeros, and rewritten it. That
+    /// REWRITE was successful, so its record stays (§2023:14.9.35.4 GR4): the place is not given back.</summary>
+    [Fact]
+    public void A_place_that_another_program_has_written_in_is_not_given_back()
+    {
+        File.WriteAllText(DataFile, "aaaa");
+        bool isMade = false;
+        var medium = new FaultHostMedium
+        {
+            WhenOperated = o => isMade |= o == "write DATA",
+            BeforeOperation = o =>
+            {
+                if (!isMade || Contents().Length != 24 || !o.StartsWith("write log-", StringComparison.Ordinal) || Contents().Contains("ZZZZ", StringComparison.Ordinal)) return;
+                using (var other = new FileStream(DataFile, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    other.Position = 4;
+                    other.Write("ZZZZ"u8);
+                }
+                throw new IOException("the test medium refuses the note");
+            },
+        };
+        Assert.Equal(CommitProgress.Committed, new OneFileRunUnit(DataFile, medium).Commit("dddd", "eeee", "ffff", "gggg", "hhhh"));
+        Assert.Equal("aaaaZZZZeeeeffffgggghhhh", Contents());
+    }
+
+    /// <summary>A place was given back and the sync of that is refused. Another program has added a longer line there, which the medium may have lost with the refused sync. Nobody writes a piece of that line
+    /// again: after a power failure it is whole, or nothing but binary zeros is left of it.</summary>
+    [Fact]
+    public void A_piece_of_another_programs_record_is_not_written_again()
+    {
+        File.WriteAllText(DataFile, "aaaa\n");
+        int writes = 0, syncs = 0;
+        FaultHostMedium medium = null!;
+        medium = new FaultHostMedium
+        {
+            LosesPower = true,
+            On = new(),
+            BeforeOperation = o =>
+            {
+                if (o == "write DATA" && ++writes == 2) throw new IOException("the test medium has no room for the record");
+                if (writes != 2 || o != "sync DATA" || ++syncs != 1) return;
+                medium.AnotherAppends(DataFile, "oooooo\n"u8.ToArray());
+                throw new IOException("the test medium refuses a sync");
+            },
+        };
+        var unit = new OneFileRunUnit(DataFile, medium, RecordFormKind.Lines);
+        Assert.Equal(CommitProgress.Committed, unit.Commit("dd"));
+        Assert.InRange(syncs, 1, int.MaxValue);
+        Assert.Equal("aaaa\noooooo\ndd\n", Contents());
+        medium.FailPower();
+        Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium { On = medium.On }, DataFile));
+        Assert.True(Contents() is "aaaa\noooooo\ndd\n" or "aaaa\n\0\0\0\0\0\0\0dd\n", Contents().Replace('\0', '_'));
+    }
+
     /// <summary>A run unit that died while it removed a name leaves it under another (Windows): the next program takes it away.</summary>
     [Fact]
     public void A_removal_that_was_not_finished_is_finished()

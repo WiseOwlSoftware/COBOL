@@ -153,7 +153,16 @@ internal sealed class FaultHostMedium : IHostMedium
     {
         _dead = true;
         foreach (var holder in _holders) holder.DropAsADeathDoes();
-        foreach (var stream in _streams) stream.Dispose();
+        foreach (var stream in _streams)
+        {
+            // A death takes every copy of the handle with it. Here a process that another test is starting has one until its exec, and a lock left to the close would outlive the run unit there.
+            if (OperatingSystem.IsLinux() && (stream.CanRead || stream.CanWrite))   // open still
+            {
+                LinuxHostHandle.ReleaseShareMode(stream.SafeFileHandle);
+                OfdRegionLocks.Release(stream.SafeFileHandle, 0, length: 0);   // to the end of every file
+            }
+            stream.Dispose();
+        }
         foreach (var column in _columns) column.Dispose();
     }
 

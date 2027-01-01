@@ -179,6 +179,7 @@ public abstract class SequentialCommitControlHarness
                 string dir = ScratchDirectory.Create("scc-");
                 string f = Path.Combine(dir, "f.dat");
                 var medium = new FaultHostMedium(fault, n);
+                using var columns = medium.OwnColumnLocks();
                 try
                 {
                     if (Bytes(initial, line) is { } seed) File.WriteAllBytes(f, seed);
