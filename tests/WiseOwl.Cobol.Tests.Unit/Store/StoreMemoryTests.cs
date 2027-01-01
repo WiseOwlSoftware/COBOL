@@ -180,6 +180,16 @@ public sealed class StoreMemoryTests
         Assert.Equal(memory.Used, reads.Capacity + writes.Capacity);
     }
 
+    /// <summary>Nodes that are changed take the room of pages, whether or not another page is read.</summary>
+    [Fact]
+    public void Pages_leave_for_changed_nodes()
+    {
+        var cache = new PageCache(new StoreMemory(1_000, Plenty));
+        Misses(cache, InOrder(1_000));
+        for (int nodes = 1; nodes <= 600; nodes++) cache.HoldChanged(nodes);
+        Assert.Equal(400, InOrder(1_000).Count(page => cache.Get(page) is not null));
+    }
+
     /// <summary>A checkpoint makes a page of each changed node: nothing else has to leave for it.</summary>
     [Fact]
     public void The_pages_of_a_checkpoint_take_the_room_of_the_nodes_they_were()

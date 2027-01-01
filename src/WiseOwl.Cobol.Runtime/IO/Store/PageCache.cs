@@ -69,8 +69,8 @@ internal sealed class PageCache
     {
         bool isFewer = nodes < _changed;
         _changed = nodes;
-        if (Needed > Capacity) Grow();
-        else if (isFewer && _memory.IsOver && Share is { } share && Math.Min(Capacity - Needed, _memory.Used - _memory.Limit) is > 0 and int spare)
+        MakeRoom();
+        if (isFewer && _memory.IsOver && Share is { } share && Math.Min(Capacity - Needed, _memory.Used - _memory.Limit) is > 0 and int spare)
         {
             lock (_gate)
             {
@@ -105,20 +105,24 @@ internal sealed class PageCache
     public CachedPage Put(uint page, byte[] bytes)
     {
         var entry = new CachedPage(page, bytes) { UsedAt = _memory.Tick() };
-        bool isFull;
         lock (_gate)
         {
             if (_byPage.TryGetValue(page, out var replaced)) Leave(replaced, mine: true);
             else if (_gone.Remove(page) || _goneBefore.Remove(page)) _missed += 8;
             LinkNewest(entry);
             _byPage[page] = entry;
-            isFull = _byPage.Count + _changed > Capacity;
         }
-        if (!isFull) return entry;
+        MakeRoom();
+        return entry;
+    }
+
+    /// <summary>The cache has more pages and changed nodes than room: it gets more room where it needs that, and otherwise pages leave.</summary>
+    private void MakeRoom()
+    {
+        if (_byPage.Count + _changed <= Capacity) return;
         if (Needed > Capacity || _waits == 0 && (Capacity < StartPages + _changed || _missed >= StoreMemory.Step)) Grow();
         else if (_waits > 0) _waits--;
         lock (_gate) Shrink(mine: true);
-        return entry;
     }
 
     /// <summary>Hold <paramref name="bytes"/> as <see cref="Put"/> does: the page a changed node was written to, which is one or the other and is counted once.</summary>
