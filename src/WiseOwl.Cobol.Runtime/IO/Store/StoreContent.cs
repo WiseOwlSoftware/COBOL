@@ -114,7 +114,7 @@ internal sealed class StoreContent
         _longFrames?.Adopt(state.LongFrames);
         _since?.Adopt(state.Since);
         for (int i = 0; i < _alternates.Length; i++) _alternates[i]?.Adopt(state.Alternates[i]);
-        if (Slots is not null) Slots = new RecordSlots(_file, this, Kind.Slots!.Value);
+        if (Slots is { } before) Slots = new RecordSlots(_file, this, Kind.Slots!.Value, before);
     }
 
     /// <summary>Hand every changed node to <paramref name="checkpoint"/>, and say where the trees begin then.</summary>

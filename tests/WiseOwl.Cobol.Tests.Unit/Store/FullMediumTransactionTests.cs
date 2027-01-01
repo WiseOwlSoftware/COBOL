@@ -88,28 +88,30 @@ public sealed class FullMediumTransactionTests
         }
     }
 
-    private const int Records = 4000, Changes = 3000;
+    /// <summary>How many records the file has, how many of them a transaction changes, and how long they are. The places of 65 long records are an extent, so a transaction that deletes them empties many.</summary>
+    private const int Records = 4000, Changes = 3000, Width = 8, LongRecords = 1300, LongChanges = 1250, LongWidth = 1000;
 
     /// <summary>The records that are committed, by their keys: each has 4 characters behind it, the alternate key.</summary>
-    private static SortedDictionary<int, string> Make(string path, FileOrg org)
+    private static SortedDictionary<int, string> Make(string path, FileOrg org, int width = Width)
     {
         var records = new SortedDictionary<int, string>();
-        var reg = Opened(path, org, FileOpenMode.Output, sharing: null);
-        for (int i = 0; i < Records; i++)
+        var reg = Opened(path, org, FileOpenMode.Output, sharing: null, width: width);
+        int count = width == Width ? Records : LongRecords;
+        for (int i = 0; i < count; i++)
         {
-            int n = 1 + i * 7 % Records;
-            Assert.Contains(Write(reg, "F", org, 2 * n, records[2 * n] = Payload(n, 'a')), new[] { "00", "02" });
+            int n = 1 + i * 7 % count;
+            Assert.Contains(Write(reg, "F", org, 2 * n, records[2 * n] = Payload(n, 'a', width)), new[] { "00", "02" });
         }
         reg.CloseAll();
         return records;
     }
 
-    private static string Payload(int n, char kind) => $"{kind}{n * 31 % 1000:000}";
+    private static string Payload(int n, char kind, int width) => $"{kind}{n * 31 % 1000:000}".PadRight(width - 4, kind);
 
-    private static FileRegistry Opened(string path, FileOrg org, FileOpenMode mode, FileSharing? sharing, bool commits = false)
+    private static FileRegistry Opened(string path, FileOrg org, FileOpenMode mode, FileSharing? sharing, bool commits = false, int width = Width)
     {
         var reg = new FileRegistry();
-        Register(reg, "F", path, org, sharing, alternateKey: org == FileOrg.Indexed);
+        Register(reg, "F", path, org, sharing, alternateKey: org == FileOrg.Indexed, recordWidth: width);
         if (commits) reg.Transactions.RegisterCommitControl("F");
         reg.OpenStatic("F", mode);
         Assert.Equal("00", reg.Status("F"));
@@ -117,15 +119,15 @@ public sealed class FullMediumTransactionTests
     }
 
     /// <summary>Statement <paramref name="i"/> of the transaction; its I-O status. <paramref name="records"/> follows what it did.</summary>
-    private static string Do(FileRegistry reg, FileOrg org, Work work, int i, SortedDictionary<int, string> records)
+    private static string Do(FileRegistry reg, FileOrg org, Work work, int i, SortedDictionary<int, string> records, int width = Width)
     {
-        int n = 1 + i * 11 % Records;
+        int n = 1 + i * 11 % (width == Width ? Records : LongRecords);
         var kind = work is Work.Mixed ? (Work)(i % 3) : work;
         int number = kind is Work.Writes ? 2 * n + 1 : 2 * n;
         string? now = kind switch
         {
-            Work.Writes => Payload(n, 'b'),
-            Work.Rewrites => Payload(n + i, 'c'),
+            Work.Writes => Payload(n, 'b', width),
+            Work.Rewrites => Payload(n + i, 'c', width),
             _ => null,
         };
         string status = kind switch
@@ -140,28 +142,39 @@ public sealed class FullMediumTransactionTests
         return "00";
     }
 
-    private static void AssertHolds(string path, FileOrg org, SortedDictionary<int, string> expected)
+    private static void AssertHolds(string path, FileOrg org, SortedDictionary<int, string> expected, int width = Width)
     {
-        var reg = Opened(path, org, FileOpenMode.Input, FileSharing.AllOther);
+        var reg = Opened(path, org, FileOpenMode.Input, FileSharing.AllOther, width: width);
         var found = new List<string>();
         while (ReadNext(reg, "F", out string image)[0] == '0') found.Add(image);
         Assert.Equal("10", reg.Status("F"));
         Assert.Equal(expected.Select(static r => $"{r.Key:0000}{r.Value}"), found);
+        // No place is kept for records that no transaction holds any more.
+        var store = StoreOf(reg).File!;
+        if (org is FileOrg.Relative)
+        {
+            Assert.Equal(StoreStatus.Ok, store.Tree(TreeId.Prime).First(out var extent));
+            for (; extent.HasCurrent; Assert.Equal(StoreStatus.Ok, extent.Next()))
+            {
+                Assert.Equal(StoreStatus.Ok, extent.ReadValue(out byte[] entry));
+                Assert.True(new ExtentEntry(entry).Next(0) >= 0, "an extent has no record");
+            }
+        }
         // Every page is somebody's, and no page is two's.
-        Assert.Equal(new FileInfo(path).Length / PageHeader.PageSize, StoreOf(reg).File!.Account().Count);
+        Assert.Equal(new FileInfo(path).Length / PageHeader.PageSize, store.Account().Count);
         reg.CloseAll();
     }
 
     private static KeyedStore StoreOf(FileRegistry reg) => ((KeyedConnector)reg.Connectors["F"]).TransactionStore!;
 
     /// <summary>End the transaction of <paramref name="reg"/>: null when that is done, else what was told.</summary>
-    private static string? End(FileRegistry reg, string path, FileOrg org, Ending ending)
+    private static string? End(FileRegistry reg, string path, FileOrg org, Ending ending, int width = Width)
     {
         if (ending is Ending.Commit) return reg.Transactions.Commit();
         if (ending is Ending.Rollback) return reg.Transactions.Rollback();
         StoreOf(reg).ReleaseLivenessForWitness();   // as the death of the run unit does
         var next = new FileRegistry();
-        Register(next, "F", path, org, FileSharing.AllOther, alternateKey: org == FileOrg.Indexed);
+        Register(next, "F", path, org, FileSharing.AllOther, alternateKey: org == FileOrg.Indexed, recordWidth: width);
         next.OpenStatic("F", FileOpenMode.IO);
         string status = next.Status("F");
         if (status == "00") next.Close("F");
@@ -198,14 +211,68 @@ public sealed class FullMediumTransactionTests
     /// <summary>The medium has no room from some statement on: the one that needs some is refused, and the transaction ends whole. The file may have a few pages more than it had at that statement, or none.</summary>
     [Theory]
     [MemberData(nameof(Cases))]
-    public void A_full_medium_does_not_keep_a_transaction_from_ending(FileOrg org, Work work, Ending ending)
+    public void A_full_medium_does_not_keep_a_transaction_from_ending(FileOrg org, Work work, Ending ending) => EndOnAFullMedium(org, work, ending, Width, [1, 150, 1700], Changes);
+
+    /// <summary>The same with long records: a DELETE gives pages back, the before-images take them, and the ROLLBACK needs places for the records, which are neighbouring pages in a relative file.</summary>
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void A_full_medium_does_not_keep_a_transaction_of_long_records_from_ending(FileOrg org, Work work, Ending ending) =>
+        EndOnAFullMedium(org, work, ending, LongWidth, [1, 400, LongChanges - 1], LongChanges);
+
+    /// <summary>A transaction takes long runs of records out, and new ones take their room until the medium has none. The ROLLBACK puts the first back before it takes the new ones out.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, Ending.Rollback)]
+    [InlineData(FileOrg.Relative, Ending.Commit)]
+    [InlineData(FileOrg.Relative, Ending.DeadOwner)]
+    [InlineData(FileOrg.Indexed, Ending.Rollback)]
+    [InlineData(FileOrg.Indexed, Ending.Commit)]
+    [InlineData(FileOrg.Indexed, Ending.DeadOwner)]
+    public void Records_whose_room_was_taken_come_back_on_a_full_medium(FileOrg org, Ending ending)
+    {
+        string directory = ScratchDirectory.Create("taken-"), path = Path.Combine(directory, "F.dat");
+        try
+        {
+            var before = Make(path, org, LongWidth);
+            var after = new SortedDictionary<int, string>(before);
+            var disk = new Disk();
+            PageMediumObserver.Value = disk.Around;
+            var reg = Opened(path, org, FileOpenMode.IO, FileSharing.AllOther, commits: true, LongWidth);
+            for (int n = 1; n <= 700; n++)
+            {
+                Assert.Equal("00", Delete(reg, "F", org, 2 * n));
+                after.Remove(2 * n);
+            }
+            disk.Limit = new FileInfo(path).Length;
+            int taken = 0;
+            for (string status = "00"; ; taken++)
+            {
+                int n = 2 * LongRecords + 1 + taken;
+                string record = Payload(n, 'd', LongWidth);
+                status = Write(reg, "F", org, n, record);
+                if (status is not ("00" or "02")) break;
+                after[n] = record;
+            }
+            Assert.True(taken > 50, $"{taken} records found room");
+            Assert.Null(End(reg, path, org, ending, LongWidth));
+            if (ending is not Ending.DeadOwner) reg.CloseAll();
+            PageMediumObserver.Value = null;
+            AssertHolds(path, org, ending is Ending.Commit ? after : before, LongWidth);
+        }
+        finally
+        {
+            PageMediumObserver.Value = null;
+            ScratchDirectory.Remove(directory);
+        }
+    }
+
+    private static void EndOnAFullMedium(FileOrg org, Work work, Ending ending, int width, int[] limits, int changes)
     {
         string directory = ScratchDirectory.Create("full-"), made = Path.Combine(directory, "M.dat");
         var refused = new List<string>();
         try
         {
-            var before = Make(made, org);
-            foreach (int at in new[] { 1, 150, 1700 })
+            var before = Make(made, org, width);
+            foreach (int at in limits)
                 foreach (int more in new[] { 0, 17 })
                 {
                     string path = Path.Combine(directory, $"F{at}-{more}.dat");
@@ -213,19 +280,19 @@ public sealed class FullMediumTransactionTests
                     var disk = new Disk();
                     PageMediumObserver.Value = disk.Around;
                     var after = new SortedDictionary<int, string>(before);
-                    var reg = Opened(path, org, FileOpenMode.IO, FileSharing.AllOther, commits: true);
+                    var reg = Opened(path, org, FileOpenMode.IO, FileSharing.AllOther, commits: true, width);
                     string status = "00";
                     int i = 0;
-                    for (; i < Changes && status == "00"; i++)
+                    for (; i < changes && status == "00"; i++)
                     {
                         if (i == at) disk.Limit = new FileInfo(path).Length + more * PageHeader.PageSize;
-                        status = Do(reg, org, work, i, after);
+                        status = Do(reg, org, work, i, after, width);
                     }
-                    string? told = End(reg, path, org, ending);
+                    string? told = End(reg, path, org, ending, width);
                     if (told is not null) refused.Add($"limit at {at}+{more}, {status} at {i}: {told}");
                     else if (ending is not Ending.DeadOwner) reg.CloseAll();
                     PageMediumObserver.Value = null;
-                    if (told is null) AssertHolds(path, org, ending is Ending.Commit ? after : before);
+                    if (told is null) AssertHolds(path, org, ending is Ending.Commit ? after : before, width);
                 }
             Assert.True(refused.Count == 0, string.Join(Environment.NewLine, refused));
         }

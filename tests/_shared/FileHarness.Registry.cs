@@ -63,22 +63,22 @@ public static partial class FileHarness
     /// <c>--std</c>), which a connector reads for each behaviour that differs by edition (<c>DialectBehaviors</c>).</summary>
     internal static void Register(FileRegistry reg, string name, string host, FileOrg org,
         FileSharing? sharing = FileSharing.AllOther, FileLockMode lockMode = FileLockMode.Manual, bool optional = false,
-        FileAccessMode access = FileAccessMode.Dynamic, bool alternateKey = false, int edition = 2023)
+        FileAccessMode access = FileAccessMode.Dynamic, bool alternateKey = false, int edition = 2023, int recordWidth = 8)
     {
         Assert.True(!alternateKey || org == FileOrg.Indexed, "only an INDEXED file has an alternate key");
         Declared.GetOrCreateValue(reg)[name] = org == FileOrg.Sequential ? FileAccessMode.Sequential : access;
         switch (org)
         {
             case FileOrg.Sequential:
-                reg.Registration.Register(name, host, recordWidth: 8, lineSequential: false, optional: optional, varyMin: -1, varyMax: -1,
+                reg.Registration.Register(name, host, recordWidth, lineSequential: false, optional: optional, varyMin: -1, varyMax: -1,
                     edition: edition);
                 break;
             case FileOrg.Relative:
-                reg.Registration.RegisterRelative(name, host, recordWidth: 8, optional: optional, accessMode: access,
+                reg.Registration.RegisterRelative(name, host, recordWidth, optional: optional, accessMode: access,
                     relativeKeyDigits: 4, varyMin: -1, varyMax: -1, edition: edition);
                 break;
             case FileOrg.Indexed:
-                reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: optional, accessMode: access,
+                reg.Registration.RegisterIndexed(name, host, recordWidth, optional: optional, accessMode: access,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1, edition: edition);
                 break;
             default:
