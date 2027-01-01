@@ -468,8 +468,9 @@ internal sealed class PagedFile : ILogPages
             }
             if (edits.IsUnknown) return false;
         }
-        if (_log.Position != log.Start || _log.Held != log.Held) return false;
-        _log.CountFromHere();
+        // The record before the start can be the last of its segment, and no record leads on from there: the meta does.
+        if (_log.Position.Next != log.Start.Next || _log.Position != log.Start && log.Start.Offset != StatementLog.SegmentHeaderBytes) return false;
+        _log.Start(log.Segments, log.Held, log.Start, log.Lead);
         return true;
     }
 
@@ -515,6 +516,7 @@ internal sealed class PagedFile : ILogPages
         {
             LogEnd.Refused => StoreStatus.PermanentError,
             LogEnd.SegmentGone when sharing => StartFromNewer(out _),
+            LogEnd.Here when sharing && !_log.CanLeadOn => StartFromNewer(out _),   // the log may go on elsewhere, and only a meta says so
             _ => StoreStatus.Ok,
         };
     }
@@ -649,7 +651,8 @@ internal sealed class PagedFile : ILogPages
             if (IsLost) return false;
             LacksRoom = true;
             // A statement that leaves room wants to find more than it needs: else the next one would make checkpoints again, and each one after it.
-            if (checkpoints == 2 || log != LogRoom.NeedsCheckpoint && !CanGetBack(leaves ? more + more / 2 : more)) return log == LogRoom.NeedsCheckpoint && Pages.Refuse(StoreStatus.PermanentError);
+            if (log == LogRoom.NeedsCheckpoint ? checkpoints == StatementLog.CheckpointsToGoOn : checkpoints >= 2 || !CanGetBack(leaves ? more + more / 2 : more))
+                return log == LogRoom.NeedsCheckpoint && Pages.Refuse(StoreStatus.PermanentError);
             var refusal = Pages.LastRefusal;
             if (MakeCheckpoint(keepsSpares: log == LogRoom.NeedsCheckpoint) != StoreStatus.Ok) return log != LogRoom.NeedsCheckpoint && Pages.Refuse(refusal);
             // The edits are of the contents they were decided on.
@@ -720,22 +723,6 @@ internal sealed class PagedFile : ILogPages
         _takenAhead.Clear();
         _pageCount = pages;
         return true;
-    }
-
-    /// <summary>Make sure the record of a sync fits the log. A log with no segment to go on in gets some back from two checkpoints.</summary>
-    private bool HaveLogOfSync()
-    {
-        for (int checkpoints = 0; ; checkpoints++)
-        {
-            var room = _log.Reserve(0, takesFree: true);
-            if (room == LogRoom.Ready) return true;
-            if (room == LogRoom.Refused || checkpoints == 2)
-            {
-                if (_log.IsInDoubt) Lose();
-                return room == LogRoom.Refused ? false : Pages.Refuse(StoreStatus.PermanentError);
-            }
-            if (MakeCheckpoint() != StoreStatus.Ok) return false;
-        }
     }
 
     /// <summary>Apply the edits of a statement that is in the log. The one place the trees change: <see cref="Execute"/> and <see cref="CatchUp"/> both come here with the bytes the log
@@ -922,13 +909,28 @@ internal sealed class PagedFile : ILogPages
 
     // ── Durability ──────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Make every statement answered so far, and everything it rests on, durable: one wait. After a refusal the store is lost.</summary>
+    /// <summary>Make every statement answered so far, and everything it rests on, durable: one wait. After a refusal the store is lost. Where the log has no room for the records of a sync, a checkpoint does it,
+    /// which needs none.</summary>
     public StoreStatus Sync()
     {
         if (IsLost) return StoreStatus.PermanentError;
         var status = FinishCheckpoint();
         if (status != StoreStatus.Ok) return status;
-        if (!HaveLogOfSync() || !Announce(LogKind.Syncing)) return StoreStatus.PermanentError;
+        return HasLogOfSync() ? SyncLog() : MakeCheckpoint();
+    }
+
+    /// <summary>Whether the log has room for the records of a sync, in this segment or in another that it goes on in.</summary>
+    private bool HasLogOfSync()
+    {
+        if (_log.Reserve(0, takesFree: true) == LogRoom.Ready) return true;
+        if (_log.IsInDoubt) Lose();
+        return false;
+    }
+
+    /// <summary>The sync of the log alone, which makes no checkpoint: a checkpoint that cannot be made here does this instead (<see cref="BeginCheckpoint"/>). Refused where the log has no room for its records.</summary>
+    private StoreStatus SyncLog()
+    {
+        if (!HasLogOfSync() || !Announce(LogKind.Syncing)) return StoreStatus.PermanentError;
         var announced = LogHere();
         if (!Wait()) return AfterRefusedSync();
         (_proven, _syncUnanswered) = (announced, false);
@@ -1009,6 +1011,9 @@ internal sealed class PagedFile : ILogPages
         /// <summary>Other run units change the store between the beginning and the end.</summary>
         public bool OthersGoOn { get; init; }
 
+        /// <summary>The meta says that the log goes on in another segment, to which no record leads.</summary>
+        public bool Jumps { get; init; }
+
         /// <summary>Meanwhile another run unit's sync was refused: it can have taken pages of the checkpoint, which this one's sync then says are written.</summary>
         public bool LossMet { get; set; }
     }
@@ -1087,12 +1092,12 @@ internal sealed class PagedFile : ILogPages
     {
         if (IsLost) return StoreStatus.PermanentError;
         // What nobody here can write into the trees stays in the log, which the sync makes as durable.
-        if (!KnowsAll) return wait ? Sync() : StoreStatus.Ok;
+        if (!KnowsAll) return wait ? SyncLog() : StoreStatus.Ok;
         bool turn = Coherent && Turn is not null;
         if (turn)
             switch (Turn!.Take())
             {
-                case RegionLockResult.Held: return wait ? Sync() : StoreStatus.Ok;
+                case RegionLockResult.Held: return wait ? SyncLog() : StoreStatus.Ok;
                 case RegionLockResult.Unavailable: turn = false; break;
             }
         // The others can use a spare segment or a spare extent that this checkpoint would give up.
@@ -1114,7 +1119,11 @@ internal sealed class PagedFile : ILogPages
         // A statement found the room before it was done; what a recovery applied did not.
         // The log's record of the sync has its place before that: a segment made for it later would be behind the back of the free list.
         wait |= IsInDoubt || _nameOwed;
-        if (_log.Reserve(0, takesFree: true) != LogRoom.Ready) return StoreStatus.PermanentError;
+        if (!HasLogOfSync() && IsLost) return StoreStatus.PermanentError;
+        // Without that room the record of the sync ends its segment. Nobody can write behind it, so the checkpoint is made in one go.
+        bool ends = _log.EndsWithCheckpoint;
+        var jump = ends ? _log.TryJump() : null;
+        wait |= ends;
         if (!wait) _log.MakeNextReady();
         if (!SeeGrowth()) return StoreStatus.PermanentError;
         // Windows holds up whoever makes the file longer while it writes the file to its disk. So there is room now for every node the statements can change before one waits for the sync, for the lists of
@@ -1170,7 +1179,7 @@ internal sealed class PagedFile : ILogPages
         };
 
         var dropped = new List<LogSegment>();
-        var log = _log.StateFrom(Meta.OldestSegment, dropped);
+        var log = _log.StateFrom(Meta.OldestSegment, dropped, jump);
         // Once this checkpoint's sync is answered the slots have what its meta before it had proven.
         var from = Meta.Log.Start with { Segment = Meta.Log.Start.Segment - (Meta.Slots?.From ?? Meta.Log.Start).Segment };
         meta = meta with { Slots = changed.Count == 0 ? null : new SlotState(from, Meta.Log.Lead, [.. _spare.Select(static run => run.First)]) };
@@ -1189,8 +1198,14 @@ internal sealed class PagedFile : ILogPages
         meta = meta with { FreeList = freeList, PendingList = pending, Log = log };
 
         _wroteAhead = true;
-        if (!checkpoint.Write(Pages) || !Announce(LogKind.CheckpointSyncing)) return StoreStatus.PermanentError;
-        meta = meta with { Log = log with { Start = _log.StateFrom(log.Segments[0], []).Start } };   // behind the record: what follows it is not in these pages
+        if (!checkpoint.Write(Pages)) return StoreStatus.PermanentError;
+        if (!_log.AppendCheckpointSyncing())
+        {
+            if (_log.IsInDoubt) Lose();
+            return StoreStatus.PermanentError;
+        }
+        // Behind the record: what follows it is not in these pages.
+        meta = meta with { Log = log with { Start = jump is null ? _log.StateFrom(log.Segments[0], []).Start : log.Start with { Next = _log.Position.Next } } };
         _unknownFrom = meta.Log.Start.Next;
         checkpoint.Settle(Pages);
         _free = checkpoint.Free;
@@ -1209,7 +1224,7 @@ internal sealed class PagedFile : ILogPages
             _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, answer.Task) { OthersGoOn = true };
             return StoreStatus.Ok;
         }
-        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, wait ? Task.FromResult(Pages.TryWrite(changed) && Wait()) : Pages.BeginSync(changed, _log.Views));
+        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, wait ? Task.FromResult(Pages.TryWrite(changed) && Wait()) : Pages.BeginSync(changed, _log.Views)) { Jumps = jump is not null };
         return StoreStatus.Ok;
     }
 
@@ -1260,7 +1275,8 @@ internal sealed class PagedFile : ILogPages
         _free.Add(_wait.Ascending);
         _free.Add(pending.Dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));
         _wait = pending.Given;
-        _log.Take(pending.Meta.Log, pending.Dropped, pending.LogBytes);
+        if (pending.Jumps) _log.Jump(pending.Meta.Log);
+        else _log.Take(pending.Meta.Log, pending.Dropped, pending.LogBytes);
         if (Coherent)
         {
             // The run units that share the file learn of it. When the record does not arrive they find the meta before their own checkpoint.
