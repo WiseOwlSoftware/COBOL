@@ -45,6 +45,9 @@ internal abstract class RecordCodec
         /// CODE-SET clause gives a record another size there (§2023:13.18.43.4 GR2).</summary>
         int FixedRecordLength { get; }
 
+        /// <summary>How the records lie in the file.</summary>
+        Sharing.RecordForm Form { get; }
+
         /// <summary>Run <paramref name="count"/> over a handle of the physical file the connector chooses.</summary>
         long CountThrough(Func<Stream, long> count);
 
@@ -408,9 +411,14 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     // READ's target beyond the walked frames extends them, so a forward READ pays nothing for a facility it never uses.
     // The physical frame layout cannot change while a connector is open (§2023:14.9.35.4 GR16 makes a record-sequential
     // REWRITE size-preserving) so one index per OPEN is enough; Open replaces it.
-    private FrameIndex _index = new();
+    private FrameIndex? _indexed;
+
+    private FrameIndex Index => _indexed ??= new(form: Connector.Form);
 
     private int _lastTableCount = -1;
+
+    /// <summary>How many bytes of an unfinished record the last read found at the end of the file; 0 when it found none.</summary>
+    internal long Unfinished { get; private set; }
 
     internal override int LastTableCount => _lastTableCount;
 
@@ -420,7 +428,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
         base.Open();
     }
 
-    internal override void ForgetTheFrames() => _index = new FrameIndex();
+    internal override void ForgetTheFrames() => _indexed = null;
 
     internal override void Reposition(long byteOffset)
     {
@@ -428,7 +436,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
         _lastTableCount = -1;
     }
 
-    /// <summary>A torn frame is a <see cref="TornRecordException"/> here exactly where it is one for the record count and the
+    /// <summary>A damaged frame is a <see cref="TornRecordException"/> here exactly where it is one for the record count and the
     /// backward-READ index (CountFrames, FrameIndex), so a forward READ and a backward READ see
     /// the same records. The read offset stays at the frame's start, so a re-anchoring reader reads the frame whole once
     /// another run unit's WRITE has completed it.</summary>
@@ -436,6 +444,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     {
         frameStart = ReadOffset;
         _lastTableCount = -1;
+        Unfinished = 0;
         var channel = new ChannelMedium(this, reader, ReadOffset);
         if (!RecordFraming.ReadStreamFrame(ref channel, out FrameHead frame))
         {
@@ -447,7 +456,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
         long head = frame.HeadBytes;
         LastBlockStart = reader.BaseStream.CanSeek ? ReadOffset + head : -1;
         ReadOffset += head + frame.PayloadLength;
-        _index.Observe(frameStart, ReadOffset);   // the backward-READ index grows with the forward walk, free
+        Index.Observe(frameStart, ReadOffset);   // the backward-READ index grows with the forward walk, free
         return Connector.FromMedium(channel.Payload!);
     }
 
@@ -457,7 +466,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     /// no ordinal 1.)</summary>
     internal override bool TryStartOf(Stream stream, long ordinal, out long start)
     {
-        if (!_index.TryStartOf(stream, ordinal, out start)) start = stream.Length;
+        if (!Index.TryStartOf(stream, ordinal, out start)) start = ordinal < 1 ? stream.Length : Index.End;
         return true;
     }
 
@@ -465,12 +474,12 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     /// and stores no offset at all, so counting an existing file costs one pass and O(1) memory. The
     /// whole-file count made through the index leaves every checkpoint the first backward READ needs.</summary>
     internal override long CountRecords(long from, long to, bool indexWholeFile) =>
-        Connector.CountThrough(fs => indexWholeFile ? _index.Extend(fs) : RecordFraming.CountFrames(fs, from, to));
+        Connector.CountThrough(fs => indexWholeFile ? Index.Extend(fs) : RecordFraming.CountFrames(fs, from, to, Connector.Form));
 
     /// <summary>The Latin-1 read channel as a frame medium for the one frame decoder
     /// (<see cref="RecordFraming.ReadStreamFrame"/>): one character per medium byte, so a head's characters are
     /// converted to its bytes once, here, and the decoder never sees a character.</summary>
-    private struct ChannelMedium(VaryingRecordCodec codec, StreamReader reader, long readOffset) : IFrameMedium
+    private struct ChannelMedium(VaryingRecordCodec codec, StreamReader reader, long readOffset) : IFramedFile
     {
         /// <summary>Up to this many bytes a count read from the medium is admitted without asking the file's length:
         /// a corrupt one then costs at most this allocation before the short read ends the data, and the common READ
@@ -494,6 +503,27 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
         }
 
         public readonly bool AtEnd => reader.Peek() < 0;
+
+        public readonly long At => readOffset + _taken;
+
+        public readonly bool EndsUnfinishedAt(long at)
+        {
+            if (reader.BaseStream is not { CanSeek: true } stream) return false;
+            long position = stream.Position, length = stream.Length;
+            try
+            {
+                if (!RecordFraming.EndsInAnUnfinishedRecord(Places, at, length, codec.Connector.Form)) return false;
+                codec.Unfinished = length - at;
+                return true;
+            }
+            finally { stream.Position = position; }
+
+            int Places(long from, Span<byte> into)
+            {
+                stream.Position = from;
+                return stream.ReadAtLeast(into, into.Length, throwOnEndOfStream: false);
+            }
+        }
 
         public bool TakePayload(int length)
         {

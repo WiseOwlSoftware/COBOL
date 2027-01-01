@@ -202,6 +202,9 @@ internal sealed class LogKeeper : IDisposable
         else if (HasRecords || hasTheFileChanged)
             using (File.HoldTheEnd())
             {
+                // What the log says of the file from now on begins where a record does.
+                try { File.CutTheUnfinishedRecord(hasTheFileChanged ? 0 : KnownEnd(), Log.Sections.Form, Log); }
+                catch (TornRecordException) { }   // it is damaged: the READ that comes there says so
                 File.Sync(Log);
                 NoteTheCheckpoint(File.Length, unsettled);
             }

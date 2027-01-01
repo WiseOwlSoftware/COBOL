@@ -125,6 +125,16 @@ internal sealed class PlainFile : IDisposable
         }
     }
 
+    /// <summary>Cut what a dead writer left of a record of <paramref name="form"/> at the end of the file (<see cref="EndOfTheRecords"/>). A record begins at <paramref name="from"/>, or perhaps not any
+    /// more. The end is held. Throws <see cref="TornRecordException"/> for a file that is damaged.</summary>
+    internal void CutTheUnfinishedRecord(long from, RecordForm form, TransactionLog? log)
+    {
+        long length = Length;
+        if (form.Kind is not RecordFormKind.Framed || from == length) return;
+        long end = RecordFraming.EndOfTheRecords(ReadAt, from < length ? from : 0, length, form);
+        if (end < length) EndOfTheRecords.Cut(_file, end, _hostPath, () => Sync(log));
+    }
+
     // ── Its records ───────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Do <paramref name="body"/> while nobody else can rewrite the record with number <paramref name="ordinal"/>; false, with nothing done, when another program keeps its lock. One record at

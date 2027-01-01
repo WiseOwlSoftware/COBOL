@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Buffers.Binary;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -25,7 +26,7 @@ public sealed class FrameDecoderDriftTests
 {
     // ── every reader stops at the same frame ─────────────────────────────────────────────────────────────────
 
-    /// <summary>The ways a framed file's data can end inside a frame or hold a head this writer cannot produce.</summary>
+    /// <summary>The ways a framed file's data can end inside a frame, which a writer that dies leaves (the first three), or hold a head that no writer produces.</summary>
     public enum Damage
     {
         /// <summary>A length word naming more payload than the file holds.</summary>
@@ -50,6 +51,11 @@ public sealed class FrameDecoderDriftTests
         /// <summary>A table component of negative length.</summary>
         NegativeComponent,
     }
+
+    /// <summary>Whether a writer that died can have left it: then the data ends before it, and else the file is damaged.</summary>
+    private static bool IsUnfinished(Damage damage) => damage is Damage.TornPayload or Damage.TornWord or Damage.TornTable;
+
+    private static readonly RecordForm Form = new(RecordFormKind.Framed, 20) { Smallest = 1 };
 
     private static byte[] Word(uint w)
     {
@@ -76,7 +82,7 @@ public sealed class FrameDecoderDriftTests
     /// such record.</summary>
     internal static List<long> IndexedStarts(Stream fs, int stride = FrameIndex.DefaultStride)
     {
-        var index = new FrameIndex(stride);
+        var index = new FrameIndex(stride, Form);
         var starts = new List<long>();
         for (long ordinal = 1; index.TryStartOf(fs, ordinal, out long start); ordinal++) starts.Add(start);
         return starts;
@@ -88,7 +94,7 @@ public sealed class FrameDecoderDriftTests
 
     [Theory]
     [MemberData(nameof(Damages))]
-    public void EveryReader_MeetsTheTornFrameAfterTheSameRecords(Damage damage)
+    public void EveryReader_StopsAfterTheSameRecords(Damage damage)
     {
         string host = FileHarness.Tmp($"pb2754-{damage}");
         try
@@ -96,24 +102,26 @@ public sealed class FrameDecoderDriftTests
             File.WriteAllBytes(host, [.. TwoRecords, .. Damaged(damage)]);
 
             // The OPEN's framing check reads the first frame, which is whole.
-            Assert.True(RecordFraming.StreamFramingParses(host));
+            Assert.True(RecordFraming.StreamFramingParses(host, Form));
 
             // The record count and the backward-READ index.
             using (var fs = File.OpenRead(host))
             {
                 Assert.Equal(2, RecordFraming.CountFrames(fs, 0, TwoRecords.Length));
-                Assert.Throws<TornRecordException>(() => RecordFraming.CountFrames(fs));
-                var index = new FrameIndex();
+                var index = new FrameIndex(form: Form);
+                if (IsUnfinished(damage)) Assert.Equal(2, RecordFraming.CountFrames(fs, form: Form));
+                else Assert.Throws<TornRecordException>(() => RecordFraming.CountFrames(fs, form: Form));
                 Assert.True(index.TryStartOf(fs, 1, out long firstStart) && firstStart == 0);
                 Assert.True(index.TryStartOf(fs, 2, out long secondStart) && secondStart == 9);
-                Assert.Throws<TornRecordException>(() => index.TryStartOf(fs, 3, out _));
+                if (IsUnfinished(damage)) Assert.False(index.TryStartOf(fs, 3, out _));
+                else Assert.Throws<TornRecordException>(() => index.TryStartOf(fs, 3, out _));
             }
 
-            // An OPEN EXTEND has no last record to follow (§2023:14.9.51.4 GR18): its check of the end refuses it.
-            Assert.True(RecordFraming.EndsInsideAFrame(host, largestRecord: 20));
+            // The records of an OPEN EXTEND follow the last one of the file (§2023:14.9.51.4 GR18). A damaged file has none.
+            Assert.Equal(IsUnfinished(damage) ? (TwoRecords.Length, new FileInfo(host).Length) : null, RecordFraming.EndOfTheRecords(host, Form));
 
-            // The forward READ delivers the same two records and then the permanent error: §2023:9.1.13.4 GR1's '10' needs that "no
-            // next or prior logical record exists in the physical file".
+            // The forward READ delivers the same two records, and then the end of the file (§2023:9.1.13.4 GR1: '10' where "no
+            // next or prior logical record exists in the physical file") or the permanent error.
             var c = new SequentialConnector(host, 20, lineSequential: false, varyMin: 1, varyMax: 20);
             Assert.Equal("00", c.Open(FileOpenMode.Input));
             Assert.True(c.Read(previous: false, out string first));
@@ -121,7 +129,7 @@ public sealed class FrameDecoderDriftTests
             Assert.True(c.Read(previous: false, out string second));
             Assert.Equal("WORLD!", second.TrimEnd());
             Assert.False(c.Read(previous: false, out _));
-            Assert.Equal("30", c.Status);
+            Assert.Equal(IsUnfinished(damage) ? "10" : "30", c.Status);
             Assert.Equal("00", c.Close());
         }
         finally { FileHarness.TryDelete(host); }
@@ -135,11 +143,16 @@ public sealed class FrameDecoderDriftTests
         try
         {
             File.WriteAllBytes(host, Damaged(damage));
-            // A file shorter than one length word states nothing (the torn word); every other damaged first frame is
-            // the decoder's End, which the OPEN answers '39' (§2023:9.1.13.6 GR7).
-            Assert.Equal(damage == Damage.TornWord, RecordFraming.StreamFramingParses(host));
+            // A file whose first writer died in its first record has none; any other first frame is no frame, which the OPEN answers '39' (§2023:9.1.13.6 GR7).
+            Assert.Equal(IsUnfinished(damage), RecordFraming.StreamFramingParses(host, Form));
             using var fs = File.OpenRead(host);
-            Assert.Throws<TornRecordException>(() => RecordFraming.CountFrames(fs));
+            if (IsUnfinished(damage))
+            {
+                Assert.Equal(0, RecordFraming.CountFrames(fs, form: Form));
+                Assert.Empty(IndexedStarts(fs));
+                return;
+            }
+            Assert.Throws<TornRecordException>(() => RecordFraming.CountFrames(fs, form: Form));
             Assert.Throws<TornRecordException>(() => IndexedStarts(fs));
         }
         finally { FileHarness.TryDelete(host); }

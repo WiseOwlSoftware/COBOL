@@ -127,6 +127,7 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
         {
             writer.Write((byte)form.Kind);
             writer.Write(form.Length);
+            writer.Write(form.Smallest);
         }
         if (first is not null)
         {
@@ -173,7 +174,7 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
                 if (LineEndRule.FromPayload(reader.ReadBytes(reader.ReadInt32())) is not { } rule) return null;
                 changes.NoteLineEnd(rule);
             }
-            if (parts.HasFlag(Parts.Form)) changes.NoteForm(new((RecordFormKind)reader.ReadByte(), reader.ReadInt32()));
+            if (parts.HasFlag(Parts.Form)) changes.NoteForm(new((RecordFormKind)reader.ReadByte(), reader.ReadInt32()) { Smallest = reader.ReadInt32() });
             var first = parts.HasFlag(Parts.First) ? new FirstParticipant(reader.ReadString(), ReadIdentity(reader)) : null;
             var others = new CommitParticipant[reader.ReadInt32()];
             for (int i = 0; i < others.Length; i++) others[i] = new(reader.ReadBoolean(), reader.ReadString(), ReadIdentity(reader));

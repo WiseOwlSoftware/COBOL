@@ -19,13 +19,14 @@ internal sealed record LineEndRule(byte[] Delimiter, bool FormFeedEnds, long Con
     private const int HeadBytes = 9;
 
     /// <summary>The bytes to put behind the last byte of <paramref name="file"/>, whose length is <paramref name="length"/>, before the first added record: <see cref="Delimiter"/>, or none.
+    /// Of a delimiter of two bytes the first may be there: its writer died between them, and the second is what is owed.
     /// The position of <paramref name="file"/> is not kept.</summary>
     internal ReadOnlySpan<byte> OwedBehind(Stream file, long length)
     {
         if (length == 0 || length == ContinuedLineEnd) return default;
         file.Position = length - 1;
         int last = file.ReadByte();
-        return last == '\n' || (FormFeedEnds && last == '\f') ? default : Delimiter;
+        return last == '\n' || (FormFeedEnds && last == '\f') ? default : last == Delimiter[0] ? Delimiter.AsSpan(1) : Delimiter;
     }
 
     /// <summary>A WIRE VALUE: whether a form feed ends a line (1), <see cref="ContinuedLineEnd"/> (8), the delimiter.</summary>

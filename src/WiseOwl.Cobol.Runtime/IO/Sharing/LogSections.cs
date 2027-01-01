@@ -18,14 +18,16 @@ internal sealed class LogSections(List<LogSection>? every = null)
     /// <param name="HasRecords">Whether one of them changes records.</param>
     /// <param name="HasChanges">Whether one of them is committed and changes the file.</param>
     /// <param name="IsAnothers">Whether the log of another file decides one of them.</param>
-    private readonly record struct Sum(long End, LogSection? Placed, bool HasRecords, bool HasChanges, bool IsAnothers)
+    /// <param name="Form">How the records lie in the file, as the last of them has it that changes some.</param>
+    private readonly record struct Sum(long End, LogSection? Placed, bool HasRecords, bool HasChanges, bool IsAnothers, RecordForm Form)
     {
         internal Sum With(LogSection next) => new(
             next.IsNotCommitted ? End : next.Space?.End ?? (next.Before is { } before ? before.Offset + before.Length : End),
             next is { Space.Length: > 0, IsNotCommitted: false } ? next : Placed,
             HasRecords || next.Changes.Form is not null,
             HasChanges || (!next.IsNotCommitted && !next.Changes.IsEmpty),
-            IsAnothers || next.First is not null);
+            IsAnothers || next.First is not null,
+            next.Changes.Form ?? Form);
     }
 
     private Sum All => Last is { } last ? _beforeTheLast.With(last) : _beforeTheLast;
@@ -45,6 +47,9 @@ internal sealed class LogSections(List<LogSection>? every = null)
     /// <summary>The last section that is committed and has a space in the file, or null.</summary>
     internal LogSection? LastPlaced => All.Placed;
 
+    /// <summary>How the records lie in the file, as the last section has it that changes some.</summary>
+    internal RecordForm Form => All.Form;
+
     /// <summary>Whether a section changes records of the file.</summary>
     internal bool HasRecords => All.HasRecords;
 
@@ -62,7 +67,7 @@ internal sealed class LogSections(List<LogSection>? every = null)
     {
         every?.Clear();
         _othersBeforeTheLast.Clear();
-        (Base, _beforeTheLast, Last, Count) = (length, new(length, null, false, false, false), null, 0);
+        (Base, _beforeTheLast, Last, Count) = (length, new(length, null, false, false, false, All.Form), null, 0);
     }
 
     internal void Add(LogSection section)
