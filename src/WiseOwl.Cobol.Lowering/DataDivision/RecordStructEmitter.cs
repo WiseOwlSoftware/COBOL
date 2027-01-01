@@ -312,7 +312,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
 
     /// <summary>The items whose <c>NumProfile</c> a unit's class declares, in declaration order: every elementary numeric item of the unit's own data division, and the
     /// register of each OCCURS DYNAMIC CAPACITY table, an implicit view over the table's Capacity with no storage field whose DISPLAY and MOVE to alphanumeric
-    /// still format through its own profile (§2023:13.18.38.4 GR15), and the RETURN-CODE register, where a statement refers to it. The one answer for the declarations above and for the emit tree
+    /// still format through its own profile (§2023:13.18.38.4 GR15), and the run unit's registers (RETURN-CODE, SORT-RETURN) a statement refers to. The one answer for the declarations above and for the emit tree
     /// (<c>TreeEmission.ProfileOwners</c>), which names each profile by the class that declares it: a GLOBAL item of a containing program
     /// (§2023:13.18.27.4 GR2) has its profile in the container's class.</summary>
     internal static IEnumerable<DataItem> ProfiledItems(DataBindResult data)
@@ -322,7 +322,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         foreach (var tbl in data.DeclaredCapacityRegisterTables)
             if (tbl.OccursSpec?.CapacityRegister is { } reg)
                 foreach (var item in NumericLeaves(reg)) yield return item;
-        if (data.ReturnCodeRegister is { } returnCode) yield return returnCode;
+        foreach (var register in data.RunUnitRegisters) yield return register;
     }
 
     private static IEnumerable<DataItem> NumericLeaves(DataItem item)

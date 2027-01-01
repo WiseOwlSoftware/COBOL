@@ -50,7 +50,7 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
     /// <c>STOP RUN P2.</c> A paragraph header is a paragraph-name and a separator period (§2023:14.4.3), and a section header has the word SECTION after its name
     /// (§2023:14.2.1), which no operand has. Before a period the word is an operand where the program declares it as data or an index: a user-defined word is of one type only
     /// (§2023:8.3.2.2). Otherwise it is a header where a PERFORM or a GO TO names it, the one evidence a paragraph-name of digits has, or where it begins its line; an undeclared
-    /// word on the statement's own line is the operand, which the binder reports by its name. A register no entry declares (RETURN-CODE) is data.</summary>
+    /// word on the statement's own line is the operand, which the binder reports by its name. A register no entry declares (RETURN-CODE, SORT-RETURN) is data.</summary>
     internal bool HeaderWithoutItsPeriodHere()
     {
         if (TokenStream.LT(1) is not { } word || TokenStream.LA(2) is not (CobolLexer.DOT or CobolLexer.SECTION)) return false;
@@ -58,7 +58,8 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
         if (!digits && (!BooleanExpressionLookahead.IsWord(word.Type) || parser.EditionWords.ReservedWordHere(word) is not null)) return false;
         if (TokenStream.LA(2) == CobolLexer.SECTION) return true;
         if (!digits && (parser.Declared.Contains(CobolNames.UpperFold(word.Text))
-            || CobolNames.Comparer.Equals(word.Text, NonstandardExtensionRegister.ReturnCodeRegister))) return false;
+            || CobolNames.Comparer.Equals(word.Text, NonstandardExtensionRegister.ReturnCodeRegister)
+            || CobolNames.Comparer.Equals(word.Text, NonstandardExtensionRegister.SortReturnRegister))) return false;
         return parser.Declared.ReferredToAsAProcedure(word.Text) || !digits && TokenStream.LT(-1) is { } last && last.Line < word.Line;
     }
 

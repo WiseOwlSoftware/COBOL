@@ -51,6 +51,20 @@ internal static class UsageKeywords
         return usage;
     }
 
+    /// <summary>Is <paramref name="keyword"/> COMP-X, in either spelling?</summary>
+    internal static bool IsCompX(string? keyword) => keyword is not null && (CobolKeywords.Same(keyword, "COMP-X") || CobolKeywords.Same(keyword, "COMPUTATIONAL-X"));
+
+    /// <summary>The sign the usage word itself says (<c>UNSIGNED-INT</c>), or null for a word that leaves it to the SIGNED or UNSIGNED phrase.</summary>
+    internal static bool? SignedByWord(string? keyword) =>
+        keyword is null ? null
+        : keyword.StartsWith("UNSIGNED-", StringComparison.OrdinalIgnoreCase) || IsCompX(keyword) ? false
+        : keyword.StartsWith("SIGNED-", StringComparison.OrdinalIgnoreCase) ? true
+        : null;
+
+    /// <summary>Is <paramref name="keyword"/> a usage word no edition defines? The usage it names is then no construct of a later edition: the word is
+    /// accepted at every one.</summary>
+    internal static bool IsNonstandard(string? keyword) => keyword is not null && NonstandardExtensionRegister.ForUsageSpelling(keyword) is not null;
+
     /// <summary>The usage a USAGE clause's keyword names, or null for a word no arm maps: the recognition alone, reporting nothing,
     /// so a reader that only asks which usage a clause names (<c>UsageClauseRules.BoundUsageClause</c>) can ask it of every clause.</summary>
     internal static Usage? UsageOfKeyword(string? keyword)
@@ -83,7 +97,7 @@ internal static class UsageKeywords
             // USAGE PROGRAM-POINTER: the introduction gate (0900 below 2002) fires from
             // DataDescriptionGates.Of; the caller synthesizes PicInfo.ProgramPointerItem (PICTURE-less, the
             // PointerItem pattern).
-            case "PROGRAM-POINTER":
+            case "PROGRAM-POINTER" or "PROCEDURE-POINTER":
                 return Usage.ProgramPointer;
             // USAGE FUNCTION-POINTER: the introduction gate (0900 below 2014)
             // fires from DataDescriptionGates.Of; the caller synthesizes PicInfo.FunctionPointerItem with the mandatory
@@ -106,12 +120,16 @@ internal static class UsageKeywords
             // caller synthesizes PicInfo.BinaryItem (PICTURE-less per §2023:13.16.3 SR8; the IndexItem pattern).
             case "BINARY-CHAR":
                 return Usage.BinaryChar;
-            case "BINARY-SHORT":
+            case "BINARY-SHORT" or "SIGNED-SHORT" or "UNSIGNED-SHORT":
                 return Usage.BinaryShort;
-            case "BINARY-LONG":
+            case "BINARY-LONG" or "BINARY-INT" or "SIGNED-INT" or "UNSIGNED-INT":
                 return Usage.BinaryLong;
-            case "BINARY-DOUBLE":
+            // The long of the C language is eight bytes here on every platform, so a record is the same on all of them.
+            case "BINARY-DOUBLE" or "BINARY-LONG-LONG" or "BINARY-C-LONG" or "SIGNED-LONG" or "UNSIGNED-LONG":
                 return Usage.BinaryDouble;
+            // COMP-X with a numeric PICTURE; an X PICTURE makes it a fixed-width usage (UsageClauseRules.SizeCompX).
+            case "COMP-X":
+                return Usage.Binary;
             case "FLOAT-SHORT":   // the implementor-defined float trio (§2023:13.18.60.4 GR13)
                 return Usage.FloatShort;
             case "FLOAT-LONG":

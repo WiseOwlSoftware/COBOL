@@ -419,7 +419,8 @@ internal static class ParseErrorDiagnoses
     private static void FunctionAsAReceiver(Fault fault, List<DiagnosticHint> hints)
     {
         if (fault.Token.Type == CobolLexer.FUNCTION
-            && (IsInRule(fault.RuleStack, "receivingIdentifier") || IsInRule(fault.RuleStack, "setReceivingIdentifier")))
+            && (IsInRule(fault.RuleStack, "receivingIdentifier") || IsInRule(fault.RuleStack, "setReceivingIdentifier")
+                || IsInRule(fault.RuleStack, "callReturningPhrase")))   // OMITTED and NOTHING stand beside the identifier there
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL1632, HintRank.Structural,
                 ["A function-identifier shall not be specified as a receiving operand ("
                     + CiteRuleAt(fault.Recognizer, "§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1", "§2002:8.4.2.2.2 SR1", "§2014:8.4.2.2.2 SR1") + ")"]));
@@ -824,8 +825,8 @@ internal static class ParseErrorDiagnoses
         int open = 0;
         for (var token = TokenSpan.NextDefault(stream, name.TokenIndex); token is not null; token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
-            if (token.Type == CobolLexer.LPAREN) open++;
-            else if (token.Type == CobolLexer.RPAREN) open--;
+            if (TokenSpan.IsLeftParenthesis(token.Type)) open++;
+            else if (TokenSpan.IsRightParenthesis(token.Type)) open--;
             else if (open == 0 && token.Type is CobolLexer.OF or CobolLexer.IN) token = TokenSpan.NextDefault(stream, token.TokenIndex) ?? token;
             else if (open == 0) return token.Type != CobolLexer.TIMES;
         }
@@ -1147,7 +1148,7 @@ internal static class ParseErrorDiagnoses
     /// <summary>A token that opens a subscript or reference modification (any of the three '(' twins) or a
     /// qualifier (OF / IN): the suffixes a <c>dataReference</c> admits and a mnemonic-name does not.</summary>
     private static bool IsMnemonicSuffixStart(int type) =>
-        type is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN or CobolLexer.OF or CobolLexer.IN;
+        TokenSpan.IsLeftParenthesis(type) || type is CobolLexer.OF or CobolLexer.IN;
 
     /// <summary>True when the default-channel tokens from <paramref name="index"/> spell <c>[AT] END</c>.</summary>
     private static bool IsAtEndAhead(ITokenStream stream, int index)

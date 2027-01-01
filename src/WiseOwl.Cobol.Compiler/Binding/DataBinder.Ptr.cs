@@ -145,8 +145,7 @@ public sealed partial class DataBinder
         // The cell claim, made here because this method is the one cell-backing forcer that every cell surface
         // goes through: from now on the class has a StorageCell behind its backing
         // (RedefinesClass.BackingCellClrName), which is what a pointer-class member's managed slot addresses
-        // (the implementor-defined D-SLOT representation, DOC-A.1-210 and DOC-A.1-216). A REDEFINES class never reaches this line and
-        // never gets one, which is exactly why ComputeTier still refuses a pointer leaf.
+        // (the implementor-defined D-SLOT representation, DOC-A.1-210 and DOC-A.1-216).
         cls.IsCellBacked = true;
         foreach (var member in cls.Members)
         {

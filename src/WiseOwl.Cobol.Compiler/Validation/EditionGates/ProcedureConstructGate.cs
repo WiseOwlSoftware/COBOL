@@ -279,8 +279,8 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
         // The phrases are the one conditionalPhrases rule.
         if (ConditionalPhrases.HasFamily(ctx.conditionalPhrases(), ConditionalPhraseFamily.Overflow))
             Check(Constructs.CallOnOverflowRemoved2023, "the CALL statement");
-        // CALL … RETURNING (§2023:14.9.4): a 2002 introduction.
-        if (ctx.callReturningPhrase() is not null)
+        // CALL … RETURNING identifier (§2023:14.9.4): a 2002 introduction. GIVING, and RETURNING OMITTED, are extensions at every edition.
+        if (ctx.callReturningPhrase() is { } returning && returning.GIVING() is null && returning.receivingIdentifier() is not null)
             Check(Constructs.CallReturning2002, "CALL … RETURNING");
         // CALL … AS {NESTED | program-prototype-name-1} (§2023:14.9.4.2 Format 2): a 2002 introduction with the
         // program prototypes (§2023:8.9 reserves NESTED from 2002).

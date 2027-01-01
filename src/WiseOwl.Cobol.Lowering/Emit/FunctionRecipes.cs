@@ -322,9 +322,10 @@ internal static class FunctionRecipes
         IntrinsicFunction.CurrentDate => Characters(static (_, _) => DateB(DateBody.CurrentDate)),   // §2023:15.21, the runtime clock
         // WHEN-COMPILED is the compilation timestamp (§2023:15.99.3 RV2), a constant in the generated source,
         // captured once per compilation (EmitContext.WhenCompiledStamp), not per process.
-        IntrinsicFunction.WhenCompiled => Characters(static (r, _) => Txt(r.Settings.WhenCompiledStamp)),
+        IntrinsicFunction.WhenCompiled => Characters(static (r, ic) => Txt(ic.SourceFile ?? r.Settings.CompiledAt(ic.StampForm))),
         IntrinsicFunction.Concat => Characters(static (r, ic) =>                                // §2023:15.18: concatenate all argument images (2023);
-            Body(IntrinsicBody.Concat, r.Texts.StrArgList(ic, admitNumeric: true))),                  //   r1 admits class NUMERIC → the admitting list
+            Body(IntrinsicBody.Concat, r.Texts.StrArgList(ic, admitNumeric: true) is var parts        //   r1 admits class NUMERIC → the admitting list
+                && ic is { Sig.Vendor: not null, Args.Count: 1 } ? [.. parts, Txt("")] : parts)),     //   CONCATENATE may have one argument, CONCAT has two
         IntrinsicFunction.BooleanOfInteger => Characters(static (r, ic) => r.BooleanOfInteger(ic)),
         // DISPLAY-OF (§2023:15.26) / NATIONAL-OF (§2023:15.66): the national↔alphanumeric repertoire pair (2002);
         // the optional argument-2 is the one-character substitution string (§2023:15.26.3 AR2 / §2023:15.66.3 AR2).

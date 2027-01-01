@@ -91,7 +91,7 @@ public static class NumericLiteral
     public static bool IsIntegerLiteralForm(string text) => !text.Contains('.') && !text.Contains(',');
 
     /// <summary>The digits a fixed-point numeric literal is written in, leading zeros included, the way the PICTURE rule counts digit
-    /// positions: the one count of the digit capacity (EditionInfo.DigitCapacityExcess), asked by the literal screen, which reports an
+    /// positions: the one count of the digit capacity (EditionInfo.DigitCapacityFinding), asked by the literal screen, which reports an
     /// excess, and by the VALUE binder, which then asks no range of a literal already refused.</summary>
     public static int WrittenDigits(string text) => text.Count(char.IsAsciiDigit);
 

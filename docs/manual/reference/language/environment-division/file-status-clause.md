@@ -46,7 +46,9 @@ item does not change the state of the file.
 ## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+The conformance statement records these entries for this entry's rules:
+
+- **sort-return** (nonstandard extension): The special register SORT-RETURN
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

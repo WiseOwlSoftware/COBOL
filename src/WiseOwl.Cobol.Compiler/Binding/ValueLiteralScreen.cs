@@ -117,10 +117,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // edition (§1985:IV.4.2.2.2.2 "The implementor must allow for numeric literals of 1 through 18 digits in length", the
         // limit at 85; §2023:8.3.3.3.2's 31 from 2002) is refused by the literal screen as a literal (COBOL0801 / COBOL0802), the
         // fault of the literal itself, so no PICTURE range is asked of it here as well. The test is the screen's own: the one
-        // count and the one capacity decider.
+        // count and the one question whether it is accepted.
         string written = raw.Trim();
         bool overCapacity = NumericLiteral.IsFixedPointLiteralForm(written)
-            && Edition.Edition.DigitCapacityExcess(NumericLiteral.WrittenDigits(written)) is not null;
+            && !Edition.Edition.AcceptsDigits(NumericLiteral.WrittenDigits(written));
         raw = ValidateValueCategory(pic, raw, where, subject);
         // VALUE-clause range/sign conformance for a fixed-point NUMERIC subject (ISO §2023:13.18.63.3 SR2/SR3): a numeric
         // VALUE literal must be a permissible value in the PICTURE range, representable without truncation of a

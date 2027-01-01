@@ -318,8 +318,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         if (item.OwnUsage is null && item.TypeName is null && item.SameAsSource is null && Sr14PhraseGroupAbove(item)) return;
 
         string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $")" : "";
-        binder.Edition.Error(DiagnosticArms.UsageDeclarationPlacement.DataItemDescribedUsageAtLevel, name, phrase, acquired,
-            $"{item.Level:00}", item.Parent?.DisplayName, Sr14PhraseList(binder.Edition.Edition));
+        binder.Edition.Relaxed(phrase is "POINTER" or "PROGRAM-POINTER" or "FUNCTION-POINTER" ? RelaxedRules.PointerInGroup : null,
+            DiagnosticArms.UsageDeclarationPlacement.DataItemDescribedUsageAtLevel.With(name, phrase, acquired,
+                $"{item.Level:00}", item.Parent?.DisplayName, Sr14PhraseList(binder.Edition.Edition)));
     }
 
     /// <summary>Is <paramref name="item"/> an elementary item with one of SR14's phrases at neither of the two placements the rule permits? This pass

@@ -67,6 +67,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         bool pictureRefused = false;
         if (clauses.PictureText is not null && Symbols.Constants.UnitHasConstants)
             clauses.PictureText = _d.IntegerOperands.ExpandPicConstants(clauses.PictureToken!, clauses.Where, out pictureRefused);
+        usage = _d.UsageClauses.SizeCompX(clauses, usage);
         // The written character-string, kept for the rules that cannot run until the forest is complete
         // (§2023:13.18.60.4 GR1's inherited usage, DataItem.PictureText), before the SR8 recovery clears it.
         string? writtenPicture = clauses.PictureText;
@@ -85,6 +86,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
 
         var pic = clauses.PictureText is null ? _d.UsageClauses.PictureOfUsage(usage)
             : pictureRefused ? PicInfo.Recovery() : AnalyzePicture(clauses, usage, usageOfGroup);
+        _d.UsageClauses.CompXDigits(clauses, usage, pic);
         var pending = _d.UsageClauses.PendingOf(clauses, usage, pic);
         pic = ScreenPicture(clauses, usage, pic);
         // The VALUE clause literal screen: one funnel, every format (see ScreenValueLiteral). The format-2
@@ -118,7 +120,8 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         PictureAnalyzer.Analyze(clauses.PictureText!, usage.Usage, Edition, clauses.Where, clauses.OwnSign,
             currencies: _d.State.Configuration.CurrencySigns, blankWhenZero: clauses.BlankWhenZero, explicitUsage: usage.Keyword is not null,
             editing: clauses.EditingSpecs, localeFormat2: clauses.PictureLocale,
-            decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma, groupUsage: usageOfGroup);
+            decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma, groupUsage: usageOfGroup,
+            nonstandardUsage: UsageKeywords.IsNonstandard(usage.Keyword));
 
     /// <summary>The rules of the entry's description once it is known: the digit positions of the PICTURE, the edition of the usage, and the
     /// SIGN clause beside a LOCALE phrase. Returns the description the entry keeps.
@@ -138,7 +141,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             pic = PicInfo.Recovery(pic.Length);
         // A picture-less usage the edition lacks binds as a refused description, as Analyze binds a PICTURE the edition lacks.
         if (pic is not null)
-            pic = DataDescriptionGates.RefuseIfUnavailable(pic, usage.Keyword is not null ? usage.Usage : null, Edition);
+            pic = DataDescriptionGates.RefuseIfUnavailable(pic, usage.Keyword is not null ? usage.Usage : null, Edition, UsageKeywords.IsNonstandard(usage.Keyword));
         // §2023:13.16.3 SR19: the SIGN clause shall not be specified with a format-2 (LOCALE) PICTURE: the sign
         // representation is the LOCALE's (§2023:13.18.40.5 GR13). The SCREEN description twin (§2023:13.17.3 SR9) rides the
         // screen arm; a REPORT GROUP entry carries no such rule (§2023:13.15.3) and the pair is legal there.
@@ -167,6 +170,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             Pending = pending,
             OwnSign = clauses.OwnSign,
             OwnUsage = usage.Keyword is not null ? usage.Usage : null,
+            OwnUsageIsNonstandard = UsageKeywords.IsNonstandard(usage.Keyword),
             // The WITH NO SIGN phrase of that clause (§2023:13.18.60.2) rides WITH it: §2023:13.18.60.4 GR1 applies the
             // clause, phrase included, to each elementary item in the group. ScreenUsagePhrases
             // keeps it only when the usage admits it, so a refused phrase never goes on to change a width.

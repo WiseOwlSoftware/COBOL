@@ -225,6 +225,10 @@ Wise Owl COBOL augments the outer item first and then resets the inner item to i
 [§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10) d) 1 and its figure 2 give. When the
 inner FROM value reads the outer item, the inner item therefore starts from the outer item's new value. From the 2002
 edition the order is the other way. The second example below shows the 1985 order.
+
+**PERFORM FOREVER** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (perform-forever). `PERFORM FOREVER ... END-PERFORM` and
+`PERFORM P FOREVER` loop with no condition, as `PERFORM UNTIL EXIT` does in COBOL 2023: leave the loop with EXIT PERFORM (COBOL 2002 on), GO TO or
+STOP RUN. A paragraph or an item that the program names FOREVER keeps its meaning.
 <!-- /hand:specifics -->
 
 ## Editions

@@ -335,6 +335,9 @@ plain digit in the sign position, meaning positive, and the overpunched sign cha
 
 The DRV entries record that the glossary definitions and the standard's evaluation flowcharts state no requirement a
 program or compiler could break.
+
+**EQUALS** for EQUAL is an extension of IBM Enterprise COBOL, Micro Focus and GnuCOBOL, accepted at every edition (relation-equals): `IF A EQUALS B`, `IF A NOT EQUALS B`. An item or a
+condition-name that the program names EQUALS keeps its meaning.
 <!-- /hand:specifics -->
 
 ## Editions

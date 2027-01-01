@@ -263,6 +263,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-TURN-IN-EXCEPTION-PERFORM** (determination): a TURN directive inside an exception-checking PERFORM is reported and takes effect
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
 - **D-VARYING-AFTER-ORDER** (determination): PERFORM VARYING … AFTER under TEST BEFORE — the reset/augment ORDER ([§2023:14.9.28.4 GR13e](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13) 2 from 2002; [§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10) d) 1 at 1985 orders it the other way, per edition)
+- **perform-forever** (nonstandard extension): PERFORM FOREVER … END-PERFORM and PERFORM procedure-name FOREVER: a loop with no condition
 - **DOC-A.1-139** (Annex A.1, implementor-defined): PERFORM statement — whether location information is available when the LOCATION phrase is not specified
 - **DOC-A.1-204** (Annex A.1, implementor-defined): TURN directive — whether location information is available when the LOCATION phrase is not specified
 <!-- /generated:specifics -->
@@ -288,6 +289,10 @@ condition that a TURN directive already turned on, that directive decides.
 
 **D-PTHRU** and **D-PERFORM-ACTIVE-LIMIT**: an out-of-line PERFORM stays active when control leaves its range with GO TO.
 Each active PERFORM uses stack space, so a program that never returns from them can run out of it.
+
+**PERFORM FOREVER** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (perform-forever). `PERFORM FOREVER ... END-PERFORM` and
+`PERFORM P FOREVER` loop with no condition, as `PERFORM UNTIL EXIT` does in COBOL 2023: leave the loop with EXIT PERFORM (COBOL 2002 on), GO TO or
+STOP RUN. A paragraph or an item that the program names FOREVER keeps its meaning.
 <!-- /hand:specifics -->
 
 ## Editions

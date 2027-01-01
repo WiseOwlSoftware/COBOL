@@ -8,11 +8,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>An INSPECT TALLYING operand-kind (ISO §2023:14.9.22.2 Format 1: ALL / LEADING / CHARACTERS). The ordinals
 /// match the runtime <c>CobolInspect.Tally*</c> constants: the emitter passes them straight through.</summary>
-public enum InspectTallyKind { All = 0, Leading = 1, Characters = 2 }
+public enum InspectTallyKind { All = 0, Leading = 1, Characters = 2, Trailing = 3 }
 
 /// <summary>An INSPECT REPLACING operand-kind (ISO §2023:14.9.22.2 Format 2: ALL / FIRST / LEADING / CHARACTERS).
 /// Ordinals match the runtime <c>CobolInspect.Replace*</c> constants.</summary>
-public enum InspectReplaceKind { All = 0, First = 1, Leading = 2, Characters = 3 }
+public enum InspectReplaceKind { All = 0, First = 1, Leading = 2, Characters = 3, Trailing = 4 }
 
 /// <summary>One flattened TALLYING operand: its counter (identifier-2, counts ADD into it, §2023:14.9.22.4 GR11),
 /// kind, pattern (null for CHARACTERS, whose implied 1-character operand always matches, GR8e), and per-operand

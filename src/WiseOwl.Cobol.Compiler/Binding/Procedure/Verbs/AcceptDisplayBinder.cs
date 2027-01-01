@@ -32,17 +32,24 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             ctx.Edition.Extension(ExtensionIds.AcceptOmitted, "ACCEPT OMITTED");
             return new BoundAcceptOmitted();
         }
+        // The vendors' ACCEPT at a screen position. With CONVERSION and no more it is the ACCEPT from the device.
+        if (ac.positionedAccept() is { } positioned)
+        {
+            if (!PositionedStatementBinder.IsConversionAlone(positioned)) return host.Positioned.BindAccept(ac);
+            ctx.Edition.Extension(ExtensionIds.PositionedAccept, "ACCEPT WITH CONVERSION");
+        }
+        var receiver = ac.receivingIdentifier() ?? ac.positionedAccept().receivingIdentifier();
         // Format 3 (screen), told before anything else so no format-1 rule is applied to a statement that is not format 1.
         // At an edition without the format its gate is the one report (accept-screen-2002).
         if (ScreenFormatOf(ac.screenPositionPhrase(), ac.conditionalPhrases(),
-                ac.receivingIdentifier().dataReference() is { } recv ? [recv] : []) is { } why)
+                receiver.dataReference() is { } recv ? [recv] : []) is { } why)
         {
             if (!ctx.Edition.GateRefuses(Constructs.AcceptScreen2002)) return host.Screen.BindAccept(ac);
             ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.AcceptScreen2002, $"the screen format of the ACCEPT statement ({why})");
             return BoundRejected.Reported(ctx.Edition);
         }
         bool fromHost = ac.acceptSource() is { } written && (written.ENVIRONMENT() is not null || NamesHostDevice(written.cobolWord()));
-        if (!fromHost && DeviceFormatPhrase(ac.conditionalPhrases(), "ACCEPT", ac.receivingIdentifier(), ctx.Edition.Edition.CiteRule("§1985:VI.6.5.2", "§2023:14.9.1.2", y2002: "§2002:14.8.1.1", y2014: "§2014:14.9.1.1")
+        if (!fromHost && DeviceFormatPhrase(ac.conditionalPhrases(), "ACCEPT", receiver, ctx.Edition.Edition.CiteRule("§1985:VI.6.5.2", "§2023:14.9.1.2", y2002: "§2002:14.8.1.1", y2014: "§2014:14.9.1.1")
                 + " Format 1 (device)",
                 "Format 3 (screen), whose operand is screen-name-1") is { } shape)
             return BoundRejected.Report(ctx.Edition, shape);
@@ -51,12 +58,12 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // 1985 ACCEPT has none). The version-conformance pass owns the edition gate; its presence is recorded once here
         // and stamped on each ACCEPT node (BoundAccept.HasEndTerminator).
         bool endTerm = AcceptHasTerminator(ac);
-        using var atReceiver = ctx.Edition.At(ac.receivingIdentifier());
+        using var atReceiver = ctx.Edition.At(receiver);
 
         // An index-NAME receiver: not an identifier at all (ISO §2023:8.4.3.1.2, an index-name is none of the
         // identifier formats), and §2023:13.18.38.3 SR7 closes the contexts that may reference one. The context
         // diagnostic (COBOL1637), not the §2023:8.4.2.1 undefined report the demanding resolve would produce.
-        if (ac.receivingIdentifier().dataReference() is { } dref && host.Operand.IsIndexName(dref))
+        if (receiver.dataReference() is { } dref && host.Operand.IsIndexName(dref))
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.IndexNameContext.AcceptReceiverIndexNameIndexName,
                 WrittenSource.Of(dref));
@@ -67,7 +74,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // statement"), so it asks ReceivingOperandBinder.ResolveReceiving, where the receiver-side rules are written
         // down once: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER and SR3 refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a
         // constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT.
-        if (host.Receiving.ResolveReceiving(ac.receivingIdentifier()) is not { } target)
+        if (host.Receiving.ResolveReceiving(receiver) is not { } target)
             return BoundRejected.Reported(ctx.Edition);   // the chokepoint reported it
 
         // Format 2 is FROM a temporal source; FROM omitted / FROM mnemonic is the Format 1 device transfer.
@@ -80,22 +87,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // identically (§2023:14.9.25.3 SR2, the sender must be a group of the same type, and the conceptual
         // temporal sender is an untyped integer), so both formats screen it.
         var rItem = target.Item;
-        string? excluded =
-            rItem.Pic is { Usage: Usage.Index } ? ctx.Edition.Edition.Choose("an index data item", "an index data item (class index)")
-            : rItem.Pic?.Category is PicCategory.ObjectReference ? "a data item of class object"
-            : rItem.Pic?.Category is PicCategory.MessageTag ? "a data item of class message-tag"
-            : rItem.Pic?.Category is PicCategory.Pointer or PicCategory.ProgramPointer
-                                     or PicCategory.FunctionPointer ? "a data item of class pointer"
-            : StrongTypeModel.IsStrongGroup(rItem) ? "a strongly-typed group item"
-            : null;
-        if (excluded is not null)
-        {
-            return BoundRejected.Report(ctx.Edition, !temporal
-                ? DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverDeviceFormatExcludes
-                : StrongTypeModel.IsStrongGroup(rItem)
-                    ? DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverTemporalFormatExcludes
-                    : DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverTemporalFormatExcludes2, rItem.DisplayName, excluded);
-        }
+        if (ExcludedReceiver(target, temporal) is { } excluded) return BoundRejected.Report(ctx.Edition, excluded);
 
         // SR6: "Neither identifier-1 nor identifier-2 shall reference a variable-length group" (§2023:8.5.1.12,
         // a group with a DYNAMIC LENGTH elementary item or dynamic-capacity table subordinate at any depth).
@@ -164,6 +156,26 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             Conceptual = conceptual,
             Store = host.Move.BindMoveOf(sender, [target], ImplicitMovePhrase.AcceptTemporal),
         };
+    }
+
+    /// <summary>The report of a receiver of ACCEPT whose class the statement's syntax rules exclude, or null.</summary>
+    internal DiagnosticMessage? ExcludedReceiver(Place target, bool temporal)
+    {
+        var rItem = target.Item;
+        string? excluded =
+            rItem.Pic is { Usage: Usage.Index } ? ctx.Edition.Edition.Choose("an index data item", "an index data item (class index)")
+            : rItem.Pic?.Category is PicCategory.ObjectReference ? "a data item of class object"
+            : rItem.Pic?.Category is PicCategory.MessageTag ? "a data item of class message-tag"
+            : rItem.Pic?.Category is PicCategory.Pointer or PicCategory.ProgramPointer
+                                     or PicCategory.FunctionPointer ? "a data item of class pointer"
+            : StrongTypeModel.IsStrongGroup(rItem) ? "a strongly-typed group item"
+            : null;
+        if (excluded is null) return null;
+        return (!temporal
+                ? DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverDeviceFormatExcludes
+                : StrongTypeModel.IsStrongGroup(rItem)
+                    ? DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverTemporalFormatExcludes
+                    : DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverTemporalFormatExcludes2).With(rItem.DisplayName, excluded);
     }
 
     /// <summary>The §2023:14.9.1.4 GR7-GR12 conceptual data item of a temporal source: "an unsigned elementary integer
@@ -321,6 +333,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
 
     public BoundStatement BindDisplay(Core.DisplayStatementContext display)
     {
+        if (display.positionedDisplay() is not null) return host.Positioned.BindDisplay(display);
         // Format 2 (screen). See ScreenFormatOf: `DISPLAY SG` and `DISPLAY SG COLUMN 5`, with SG a screen-name, are screen
         // statements, not device DISPLAYs. At an edition without the format its gate is the one report
         // (display-screen-2002).
@@ -342,37 +355,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         var order = host.OperandOrder.Operands();   // "in the order listed" (§2023:14.9.11.4 GR1), each evaluated left to right (§2023:14.6.4 GR7)
         foreach (IParseTree child in StatementBinder.Children(display))
         {
-            // Each operand is positioned at its own first token, so the operand screens below (COBOL1637's index-name,
-            // the excluded-class refusal) and a FUNCTION or inline-invocation operand's diagnostics name the operand's
-            // line and column and not the DISPLAY statement's, whatever line of a continued DISPLAY it stands on. A data reference positions itself again in ReferenceResolver.ResolveImpl; the other operand forms
-            // have no resolver to do it. The UPON phrase and the NO ADVANCING word are no operand and keep the statement.
-            using var operandAt = ctx.Edition.At(child as Antlr4.Runtime.ParserRuleContext);   // null (a terminal) leaves the position standing
-            Func<BoundOperand>? bind = child switch
-            {
-                Core.LiteralContext lit => () => host.Literal.LiteralOperand(lit),
-                // §2023:14.9.11.2's identifier-1, in every format (§2023:8.4.3.1.3 SR1); the operand-class gate below refuses one of
-                // class object or pointer.
-                Core.DataReferenceContext or Core.FunctionCallContext or Core.InlineMethodInvocationContext or Core.AddressIdentifierContext
-                    or Core.ObjectViewContext or Core.SelfAndSuperContext => () => host.SendingId.BindFormat((Antlr4.Runtime.ParserRuleContext)child, "DISPLAY"),
-                _ => null,
-            };
-            if (bind is null) continue;
-            var op = order.Operand(bind);
-            string text = child is Antlr4.Runtime.ParserRuleContext written ? WrittenSource.Of(written) : child.GetText();
-            // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts.
-            if (child is Core.DataReferenceContext && host.Operand.IndexNameOperand(op, text, "DISPLAY") is { } index)
-            {
-                ops.Add(index);
-                continue;
-            }
-            // The operand-class gate: every operand shape, literals and intrinsic results
-            // included (FUNCTION MAX(IX1 IX2) is class index per §2023:15.2 GR6).
-            if (host.Operand.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite()))
-            {
-                ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY operand '{text}' of an excluded class"));
-                continue;
-            }
-            ops.Add(op);
+            if (child is Antlr4.Runtime.ParserRuleContext format && IsOperandFormat(format)) ops.Add(ShownOperand(format, order));
         }
         var device = display.displayUpon() is { } upon ? DisplayDevice(upon) : null;
         var (on, notOn) = uponHost ? HostPhrases(display.conditionalPhrases(), "DISPLAY") : default;
@@ -383,6 +366,28 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             OnException = on,
             NotOnException = notOn,
         };
+    }
+
+    private static bool IsOperandFormat(Antlr4.Runtime.ParserRuleContext child) =>
+        child is Core.LiteralContext or Core.DataReferenceContext or Core.FunctionCallContext or Core.InlineMethodInvocationContext or Core.AddressIdentifierContext
+            or Core.ObjectViewContext or Core.SelfAndSuperContext;
+
+    /// <summary>One operand of a DISPLAY, from the node of the format it is written in: identifier-1 in every format (§2023:8.4.3.1.3 SR1) or literal-1.</summary>
+    internal BoundOperand ShownOperand(Antlr4.Runtime.ParserRuleContext child, OperandOrder.Sequence order)
+    {
+        // Each operand is positioned at its own first token, so the operand screens below (COBOL1637's index-name,
+        // the excluded-class refusal) and a FUNCTION or inline-invocation operand's diagnostics name the operand's
+        // line and column and not the DISPLAY statement's, whatever line of a continued DISPLAY it stands on. A data reference positions itself again in ReferenceResolver.ResolveImpl; the other operand forms
+        // have no resolver to do it.
+        using var operandAt = ctx.Edition.At(child);
+        var op = order.Operand(() => child is Core.LiteralContext literal ? host.Literal.LiteralOperand(literal) : host.SendingId.BindFormat(child, "DISPLAY"));
+        string text = WrittenSource.Of(child);
+        // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts.
+        if (child is Core.DataReferenceContext && host.Operand.IndexNameOperand(op, text, "DISPLAY") is { } index) return index;
+        // The operand-class gate: every operand shape, literals and intrinsic results
+        // included (FUNCTION MAX(IX1 IX2) is class index per §2023:15.2 GR6), and an operand of class object or pointer.
+        return host.Operand.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite())
+            ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY operand '{text}' of an excluded class") : op;
     }
 
     /// <summary><c>DISPLAY … UPON mnemonic-name-1</c> (ISO §2023:14.9.11.3 SR2): the mnemonic shall be declared in

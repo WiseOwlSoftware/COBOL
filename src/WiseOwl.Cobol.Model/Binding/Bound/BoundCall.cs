@@ -124,6 +124,15 @@ public sealed record BoundCallProgram(
     /// EC-PROGRAM-NOT-FOUND. Runtime dispatch is otherwise identical (the shared activation ABI).</summary>
     public bool IsFunction { get; init; }
 
+    /// <summary>The CALL has RETURNING OMITTED (or NOTHING), a nonstandard extension: the program called gives no value, so the RETURN-CODE of the activating program keeps its
+    /// own, as in a CALL with a RETURNING item.</summary>
+    public bool NoResult { get; init; }
+
+    /// <summary>The RETURN-CODE register, when <see cref="Returning"/> is a numeric or numeric-edited item and the program called may have no RETURNING item of its own: it then gives
+    /// its RETURN-CODE, which goes to the item by a MOVE (a nonstandard extension). Null for a receiver that can hold no number, and where the header of the program called is known to have a
+    /// RETURNING item.</summary>
+    public RunUnitRegisterPlace? ReturnCodeAsResult { get; init; }
+
     /// <summary>The activation's own identification point (ISO §2023:14.9.4.4 GR3a: "item identification is done for identifier-3 at the beginning of the execution of the
     /// CALL statement"; §2023:14.2.3 GR8 fixes each BY REFERENCE argument's storage area at the same point; §2023:8.4.3.2.4 GR1 makes a function activation's the same): the
     /// run-time fragments of the aliasing operands (<c>CallBinder.IdentifyAliasing</c>) evaluated into statement locals, which <see cref="Args"/> and <see cref="Returning"/>

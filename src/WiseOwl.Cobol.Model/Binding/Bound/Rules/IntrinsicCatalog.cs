@@ -24,7 +24,33 @@ public static class IntrinsicCatalog
     {
         var function = IntrinsicFunctionNames.Named(name);
         sig = function is { } known ? Table[known] : default;
-        return function is not null;
+        if (function is not null || VendorFunctions.Named(name) is not { } vendor) return function is not null;
+        sig = OfVendor(vendor);
+        return true;
+    }
+
+    /// <summary>The row of a nonstandard function: its own argument rule and type, at every edition, over the standard function that gives its value
+    /// (<see cref="VendorFunctions"/>). The rules cite that function's, because the value is defined by it.</summary>
+    private static IntrinsicSig OfVendor(VendorFunctionRow vendor)
+    {
+        const ArgClass Text = ArgClass.AlphabeticAlphanumericOrNational;
+        var standard = Of(vendor.Standard);
+        var none = standard with { MinArgs = 0, MaxArgs = 0, Arity = IntrinsicArity.Fixed, Arguments = Uniform(ArgClass.None, "§2023:15.99.2") };
+        var row = vendor.Function switch
+        {
+            VendorFunction.Concatenate => standard with { MinArgs = 1 },
+            VendorFunction.HexOf => standard with { MinArgs = 1, MaxArgs = 1, Arity = IntrinsicArity.Fixed },
+            VendorFunction.HexToChar => standard with { MinArgs = 1, MaxArgs = 1, Arity = IntrinsicArity.Fixed, Arguments = Uniform(Text, "§2023:15.19.3 AR5") },
+            VendorFunction.ModuleId or VendorFunction.ModuleCallerId => none,
+            VendorFunction.ModuleDate => none with { Length = IntrinsicResultLength.Fixed(8) },
+            VendorFunction.ModuleTime => none with { Length = IntrinsicResultLength.Fixed(6) },
+            VendorFunction.ModuleFormattedDate => none with { Length = IntrinsicResultLength.Fixed(20) },
+            VendorFunction.ModuleSource => none with { Length = default },
+            VendorFunction.StoredCharLength => standard with { Bind = IntrinsicBind.Runtime, Arguments = Uniform(Text, "§2023:15.96.3 AR1") },
+            VendorFunction.SubstituteCase => standard,
+            _ => throw new System.Diagnostics.UnreachableException($"{vendor.Name} is no nonstandard function"),
+        };
+        return row with { Vendor = vendor, Window = new EditionWindow(85), ArgumentsIntroducedBy = null };
     }
 
     /// <summary>The row of <paramref name="function"/>.</summary>

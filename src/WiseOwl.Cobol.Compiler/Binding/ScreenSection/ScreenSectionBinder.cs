@@ -412,21 +412,24 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                         isLine ? "LINE" : "COLUMN");
                 }
 
-        var category = picture switch
-        {
-            { Category: PicCategory.Numeric } => ScreenFieldCategory.Numeric,
-            { Category: PicCategory.NumericEdited } => ScreenFieldCategory.NumericEdited,
-            { Category: PicCategory.National } => ScreenFieldCategory.National,
-            { Category: PicCategory.Boolean } => ScreenFieldCategory.Boolean,
-            { IsAlphabetic: true } => ScreenFieldCategory.Alphabetic,
-            _ => ScreenFieldCategory.Alphanumeric,
-        };
+        var category = CategoryOf(picture);
         if (picture is { IsRecovery: false } && (behavior & (ScreenBehavior.Input | ScreenBehavior.Output)) != 0) NumericFieldWarning(w, picture, where);
         var entry = NewEntry(record, written, index, picture is { IsRecovery: false } ? picture : null, justified, blankWhenZero, valueOperand,
             DimensionsOf(written, index, where), out var operands);
         return Finish(entry, written, index, operands, picture is { IsRecovery: false } ? CharacterPositions(picture) : 0,
             picture is { IsRecovery: false } ? picture.DigitCharacterPositions : 0, category, behavior, where);
     }
+
+    /// <summary>The category of the field an item of <paramref name="picture"/> has on the screen.</summary>
+    internal static ScreenFieldCategory CategoryOf(PicInfo? picture) => picture switch
+    {
+        { Category: PicCategory.Numeric } => ScreenFieldCategory.Numeric,
+        { Category: PicCategory.NumericEdited } => ScreenFieldCategory.NumericEdited,
+        { Category: PicCategory.National } => ScreenFieldCategory.National,
+        { Category: PicCategory.Boolean } => ScreenFieldCategory.Boolean,
+        { IsAlphabetic: true } => ScreenFieldCategory.Alphabetic,
+        _ => ScreenFieldCategory.Alphanumeric,
+    };
 
     /// <summary>Whether the clause is format 1 of the VALUE clause, <c>VALUE IS literal-1</c>, the one format a screen description entry
     /// has (§2023:13.17.2): one operand, and no phrase of the table, condition-name and content-validation formats.</summary>

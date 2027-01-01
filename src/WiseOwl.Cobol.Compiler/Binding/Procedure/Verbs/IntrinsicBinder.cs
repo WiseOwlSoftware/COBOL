@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -150,7 +151,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         if (word.Canonical is not { } name) return false;
         if (FunctionPrototypeWritten(written, report: false) is { } function)
             return function.Signature is { } fn && (fn.Formals.Count > 0 || fn.Callee.FormalsRefused);
-        return IntrinsicCatalog.TryGet(name, out var sig) && sig.PermitsArgumentsAt(ctx.Edition.Edition);
+        return Catalogued(name, out var sig) && sig.PermitsArgumentsAt(ctx.Edition.Edition);
     }
 
     /// <summary>The other side of <see cref="DefinitionPermitsArguments"/>: the name is a function's, and its definition permits no
@@ -161,7 +162,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         if (word.Canonical is not { } name) return false;
         if (FunctionPrototypeWritten(written, report: false) is { } function)
             return function.Signature is { Formals.Count: 0, Callee.FormalsRefused: false };
-        return ctx.Refs.Names.FunctionPointerNamed(written, report: false) is null && IntrinsicCatalog.TryGet(name, out var sig)
+        return ctx.Refs.Names.FunctionPointerNamed(written, report: false) is null && Catalogued(name, out var sig)
             && !sig.PermitsArgumentsAt(ctx.Edition.Edition);
     }
 
@@ -413,7 +414,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         var name = word.Start;
         if (suffixes.Arguments is not null && FunctionPointerNamed(name, report: false) is not null) return name;
         var functionWord = FunctionWord.OfToken(name, ctx.CobolWords);
-        if (ctx.Data.Words.IsRepositoryIntrinsic(functionWord))
+        if (ctx.Data.Words.IsRepositoryIntrinsic(functionWord, reference.Node))
             return suffixes.Arguments is not null || suffixes.ResultRefMod is not null
                 || (ctx.Data.Words.TryIntrinsicOfThisCompilation(functionWord, out var sig) && sig.MinArgs == 0) ? name : null;
         return FunctionPrototypeWritten(name, report: false) is not null && !ctx.Symbols.DeclaresDataName(word.GetText(), ctx.ActiveScope) ? name : null;
@@ -491,7 +492,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         // UserWordDeclarations.TryIntrinsicOfThisCompilation), and the REPOSITORY half through UserWordDeclarations.IsRepositoryIntrinsic,
         // the one membership the declaration screen asks too.
         bool catalogued = ctx.Data.Words.TryIntrinsicOfThisCompilation(functionWord, out var sig);
-        bool repositoryIntrinsic = ctx.Data.Words.IsRepositoryIntrinsic(functionWord);
+        bool repositoryIntrinsic = ctx.Data.Words.IsRepositoryIntrinsic(functionWord, reference.Node);
         bool declaredFn = FunctionPrototypeWritten(cw.Start, report: false) is not null || repositoryIntrinsic;
         if (!declaredFn && !catalogued) return null;
         // A catalogued name the REPOSITORY does not identify may be a user-defined word (§2023:8.3.2.1 SR5, a
@@ -659,7 +660,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     /// <summary>The intrinsic function <paramref name="written"/> names, in <see cref="BindFunctionResult"/>'s dispatch order: a user-defined
     /// function and a function-pointer precede the catalog (§2023:12.3.8.4 GR12). Null for those and for a word that names no intrinsic.</summary>
     private IntrinsicSig? IntrinsicNamedBy(FunctionWord word, IToken written) =>
-        word.Canonical is { } name && IntrinsicCatalog.TryGet(name, out var sig)
+        word.Canonical is { } name && Catalogued(name, out var sig)
         && FunctionPrototypeWritten(written, report: false) is null && ctx.Refs.Names.FunctionPointerNamed(written, report: false) is null
             ? sig : null;
 
@@ -677,7 +678,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
                     && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)
                     && FunctionSuffixes.TryRead(dref, out var suffixes):
                 var function = FunctionWord.OfToken(word.Start, ctx.CobolWords);
-                return ctx.Data.Words.IsRepositoryIntrinsic(function) && IntrinsicNamedBy(function, word.Start) is { } sig
+                return ctx.Data.Words.IsRepositoryIntrinsic(function, dref) && IntrinsicNamedBy(function, word.Start) is { } sig
                     && (suffixes.Arguments is not null
                         || sig.MinArgs == 0 && (suffixes.ResultRefMod is null || !sig.PermitsArgumentsAt(ctx.Edition.Edition)))
                     ? sig : null;
@@ -710,7 +711,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         if (FunctionPointerNamed(written, report: true) is { } fpItem)
             return host.Udf.UdfBindPointerCall(fpItem, argCtxs);
 
-        if (cobolWordsRemoved || !IntrinsicCatalog.TryGet(name, out var sig))
+        if (cobolWordsRemoved || !Catalogued(name, out var sig))
         {
             using var refused = ctx.Edition.At(written);   // the name is what no function has
             // The two causes are told apart: a name the user's own >>COBOL-WORDS directive withdrew
@@ -755,6 +756,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
 
         return Calls.Bind(sig, argCtxs);
     }
+
+    /// <summary>The catalog's row of <paramref name="name"/>. A nonstandard function (<see cref="VendorFunctions"/>) has none where the compilation group
+    /// defines a function of the name: the reference is then to that one, which this element's REPOSITORY paragraph has yet to name.</summary>
+    private bool Catalogued(string name, out IntrinsicSig sig) =>
+        IntrinsicCatalog.TryGet(name, out sig) && (sig.Vendor is null || !ctx.Symbols.Prototypes.GroupDefinesFunction(name));
 
     /// <summary>LOCALE identification precedes FUNCTION evaluation (§2002:14.5.4; §2014:14.6.4; §2023:14.6.4), for every function whose value
     /// depends on the current locale (<see cref="BoundIntrinsicCall.CurrentLocaleCategory"/>, the one list of them): item identification of a

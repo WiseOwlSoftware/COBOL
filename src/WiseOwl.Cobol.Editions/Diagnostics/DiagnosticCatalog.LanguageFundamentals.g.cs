@@ -1706,6 +1706,18 @@ public static partial class DiagnosticCatalog
         + " / §2023:8.8.4.2.1",
         No1985Rule: "The 'operand that is not a literal' wording is COBOL-2002's (§2002:8.8.4.1.1); below 2002 CheckRelationHasNonLiteralOperand asks the 1985 sentence of §1985:VI.6.3.1.1 ('The relation condition must contain at least one reference to a variable') and warns COBOL7609 (RelationNoVariableReference) instead, returning before this descriptor.");
 
+    /// <summary>COBOL3150: a fixed-point operand or resultant of 32 to 38 digits (<c>RelaxedRules.MoreThan31Digits</c>) in an operation of a standard arithmetic mode,
+    /// whose intermediate data item keeps fewer (<c>ArithmeticModes.IntermediateSignificantDigits</c>). A warning: the clause requires the rounding, which
+    /// the program would otherwise meet without a word.</summary>
+    public static readonly DiagnosticDescriptor ArithmeticKeepsFewerDigits = new(
+        "COBOL3150", "arithmetic-keeps-fewer-digits", DiagnosticSeverity.Warning,
+        "An arithmetic operation names an item or a literal of more digits than the ARITHMETIC clause in force keeps: 34 under "
+        + "ARITHMETIC IS STANDARD-DECIMAL (§2023:8.8.1.5.2 GR1: \"If the operand value cannot be expressed exactly in an SDIDI, the value is "
+        + "rounded\") and 32 under ARITHMETIC IS STANDARD, 31 where the result is stored without ROUNDED or compared. A value with more digits is rounded or truncated to them. Only a compatibility "
+        + "mode accepts such an item or literal (COBOL0801).",
+        "ISO §2023:8.8.1.5.2 GR1 / §2014:8.8.1.3.1.3",
+        No1985Rule: "ANSI X3.23-1985 has no ARITHMETIC clause and no intermediate data item of a stated precision, so the 1985 text has no rule of it.");
+
     /// <summary>COBOL3317: a condition-name reference written with a reference modifier:
     /// <c>IF CN(1:2)</c>, SEARCH ALL <c>WHEN CN(IX)(1:2)</c>, <c>SET CN(1:2) TO TRUE</c>. It is refused, not resolved to
     /// the level-88 with the modifier silently dropped. Reported once per reference by

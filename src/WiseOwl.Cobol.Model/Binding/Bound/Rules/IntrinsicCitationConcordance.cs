@@ -149,6 +149,7 @@ internal static class IntrinsicCitationConcordance
         new("15.97.3", IntrinsicFunction.UpperCase, null, "§2002:15.78.2", "§2014:15.90.2"),
         new("15.97.4", IntrinsicFunction.UpperCase, null, "§2002:15.78.3", "§2014:15.90.3"),
         new("15.98.3", IntrinsicFunction.Variance, null, "§2002:15.79.2", "§2014:15.91.2"),
+        new("15.99.2", IntrinsicFunction.WhenCompiled, null, "§2002:15.80.1", "§2014:15.92.1"),
         new("15.100.3", IntrinsicFunction.YearToYyyy, null, "§2002:15.81.2", "§2014:15.93.2"),
     ];
 }

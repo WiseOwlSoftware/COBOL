@@ -421,8 +421,8 @@ internal readonly struct NumNodes(EmitBuilder b)
     // ── reads the numeric renderer owns ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary><c>NumericText.FromAlphanumeric</c> / <c>FromAlphanumericSending</c>: the characters of an alphanumeric or national operand as an unsigned integer (§2023:14.9.25.4 GR6d.3).</summary>
-    public EmitExpr FromAlphanumeric(EmitExpr image, bool sending) =>
-        b.Call(sending ? RuntimeRefs.NumericText.FromAlphanumericSending : RuntimeRefs.NumericText.FromAlphanumeric, null, image);
+    public EmitExpr FromAlphanumeric(EmitExpr image, bool sending, bool wide = false) =>
+        b.Call(wide ? RuntimeRefs.NumericText.FromAlphanumericSendingWide : sending ? RuntimeRefs.NumericText.FromAlphanumericSending : RuntimeRefs.NumericText.FromAlphanumeric, null, image);
     /// <summary><c>CobolFile.LinageCounter(key)</c>: the LINAGE-COUNTER register (§2023:8.4.3.14.4 GR1).</summary>
     public EmitExpr LinageCounter(EmitExpr fileKey) => b.Call(RuntimeRefs.CobolFile.LinageCounter, null, fileKey);
     /// <summary><c>CobolTable.OdoExtentTrimmed</c>.</summary>

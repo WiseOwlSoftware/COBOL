@@ -113,6 +113,7 @@ internal sealed class StatementBindContext(DataBinder data)
     internal SetBinder Set => field ??= new SetBinder(Ctx, this);
 
     /// <summary>The binder of ACCEPT format 3, DISPLAY format 2 and SET format 6.</summary>
+    internal PositionedStatementBinder Positioned => field ??= new PositionedStatementBinder(Ctx, this);
     internal ScreenStatementBinder Screen => field ??= new ScreenStatementBinder(Ctx, this);
 
     internal SearchBinder Search => field ??= new SearchBinder(Ctx, this);
@@ -200,6 +201,9 @@ internal sealed class StatementBindContext(DataBinder data)
     /// literal reaches the prototype's program, and the cross-reference's CALL graph reads it.
     /// Set by every maker of a statement binder that binds a procedure division, a class body's included.</summary>
     internal Func<ExternalizedProgramName, BoundUnit?>? ProgramReached { get; init; }
+
+    /// <summary>The bound procedure division header of the program <see cref="ProgramReached"/> answers, or null when it answers none.</summary>
+    internal Func<ExternalizedProgramName, CalleeSignature?>? SignatureReached { get; init; }
 
     /// <summary>The unit's RECURSIVE attribute: explicit, or inherited per §2023:11.10.4 GR4 (§2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by CompilationGroupBinder.</summary>
     internal bool UnitRecursive { get; init; }

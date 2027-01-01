@@ -87,9 +87,13 @@ public static class ExtensionIds
     public const string UsageComp3 = "usage-comp-3";
     public const string UsageComp4 = "usage-comp-4";
     public const string UsageComp5 = "usage-comp-5";
+    public const string UsageCompX = "usage-comp-x";
+    public const string UsageCInteger = "usage-c-integer";
+    public const string UsageProcedurePointer = "usage-procedure-pointer";
     public const string GobackReturning = "goback-returning";
     public const string ExitProgramReturning = "exit-program-returning";
     public const string ReturnCode = "return-code";
+    public const string Tally = "tally";
     public const string StopRunValue = "stop-run-value";
     public const string LengthOf = "length-of";
     public const string DeviceNameWithoutSpecialNames = "device-name-without-special-names";
@@ -102,11 +106,28 @@ public static class ExtensionIds
     public const string BlockContainsZero = "block-contains-zero";
     public const string Level78Constant = "level-78-constant";
     public const string IdDivision = "id-division";
+    public const string BritishSpelling = "british-spelling";
+    public const string FunctionConcatenate = "function-concatenate";
+    public const string FunctionHex = "function-hex";
+    public const string FunctionModule = "function-module";
+    public const string FunctionStoredCharLength = "function-stored-char-length";
+    public const string FunctionSubstituteCase = "function-substitute-case";
     public const string ListingControlLine = "listing-control-line";
     public const string CompilerOptionLine = "compiler-option-line";
     public const string AssignDynamic = "assign-dynamic";
     public const string AssignExternal = "assign-external";
     public const string AcceptOmitted = "accept-omitted";
+    public const string SortReturn = "sort-return";
+    public const string PerformForever = "perform-forever";
+    public const string CallStatic = "call-static";
+    public const string CallGiving = "call-giving";
+    public const string CallReturningOmitted = "call-returning-omitted";
+    public const string InspectTrailing = "inspect-trailing";
+    public const string RelationEquals = "relation-equals";
+    public const string SetEnvironment = "set-environment";
+    public const string SetOptionLine = "set-option-line";
+    public const string PositionedDisplay = "positioned-display";
+    public const string PositionedAccept = "positioned-accept";
 }
 
 /// <summary>
@@ -124,6 +145,12 @@ public static class NonstandardExtensionRegister
 {
     /// <summary>The name of the <see cref="ExtensionIds.ReturnCode"/> register, which no entry of a program declares.</summary>
     public const string ReturnCodeRegister = "RETURN-CODE";
+
+    /// <summary>The name of the <see cref="ExtensionIds.SortReturn"/> register, which no entry of a program declares.</summary>
+    public const string SortReturnRegister = "SORT-RETURN";
+
+    /// <summary>The name of the <see cref="ExtensionIds.Tally"/> register, which no entry of a program declares.</summary>
+    public const string TallyRegister = "TALLY";
 
     private const string MainframeAndGnu = "IBM Enterprise COBOL and GnuCOBOL";
     private const string MainframeAndMicroFocus = "IBM Enterprise COBOL and Micro Focus";
@@ -161,6 +188,25 @@ public static class NonstandardExtensionRegister
             + "(ISO §2002:13.16.58.3)",
             "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2002:13.16.58.3)",
             "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2014:13.18.60.3)"),
+        new(ExtensionIds.UsageCompX, "USAGE COMP-X / COMPUTATIONAL-X (binary of as many bytes as the PICTURE says)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE UNSIGNED (ISO §2023:13.18.60.4 GR12)", Distinguishable: true,
+            Spellings: ["COMP-X", "COMPUTATIONAL-X"], ReservedWords: [],
+            Standard1985: "USAGE BINARY with a numeric PICTURE (§1985:VI.5.14.4)",
+            Standard2002: "USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE UNSIGNED (ISO §2002:13.16.58.3 GR11)",
+            Standard2014: "USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE UNSIGNED (ISO §2014:13.18.60.3 GR11)"),
+        new(ExtensionIds.UsageCInteger,
+            "USAGE SIGNED-SHORT, UNSIGNED-SHORT, SIGNED-INT, UNSIGNED-INT, SIGNED-LONG, UNSIGNED-LONG, BINARY-INT, BINARY-LONG-LONG, BINARY-C-LONG (integers of the C language)",
+            ExtensionSupport.Accepted, "GnuCOBOL", "USAGE BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE, SIGNED or UNSIGNED (ISO §2023:13.18.60.4 GR12)",
+            Distinguishable: true,
+            Spellings: ["SIGNED-SHORT", "UNSIGNED-SHORT", "SIGNED-INT", "UNSIGNED-INT", "SIGNED-LONG", "UNSIGNED-LONG", "BINARY-INT", "BINARY-LONG-LONG", "BINARY-C-LONG"],
+            ReservedWords: [],
+            Standard1985: "USAGE BINARY with a numeric PICTURE (§1985:VI.5.14.4)",
+            Standard2002: "USAGE BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE, SIGNED or UNSIGNED (ISO §2002:13.16.58.3 GR11)",
+            Standard2014: "USAGE BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE, SIGNED or UNSIGNED (ISO §2014:13.18.60.3 GR11)"),
+        new(ExtensionIds.UsageProcedurePointer, "USAGE PROCEDURE-POINTER", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "USAGE PROGRAM-POINTER (ISO §2023:13.18.60.4 GR24)", Distinguishable: true, Spellings: ["PROCEDURE-POINTER"], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds USAGE PROGRAM-POINTER (ISO §2002:13.16.58.3 GR16)",
+            Standard2002: "USAGE PROGRAM-POINTER (ISO §2002:13.16.58.3 GR16)", Standard2014: "USAGE PROGRAM-POINTER (ISO §2014:13.18.60.3 GR23)"),
         new(ExtensionIds.GobackReturning, "GOBACK RETURNING / GIVING value", ExtensionSupport.Accepted,
             "GnuCOBOL and Micro Focus",
             "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
@@ -191,6 +237,8 @@ public static class NonstandardExtensionRegister
             + "program gives its caller (ISO §2002:14.8.4.1)",
             Standard2014: "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2014:14.9.38.1), and the RETURNING item of a CALL for a value a called "
             + "program gives its caller (ISO §2014:14.9.4.1)"),
+        new(ExtensionIds.Tally, "the special register TALLY", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "declare the counter: 01 TALLY GLOBAL PICTURE 9(5) USAGE BINARY VALUE ZERO", Distinguishable: true, Spellings: [], ReservedWords: []),
         new(ExtensionIds.StopRunValue, "STOP RUN with a value: STOP RUN 4, STOP RUN RETURNING / GIVING value", ExtensionSupport.Accepted,
             "GnuCOBOL and Micro Focus",
             "STOP RUN WITH NORMAL STATUS value (ISO §2023:14.9.42.2)",
@@ -254,6 +302,36 @@ public static class NonstandardExtensionRegister
             "write IDENTIFICATION DIVISION (ISO §2023:11.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
             Standard1985: "write IDENTIFICATION DIVISION (§1985:VI.3.1)", Standard2002: "write IDENTIFICATION DIVISION (ISO §2002:11.1)",
             Standard2014: "write IDENTIFICATION DIVISION (ISO §2014:11.2)"),
+        new(ExtensionIds.BritishSpelling, "ORGANISATION, INITIALISE, INITIALISED, SYNCHRONISED, FOREGROUND-COLOUR, BACKGROUND-COLOUR (British spellings)",
+            ExtensionSupport.Accepted, "GnuCOBOL", "write ORGANIZATION, INITIALIZE, INITIALIZED, SYNCHRONIZED, FOREGROUND-COLOR, BACKGROUND-COLOR (ISO §2023:8.9)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "write ORGANIZATION, INITIALIZE, SYNCHRONIZED (§1985:IV.8)",
+            Standard2002: "write ORGANIZATION, INITIALIZE, INITIALIZED, SYNCHRONIZED, FOREGROUND-COLOR, BACKGROUND-COLOR (ISO §2002:8.9)",
+            Standard2014: "write ORGANIZATION, INITIALIZE, INITIALIZED, SYNCHRONIZED, FOREGROUND-COLOR, BACKGROUND-COLOR (ISO §2014:8.9)"),
+        new(ExtensionIds.FunctionConcatenate, "FUNCTION CONCATENATE (the arguments one after another)", ExtensionSupport.Accepted, "GnuCOBOL",
+            "FUNCTION CONCAT (ISO §2023:15.18)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; the STRING statement writes the values into an item (§1985:VI.6.25)",
+            Standard2002: "none in COBOL-2002; the STRING statement writes the values into an item (ISO §2002:14.8.39)",
+            Standard2014: "none in COBOL-2014; the STRING statement writes the values into an item (ISO §2014:14.9.39)"),
+        new(ExtensionIds.FunctionHex, "FUNCTION HEX-OF, FUNCTION HEX-TO-CHAR (hexadecimal digits of characters, characters of hexadecimal digits)",
+            ExtensionSupport.Accepted, "GnuCOBOL", "FUNCTION CONVERT with ANY ANUM HEX, and with HEX ANUM (ISO §2023:15.19)", Distinguishable: true, Spellings: [],
+            ReservedWords: [], Standard1985: "none in COBOL-85; COBOL-2023 adds FUNCTION CONVERT", Standard2002: "none in COBOL-2002; COBOL-2023 adds FUNCTION CONVERT",
+            Standard2014: "none in COBOL-2014; COBOL-2023 adds FUNCTION CONVERT"),
+        new(ExtensionIds.FunctionModule,
+            "FUNCTION MODULE-ID, MODULE-CALLER-ID, MODULE-SOURCE, MODULE-DATE, MODULE-TIME, MODULE-FORMATTED-DATE (facts of the running program)",
+            ExtensionSupport.Accepted, "GnuCOBOL", "FUNCTION MODULE-NAME (ISO §2023:15.65) for the names; FUNCTION WHEN-COMPILED (ISO §2023:15.99) for the date and time",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none for the names in COBOL-85; FUNCTION WHEN-COMPILED (§1989:A.2.46) for the date and time",
+            Standard2002: "none for the names in COBOL-2002; FUNCTION WHEN-COMPILED (ISO §2002:15.80) for the date and time",
+            Standard2014: "none for the names in COBOL-2014; FUNCTION WHEN-COMPILED (ISO §2014:15.92) for the date and time"),
+        new(ExtensionIds.FunctionStoredCharLength, "FUNCTION STORED-CHAR-LENGTH (the length without the trailing spaces)", ExtensionSupport.Accepted, "GnuCOBOL",
+            "FUNCTION LENGTH (FUNCTION TRIM (argument TRAILING)) (ISO §2023:15.50, §2023:15.96)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2014 adds FUNCTION TRIM", Standard2002: "none in COBOL-2002; COBOL-2014 adds FUNCTION TRIM",
+            Standard2014: "FUNCTION LENGTH (FUNCTION TRIM (argument TRAILING)) (ISO §2014:15.46, §2014:15.89)"),
+        new(ExtensionIds.FunctionSubstituteCase, "FUNCTION SUBSTITUTE-CASE (SUBSTITUTE that takes a letter's two cases as one)", ExtensionSupport.Accepted, "GnuCOBOL",
+            "FUNCTION SUBSTITUTE with ANYCASE before each pair (ISO §2023:15.87)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2023 adds FUNCTION SUBSTITUTE", Standard2002: "none in COBOL-2002; COBOL-2023 adds FUNCTION SUBSTITUTE",
+            Standard2014: "none in COBOL-2014; COBOL-2023 adds FUNCTION SUBSTITUTE"),
         new(ExtensionIds.ListingControlLine, "a listing-control line (EJECT, SKIP1, SKIP2, SKIP3, TITLE literal)", ExtensionSupport.Accepted,
             MainframeAndMicroFocus, "the >>PAGE and >>LISTING directives (ISO §2023:7.3.19, §2023:7.3.18); no directive writes a title or blank rows",
             Distinguishable: true, Spellings: [], ReservedWords: [],
@@ -271,6 +349,52 @@ public static class NonstandardExtensionRegister
             "leave the word EXTERNAL out: ASSIGN TO name", Distinguishable: true, Spellings: [], ReservedWords: []),
         new(ExtensionIds.AcceptOmitted, "ACCEPT OMITTED (waits for the Enter key)", ExtensionSupport.Accepted, "GnuCOBOL",
             "accept into a data item the program does not use otherwise", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.SortReturn, "the special register SORT-RETURN", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "the FILE STATUS items of the USING and GIVING files (ISO §2023:12.4.5.8), and a USE procedure (ISO §2023:14.9.49)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "the FILE STATUS items of the USING and GIVING files (§1985:VII.2.7), and a USE procedure (§1985:VII.4.6)",
+            Standard2002: "the FILE STATUS items of the USING and GIVING files (ISO §2002:12.3.4.7), and a USE procedure (ISO §2002:14.8.45)",
+            Standard2014: "the FILE STATUS items of the USING and GIVING files (ISO §2014:12.4.4.7), and a USE procedure (ISO §2014:14.9.45)"),
+        new(ExtensionIds.PerformForever, "PERFORM FOREVER (a loop with no condition)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "PERFORM UNTIL EXIT (ISO §2023:14.9.28.4 GR11)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "PERFORM UNTIL a condition that never becomes true (§1985:VI.6.21.2); COBOL-2023 adds PERFORM UNTIL EXIT",
+            Standard2002: "PERFORM UNTIL a condition that never becomes true (ISO §2002:14.8.27.1); COBOL-2023 adds PERFORM UNTIL EXIT",
+            Standard2014: "PERFORM UNTIL a condition that never becomes true (ISO §2014:14.9.27.1); COBOL-2023 adds PERFORM UNTIL EXIT"),
+        new(ExtensionIds.CallStatic, "CALL STATIC literal (the program is linked and not loaded)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "leave the word STATIC out: CALL literal", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.CallGiving, "CALL ... GIVING identifier", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "CALL ... RETURNING identifier (ISO §2023:14.9.4.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds CALL ... RETURNING identifier (ISO §2002:14.8.4.1)",
+            Standard2002: "CALL ... RETURNING identifier (ISO §2002:14.8.4.1)", Standard2014: "CALL ... RETURNING identifier (ISO §2014:14.9.4.1)"),
+        new(ExtensionIds.CallReturningOmitted, "CALL ... RETURNING OMITTED or RETURNING NOTHING (the program gives no value)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "leave the RETURNING phrase out", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.InspectTrailing, "INSPECT ... TALLYING ... FOR TRAILING and INSPECT ... REPLACING TRAILING", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "INSPECT BACKWARD ... LEADING (ISO §2023:14.9.22.4 GR8)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2023 adds INSPECT BACKWARD ... LEADING", Standard2002: "none in COBOL-2002; COBOL-2023 adds INSPECT BACKWARD ... LEADING",
+            Standard2014: "none in COBOL-2014; COBOL-2023 adds INSPECT BACKWARD ... LEADING"),
+        new(ExtensionIds.RelationEquals, "EQUALS as a relational operator", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "EQUAL TO (ISO §2023:8.8.4.2.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "EQUAL TO (§1985:VI.6.3.1.1)", Standard2002: "EQUAL TO (ISO §2002:8.8.4.1.1)", Standard2014: "EQUAL TO (ISO §2014:8.8.4.1.1)"),
+        new(ExtensionIds.SetEnvironment, "SET ENVIRONMENT name TO value", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "none: the standard has no access to the environment (ISO §2023:14.9.39.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none: the standard has no access to the environment (§1985:VI.6.23.2)",
+            Standard2002: "none: the standard has no access to the environment (ISO §2002:14.8.35.1)",
+            Standard2014: "none: the standard has no access to the environment (ISO §2014:14.9.35.1)"),
+        new(ExtensionIds.SetOptionLine, "a $SET line of compiler options in the source text", ExtensionSupport.Accepted, "Micro Focus",
+            "SOURCE FORMAT for the reference format (ISO §2023:7.3.24); none for the other options", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "the option --source-format of the command line for the reference format; none for the other options",
+            Standard2002: "SOURCE FORMAT for the reference format (ISO §2002:7.2.18); none for the other options",
+            Standard2014: "SOURCE FORMAT for the reference format (ISO §2014:7.3.19); none for the other options"),
+        new(ExtensionIds.PositionedDisplay, "DISPLAY of a literal or a data item at a screen position, with attributes", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "none: DISPLAY at a position shows a screen item of the SCREEN SECTION (ISO §2023:14.9.11.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none: the standard has no screens (§1985:VI.6.10.2)",
+            Standard2002: "none: DISPLAY at a position shows a screen item of the SCREEN SECTION (ISO §2002:14.8.10.1)",
+            Standard2014: "none: DISPLAY at a position shows a screen item of the SCREEN SECTION (ISO §2014:14.9.10.1)"),
+        new(ExtensionIds.PositionedAccept, "ACCEPT of a data item at a screen position, with options", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "none: ACCEPT at a position reads a screen item of the SCREEN SECTION (ISO §2023:14.9.1.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none: the standard has no screens (§1985:VI.6.5.2)",
+            Standard2002: "none: ACCEPT at a position reads a screen item of the SCREEN SECTION (ISO §2002:14.8.1.1)",
+            Standard2014: "none: ACCEPT at a position reads a screen item of the SCREEN SECTION (ISO §2014:14.9.1.1)"),
         new(ExtensionIds.VendorStatementWords, "ENTRY, JSON GENERATE/PARSE, XML GENERATE/PARSE (words reserved, constructs refused)",
             ExtensionSupport.RefusedByName, MainframeAndMicroFocusAndGnu,
             "no standard construct: each statement is refused by name and no support is claimed",
@@ -287,6 +411,11 @@ public static class NonstandardExtensionRegister
         (_byId ??= Entries.ToDictionary(e => e.Id, StringComparer.Ordinal)) is var map && map.TryGetValue(id, out var row)
             ? row
             : throw new ArgumentException($"no nonstandard-extension row '{id}' (NonstandardExtensionRegister.Entries)", nameof(id));
+
+    /// <summary>The usage spellings no reserved word stands for: a word of the program's own unless it is written where a usage is
+    /// (<c>VendorWordRewriter</c>).</summary>
+    public static IReadOnlyList<string> ContextualUsages { get; } =
+        [.. Entries.Where(e => e.Support == ExtensionSupport.Accepted).SelectMany(e => e.Spellings.Except(e.ReservedWords))];
 
     /// <summary>The accepted usage row whose <see cref="NonstandardExtension.Spellings"/> include
     /// <paramref name="usageWord"/> (compared by the Annex C fold, <see cref="CobolNames.Comparer"/>), or null: the

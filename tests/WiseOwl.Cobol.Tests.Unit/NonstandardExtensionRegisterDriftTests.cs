@@ -84,7 +84,8 @@ public sealed class NonstandardExtensionRegisterDriftTests
         Assert.True(rule.Success, "CobolData.g4 lost its usageKeyword rule");
         var vendor = Regex.Matches(rule.Groups[1].Value, @"\b(COMP(?:UTATIONAL)?_\d)\b")
             .Select(m => m.Groups[1].Value.Replace('_', '-')).ToHashSet(StringComparer.Ordinal);
-        var spelled = Rows.SelectMany(r => r.Spellings).ToHashSet(StringComparer.Ordinal);
+        // A spelling without a reserved word is no token: it becomes COMP-5's where a usage stands (VendorWordRewriter).
+        var spelled = Rows.SelectMany(r => r.Spellings).Except(NonstandardExtensionRegister.ContextualUsages).ToHashSet(StringComparer.Ordinal);
         Assert.NotEmpty(vendor);
         Assert.True(vendor.SetEquals(spelled),
             $"usageKeyword vendor tokens [{string.Join(",", vendor.Order())}] != register Spellings [{string.Join(",", spelled.Order())}]");

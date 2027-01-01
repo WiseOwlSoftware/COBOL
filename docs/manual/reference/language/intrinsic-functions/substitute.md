@@ -64,6 +64,7 @@ argument-1: alphanumeric for an alphabetic argument ([§2023:15.87.1 Table 1 row
 The conformance statement records these entries for this entry's rules:
 
 - **D-SUBSTITUTE-LAST** (determination): SUBSTITUTE — one pass over argument-1, and the occurrence LAST names ([§2023:15.87.4 RV3](../../../../standard/2023/clause-15/#15-87-4-rv3), RV4)
+- **function-substitute-case** (nonstandard extension): FUNCTION SUBSTITUTE-CASE: SUBSTITUTE that takes the two cases of a letter as one
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

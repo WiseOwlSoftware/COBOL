@@ -51,6 +51,7 @@ identifier-1 must be from 0 to 7 when an ACCEPT or DISPLAY of the screen runs ([
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **british-spelling** (nonstandard extension): British spellings: ORGANISATION, INITIALISE, INITIALISED, SYNCHRONISED, FOREGROUND-COLOUR, BACKGROUND-COLOUR
 - **DOC-A.1-11** (Annex A.1, implementor-defined): BACKGROUND-COLOR clause — the background color when the clause is not specified or the value is not in the range 0 to 7
 <!-- /generated:specifics -->
 

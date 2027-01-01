@@ -184,6 +184,14 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         if (!binder.Oo.IsClassUnit && binder.Linkage.Returning is { } ret)
             binder.ClaimSlotCarriedCell(ret, "RETURNING item");
 
+        // Two descriptions of one area where a group holds a pointer, which a compatibility mode accepts (RelaxedRules.PointerInGroup): the REDEFINES clause's
+        // (§2023:13.18.44.4 GR1) and the records of a file's (§2023:13.18.33.4 GR3). The pointer is a reference beside the characters, and only a cell
+        // holds both, so that what one description stores in the characters is what the other reads as a pointer (CobolPtr.SlotRead).
+        foreach (var root in binder.Forests.AllItems().Where(static i => i is { IsPointerOfPlainGroup: true, Class: { IsCellBacked: false } }).Select(static i => i.Root).Distinct())
+            if (binder.State.Forest.DeclaringDepth(root) == 0 && !binder.AlreadyInACell(root) && DataBinder.CellCanCarry(root)
+                && binder.ForceStringCanonical(root, "record with a redefined pointer") is { } cls)
+                binder.State.StorageTier.ClaimAddressableCell(cls);
+
         // An item treated part by part that no cell holds has an area of its own (PartwiseAreas): last, because a cell is an area already.
         var parts = OwnRegions(binder, program).SelectMany(r => binder.ClaimScans.PartReferences(r.Region).Select(part => (part, r.Method, Contained: false)))
             .Concat(binder.ClaimScans.ContainedPartReferences(containedPrograms, globalNames).Select(part => (part, Method: (OoMethodSymbol?)null, Contained: true)));

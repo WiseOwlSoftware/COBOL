@@ -161,22 +161,29 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
                 entry.Using is not null ? "USING" : "TO", storeRefusal.Reason);
             return;
         }
-        List<BoundStatement> store = [.. host.Window.TakeOperandSteps(mark) ?? []];
-        if (!numeric)
+        entry.Model.Store = StoreOf(receiver, picture, conceptual, device, entry.Model.Spec.Category, entry.Model.Spec.Size, tag, [.. host.Window.TakeOperandSteps(mark) ?? []],
+            sizeChecked: true);
+    }
+
+    /// <summary>The transfer of a field's characters to <paramref name="receiver"/> (§2023:14.9.1.4 GR22), after <paramref name="store"/>, the steps that evaluate the receiver's own
+    /// operands. <paramref name="sizeChecked"/> asks for the second form of a numeric transfer, which a transfer outside its statement needs (<see cref="SizeChecked"/>). Null after a report.</summary>
+    private ScreenStore? StoreOf(Place receiver, PicInfo picture, Place conceptual, Place? device, ScreenFieldCategory category, int size, string tag, List<BoundStatement> store,
+        bool sizeChecked)
+    {
+        if (category is not (ScreenFieldCategory.Numeric or ScreenFieldCategory.NumericEdited))
         {
             // MOVE screen-item TO receiving-field: the field's characters are the conceptual item's own.
             store.Add(host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [receiver], OutOfScreenItem));
-            entry.Model.Store = new ScreenStore(conceptual, store);
-            return;
+            return new ScreenStore(conceptual, store);
         }
         // COMPUTE receiving-field = FUNCTION NUMVAL (text), or NUMVAL-C for a numeric-edited item, over the field's characters: the
         // call a statement of the program would make (NumvalCBinder.NumericValueOf). The text holds the field's characters, or
         // the whole device form for a field the operator did not change, whichever is longer.
-        int textLength = Math.Max(entry.Model.Spec.Size, device?.DescribedItem?.Pic?.Length ?? 0);
+        int textLength = Math.Max(size, device?.DescribedItem?.Pic?.Length ?? 0);
         var textPicture = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: textLength, Digits: 0, Scale: 0, Signed: false);
-        if (Temporary(textPicture, "__SCR-TEXT-", "__scrText", tag, justified: false, blankWhenZero: false) is not { } text) return;
-        var function = entry.Model.Spec.Category is ScreenFieldCategory.Numeric ? IntrinsicFunction.Numval : IntrinsicFunction.NumvalC;
-        if (host.Intrinsic.Calls.NumvalC.NumericValueOf(function, new BoundFieldOperand(text), CurrencyStringOf(picture)) is not BoundIntrinsicCall call) return;
+        if (Temporary(textPicture, "__SCR-TEXT-", "__scrText", tag, justified: false, blankWhenZero: false) is not { } text) return null;
+        var function = category is ScreenFieldCategory.Numeric ? IntrinsicFunction.Numval : IntrinsicFunction.NumvalC;
+        if (host.Intrinsic.Calls.NumvalC.NumericValueOf(function, new BoundFieldOperand(text), CurrencyStringOf(picture)) is not BoundIntrinsicCall call) return null;
         // The receiving field of a COMPUTE is numeric or numeric-edited (§2023:14.9.8.3 SR1), and the clause admits every operand
         // the screen item can be moved to (§2023:13.18.56.3 SR1). For an operand COMPUTE does not take, the value NUMVAL returns is
         // stored in the screen item and the screen item is moved to the operand, the MOVE the syntax rule measures.
@@ -186,7 +193,33 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         var operandSteps = store.ToArray();
         store.Add(Compute(sizeError: null));
         if (thenMove is not null) store.Add(thenMove);
-        entry.Model.Store = new ScreenStore(text, store) { Checked = SizeChecked(operandSteps, Compute, thenMove, tag) };
+        return new ScreenStore(text, store) { Checked = sizeChecked ? SizeChecked(operandSteps, Compute, thenMove, tag) : null };
+    }
+
+    /// <summary>The field of the vendors' ACCEPT at a screen position (docs/conformance §3.2): it has the description of <paramref name="receiver"/>, a group and a reference-modified
+    /// item being alphanumeric, and a numeric one shows a decimal point and a minus sign, so that each value it can hold has room. <paramref name="update"/> asks for the transfer
+    /// into the field. Null after a report.</summary>
+    public (int Size, ScreenFieldCategory Category, int FullDigits, ScreenLoad? Load, ScreenStore Store)? BindField(Place receiver, bool update)
+    {
+        const string tag = "AT";
+        var picture = receiver is RefModPlace || receiver.DescribedItem is not { IsGroup: false, Pic: { } own }
+            ? new PicInfo(PicCategory.Alphanumeric, Usage.Display, OperandWidth.GreatestWidth(new BoundFieldOperand(receiver)) ?? 1, Digits: 0, Scale: 0, Signed: false)
+            : own.Category is PicCategory.Numeric ? new PicInfo(PicCategory.Numeric, Usage.Display, own.Digits, own.Digits, own.Scale, own.Signed) : own;
+        var category = ScreenSectionBinder.CategoryOf(picture);
+        bool numeric = category is ScreenFieldCategory.Numeric or ScreenFieldCategory.NumericEdited;
+        if (Temporary(picture, "__SCR-", "__scr", tag, justified: false, receiver.DescribedItem is { BlankWhenZero: true } && category is ScreenFieldCategory.NumericEdited) is not { } conceptual) return null;
+        var device = numeric ? DeviceItem(picture, tag) : null;
+        if (category is ScreenFieldCategory.Numeric && device is null) return null;
+        int size = category is ScreenFieldCategory.Numeric ? device!.DescribedItem!.Pic!.Length : DataItemLayout.DisplayTextWidthOf(picture);
+        ScreenLoad? load = null;
+        if (update)
+        {
+            List<BoundStatement> steps = [host.Move.BindMoveOf(new BoundFieldOperand(receiver), [conceptual], IntoScreenItem)];
+            if (device is not null) steps.Add(host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [device], IntoScreenItem));
+            load = new ScreenLoad(steps, category is ScreenFieldCategory.Numeric ? device! : conceptual) { NumericForm = category is ScreenFieldCategory.NumericEdited ? device : null };
+        }
+        return StoreOf(receiver, picture, conceptual, device, category, size, tag, [], sizeChecked: false) is { } transfer
+            ? (size, category, picture.DigitCharacterPositions, load, transfer) : null;
     }
 
     /// <summary>The currency string NUMVAL-C looks for in the characters of a numeric-edited screen item (§2023:14.9.1.4 GR22 b): the

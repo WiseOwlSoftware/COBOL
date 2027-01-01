@@ -6089,7 +6089,7 @@
       "page": "docs/manual/reference/diagnostics/cobol2269.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INSPTRL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-FIELD      PIC X(10) VALUE \"SMITH\".\n       01  WORK-FIELD      PIC X(10).\n       01  SPACE-COUNT     PIC 99 VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE FUNCTION REVERSE (NAME-FIELD) TO WORK-FIELD\n           INSPECT WORK-FIELD TALLYING SPACE-COUNT FOR LEADING SPACES\n           DISPLAY SPACE-COUNT\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INSPFST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-FIELD      PIC X(10) VALUE \"SMITH\".\n       01  NAME-LENGTH     PIC 99 VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INSPECT NAME-FIELD TALLYING NAME-LENGTH\n               FOR CHARACTERS BEFORE INITIAL SPACE\n           DISPLAY NAME-LENGTH\n           STOP RUN.\n",
       "expected": "05\n",
       "clean": true
     },
@@ -9725,7 +9725,7 @@
       "page": "docs/manual/reference/diagnostics/cobol9815.md",
       "edition": 2002,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(8) FROM TOTAL-TEXT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR AT LINE 5\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       SCREEN SECTION.\n       01  SCR.\n           05  TOTAL-FIELD LINE 1 COLUMN 1\n               PIC X(8) FROM TOTAL-TEXT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET TOTAL-FIELD ATTRIBUTE HIGHLIGHT ON\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
       "expected": "SCREEN OK\n",
       "clean": true
     },
@@ -9817,6 +9817,33 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EJECTPAR.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM SHOW-BOTH.\n           STOP RUN.\n       SHOW-BOTH.\n           DISPLAY \"FIRST\".\n       EJECT\n           DISPLAY \"SECOND\".\n",
       "expected": "FIRST\nSECOND\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9851_1",
+      "page": "docs/manual/reference/diagnostics/cobol9851.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ATPOS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"ORDER\" AT 0510.\n           DISPLAY \"DONE\".\n           STOP RUN.\n",
+      "expected": "DONE\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9852_1",
+      "page": "docs/manual/reference/diagnostics/cobol9852.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ASKER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 RESULT-TEXT PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"GIVER\" GIVING RESULT-TEXT.\n           DISPLAY RESULT-TEXT.\n           STOP RUN.\n       END PROGRAM ASKER.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GIVER.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 4 TO RETURN-CODE.\n           EXIT PROGRAM.\n       END PROGRAM GIVER.\n",
+      "expected": "0004\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9853_1",
+      "page": "docs/manual/reference/diagnostics/cobol9853.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IXWORD.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 CODE-TABLE.\n          05 CODE-VALUE COMP-X OCCURS 3 INDEXED BY CX PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET CX TO 2.\n           MOVE 7 TO CODE-VALUE (CX).\n           DISPLAY CODE-VALUE (CX).\n           STOP RUN.\n",
+      "expected": "07\n",
       "clean": true
     },
     {
@@ -18128,7 +18155,7 @@
       "page": "docs/manual/reference/diagnostics/cobol1970.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BADCLAUSE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"REPORT.TXT\"\n               ACCESS MODE IS SEQUENTIAL\n               ORGANISATION IS SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE.\n       01  REPORT-LINE     PIC X(10).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           MOVE \"FIRST LINE\" TO REPORT-LINE\n           WRITE REPORT-LINE\n           CLOSE REPORT-FILE\n           OPEN INPUT REPORT-FILE\n           READ REPORT-FILE\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY REPORT-LINE\n           CLOSE REPORT-FILE\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BADCLAUSE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"REPORT.TXT\"\n               ACCESS MODE IS SEQUENTIAL\n               ORGANIZTION IS SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE.\n       01  REPORT-LINE     PIC X(10).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           MOVE \"FIRST LINE\" TO REPORT-LINE\n           WRITE REPORT-LINE\n           CLOSE REPORT-FILE\n           OPEN INPUT REPORT-FILE\n           READ REPORT-FILE\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY REPORT-LINE\n           CLOSE REPORT-FILE\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL1970",
@@ -19492,7 +19519,7 @@
       "page": "docs/manual/reference/diagnostics/cobol2269.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INSPTRL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-FIELD      PIC X(10) VALUE \"SMITH\".\n       01  SPACE-COUNT     PIC 99 VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INSPECT NAME-FIELD TALLYING SPACE-COUNT FOR TRAILING SPACES\n           DISPLAY SPACE-COUNT\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INSPFST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-FIELD      PIC X(10) VALUE \"SMITH\".\n       01  NAME-LENGTH     PIC 99 VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INSPECT NAME-FIELD TALLYING NAME-LENGTH FOR FIRST SPACE\n           DISPLAY NAME-LENGTH\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL2269",
@@ -24937,7 +24964,7 @@
       "page": "docs/manual/reference/diagnostics/cobol9815.md",
       "edition": 2002,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY TOTAL-TEXT AT LINE 5\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET TOTAL-TEXT ATTRIBUTE HIGHLIGHT ON\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL9815",
@@ -25071,6 +25098,45 @@
       "diagnostics": [
         {
           "code": "COBOL9843",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9851_0",
+      "page": "docs/manual/reference/diagnostics/cobol9851.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ATPOS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"ORDER\" AT 510.\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9851",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9852_0",
+      "page": "docs/manual/reference/diagnostics/cobol9852.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ASKER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 RESULT-TEXT PIC X(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"GIVER\" GIVING RESULT-TEXT.\n           DISPLAY RESULT-TEXT.\n           STOP RUN.\n       END PROGRAM ASKER.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GIVER.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 4 TO RETURN-CODE.\n           EXIT PROGRAM.\n       END PROGRAM GIVER.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9852",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9853_0",
+      "page": "docs/manual/reference/diagnostics/cobol9853.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IXWORD.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 CODE-TABLE.\n          05 CODE-VALUE OCCURS 3 INDEXED BY CX COMP-X PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET CX TO 2.\n           MOVE 7 TO CODE-VALUE (CX).\n           DISPLAY CODE-VALUE (CX).\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9853",
           "severity": "warning"
         }
       ]

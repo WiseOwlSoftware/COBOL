@@ -22,6 +22,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// see only the lines that are source); the step may ask for the text to be lexed again.</item>
 /// <item><b>The PERFORM of an EXIT PERFORM</b> (<see cref="ExitPerformRewriter"/>).</item>
 /// <item><b>The ID of an ID DIVISION header</b> (<see cref="IdDivisionRewriter"/>).</item>
+/// <item><b>The words of other compilers</b> that stand for a keyword (<see cref="EqualsRewriter"/>, <see cref="VendorWordRewriter"/>), in a stream of the whole source text.</item>
 /// <item><b>ZERO beside an arithmetic operator</b> (<see cref="ZeroTokenRewriter"/>), when the reading asks.</item>
 /// <item><b>The §2023:8.9 reservation gate's retype</b> (<see cref="TokenRetypes.Rewrite"/> for a stream of the whole source
 /// text, <see cref="TokenRetypes.RewriteSlice"/> for a fragment of it).</item>
@@ -106,6 +107,13 @@ public static class CobolTokenStream
         }
         ExitPerformRewriter.Rewrite(tokens);
         IdDivisionRewriter.Rewrite(tokens);
+        // Only the whole text shows whether a vendors' word is the program's own; a slice holds operands, never one of those words.
+        if (retype == Retype.WholeText)
+        {
+            var words = new Lazy<ProgramWords>(() => new(tokens, edition));
+            EqualsRewriter.Rewrite(tokens, words);
+            VendorWordRewriter.Rewrite(tokens, words);
+        }
         if (rewriteZero) ZeroTokenRewriter.Rewrite(tokens);
         if (retype == Retype.WholeText) retypes.Rewrite(tokens);
         else retypes.RewriteSlice(tokens);

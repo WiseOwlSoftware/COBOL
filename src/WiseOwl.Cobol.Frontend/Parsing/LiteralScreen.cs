@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// literal as written, so it rides the same walk and every future signed slot is screened with no arm.</item>
 /// <item>the digit capacity of a fixed-point numeric literal, §2023:8.3.3.3.2, the implementor "shall allow for
 /// fixed-point numeric literals of 1 through 31 digits in length", the edition's <see cref="EditionInfo.MaxDigits"/>
-/// (<see cref="EditionInfo.DigitCapacityExcess"/> → <c>COBOL0801</c> / <c>COBOL0802</c>), asked of the
+/// (<see cref="EditionInfo.DigitCapacityFinding"/> → <c>COBOL0801</c> / <c>COBOL0802</c>), asked of the
 /// literal node (<see cref="NumericLiteralOf"/>) because a comma-decimal literal is several tokens.</item>
 /// <item>the closing delimiter, a literal its line ends inside, not continued (§2023:6.3.5 SR1), §2023:6.4.2;
 /// <see cref="ReportUnterminated(IEnumerable{IToken}, EditionInfo, Action{ScreenViolation})"/> →
@@ -146,10 +146,12 @@ public static class LiteralScreen
     private static bool ScreenDigitCapacity(ParserRuleContext node, string text, EditionInfo edition, IDiagnosticSink sink)
     {
         int digits = NumericLiteral.WrittenDigits(text);
-        if (edition.DigitCapacityExcess(digits) is not { } excess) return true;
+        if (edition.DigitCapacityFinding(digits) is not { } excess) return true;
         using var _ = sink.At(ExpansionToken.CursorOf(node.Start));
         string written = WrittenSource.Of(node);
-        Error(sink, excess, excess == DiagnosticCatalog.DigitCapacityOver31
+        var relaxation = edition.DigitCapacityRelaxation(digits);
+        var severity = EditionSeverityPolicy.For(relaxation, edition);
+        string refusal = excess == DiagnosticCatalog.DigitCapacityOver31
             ? $"the numeric literal '{written}' has {digits} digits; " + edition.Cite(
                 "COBOL-85 requires an implementor to allow numeric literals of 1 through 18 digits, and this compiler allows no more "
                 + "(§1985:IV.4.2.2.2.2)",
@@ -158,8 +160,9 @@ public static class LiteralScreen
                 y2014: "this compiler limits a fixed-point numeric literal to the 31 digits §2014:8.3.1.2.2.1 requires an implementor to allow")
             : $"the numeric literal '{written}' has {digits} digits; COBOL-85 limits fixed-point items and literals to 18 "
               + $"digits — 19–31 digits require --std 2002 or later (targeting COBOL-{edition.Year})"
-              + edition.Cite("; the implementor must allow for numeric literals of 1 through 18 digits, and this compiler allows no more (§1985:IV.4.2.2.2.2)", "", y2002: "", y2014: ""));
-        return false;
+              + edition.Cite("; the implementor must allow for numeric literals of 1 through 18 digits, and this compiler allows no more (§1985:IV.4.2.2.2.2)", "", y2002: "", y2014: "");
+        sink.Report(new EditionDiagnostic(excess.Code, severity, excess.Id, EditionSeverityPolicy.Words(relaxation, edition, refusal), "", ""));
+        return edition.AcceptsDigits(digits);
     }
 
     /// <summary>§2023:8.3.3.3.2 SR2 over a signed literal slot:

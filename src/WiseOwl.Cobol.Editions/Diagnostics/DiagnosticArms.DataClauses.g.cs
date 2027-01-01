@@ -2777,4 +2777,13 @@ public static partial class DiagnosticArms
             + "({rule0})",
             new ArmCitation("§2002:13.16.36.2 SR14", "§2023:13.18.38.3 SR15", "§2002:13.16.36.2 SR14", "§2014:13.18.38.2 SR15"));
     }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.IndexNameLikeAClause"/>.</summary>
+    public static class IndexNameLikeAClause
+    {
+        public static readonly DiagnosticArm NothingRefersToIt = new(DiagnosticCatalog.IndexNameLikeAClause,
+            "'{0}' is an index-name here, and nothing refers to it: every word after INDEXED BY that can be a name is one ({rule0}). For the clause {0} of other compilers, "
+            + "write it before the OCCURS clause.",
+            new ArmCitation("§1985:VI.5.8.2", "§2023:13.18.38.2", "§2002:13.16.36.1", "§2014:13.18.38.1"));
+    }
 }

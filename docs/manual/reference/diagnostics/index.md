@@ -659,6 +659,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2998](cobol2998/) | error | An entry of the data division has no level-number. |
 | [COBOL3146](cobol3146/) | warning | Both operands of a relation condition are literals. |
 | [COBOL3147](cobol3147/) | warning | A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the… |
+| [COBOL3150](cobol3150/) | warning | An arithmetic operation names an item or a literal of more digits than the ARITHMETIC clause in force keeps: 34 under… |
 | [COBOL3317](cobol3317/) | error | A condition-name is written with a reference modifier. |
 | [COBOL3318](cobol3318/) | error | The subject of a class condition is an expression or a literal. |
 | [COBOL3407](cobol3407/) | error | A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an… |
@@ -894,6 +895,9 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9821](cobol9821/) | warning | The alphanumeric or national VALUE literal of a numeric-edited item is not a possible edited form of its PICTURE: no… |
 | [COBOL9840](cobol9840/) | error | The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, names a mode… |
 | [COBOL9841](cobol9841/) | warning | The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, is written for… |
-| [COBOL9842](cobol9842/) | warning | The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are… |
+| [COBOL9842](cobol9842/) | warning | The options of a CBL, PROCESS or $SET line, a nonstandard extension of IBM Enterprise COBOL and Micro Focus COBOL, are… |
 | [COBOL9843](cobol9843/) | warning | A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL… |
 | [COBOL9850](cobol9850/) | warning | --source-format auto chose the reference format of a source, and the choice matters: the source is refused, or it was… |
+| [COBOL9851](cobol9851/) | error | A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the… |
+| [COBOL9852](cobol9852/) | error | The GIVING item of a CALL can hold no number, and the program called has no RETURNING item: it gives its RETURN-CODE. |
+| [COBOL9853](cobol9853/) | warning | An index-name that nothing refers to is spelled as a clause of other compilers, a usage such as COMP-X or the word… |

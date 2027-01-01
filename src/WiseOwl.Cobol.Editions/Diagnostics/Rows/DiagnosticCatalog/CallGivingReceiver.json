@@ -1,0 +1,19 @@
+{
+  "name": "CallGivingReceiver",
+  "code": "COBOL9852",
+  "id": "call-giving-receiver",
+  "severity": "error",
+  "title": [
+    "The GIVING item of a CALL can hold no number, and the program called has no RETURNING item: it gives its RETURN-CODE."
+  ],
+  "citation": "ISO §2023:4.2.10",
+  "rule1985": "§1985:I.1.5.2.5.2",
+  "doc": "COBOL9852: the GIVING item of CALL, a nonstandard extension, for a program that has no RETURNING item.",
+  "arms": [
+    {
+      "name": "ItemHoldsNoReturnCode",
+      "template": "'{0}' after GIVING is no numeric or numeric-edited item: the program '{1}' has no RETURNING item, so what a CALL of it gives is its RETURN-CODE, a number",
+      "citations": []
+    }
+  ]
+}

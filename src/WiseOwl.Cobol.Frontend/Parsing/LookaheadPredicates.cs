@@ -129,6 +129,19 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
         return false;
     }
 
+    /// <summary>The left edge of the word STATIC in <c>CALL STATIC literal</c>, Micro Focus' and GnuCOBOL's call of a linked program: the word and the literal after it. A data
+    /// item named STATIC is an operand of the CALL alone, and no literal follows an operand.</summary>
+    internal bool callStaticHere() =>
+        parser.Words.wordAhead("STATIC") && TokenStream.LA(2) == CobolLexer.STRINGLIT;
+
+    /// <summary>The left edge of FOREVER in <c>PERFORM FOREVER</c>, Micro Focus' and GnuCOBOL's loop: the word where the program names nothing with it.</summary>
+    internal bool foreverHere() =>
+        TokenStream.LA(1) == CobolLexer.FOREVER && !parser.OwnWords.AreTheProgramsOwn(TokenStream.LT(1));
+
+    /// <summary>The left edge of NOTHING in <c>CALL ... RETURNING NOTHING</c>, GnuCOBOL's spelling of RETURNING OMITTED: the word where the program names nothing
+    /// with it.</summary>
+    internal bool returningNothingHere() => parser.Words.wordAhead("NOTHING") && !parser.OwnWords.AreTheProgramsOwn(TokenStream.LT(1));
+
     /// <summary><c>INVALID WHEN</c> after a VALUE clause is the content-validation phrase only on a level-88 entry: the predicate on
     /// <c>valueClause</c>'s format-5 tail. ISO §2023:13.18.63.3 SR33: "Formats 3 and 5 may be specified only when the level-number of the
     /// subject of the entry is 88", and §2023:13.18.31.2 prints the INVALID clause as <c>INVALID WHEN condition-1</c>, a clause of the
@@ -187,8 +200,8 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
                 for (t++; depth > 0 && TokenStream.LA(t) != TokenConstants.EOF; t++)
                 {
                     int u = TokenStream.LA(t);
-                    if (u is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN) depth++;
-                    else if (u is CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN) depth--;
+                    if (TokenSpan.IsLeftParenthesis(u)) depth++;
+                    else if (TokenSpan.IsRightParenthesis(u)) depth--;
                 }
                 continue;
             }

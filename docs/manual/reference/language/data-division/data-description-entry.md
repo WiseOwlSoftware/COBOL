@@ -206,6 +206,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **D-CONDITION-NAME-VALUE-SIZE** (determination): a condition-name whose VALUE literal is longer than its conditional variable (01 A PIC X. 88 C VALUE "ab".)
 - **D-FLOAT-USAGE-NO-PICTURE** (determination): FLOAT-BINARY and FLOAT-DECIMAL items have no PICTURE clause
+- **tally** (nonstandard extension): The special register TALLY
 - **VALIDATE** (optional facility): facility
 - **A.4.8** (Annex A.4, optional module): FORMAT and SELECT WHEN file handling
 <!-- /generated:specifics -->
