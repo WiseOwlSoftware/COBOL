@@ -51,6 +51,7 @@ REPORT_EFFECT = {
     "ReportClose": "Exit status 1, unless the program ended with a status of its own.",
     "ReportCommit": "Exit status 1, unless the program ended with a status of its own.",
     "ReportOwed": "The COMMIT has I-O status 30, the program goes on and its exit status is unchanged.",
+    "ReportLostFromItsLog": "The COMMIT has I-O status 30, the program goes on and its exit status is unchanged.",
     "ReportLeftAlone": "The program goes on and its exit status is unchanged.",
     "ReportUndecidable": "The OPEN has I-O status 30, the program goes on and its exit status is unchanged.",
     "ReportUnfinishable": "The OPEN has I-O status 30, the program goes on and its exit status is unchanged.",

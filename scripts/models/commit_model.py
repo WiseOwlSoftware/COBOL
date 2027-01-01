@@ -41,7 +41,7 @@ two cells more. Two cells are enough to tear a record and to shift everything be
 '#...' the tag of a space or the mark behind an old content.
 
 BOUNDS. One run unit A with up to three transactions in up to two plain files and up to two keyed files; a second run unit's whole
-transactions; programs outside a transaction (by a handle that was open before, or by another name); one entry step
+transactions, one of which may die with its COMMIT decided and have its other file ask in the middle of A's section; programs outside a transaction (by a handle that was open before, or by another name); one entry step
 beside another; tools. Faults, events and entry steps per scenario stand with the scenario (budget, deep), in any
 order and at any operation. The power failure tries every subset of a file's unsynced writes when there are at most six, else all, none, every
 prefix, every single loss and every single survivor; for names, every point of each name's own history; across files the
