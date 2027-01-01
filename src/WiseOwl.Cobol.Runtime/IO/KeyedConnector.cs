@@ -978,6 +978,12 @@ internal abstract partial class KeyedConnector : FileConnector
     internal string? ReadHoldingsGate(string recordId, out bool reevaluate)
     {
         reevaluate = false;
+        return HoldingsMayExist ? HoldingsGateOf(recordId, out reevaluate) : null;
+    }
+
+    private string? HoldingsGateOf(string recordId, out bool reevaluate)
+    {
+        reevaluate = false;
         return IdentityOf(recordId) is { } identity ? HoldingsGate(() => [TransactionKeys.Record(identity)], out reevaluate) : null;
     }
 
@@ -1058,6 +1064,10 @@ internal abstract partial class KeyedConnector : FileConnector
         Enter(AttachedStore);
         return new StoreStatement(this);
     }
+
+    /// <inheritdoc/>
+    /// <remarks>Every record lock of another run unit is taken in a statement under the store mutex, which a writable handle holds exclusively.</remarks>
+    internal override bool IsAloneInStatement => StoreHandleWritable && AttachedStore.Statement.Held;
 
     /// <summary>Whether <paramref name="failure"/> is a host failure. A host failure of a statement's own entry is a
     /// permanent error, not an exception. Taking the mutex and reading the log are host I/O, and §2023:9.1.13.6 GR1's <i>"A permanent error exists and no further
@@ -1162,6 +1172,7 @@ internal abstract partial class KeyedConnector : FileConnector
     /// being retried: every conflict check precedes its operation.</summary>
     internal override void WaitOutsideStatement(Action wait)
     {
+        ForgetFound();
         var store = AttachedStore;
         var statement = store.Statement;
         if (!statement.Inside || !statement.Held) { wait(); return; }

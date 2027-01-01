@@ -31,6 +31,7 @@ internal readonly struct GovernedStatement : IDisposable
         (_registry, _name, _connector, _retryKind, _retryAmount, _statement) = (registry, name, connector, retryKind, retryAmount, statement);
         _share = registry.Sharing.ShareOf(name);
         _file = registry.PhysicalOf(connector);
+        _file.Locks.BeginStatement();
     }
 
     /// <summary>ENTER a governed statement of the connector registered as <paramref name="name"/>, the one preamble of the five
@@ -55,12 +56,17 @@ internal readonly struct GovernedStatement : IDisposable
 
     /// <summary>End the statement <see cref="Begin"/> opened: clears the RETRY phrase and the operand entry the statement named
     /// (<see cref="FileRegistry.NameOperandEntry"/>), then leaves the connector's store statement.</summary>
-    public void Dispose() => End(_connector, _statement);
+    public void Dispose()
+    {
+        try { _file.Locks.EndStatement(); }   // inside the store statement, as every lock is taken and given back
+        finally { End(_connector, _statement); }
+    }
 
     private static void End(FileConnector c, StoreStatement statement)
     {
         c.StatementRetry = default;
         c.NamedOperandEntry = null;
+        c.ForgetFound();
         statement.Dispose();
     }
 
@@ -99,7 +105,7 @@ internal readonly struct GovernedStatement : IDisposable
             }
             if (peek.Length > 0)
             {
-                if (ConflictOnLockedRecord(peek, ignoringLock) is { } pre)
+                if (!GrantAnswers(setsLock) && ConflictOnLockedRecord(peek, ignoringLock) is { } pre)
                     return NoRecord(pre, out image);      // GR10: nothing has moved, so a),c),d) hold by construction
                 if (HoldingsConflict(peek, ignoringLock, out bool reevaluate) is { } heldInFile)
                     return NoRecord(heldInFile, out image);     // GR10: nothing has moved
@@ -259,6 +265,7 @@ internal readonly struct GovernedStatement : IDisposable
         // must still answer '51'), and re-taken when GR11 b)'s NO LOCK release had given it up.
         if (c.RecordLockHeldBeforeRead is { } held && c.LastReadRecordId is { Length: > 0 } lockedId)
         {
+            using var statement = c.BeginStatement();   // no lock is taken between another run unit's lock test and its change
             var st = registry.PhysicalOf(c);
             if (held) st.Locks.Acquire(name, lockedId, c);
             else st.Locks.Release(name, lockedId);
@@ -291,7 +298,8 @@ internal readonly struct GovernedStatement : IDisposable
     /// <para>For a statement that sets a NEW lock (§2023:14.9.51.4 GR11, §2023:14.9.35.4 GR12 c)) the hold is that lock, and it stands if the
     /// statement succeeds: setting it is part of the statement's operation (§2023:12.4.5.9.4 GR8), so no statement answers success
     /// without it. For any other it lasts as long as the change, and is no record lock: it meets no ceiling (GR7) and is
-    /// not in the run unit's table. A record this connector has locked is held already.</para></summary>
+    /// not in the run unit's table. A record this connector has locked is held already, and one that was found unlocked in a statement no other run unit's
+    /// can come into (<see cref="FileConnector.FoundUnlocked"/>) needs no hold.</para></summary>
     private sealed class RecordHold(GovernedStatement statement, bool setsLock) : IRecordHold, IDisposable
     {
         private string? _taken;
@@ -312,6 +320,8 @@ internal readonly struct GovernedStatement : IDisposable
                 return answer;
             }
             if (statement._file.Locks.IsHeld(recId)) return RetryAttempt.InRunUnit(FileStatusCode.RecordLocked);
+            if (statement._connector.FoundUnlocked is { } unlocked && (unlocked == recId || unlocked == FileConnector.EveryRecord))
+                return RetryAttempt.InRunUnit(FileStatusCode.Success);
             switch (RecordLockTable.HoldForChange(recId, statement._connector))
             {
                 case RegionLockResult.Held: return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
@@ -425,8 +435,20 @@ internal readonly struct GovernedStatement : IDisposable
     /// asked, and the verb then replays the condition through its own open-mode precondition,
     /// <see cref="FileConnector.MutationTargetRecordId"/>'s guard). A non-empty target therefore already means "no
     /// permanent error in effect", which the conflict check needs and does not re-test.</summary>
-    private string MutationTarget(string image, RecordExtents? extents) =>
-        !PermanentErrorOutranksLocks && RecordLocksGovern ? _connector.MutationTargetRecordId(image, extents) : "";
+    private string MutationTarget(string image, RecordExtents? extents)
+    {
+        if (PermanentErrorOutranksLocks) return "";
+        if (RecordLocksGovern) return _connector.MutationTargetRecordId(image, extents);
+        NoteUnlocked(FileConnector.EveryRecord);
+        return "";
+    }
+
+    /// <summary>Note that no other connector has <paramref name="recId"/> locked, when that stays true until this statement changes the record or waits
+    /// (<see cref="FileConnector.FoundUnlocked"/>).</summary>
+    private void NoteUnlocked(string recId)
+    {
+        if (_connector.IsAloneInStatement) _connector.FoundUnlocked = recId;
+    }
 
     /// <summary>No record of this physical file is locked by ANY connector, so §2023:14.9.30.4 GR9's conflict
     /// condition (<i>"the record identified for access is locked by another file connector"</i>) cannot exist
@@ -470,7 +492,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// has to cost a <c>Count</c> test and nothing more. In particular it keeps
     /// <c>FileConnector.MutationTargetRecordId</c> and <c>LastReadRecordId</c> off the plain REWRITE / DELETE /
     /// READ paths, which on the keyed organizations allocate a key or an ordinal string per statement.</para></summary>
-    private bool RecordLocksGovern => !NoRecordIsLocked || LocksEffective;
+    private bool RecordLocksGovern => LocksEffective || !NoRecordIsLocked;
 
     /// <summary>Whether this connector sets record locks: §2023:12.4.5.9.4 GR1 a) and b) 1., with no LOCK MODE clause a
     /// SHARING clause/phrase means no record locks are set (and the implementor default here is likewise none);
@@ -519,10 +541,18 @@ internal readonly struct GovernedStatement : IDisposable
     private string? ConflictOnLockedRecord(string recId, bool ignoringLock)
     {
         if (ignoringLock) return null;                                       // §2023:14.9.30.4 GR12
-        if (HolderOf(recId) == RecordLockHolder.None) return null;
-        string conflict = ConflictAfterRetries(recId);
-        return conflict == FileStatusCode.Success ? null : Refuse(conflict);
+        if (HolderOf(recId) != RecordLockHolder.None)
+        {
+            string conflict = ConflictAfterRetries(recId);
+            if (conflict != FileStatusCode.Success) return Refuse(conflict);
+        }
+        NoteUnlocked(recId);
+        return null;
     }
+
+    /// <summary>Whether <see cref="GrantReadLockBeforeRetrieval"/> gives the answer <see cref="ConflictOnLockedRecord"/> would: the READ takes the record's lock, and no ceiling refuses it
+    /// first (a locked record is '51' also for a connector that may set no more locks). Taking the lock is the test, so the host is asked once.</summary>
+    private bool GrantAnswers(bool setsLock) => setsLock && _file.Locks.Preflight(_name, _connector) == FileStatusCode.Success;
 
     /// <summary>The status a record another connector holds leaves once the statement's RETRY phrase is spent, success when it
     /// was given back. Who holds it decides what a RETRY may wait for: a connector of this run unit cannot give the lock back
