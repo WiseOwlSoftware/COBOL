@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.Interop;
@@ -68,10 +69,7 @@ internal static class LinuxHostHandle
         {
             if (HostFileIdentity.IsDirectory(fd)) throw Refusal(EISDIR, fullPath);
             if (!TakeShareMode(handle, fd, access, share)) throw Refusal(EAGAIN, fullPath);
-            // What cannot be truncated (a device, a FIFO) has nothing to lose: .NET passes over the same two answers.
-            if (mode is FileMode.Create or FileMode.Truncate && LibC.Ftruncate(fd, 0) != 0
-                && Marshal.GetLastPInvokeError() is var refused && refused is not (EBADF or EINVAL))
-                throw Refusal(refused, fullPath);
+            if (mode is FileMode.Create or FileMode.Truncate) Empty(handle, fullPath);
             if (options.HasFlag(FileOptions.SequentialScan)) _ = LibC.PosixFadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL);   // advice: a refusal changes nothing
             return handle;
         }
@@ -81,6 +79,36 @@ internal static class LinuxHostHandle
             handle.Dispose();
             throw;
         }
+    }
+
+    /// <summary>The file of <paramref name="handle"/> opened once more, whatever its name is by now, for a mapping: the new handle takes no share mode, and no lock is asked for through it. A mapping
+    /// holds the open file it was made through, and Linux keeps the mappings of a killed process for as long as somebody reads its <c>/proc</c> entries (<c>ps</c> does). Made through the
+    /// connector's handle, a mapping would keep the dead run unit's file and record locks as long. Null when the host opens it no more.</summary>
+    internal static SafeFileHandle? OpenForMapping(SafeFileHandle handle, bool writable)
+    {
+        bool added = false;
+        try
+        {
+            handle.DangerousAddRef(ref added);
+            string path = string.Create(CultureInfo.InvariantCulture, $"/proc/self/fd/{handle.DangerousGetHandle()}");
+            int fd;
+            do fd = LibC.Open(path, O_CLOEXEC | (writable ? O_RDWR : LibC.O_RDONLY));
+            while (fd < 0 && Marshal.GetLastPInvokeError() == EINTR);
+            return fd < 0 ? null : new SafeFileHandle(fd, ownsHandle: true);
+        }
+        finally { if (added) handle.DangerousRelease(); }
+    }
+
+    /// <summary>Take every byte out of the file. What cannot be truncated (a device, a FIFO) has nothing to lose: .NET passes over the same two answers.</summary>
+    internal static void Empty(SafeFileHandle handle, string path)
+    {
+        bool added = false;
+        try
+        {
+            handle.DangerousAddRef(ref added);
+            if (LibC.Ftruncate((int)handle.DangerousGetHandle(), 0) != 0 && Marshal.GetLastPInvokeError() is var refused && refused is not (EBADF or EINVAL)) throw Refusal(refused, path);
+        }
+        finally { if (added) handle.DangerousRelease(); }
     }
 
     /// <summary>Take <paramref name="share"/> on the open file; false when another handle's share mode refuses it. A host that carries

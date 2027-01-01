@@ -22,6 +22,12 @@ internal enum PageKind : byte
     /// <see cref="PageHeader.Next"/> (<see cref="OverflowChain"/>).</summary>
     Overflow = (byte)'O',
 
+    /// <summary>What a content that a transaction is going to give the store consists of (<see cref="ContentPage"/>).</summary>
+    Content = (byte)'C',
+
+    /// <summary>A page of the list of dropped trees (<see cref="DroppedTrees"/>).</summary>
+    Dropped = (byte)'D',
+
     /// <summary>A page no tree references; it keeps its header so a stale read of it is recognizable.</summary>
     Free = (byte)'F',
 }
@@ -139,10 +145,9 @@ internal readonly record struct PageHeader(PageKind Kind, byte Flags, ushort Ent
     /// <summary>CRC-32C (Castagnoli, reflected polynomial 0x82F63B78, initial value and final XOR all ones): the
     /// checksum iSCSI, ext4 and Btrfs use, computed by the processor's CRC32 instruction where it has one
     /// (<see cref="BitOperations.Crc32C(uint, ulong)"/>).</summary>
-    public static uint Crc32C(ReadOnlySpan<byte> bytes) => ~Crc32CUpdate(uint.MaxValue, bytes);
-
-    /// <summary>The CRC-32C of <paramref name="bytes"/> going on from <paramref name="chain"/>, the CRC-32C of what came before them.</summary>
-    public static uint Crc32C(ReadOnlySpan<byte> bytes, uint chain) => ~Crc32CUpdate(~chain, bytes);
+    /// <param name="bytes">The bytes.</param>
+    /// <param name="before">The checksum of the bytes that precede them: the answer is then the checksum of both together.</param>
+    public static uint Crc32C(ReadOnlySpan<byte> bytes, uint before = 0) => ~Crc32CUpdate(~before, bytes);
 
     private static uint Crc32CUpdate(uint crc, ReadOnlySpan<byte> bytes)
     {

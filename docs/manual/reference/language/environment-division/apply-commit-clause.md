@@ -93,8 +93,8 @@ The conformance statement records these entries for this entry's rules:
 - Commit and rollback work with sequential, line sequential, relative and indexed files (**A.4.3**).
 - COMMIT and ROLLBACK set no I-O status. If the storage refuses one of them for a file, the fatal
   EC-I-O-PERMANENT-ERROR condition exists for that file and its FILE STATUS item holds 30 (**A.4.3**).
-- Files are committed one at a time. If a COMMIT fails at one file, the files before it stay committed and the others
-  stay as at the previous COMMIT (**A.4.3**).
+- A COMMIT of several files changes all of them or none. If it fails at one file, every file is as at the previous COMMIT
+  after the ROLLBACK that follows (**A.4.3**).
 - The change of address is detected in SET ADDRESS OF and in ALLOCATE of a based item (**A.4.3**).
 - An I-O-CONTROL paragraph holds at most one APPLY COMMIT clause (**A.4.3**).
 - Closing a relative or indexed file of an active clause keeps its file lock until the next COMMIT or ROLLBACK

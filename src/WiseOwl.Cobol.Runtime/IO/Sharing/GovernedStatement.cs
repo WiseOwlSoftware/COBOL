@@ -88,28 +88,20 @@ internal readonly struct GovernedStatement : IDisposable
         // can make it unsuccessful, exactly as the three mutating verbs do it.
         ReleasePriorRecordLocks();
         bool setsLock = _share.ReadSetsRecordLock(phrase) && LocksEffective;
-        // What the retrieval does with a record of a sequential file another transaction holds (SequentialConnector.NextFrameNotHeld).
+        ignoringLock |= !c.SharingFacilityInEffect;   // COBOL-85 has no record locks: its READ (§1985:VII.4.4) knows no condition that another program's lock could cause
         var sequential = c as SequentialConnector;
-        if (sequential is not null)
-            sequential.OnHeldRecord = ignoringLock ? HeldRecordRule.Deliver : advancingOnLock ? HeldRecordRule.PassOver : HeldRecordRule.Refuse;
-        bool held = false;   // the last retrieval refused a record for a transaction's holding
         while (true)
         {
             // The pre-read legs. ADVANCING ON LOCK takes neither peek nor conflict check: GR22 rules the
             // conflict condition out and its skip-scan below is post-read on every organization. Nor does a READ on a
             // connector whose permanent error is in effect (NoLockQuestion).
-            string peek = advancingOnLock || NoLockQuestion(setsLock) ? "" : read.PeekRecordId(c);
-            // A sequential file's transactions hold their records in their journals, and the retrieval has the last word on them. The
-            // question is asked before it where the READ asks for or about the record's lock (a lock on a record a transaction holds would refuse
-            // that transaction's own statements, and one on a record that is not there the WRITE that brings it), and after a refusal, where the RETRY
-            // phrase waits.
+            string peek = advancingOnLock || NoLockQuestion(setsLock, ignoringLock) ? "" : read.PeekRecordId(c);
+            // A record that is not there has no lock to ask for or about; one that comes before the retrieval is not made available, and the statement asks again.
             if (sequential is not null)
             {
-                bool there = true;
-                if ((held || peek.Length > 0) && !advancingOnLock && JournalConflict(read.Previous, ignoringLock, out there) is { } journaled)
-                    return NoRecord(journaled, out image);    // GR10: nothing has moved
-                sequential.NoRecordWasThere = peek.Length > 0 && !there;
-                if (!there) peek = "";
+                bool isMissing = peek.Length > 0 && !sequential.RecordIsThere(read.Previous);
+                sequential.NoRecordWasThere = isMissing;
+                if (isMissing) peek = "";
             }
             if (peek.Length > 0)
             {
@@ -136,8 +128,7 @@ internal readonly struct GovernedStatement : IDisposable
             string recId = Succeeded(status) ? c.LastReadRecordId : "";
             if (peek.Length > 0 && recId != peek && c.RecordLockHeldBeforeRead is not null)
                 ReleaseUnusedReadLockGrant(peek);           // the granted record was not made available
-            held = sequential is { MetAHeldRecord: true };
-            if (held) continue;                             // GR22: passed over; else asked again before the next retrieval, with RETRY
+            if (sequential is { MetAnUnaskedRecord: true }) continue;
             if (!Succeeded(status)) return status;          // at end (GR24), invalid key (§2023:9.1.14), a mode failure
             if (advancingOnLock && !ignoringLock && c is KeyedConnector keyed && keyed.HeldByATransaction(recId)) continue;   // GR22
             // Nothing of this run unit's own is left to do for a READ that sets no lock on a file on which it holds none, and a lock of another run
@@ -212,7 +203,9 @@ internal readonly struct GovernedStatement : IDisposable
         // position indicator untouched, which holds because nothing has been committed yet.
         if (target.Length > 0 && ConflictOnLockedRecord(target, ignoringLock: false) is { } conflict) return conflict;
         var (medium, mediumExtents) = c.Area.FixedForm(image, extents);   // D-FRA (vi), as Write
-        bool setsLock = target.Length > 0 && phrase == FileRecordLock.WithLock && LocksEffective;
+        // Under commit control a changed record of a plain file is locked until the COMMIT or ROLLBACK, whatever the statement says (§2023:9.1.16: "A COMMIT statement releases all record locks for files
+        // subject to commit and rollback"): the file still holds what it was before the change.
+        bool setsLock = target.Length > 0 && LocksEffective && (phrase == FileRecordLock.WithLock || c is SequentialConnector { CommitControlled: true });
         // Post-conflict-check any surviving lock on the target is this connector's own: re-lock is idempotent per §2023:9.1.16
         // (a locked record "may be re-accessed by the same file connector that holds the lock"), so only a genuinely NEW
         // lock is gated.
@@ -421,10 +414,11 @@ internal readonly struct GovernedStatement : IDisposable
     /// (<see cref="FileConnector.PermanentErrorReplay"/>). The READ peeks ask it here; the
     /// REWRITE and DELETE bodies reach it through <see cref="MutationTarget"/>, so the permanent-error half of the rule is
     /// written once, in <see cref="PermanentErrorOutranksLocks"/>.
+    /// <para>Nor does a READ that ignores locks (<paramref name="ignoresLocks"/>): it makes the record available even if it is locked (§2023:14.9.30.4 GR12).</para>
     /// <para>A READ that sets a lock (<paramref name="readSetsLock"/>) asks the question even of a file that holds none: its
     /// grant is itself a conflict test, taken before the retrieval (<see cref="GrantReadLockBeforeRetrieval"/>),
     /// and another run unit can lock the record after "no record is locked" was answered.</para></summary>
-    private bool NoLockQuestion(bool readSetsLock) => PermanentErrorOutranksLocks || (!readSetsLock && NoRecordIsLocked);
+    private bool NoLockQuestion(bool readSetsLock, bool ignoresLocks) => PermanentErrorOutranksLocks || (!readSetsLock && (ignoresLocks || NoRecordIsLocked));
 
     /// <summary>The one writing of "A PERMANENT ERROR IN EFFECT ASKS NO §2023:9.1.16 LOCK QUESTION": the
     /// condition <i>"remains in effect for all subsequent input-output operations on the file"</i> (§2023:9.1.13.1) and
@@ -597,28 +591,13 @@ internal readonly struct GovernedStatement : IDisposable
     /// the test (<paramref name="reevaluate"/>: the record to read is named again). IGNORING LOCK tests nothing (§2023:14.9.30.4 GR12:
     /// it ignores a live owner's lock); a dead owner's change is not in the file for it either, because the statement's ENTRY
     /// settled every dead owner before any test ran (<c>KeyedConnector.Enter</c>; §2023:9.1.18.5). Returns the conflict
-    /// status (already stored on the connector) or null. A SEQUENTIAL file's transactions hold their records in their journals
-    /// instead (<see cref="JournalConflict"/>).</summary>
+    /// status (already stored on the connector) or null. The records of a sequential file that a transaction
+    /// rewrites have the region's locks.</summary>
     private string? HoldingsConflict(string recId, bool ignoringLock, out bool reevaluate)
     {
         reevaluate = false;
         return !ignoringLock && _connector is KeyedConnector keyed && keyed.ReadHoldingsGate(recId, out reevaluate) is { } held
             ? Refuse(held) : null;
-    }
-
-    /// <summary>The journal half of a SEQUENTIAL READ's lock test:
-    /// a record another live transaction on the file rewrote or appended is held in its journal, not in the region, so the
-    /// record-lock tables (and the peek they gate) do not see it; a READ that does not ignore locks, through a connector whose
-    /// file lock admits another run unit's writer, meets it with '51' (§2023:9.1.13.8 GR1; §2023:9.1.16's implementor-specified
-    /// circumstance, DOC-A.1-152) and settles a dead owner's transaction first (<see cref="SequentialConnector.ReadHoldingsGate"/>).
-    /// A connector whose permanent error is in effect
-    /// asks no lock question (§2023:9.1.13.1). Returns the conflict status (stored on the connector) or null, and in
-    /// <paramref name="recordIsThere"/> whether there is a record to ask about.</summary>
-    private string? JournalConflict(bool previous, bool ignoringLock, out bool recordIsThere)
-    {
-        recordIsThere = true;
-        return _connector is SequentialConnector sequential && !PermanentErrorOutranksLocks
-            && sequential.ReadHoldingsGate(previous, ignoringLock, out recordIsThere) is { } held ? Refuse(held) : null;
     }
 
     /// <summary>The §2023:12.4.5.9.4 GR7 record-lock ceiling, tested against the record a READ has identified but not

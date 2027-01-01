@@ -942,7 +942,7 @@ file holds after any later crash.)
 
 1. **ONE paged file, no sidecar, one engine.** The data file IS the store (owner decision: "No sidecar of any
    type"). It is a sequence of 4 KiB pages; pages 0, 1 and 2 are the three META pages (two COMMITTED slots and the WORK slot,
-   2.2.1.6); every other page is a B+ tree page, an overflow page or a free page. RELATIVE and INDEXED are the same engine with
+   2.2.1.6); every other page is a B+ tree page, an overflow page, a page of an extent of slots (2.2.1.20) or a free page. RELATIVE and INDEXED are the same engine with
    different KEY ORDERS and a different number of trees; every sharing mode runs the same statement path. There is no small-file
    path and no in-memory path. A file in any other layout, a store of an earlier format included, is `StoreFormat.Foreign`
    and its OPEN answers '39' (the meta pages carry the magic at offset 32 with version 6; `MetaPage.Describes`).
@@ -953,7 +953,8 @@ file holds after any later crash.)
    every page computation static, and a record larger than a page's payload goes to overflow pages (2.2.1.4), so no record
    size needs a bigger page. Page numbers are 32-bit, so the format addresses 2^32 × 4 KiB = 16 TiB (2.2.1.9).
 3. **Records live in B+ trees.** INDEXED: one PRIME tree (prime key → the record's frame) and one ALTERNATE tree per alternate
-   key ((alternate key, release ordinal) → prime key). RELATIVE: one tree (relative record number → the record's frame).
+   key ((alternate key, release ordinal) → prime key). RELATIVE: records in fixed slots at calculated places, and one tree that says where the slots of a range of numbers lie and which of them
+   hold a record (2.2.1.20).
    The leaf entry's value is the ONE frame shape `RecordFraming.EncodeFrameHead`/`ReadFrame` already define (length word,
    extent table, an indexed record's ordinal vector, payload), so the frame codec is the one codec. The FREE tree, the
    LEDGER tree, the TRANSACTIONS tree and every UNDO tree (2.2.1.10) are the same engine.
@@ -1037,7 +1038,7 @@ META (page 0 and page 1 = the two COMMITTED slots, written alternately; page 2 =
   60   8  release mint  an indexed store's next release ordinal; 0 relative
   68   8  page count    pages in the file (the allocation frontier)
   76   8  transaction mint   the next transaction id (2.2.1.10)
-  84  12  root[0]       POINTER to the prime tree (indexed) or the record-number tree (relative)
+  84  12  root[0]       POINTER to the prime tree (indexed) or the table of extents (relative)
   96  12  free root     POINTER to the FREE tree (page number → nothing), the same B+ tree engine
  108  12  ledger root   POINTER to the LEDGER tree (2.2.1.6): page number → (generation of last write, state)
  120  12  transactions root  POINTER to the TRANSACTIONS tree (2.2.1.10): transaction id → POINTER to its UNDO tree
@@ -1171,10 +1172,9 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   carries the entry's ordinal under that key: the opt-out of DOC-A.1-129 (`WISEOWL_COBOL_KEYCHECK=OFF`) lets a description with a
   different key table drive the file's trees by key number, a tree it does not declare is not maintained by its statements,
   and such a tree's stale entry is passed over by every reader instead of naming a record that does not have it.
-- **A RELATIVE record is one entry.** The record number is the key; the highest one (§2023:14.9.51.4 GR29a, *"one greater than the
-  highest relative record number existing in the physical file"*) is the tree's last key; an empty slot costs nothing, so the
-  sparse case (one record at a key in the billions) is one leaf. START relational operators are seeks;
-  READ NEXT / PREVIOUS are cursor steps.
+- **A RELATIVE record is in a slot** (2.2.1.20). The highest record number (§2023:14.9.51.4 GR29a, *"one greater than the
+  highest relative record number existing in the physical file"*) is the last bit of the last entry of the table of extents; START,
+  READ NEXT and READ PREVIOUS are a seek there and the next bit.
 - **A record larger than a leaf can hold inline goes to overflow pages**: a leaf entry keeps a value inline when the value is at
   most 1 016 bytes (a quarter of the body, Berkeley DB's `page_size / (minkeys × 2)` with two keys per page) AND the whole entry
   (6 + key + value bytes) is at most half a body, 2 032 bytes, and otherwise an overflow reference of 16 bytes; the frame is read
@@ -1657,7 +1657,7 @@ reservation refuses it (measured: `PagedFileBoundaryTests`' close cases, a CLOSE
 that fits at every headroom and a CLOSE after statements spent every FREE page; no headroom made a CLOSE answer '30').
 A CLOSE whose page write the host refuses answers '30' (`KeyedClosePermanentErrorWitnessTests`).
 `RelativeConnector.HighestRelativeRecordNumber` is not the format's limit: the
-tree would hold 2^63 keys, but the number is the §2023:12.4.5.13 key item's domain, a determination apart from the
+table of extents would hold numbers of 63 bits, but the number is the §2023:12.4.5.13 key item's domain, a determination apart from the
 format. The meta page's kind and key descriptors are the file's §2023:9.1.6 fixed
 file attributes (*"A physical file has several attributes that apply to the file at the time it is created and cannot be changed
 throughout the lifetime of the file"*), read by `FixedAttributeConflict` from the committed meta through `HostFile.OpenAuxiliary`,
@@ -1792,17 +1792,12 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   is rolled back, and whether a multi-file COMMIT is all or nothing, the page does not say. The determination (the commit row in `docs/CONFORMANCE.md`): a COMMIT or ROLLBACK the medium refuses raises the fatal EC-I-O-PERMANENT-ERROR
   for the file whose promotion or statement was refused, with '30' in that file's status item and the file in permanent
   error — exactly the condition item 8 names, *"a fatal exception condition for a file subject to an active APPLY COMMIT
-  clause"*, so its unconditional ROLLBACK follows by the standard's own rule. **Files are committed one at a time, in the
-  order of the run unit's open stores, each by its own slot write:** the order is the place `StoreTable` stamps on each file's
-  store when it becomes the run unit's (`KeyedStore.OpenOrder`), read by `TransactionCoordinator.TransactionHolders` whoever holds the
-  transaction - a live connector or the state a CLOSE under commit control kept and the registry retired - so neither the
-  connectors' registration order nor the order of the registry's collections decides it. A COMMIT refused at file i leaves the files before i
-  committed (each acknowledged and durable) and the files from i on at the previous COMMIT once item 8's ROLLBACK has run.
-  The standard defines no cross-file atomicity for a COMMIT that fails — §2023:14.9.36.4 GR3 restores *"to the state they were
-  in at the execution of the last COMMIT statement"*, which for the committed files is this one — and an all-or-nothing
-  COMMIT across files would need a durable commit record outside any one file (a second file, refused by PB802, or a slot
-  of one file that another file's OPEN must consult). The row states the determination; the owner chose the per-file
-  COMMIT over cross-file atomicity ("Per file (Recommended)"; kb/Work PB3454). *A decision that is reported once must be
+  clause"*, so its unconditional ROLLBACK follows by the standard's own rule. **A COMMIT of several files is all or
+  nothing:** every file is prepared first, which makes its changes durable without applying them, then one durable write decides for all of them, and then each file gets its changes. A refusal
+  before the decision leaves every file at the previous COMMIT once item 8's ROLLBACK has run; after it the transaction is committed, and a file that cannot be given its changes at once is
+  owed them (`TransactionCoordinator`, `RunUnitCommit`). A run unit that dies in between leaves the decision, or its absence, for whoever comes to one of the files next. The files are
+  taken in the order in which they became the transaction's, whoever holds it (a live connector, or the state that a CLOSE under commit control kept).
+  The standard does not say what a COMMIT that fails part way leaves; all or nothing is the owner's decision (kb/Work PB3454). *A decision that is reported once must be
   made by one durable write, so the slot write carries it: a COMMIT that ran a removal statement first and promoted second would
   report failure after a landed removal (a medium that refuses an in-place write, or a revoked handle) with the transaction
   already gone, and the fatal path's ROLLBACK would restore nothing; the reverse order would report success with the removal
@@ -2289,7 +2284,7 @@ for a thousand open holdings), read only when page 2's holdings root is not empt
 | READ by key / by RRN | ≤ d + overflow pages of the record (+ the coherent entry when the mutex is held; + h for the holdings lookup of a READ not IGNORING LOCK, when holdings exist); by an alternate key, its tree's d + 1 when the prefix seek of its (key value, release ordinal) composite lands past a leaf's last entry (a value that begins the next leaf: 13 to 17 in 1 000 measured) + the prime tree's d | 0 | 0 |
 | READ NEXT / PREVIOUS | ≤ 1 (+ d when the cursor crosses a leaf; + d for an alternate key's prime lookup; + h as above) | 0 | 0 |
 | WRITE / REWRITE / DELETE (indexed, k alternate keys) | ≤ (k + 1) × d + h × (1 + the unique values inserted), when holdings exist | ≤ (k + 1) × d + s + ℓ + 2 (free batch) + 1 (meta) + 1 (the claim, under the mutex only); under commit control + u × (1 + the unique values freed, one path copy per leaf the UNDO entries land on) + h × (the same count, the holdings' path copies) + the before-image's overflow pages | 0 |
-| WRITE / REWRITE / DELETE (relative) | ≤ d + h when holdings exist | ≤ d + s + ℓ + 3 (+ 1 claim under the mutex); under commit control + u + h + overflow (a relative record has no unique alternate key, so one UNDO and one HOLDINGS entry) | 0 |
+| WRITE / REWRITE / DELETE (relative; 2.2.1.20) | the table of extents is in memory (+ the slot under commit control) | one record of the log; a checkpoint writes each changed slot once | 0 |
 | an unsuccessful statement: '22', '23', '51' (and each attempt of its RETRY), a replayed permanent error (§2023:9.1.13.1) | ≤ the paths it searched (+ the coherent entry); a replayed permanent error reads NOTHING — not the coherent entry's page 2, and it takes no store mutex: the statement *"does not touch the physical file"* (docs/CONFORMANCE.md DOC-A.1-105, §2023:9.1.13.1), so `KeyedConnector.BeginStatement` is inert while the condition is in effect and no lock question is asked before the verb replays it, the condition outranking a '51' | 0 | 0 |
 | a promotion (CLOSE or checkpoint; COMMIT; normal termination; the fence at OPEN) | 2 (both committed slots) + ≤ 2 (the ledger) + 3 (the free tree's path) | 1 (the claim with PROMOTING) + 1 (a committed slot) + the retirement (≤ 2 ledger + 3 free tree + 1 meta) | 2 (CLOSE: 3) |
 | COMMIT, per file with a transaction (on a store left without a file, first the OPEN row and a writable fence promotion: `AdoptAgainForTransaction`, 2.2.1.10) | ≤ 2 (the TRANSACTIONS tree) + the UNDO tree whole — u + its leaves, one walk, which lists every R and V holding | the promotion, whose retirement also removes the entry and the holdings the walk listed and releases the UNDO tree (+ ≤ 2 + the HOLDINGS pages those entries sit on, one path copy per leaf) | 2 |
@@ -2475,9 +2470,14 @@ it drives. The key descriptor codec is `MetaPage`'s, the one format that records
 `FrameHead`, the extent-table codec) is `RecordFraming`'s, shared with the sequential connector and `CobolSort`. The input-output areas of
 §2023:12.4.5.14.3 GR1 (*"If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of
 integer-1"*) are the page cache's floor: the cache for a physical file holds at least the attached connectors' areas (one
-page each) and at least the engine's working set (d + 3 pages), with the run unit's default of 256 pages (1 MiB) above both; a
-RESERVE larger than the default enlarges the cache, and `IoAreaSizing.InputOutputAreaBuffer` sizes it in the one place it sizes
-every connector's areas.
+page each) and at least 16 pages, a path of each tree; `IoAreaSizing.InputOutputAreaBuffer` sizes the areas in the one place it
+sizes every connector's.
+
+*The size of the caches* (`StoreMemory`). All stores of a process share one memory with one limit: the smaller of 256 MiB and an
+eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE_CACHE` says. A cache takes pages as it reads them, up to 1,024 (4 MiB). Beyond that it grows only when a page is read again
+that left the cache recently, for only then does more memory save reads: a pass over a large file leaves it as small as it was. Under memory pressure (`GCMemoryInfo.HighMemoryLoadThresholdBytes`)
+nothing grows beyond the 1,024. At the limit 64 pages at a time come from the store whose oldest page was used longest ago, which is the least recently used page of all stores. Changed nodes, which no page on the medium has,
+count as pages. The number of them that makes a checkpoint due is a constant (2,048), or half of a smaller memory: it does not grow with the cache, because a checkpoint's length is what a statement and the OPEN after a failure wait for.
 
 **2.2.1.14 Where the engine lives.** The page layer and the ledger over `IPageMedium`:
 `src/WiseOwl.Cobol.Runtime/IO/Store/` — `PagedFile`, `MetaPage`, `PageHeader`, `PagePointer`,
@@ -2682,7 +2682,7 @@ any later crash — an answer the medium can later contradict is a defect.
 | nothing (the owner died) | whatever was handed over, in order | t rolled back by the next writable entry unless a COMMIT slot names it | the same by the fence | step 5 |
 
 The one determination the tables surface that the standard does not settle (a COMMIT over several files, one refused) is
-written at the COMMIT bullet; the owner chose per file (kb/Work PB3454).
+written at the COMMIT bullet: all or nothing (kb/Work PB3454).
 
 **2.2.1.19 The engine has a second client: the message store, and the statement core both clients share (DESIGN-communication-facility.md §8).** The first client is `KeyedStore`, behind a file connector. The message control
 system's store (`mcs.store`, DESIGN-communication-facility.md §6) is the second, with no connector, no record frames, no FD and no
@@ -2721,6 +2721,37 @@ writes nothing); a writable reopen promotes above the stamp and retires, so its 
 `Open`'s family check, the core landing and refusing at every page write for a client with no transaction, and the reopen's
 equality at every refusal point, refused before and after the write); `PagedFileCrashMatrixTests`, `TransactionFaultMatrixTests` and
 the keyed stores' tests.
+
+**2.2.1.20 Relative records in slots.** (`Store/SlotLayout.cs`, `ChangedSlots.cs`, `RecordSlots.cs`; the store's side in `PagedFile`.)
+A random statement of a relative file costs what it costs in a flat file, and does not grow with the file: a READ is one read of the
+slot, a change is one record of the log.
+
+- **The slot.** Its size is fixed at the creation from the maximum record size (`SlotLayout.For`): a head of 28 bytes, the frame's
+  length word and the longest record, rounded up to a multiple of 8, and 64 KiB at most. The head has the record number (8), the
+  extent's birth (8), the length of what is stored (4), what the slot holds (1), how it is stored (1), two zeros, and a CRC-32C (4) over
+  all of it that begins from the store's id: a torn slot, another record's and another store's are '30', never a record.
+- **The birth of an extent** is the number of the log record that made it. The extent's entry has it, and every slot repeats it, for 8
+  bytes a record (an 80-byte record's slot has 112 bytes). An extent can lie where another one lay, whose slots are whole and have right
+  numbers and checks; the birth tells them apart. So a READ answers '30' for such a slot, should the table of extents ever be wrong, and a
+  repair that builds the table again from the slots can leave out what an older extent left behind. A statement does not know the number
+  of its record while it is built: the store puts it into the entry when it applies the record (`ISlots.TakeExtentEdit`), and a recovery
+  does the same. An extent that the conversion made has birth 0.
+- **The extent.** The slots of neighbouring numbers, 64 KiB or fewer, on whole pages anywhere in the file. The prime tree has an entry
+  for each extent with a record in it: its first page, its birth and one bit a slot. **Only the bit says that there is a record**: a new extent can
+  have whole slots of old records in it. A gap of any length is one step in the tree.
+- **A frame longer than its slot's room** is the value of the record's number in a tree of its own (`TreeId.LongFrames`), and its slot
+  says `Elsewhere`. So no WRITE is refused for the table of a record's variable components: nothing says at the OPEN how many there can
+  be, for the file's attributes have the record's size alone, and another program, or a WRITE FILE, can have more of them.
+- **When a slot is written.** A statement puts the slot's bytes, the bit and the long frame into ONE record of the log, and changes the
+  table of changed slots and the trees in memory. A slot is written by a checkpoint, before its one sync, and only from a record that the
+  meta the checkpoint stands on has proven. So a slot that a power failure tears always has its record in a log that is durable. A meta
+  therefore has two places in the log: `SlotState.From`, from where a recovery takes the edits of slots alone, and `LogState.Start`, from
+  where it takes all. An OPEN after a CLOSE reads what is between them: at most what makes one checkpoint due, 32,768 slots or 8 MiB of
+  log, whatever the size of the file.
+- **An extent that is emptied** is given up like the pages of a tree.
+- **Version 6** (`FormatSixRecords`). The first OPEN that may write walks the old tree in order and writes each extent once, whole, on
+  pages the old state does not need; the new meta is written when all of it is durable. An OPEN INPUT reads the old tree as it is, for
+  relative files as for indexed ones, so a file on a medium that cannot be written stays readable.
 
 #### 2.2.2 The sequential organization under APPLY COMMIT — the transaction journal
 
@@ -3117,8 +3148,8 @@ termination path's file-only rollback, each of which repeats the reversal under 
 sync succeeds; a later entry settles the medium's state (a `C` is completed, an open journal is rolled back), and the model's
 invariant for the row is that F then holds exactly one of the two states and never a third. A journal whose header the next
 entry finds torn is litter with nothing to undo (the header's CRC is checked before its decision is believed: a torn header
-preceded the first change, R1). **What the program is told** is 2.2.1.10's determination, and the per-file order
-of a multi-file COMMIT is its determination too: a COMMIT refused at file i leaves the files before i committed.
+preceded the first change, R1). **What the program is told** is 2.2.1.10's determination, and
+so is a COMMIT of several files: all or nothing.
 
 **2.2.2.7 ROLLBACK — one idempotent sequence under the entry mutex, run by whoever settles the journal.** For every physical
 file on which the run unit has a transaction (the ROLLBACK statement, §2023:14.9.36.4 GR3; item 8's unconditional one; §2023:14.6.12's
@@ -3420,7 +3451,14 @@ and `FileConnector.Open` makes the OPEN again (`OpenAgain.FileRemovedMeanwhile`,
 `MaxPathChangedRetries`): the new probe finds the file gone, and the OPEN answers what the removal, run first, would have given —
 '35' for a non-optional INPUT / I-O / EXTEND, '05' for an OPTIONAL file (a creation for I-O and EXTEND), an OUTPUT's creation
 journaled with no file at its start. Witness `unit:FileRemovedMeanwhileTests` (every organization, covered and uncovered, through the
-host's column request, which runs between the probe and the body). **The entry
+host's column request, which runs between the probe and the body). **A file that was REPLACED is the third case**: the association
+with the physical file, its file lock and the connector's handle are each had by the path, so the OPEN that has all three asks whether they are
+of one file and the path still leads to it (`FileConnector.IsOfOneFile`, by `HostFile.IdentityOf` and `HostFile.LeadsTo`), and is made again from the
+association on when not (`OpenAgain.AnotherFileMeanwhile`, the same bound, then '30'). An OUTPUT asks before it takes a record out (`RequireOneFile`):
+the file that came to the path may be another run unit's. An association whose file is gone starts again at the probe, before
+anything is created, so that an OPTIONAL file is '05'. A host that gives files no identity is not asked. The COMMIT of new content for a relative or
+indexed file asks `HostFile.LeadsTo` before its decision, because the connector goes on at the path after it; changes in a store's own pages are committed in the
+file that has them, wherever it is named (2.2.1.10). Witness `unit:FileReplacedMeanwhileTests` (the replacement before and after the lock). **The entry
 step of 2.2.2.8** runs at every writable OPEN of either organization (`FileConnector.EnterPhysicalFile`, one listing) and at
 every DELETE FILE, a covered one's and an uncovered one's (`DeleteFileStatement.JournalHoldsAgainstDelete`), so a dead owner's
 capture is settled before 2.2.1.10's dead-owner step reads the restored store and before an uncovered DELETE FILE removes a

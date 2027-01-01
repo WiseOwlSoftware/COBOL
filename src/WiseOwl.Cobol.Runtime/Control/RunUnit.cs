@@ -107,7 +107,7 @@ public sealed class RunUnit
     internal SlotImageTable SlotImages { get; } = new();
 
     /// <summary>The run-unit file-connector registry (§2023:9.1; owns the physical-file sharing table).</summary>
-    internal FileRegistry Files { get; } = new() { SendsWhatATransactionAwaits = true };
+    internal FileRegistry Files { get; } = new();
 
     /// <summary>The run unit's commit and rollback (§2023:9.1.18): its active APPLY COMMIT clauses and the
     /// COMMIT and ROLLBACK statements over them and <see cref="Files"/>.</summary>

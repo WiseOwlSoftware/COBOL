@@ -12,8 +12,15 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <param name="Holdings">The order of the HOLDINGS tree, and behind the transaction's id of the UNDO tree.</param>
 internal sealed record StoreOrders(IKeyOrder Prime, IReadOnlyList<IKeyOrder> Alternates, IKeyOrder Holdings)
 {
-    /// <summary>Makes what a store with slots keeps beside its trees; null for a store that has none.</summary>
-    public Func<PagedFile, SlotLayout, ISlots>? MakeSlots { get; init; }
+    /// <summary>The attributes of the file whose trees the orders are for; null where there is one file only they can be for. While a transaction gives a file other attributes, this tells which of its two
+    /// contents the orders are of.</summary>
+    public FixedFileAttributes? For { get; init; }
+
+    /// <summary>The store is opened for its TRANSACTIONS tree alone, by who does not know the orders of the others: what the log says of those is passed over, and no checkpoint is made.</summary>
+    public bool TransactionsAlone { get; private init; }
+
+    /// <summary>The orders of the one tree that is ordered alike in every file.</summary>
+    public static StoreOrders OfTransactions { get; } = new(KeyOrders.Ordinal, [], KeyOrders.Ordinal) { TransactionsAlone = true };
 
     /// <summary>The orders of a relative file: record numbers.</summary>
     public static StoreOrders RecordNumbers { get; } = new(KeyOrders.Ordinal, [], HoldingsKeyOrder.RecordNumbers);

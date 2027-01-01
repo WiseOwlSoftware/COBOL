@@ -20,7 +20,42 @@ namespace WiseOwl.Cobol.Tests.Unit;
 internal sealed class FaultHostMedium : IHostMedium
 {
     /// <summary>What happens at the target operation.</summary>
-    internal enum Fault { None, Refuse, Die, Power, PowerKeepingData }
+    internal enum Fault { None, Refuse, Die, Power, PowerKeepingData, PowerKeepingSome, RefuseInPart, DieInPart }
+
+    /// <summary>The unit in which the operating system takes a write: a write that is refused in part (<see cref="Fault.RefuseInPart"/>: a full disk) has been taken up to the first border of two.</summary>
+    private const int CacheBlock = 4096;
+
+    /// <summary>How many of the <paramref name="count"/> bytes at <paramref name="at"/> are taken of a write that is refused.</summary>
+    private int TakenOfTheRefused(long at, int count) => _fault is Fault.RefuseInPart && Fired && _operations == _target ? (int)Math.Min(count, ((at / CacheBlock + 1) * CacheBlock) - at) % count : 0;
+
+    /// <summary>The run unit dies in the next operation (<see cref="Fault.DieInPart"/>). Of a write that goes on behind the end of a block, the part before it is in the file.</summary>
+    private bool DiesInPartOfTheNext => _fault is Fault.DieInPart && !Fired && _operations + 1 == _target;
+
+    /// <summary>Which of the writes that were not synced the medium has after <see cref="Fault.PowerKeepingSome"/>: each block of each by a throw of this seed's dice.</summary>
+    internal int Seed { get; init; }
+
+    /// <summary>The power fails later, by <see cref="FailPower"/>: whoever comes then finds the machine started anew.</summary>
+    internal bool LosesPower { get; init; }
+
+    private bool IsToLosePower => LosesPower || _fault is Fault.Power or Fault.PowerKeepingData or Fault.PowerKeepingSome;
+
+    /// <summary>The machine that several run units are on: a loss of power starts it anew.</summary>
+    internal sealed class Machine
+    {
+        internal Guid Boot { get; set; } = Guid.NewGuid();
+    }
+
+    /// <summary>The machine; null for one of its own, whose next run unit is on the production medium or on a medium that loses no power.</summary>
+    internal Machine? On { get; init; }
+
+    private readonly Guid _ownBoot = Guid.NewGuid();
+
+    public Guid? BootId => On is { } machine ? machine.Boot : IsToLosePower ? _ownBoot : HostMedium.Production.BootId;
+
+    /// <summary>The files are on a volume of another machine.</summary>
+    internal bool IsOnAnotherMachine { get; init; }
+
+    public bool IsKeptByAnotherMachine(string directory) => IsOnAnotherMachine;
 
     /// <summary>The run unit died at an operation: thrown from that operation and from every one after it, so nothing a dead
     /// run unit's code runs on the way out (a cleanup in a <c>finally</c>) reaches the medium.</summary>
@@ -35,7 +70,6 @@ internal sealed class FaultHostMedium : IHostMedium
     private bool _dead;
     private readonly List<FileStream> _streams = [];
     private readonly List<SidecarLockFiles.LockFileHolder> _holders = [];
-    private readonly List<EntryMutex> _mutexes = [];
     private readonly Dictionary<string, Durable> _durable = new(HostFile.PhysicalFileComparer);
 
     /// <summary>What the medium holds of one file whatever becomes of the operating environment's cache.</summary>
@@ -60,32 +94,28 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Run before a handle is opened for a purpose of the runtime's own (<see cref="OpenAuxiliary"/>), for reading too.</summary>
     internal Action? OnAuxiliary { get; init; }
 
-    /// <summary>Run whenever the run unit asks for the entry mutex of a physical file, before it holds it.</summary>
-    internal Action? OnEntryMutex { get; init; }
-
-    /// <summary>Told of every hold of the entry mutex through this medium (<see cref="EntryMutex.Moment"/>).</summary>
-    internal Action<EntryMutex.Moment>? OnEntryMutexMoment { get; init; }
-
-    /// <summary>How often a lock directory was listed.</summary>
-    internal int Listings { get; private set; }
-
-    /// <summary>How often an endpoint opened an entry mutex's lock file.</summary>
-    internal int MutexJoins => _mutexes.Sum(m => m.Joins);
-
-    /// <summary>How often an endpoint asked the host for an entry mutex's lock file, whatever the host answered.</summary>
-    internal int MutexTries => _mutexes.Sum(m => m.Tries);
-
-    /// <summary>The handles opened for a purpose (<see cref="OpenAuxiliary"/>) that are still open: a statement that opened one
-    /// closes it, whatever became of the statement.</summary>
-    internal int LiveAuxiliaryHandles => _auxiliary.Count(s => !s.Closed);
-
-    private readonly List<FaultFileStream> _auxiliary = [];
-
     /// <summary>The operations counted so far.</summary>
     internal int Operations => _operations;
 
+    /// <summary>The operations, of <paramref name="count"/>, at which a sweep over another sweep lets its fault come: all at both ends, and some of the many in the middle, which write one record after
+    /// the other.</summary>
+    internal static IEnumerable<int> SomeOf(int count) => Enumerable.Range(1, count).Where(n => IsWholeSweep || n <= 12 || n > count - 12 || n % 37 == 0);
+
+    /// <summary>Set in the environment to have the sweeps over two deaths take every case, which is many minutes: for a change of the protocol.</summary>
+    private static readonly bool IsWholeSweep = Environment.GetEnvironmentVariable("WISEOWL_COBOL_TEST_WHOLE_SWEEP") is not null;
+
+    /// <summary>Takes about <paramref name="wanted"/> of the <paramref name="all"/> cases of a sweep over two deaths, spread over both.</summary>
+    internal static Func<bool> Sample(int all, int wanted)
+    {
+        int step = IsWholeSweep || all <= wanted ? 1 : (all / wanted) | 1, seen = 0;
+        return () => seen++ % step == 0;
+    }
+
     /// <summary>Whether the fault fired.</summary>
     internal bool Fired { get; private set; }
+
+    /// <summary>Run before a lock directory is listed. An OPEN lists the one that is there at each of its attempts, before it looks for the file.</summary>
+    internal Action? OnListing { get; init; }
 
     /// <summary>The lock directory refuses its listing to this process (the host a directory of mode 000 hides it on): every
     /// <see cref="ListNames"/> raises <see cref="UnauthorizedAccessException"/>.</summary>
@@ -94,32 +124,36 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Every counted operation, in order: its kind and its file's name.</summary>
     internal List<string> Log { get; } = [];
 
+    /// <summary>As <see cref="BeforeOperation"/>, for a test that has the medium before it has what is to be asked.</summary>
+    internal Action<string>? WhenOperated { get; set; }
+
     /// <summary>Count one operation on <paramref name="path"/>, and fire the fault when it is the target.</summary>
     internal void Operation(string kind, string path)
     {
         if (_dead) throw new Death();
         BeforeOperation?.Invoke($"{kind} {Path.GetFileName(path)}");
+        WhenOperated?.Invoke($"{kind} {Path.GetFileName(path)}");
         _operations++;
         Log.Add($"{kind} {Path.GetFileName(path)}");
         if (Fired || _operations != _target) return;
         Fired = true;
         switch (_fault)
         {
-            case Fault.Refuse: throw new IOException($"the test medium refused operation {_operations} ({kind} {Path.GetFileName(path)})");
-            case Fault.Die: Kill(); throw new Death();
+            case Fault.Refuse or Fault.RefuseInPart: throw new IOException($"the test medium refused operation {_operations} ({kind} {Path.GetFileName(path)})");
+            case Fault.Die or Fault.DieInPart: Kill(); throw new Death();
             case Fault.Power: Kill(); LosePower(keepData: false); throw new Death();
             case Fault.PowerKeepingData: Kill(); LosePower(keepData: true); throw new Death();
+            case Fault.PowerKeepingSome: Kill(); LosePower(keepData: false, new Random(Seed)); throw new Death();
         }
     }
 
     /// <summary>The run unit's handles and locks go as a killed process's do: every stream closed, every holder's lock dropped
-    /// with its name left behind, every entry mutex given up.</summary>
+    /// with its name left behind.</summary>
     internal void Kill()
     {
         _dead = true;
         foreach (var holder in _holders) holder.DropAsADeathDoes();
         foreach (var stream in _streams) stream.Dispose();
-        foreach (var mutex in _mutexes) mutex.DropAsADeathDoes();
         foreach (var column in _columns) column.Dispose();
     }
 
@@ -158,15 +192,22 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Every file the medium touched keeps only what was synced (the bytes of its last sync; its name only when a
     /// directory sync made it durable) — or, with <paramref name="keepData"/>, the adversarial subset for a write-ahead rule:
     /// every PHYSICAL file keeps everything the operating environment was handed (its cache reached the medium), while the
-    /// journal's own files in the lock directory keep only what was synced.</summary>
-    private void LosePower(bool keepData)
+    /// journal's own files in the lock directory keep only what was synced; or, with <paramref name="dice"/>, any part of what was written since.</summary>
+    private void LosePower(bool keepData, Random? dice = null)
     {
-        foreach (var (path, durable) in _durable)
+        if (On is { } machine) machine.Boot = Guid.NewGuid();
+        foreach (var (path, durable) in _durable.OrderBy(d => d.Key, StringComparer.Ordinal))
         {
             if (keepData && !InLockDirectory(path)) continue;
+            if (dice is not null)
+            {
+                if (_unsynced.TryGetValue(path, out var since)) durable.Bytes = WithSomeOf(durable.Bytes, since, dice);
+                if (File.Exists(path) != durable.Exists && dice.Next(2) == 0) durable.Exists = !durable.Exists;
+            }
             if (durable.Exists)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                if (_removed.Remove(path, out string? waits)) File.Move(waits, path, overwrite: true);
                 File.WriteAllBytes(path, durable.Bytes);
             }
             else if (File.Exists(path)) File.Delete(path);
@@ -188,7 +229,81 @@ internal sealed class FaultHostMedium : IHostMedium
     internal void Synced(string path, byte[] bytes)
     {
         Track(path);
+        if (_writtenSinceARefusedSync.TryGetValue(path, out var written))
+        {
+            byte[] kept = _durable[path].Bytes;
+            Array.Resize(ref kept, bytes.Length);
+            foreach (var (at, length) in written)
+                if (at < bytes.Length) bytes.AsSpan((int)at, (int)Math.Min(length, bytes.Length - at)).CopyTo(kept.AsSpan((int)at));
+            bytes = kept;
+        }
         _durable[path].Bytes = bytes;
+        _unsynced.Remove(path);
+    }
+
+    /// <summary>What was written to each file since its last sync: the bytes at an offset, or null for a length.</summary>
+    private readonly Dictionary<string, List<(long At, byte[]? Bytes)>> _unsynced = new(HostFile.PhysicalFileComparer);
+
+    private void Wrote(string path, long at, byte[]? bytes)
+    {
+        if (_fault is not Fault.PowerKeepingSome) return;
+        if (!_unsynced.TryGetValue(path, out var since)) _unsynced[path] = since = [];
+        since.Add((at, bytes));
+    }
+
+    /// <summary>The smallest unit that a medium writes whole or not at all.</summary>
+    private const int Block = 512;
+
+    private static byte[] WithSomeOf(byte[] kept, List<(long At, byte[]? Bytes)> since, Random dice)
+    {
+        foreach (var (at, bytes) in since)
+        {
+            if (bytes is null)
+            {
+                if (dice.Next(2) == 0) Array.Resize(ref kept, (int)at);
+                continue;
+            }
+            for (int from = 0, to; from < bytes.Length; from = to)
+            {
+                to = (int)Math.Min(bytes.Length, ((at + from) / Block + 1) * Block - at);
+                if (dice.Next(2) == 0) continue;
+                if (kept.Length < at + to) Array.Resize(ref kept, (int)at + to);
+                bytes.AsSpan(from, to - from).CopyTo(kept.AsSpan((int)at + from));
+            }
+        }
+        return kept;
+    }
+
+    /// <summary>A refused sync, as Linux has it: what had been written and not synced is forgotten, and the next sync answers with success for what was written after the refusal alone. The
+    /// places written since, for each file with such a sync.</summary>
+    private readonly Dictionary<string, List<(long At, long Length)>> _writtenSinceARefusedSync = new(HostFile.PhysicalFileComparer);
+
+    private void SyncRefused(string path) => _writtenSinceARefusedSync[path] = [];
+
+    private void Written(string path, long at, ReadOnlySpan<byte> bytes)
+    {
+        long length = bytes.Length;
+        if (_fault is Fault.PowerKeepingSome) Wrote(path, at, bytes.ToArray());
+        if (_writtenSinceARefusedSync.TryGetValue(path, out var written)) written.Add((at, length));
+    }
+
+    /// <summary>Another program appends to the file at <paramref name="path"/>. It is no operation of this run unit, and nobody makes it durable.</summary>
+    internal void AnotherAppends(string path, byte[] bytes)
+    {
+        if (_dead) throw new Death();
+        Track(path);
+        using var file = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+        long at = file.Position;
+        file.Write(bytes);
+        file.Flush();
+        Written(path, at, bytes);
+    }
+
+    /// <summary>The power fails now, whatever the fault was.</summary>
+    internal void FailPower()
+    {
+        Kill();
+        LosePower(keepData: false);
     }
 
     private FileStream Open(string kind, string path, FileMode mode, FileAccess access, FileShare share, FileOptions options)
@@ -210,9 +325,7 @@ internal sealed class FaultHostMedium : IHostMedium
     public FileStream OpenAuxiliary(string hostPath, FileMode mode, FileAccess access)
     {
         OnAuxiliary?.Invoke();
-        var stream = Open("aux", hostPath, mode, access, FileShare.ReadWrite, FileOptions.None);
-        _auxiliary.Add((FaultFileStream)stream);
-        return stream;
+        return Open("aux", hostPath, mode, access, FileShare.ReadWrite, FileOptions.None);
     }
 
     public FileStream OpenRerunDevice(string hostPath) =>
@@ -224,25 +337,50 @@ internal sealed class FaultHostMedium : IHostMedium
     public FileStream OpenTransient(string path, FileMode mode, FileAccess access) =>
         Open("transient", path, mode, access, FileShare.ReadWrite | FileShare.Delete, FileOptions.None);
 
+    public FileStream CreateHeldFile(string directory, string name) =>
+        SidecarLockFiles.CreateHeldFile(directory, name, path => Open("log", path, FileMode.CreateNew, FileAccess.ReadWrite, HostFile.HeldFileShare, FileOptions.None));
+
+    public HostFile.LockFileState TakeHeldFile(string path, out FileStream? log)
+    {
+        if (_dead) throw new Death();
+        return HostFile.TakeHeldFile(path, (p, access) => Open("takelog", p, FileMode.Open, access, HostFile.HeldFileShare, FileOptions.None), out log);
+    }
+
+    /// <summary>One thread, so that an operation's number is the same in every run.</summary>
+    public bool AllowsSeveralThreads => false;
+
+    /// <summary>Where a removed file waits whose removal is not durable: a power loss brings back THAT file, with its identity.</summary>
+    private readonly Dictionary<string, string> _removed = new(HostFile.PhysicalFileComparer);
+
     public void DeleteFile(string hostPath)
     {
         Track(hostPath);
         Operation("delete", hostPath);
-        File.Delete(hostPath);
+        if (IsToLosePower && _durable[hostPath].Exists && !_removed.ContainsKey(hostPath) && File.Exists(hostPath))
+        {
+            string waits = Path.Combine(Path.GetTempPath(), $"wo-removed-{Guid.NewGuid():N}");
+            File.Move(hostPath, waits);
+            _removed[hostPath] = waits;
+        }
+        else File.Delete(hostPath);
     }
 
     public void SyncDirectory(string directory)
     {
         Operation("syncdir", directory);
         foreach (var (path, durable) in _durable)
-            if (HostFile.PhysicalFileComparer.Equals(Path.GetDirectoryName(path), directory)) durable.Exists = File.Exists(path);
+            if (HostFile.PhysicalFileComparer.Equals(Path.GetDirectoryName(path), directory))
+            {
+                durable.Exists = File.Exists(path);
+                if (_removed.Remove(path, out string? waits)) File.Delete(waits);
+            }
     }
 
     public IReadOnlyList<string> ListNames(string directory, string prefix)
     {
         if (_dead) throw new Death();
+        OnListing?.Invoke();
         if (RefusesListing) throw new UnauthorizedAccessException($"the test medium refuses the listing of {directory}");
-        Listings++;
         return HostMedium.Production.ListNames(directory, prefix);
     }
 
@@ -251,20 +389,10 @@ internal sealed class FaultHostMedium : IHostMedium
         string path = Path.Combine(directory, name);
         Track(path);
         Operation("publish", path);
-        if (PublicationAnswer is { } answer)
-        {
-            holder = null;
-            return answer;
-        }
         var result = HostMedium.Production.PublishHolder(directory, name, out holder);
         if (holder is not null) _holders.Add(holder);
         return result;
     }
-
-    /// <summary>When set, a holder's publication is counted and then ANSWERED with this result, publishing nothing: the host that
-    /// takes no lock here (<see cref="RegionLockResult.Unavailable"/>) or the publication every try of which lost its race
-    /// (<see cref="RegionLockResult.Held"/>), the two causes <see cref="PublishHolder"/> tells apart.</summary>
-    internal RegionLockResult? PublicationAnswer { get; init; }
 
     public HostFile.LockFileState ProbeHolder(string path)
     {
@@ -285,16 +413,6 @@ internal sealed class FaultHostMedium : IHostMedium
         HostMedium.Production.RetireDirectory(directory);
     }
 
-    public EntryMutex EntryMutex(string hostPath)
-    {
-        if (_dead) throw new Death();
-        OnEntryMutex?.Invoke();
-        var mutex = HostMedium.Production.EntryMutex(hostPath);
-        mutex.Observer = OnEntryMutexMoment;
-        _mutexes.Add(mutex);
-        return mutex;
-    }
-
     /// <summary>A real file stream whose every write, sync and truncation is one of the medium's operations.</summary>
     private sealed class FaultFileStream(FaultHostMedium medium, string hostPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
         : FileStream(hostPath, mode, access, share, bufferSize: 1, options)
@@ -306,36 +424,53 @@ internal sealed class FaultHostMedium : IHostMedium
 
         public override bool CanSeek => base.CanSeek && !(medium.NonSeekableReads && !CanWrite);
 
-        /// <summary>Whether the handle was closed (disposed, by its owner or by a kill).</summary>
-        internal bool Closed { get; private set; }
-
-        protected override void Dispose(bool disposing)
-        {
-            Closed = true;
-            base.Dispose(disposing);
-        }
-
         private void Count(string kind)
         {
             if (!_inside) medium.Operation(kind, _path);
         }
 
+        /// <summary>The run unit is to die in this write, when a part of it is in the file.</summary>
+        private void TakeAPart(ReadOnlySpan<byte> buffer)
+        {
+            if (_inside || !medium.DiesInPartOfTheNext) return;
+            long toTheBlocksEnd = CacheBlock - Position % CacheBlock;
+            if (buffer.Length <= toTheBlocksEnd) return;
+            _inside = true;
+            try { base.Write(buffer[..(int)toTheBlocksEnd]); }
+            finally { _inside = false; }
+        }
+
         public override void Write(byte[] buffer, int offset, int count)
         {
+            TakeAPart(buffer.AsSpan(offset, count));
             Count("write");
             bool outer = !_inside;
             _inside = true;
+            long at = CanSeek ? Position : 0;
             try { base.Write(buffer, offset, count); }
             finally { if (outer) _inside = false; }
+            if (outer) medium.Written(_path, at, buffer.AsSpan(offset, count));
         }
 
         public override void Write(ReadOnlySpan<byte> buffer)
         {
-            Count("write");
+            TakeAPart(buffer);
+            try { Count("write"); }
+            catch (IOException) when (!_inside && medium.TakenOfTheRefused(Position, buffer.Length) is > 0 and var taken)
+            {
+                _inside = true;
+                long from = Position;
+                try { base.Write(buffer[..taken]); }
+                finally { _inside = false; }
+                medium.Written(_path, from, buffer[..taken]);
+                throw;
+            }
             bool outer = !_inside;
             _inside = true;
+            long at = CanSeek ? Position : 0;
             try { base.Write(buffer); }
             finally { if (outer) _inside = false; }
+            if (outer) medium.Written(_path, at, buffer);
         }
 
         public override void WriteByte(byte value) => Write([value], 0, 1);
@@ -343,8 +478,13 @@ internal sealed class FaultHostMedium : IHostMedium
         public override void Flush(bool flushToDisk)
         {
             if (!flushToDisk) { base.Flush(false); return; }
-            Count("sync");
-            base.Flush(true);
+            try { Count("sync"); }
+            catch (IOException)
+            {
+                medium.SyncRefused(_path);
+                throw;
+            }
+            base.Flush(false);   // what a power loss leaves is the medium's to say, so nothing waits for the disk
             medium.Synced(_path, Contents());
         }
 
@@ -365,6 +505,7 @@ internal sealed class FaultHostMedium : IHostMedium
         {
             Count("setlength");
             base.SetLength(value);
+            medium.Wrote(_path, value, null);
         }
     }
 }

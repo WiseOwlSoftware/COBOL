@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// one place for every organization that keeps a handle: the OPEN OUTPUT's probe for another handle
 /// (<c>FileConnector.HeldByAnotherHandle</c>), which takes it back at once when another handle does hold the file
 /// (<see cref="TakeBackAfterTheProbe"/>) and otherwise leaves it to the OPEN in progress; and a DELETE FILE's removal
-/// (<c>FileConnector.GiveBackForRemoval</c>), whose Table 19 file lock goes too once the capture is about to run
-/// (<see cref="SuspendFileLock"/>), because a column the host publishes through a handle on the file refuses the removal. Disposed
-/// before <see cref="Removed"/> (the DELETE FILE was unsuccessful anywhere before the file was removed) both are taken back, so the
+/// (<c>FileConnector.GiveBackForRemoval</c>), whose Table 19 file lock goes too once the transaction is about to hold the file alone
+/// (<see cref="SuspendFileLock"/>), because a column the host publishes through a handle on the file refuses that. Disposed
+/// before <see cref="Removed"/> (the DELETE FILE was unsuccessful) both are taken back, so the
 /// file, and the run unit's transaction on it, stay as the CLOSE under commit control left them; <see cref="Removed"/> makes the
 /// give-back final. One instance per attempt; settled exactly once.
 /// <para>The organization says only how its kept handle goes and comes back (<see cref="GiveHandleBack"/>,

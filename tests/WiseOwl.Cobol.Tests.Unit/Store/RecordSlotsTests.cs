@@ -1,0 +1,401 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Buffers.Binary;
+using WiseOwl.Cobol.Runtime.IO.Store;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Store;
+
+/// <summary>The records of a relative file in slots at calculated places (<see cref="RecordSlots"/>), on the store itself: held against the same records in a B+ tree and in a sorted
+/// dictionary, over long gaps, and over a medium on which the process dies, the power fails, the host refuses, or a slot is damaged.</summary>
+public sealed class RecordSlotsTests
+{
+    private const int Longest = 100;
+
+    private static readonly StoreOrders Orders = StoreOrders.RecordNumbers;
+
+    private static StoreKind Kind(int longest = Longest) => StoreKind.ToCreate(new FixedFileAttributes(FixedFileAttributes.Relative, true, 1, longest, []));
+
+    private static PagedFile Created(MemoryPageMedium.Handle handle, int longest = Longest, int cachePages = 4096)
+    {
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, Kind(longest), coherent: false, Orders, out var store, out _, new(cachePages)));
+        return store!;
+    }
+
+    private static PagedFile Opened(MemoryPageMedium.Handle handle, bool writable = true, int cachePages = 4096)
+    {
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable, coherent: false, Orders, out var store, new(cachePages)));
+        return store!;
+    }
+
+    private static StoreStatus Change(PagedFile store, params (long Number, byte[]? Frame)[] records)
+    {
+        if (store.Enter() is var entered and not StoreStatus.Ok) return entered;
+        var edits = new StatementEdits().Clear();
+        Slots(store).Forget();
+        foreach (var (number, frame) in records)
+        {
+            var status = frame is null ? Slots(store).Delete(edits, number) : Slots(store).Put(edits, number, frame);
+            if (status != StoreStatus.Ok) return status;
+        }
+        return Slots(store).Finish(edits) ? store.Execute(edits, out _) : store.Pages.LastRefusal;
+    }
+
+    private static RecordSlots Slots(PagedFile store) => store.Current.Slots!;
+
+    private static byte[]? Get(PagedFile store, long number)
+    {
+        Assert.Equal(StoreStatus.Ok, Slots(store).Get(number, inOrder: false, out var frame));
+        return frame;
+    }
+
+    private static byte[] Frame(Random random, int most = Longest + 4)
+    {
+        var frame = new byte[random.Next(1, most + 1)];
+        random.NextBytes(frame);
+        return frame;
+    }
+
+    /// <summary>Every record, by a walk through the file in order.</summary>
+    private static SortedDictionary<long, byte[]> All(PagedFile store)
+    {
+        var all = new SortedDictionary<long, byte[]>();
+        for (long at = 0; ; )
+        {
+            Assert.Equal(StoreStatus.Ok, Slots(store).Seek(at, SeekRelation.GreaterThan, out var found));
+            if (found is not { } number) return all;
+            Assert.Equal(StoreStatus.Ok, Slots(store).Get(number, inOrder: true, out var frame));
+            all.Add(at = number, frame!);
+        }
+    }
+
+    private static string Show(SortedDictionary<long, byte[]> records) => string.Concat(records.Select(static r => $"{r.Key}={Convert.ToHexString(r.Value)};"));
+
+    /// <summary>The same random statements on the slots, on a tree under the record numbers and on a dictionary: every answer is the same, through checkpoints, CLOSE and OPEN and the death of the process.
+    /// The numbers are dense in some places, scattered in others, and one frame in twenty is longer than a slot.</summary>
+    [Theory]
+    [InlineData(1, 100)]
+    [InlineData(2, 100)]
+    [InlineData(3, 1)]
+    [InlineData(4, 3000)]
+    [InlineData(5, 30000)]
+    public void Slots_answer_as_a_tree_does(int seed, int longest)
+    {
+        var random = new Random(seed);
+        MemoryPageMedium slotMedium = new(), treeMedium = new();
+        var slots = Created(slotMedium.Open("S"), longest);
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(treeMedium.Open("T"), StoreKind.Of(StoreKit.Relative), coherent: false, Orders, out var tree, out _));
+        var model = new SortedDictionary<long, byte[]>();
+        int statements = longest > 1000 ? 1500 : 6000;
+        for (int i = 0; i < statements; i++)
+        {
+            long number = random.Next(10) switch
+            {
+                < 5 => random.Next(1, 400),
+                < 7 => random.Next(1, 5000),
+                < 9 => 1 + random.Next(40) * 50_000_000L,
+                _ => random.NextInt64(1, int.MaxValue),
+            };
+            if (random.Next(2) == 0 && model.Count > 0) number = model.Keys.ElementAt(random.Next(model.Count));
+            byte[] key = KeyOrders.RecordNumberKey((ulong)number);
+            switch (random.Next(12))
+            {
+                case < 5:
+                    var frame = Frame(random, random.Next(20) == 0 ? 2 * longest + 60 : longest + 4);
+                    model[number] = frame;
+                    Assert.Equal(StoreStatus.Ok, Change(slots, (number, frame)));
+                    Assert.Equal(StoreStatus.Ok, StoreKit.Execute(tree!, edits => edits.Put(TreeId.Prime, key, frame)));
+                    break;
+                case < 8:
+                    model.Remove(number);
+                    Assert.Equal(StoreStatus.Ok, Change(slots, (number, null)));
+                    Assert.Equal(StoreStatus.Ok, StoreKit.Execute(tree!, edits => edits.Delete(TreeId.Prime, key)));
+                    break;
+                case 8 when random.Next(20) == 0:
+                    Assert.Equal(StoreStatus.Ok, slots.MakeCheckpoint());
+                    slots.Account();
+                    break;
+                case 9 when random.Next(20) == 0:
+                    if (random.Next(2) == 0) Assert.Equal(StoreStatus.Ok, slots.Close());   // else the process dies
+                    slots = Opened(slotMedium.Open("S"));
+                    slots.Account();
+                    break;
+            }
+            Assert.Equal(StoreStatus.Ok, tree!.Tree(TreeId.Prime).TryGet(key, out var inTree));
+            Assert.Equal(inTree, Get(slots, number));
+            Assert.Equal(model.GetValueOrDefault(number), inTree);
+            foreach (var relation in Enum.GetValues<SeekRelation>())
+            {
+                Assert.Equal(StoreStatus.Ok, tree.Tree(TreeId.Prime).Seek(key, relation, out var cursor));
+                Assert.Equal(StoreStatus.Ok, Slots(slots).Seek(number, relation, out var found));
+                Assert.Equal(cursor.HasCurrent ? (long)BinaryPrimitives.ReadUInt64BigEndian(cursor.Key) : null, found);
+            }
+            Assert.Equal(StoreStatus.Ok, Slots(slots).Edge(last: true, out var last));
+            Assert.Equal(StoreStatus.Ok, Slots(slots).Edge(last: false, out var first));
+            Assert.Equal((model.Count == 0 ? null : (long?)model.Keys.First(), model.Count == 0 ? null : (long?)model.Keys.Last()), (first, last));
+        }
+        Assert.Equal(Show(model), Show(All(slots)));
+        Assert.Equal(StoreStatus.Ok, slots.Close());
+        Assert.Equal(Show(model), Show(All(Opened(slotMedium.Open("I"), writable: false))));
+    }
+
+    /// <summary>One statement that changes many records, as a ROLLBACK's does: extents appear, vanish and change in it together.</summary>
+    [Fact]
+    public void One_statement_can_change_many_records()
+    {
+        var random = new Random(9);
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        var model = new SortedDictionary<long, byte[]>();
+        for (int round = 0; round < 60; round++)
+        {
+            var records = new (long, byte[]?)[random.Next(1, 60)];
+            for (int i = 0; i < records.Length; i++)
+            {
+                long number = random.Next(3) == 0 ? random.Next(1, 40) : 1 + random.Next(60) * 700L;
+                records[i] = (number, random.Next(2) == 0 ? null : Frame(random));
+                if (records[i].Item2 is { } frame) model[number] = frame;
+                else model.Remove(number);
+            }
+            Assert.Equal(StoreStatus.Ok, Change(store, records));
+            Assert.Equal(Show(model), Show(All(store)));
+            store.Account();
+            if (round % 7 == 0) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        }
+        Assert.Equal(Show(model), Show(All(Opened(medium.Open("B")))));
+    }
+
+    /// <summary>Two records with 90 million numbers between them: a small file, and the way from one to the other and to the end of the file costs the same few reads of the medium as with no gap.</summary>
+    [Fact]
+    public void A_gap_takes_no_room_and_no_time()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        foreach (long number in (long[])[1, 90_000_000, int.MaxValue]) Assert.Equal(StoreStatus.Ok, Change(store, (number, [(byte)number])));
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        Assert.InRange(medium.Length, 1, 400 * 1024);
+
+        var handle = medium.Open("B");
+        var reader = Opened(handle, writable: false);
+        int before = handle.ReadsPerformed;
+        foreach (var (probe, relation, expected) in ((long, SeekRelation, long?)[])
+            [(1, SeekRelation.GreaterThan, 90_000_000), (89_999_999, SeekRelation.LessThan, 1), (90_000_000, SeekRelation.LessThan, 1), (90_000_001, SeekRelation.GreaterOrEqual, int.MaxValue),
+             (int.MaxValue, SeekRelation.GreaterThan, null), (1, SeekRelation.LessThan, null), (0, SeekRelation.LessOrEqual, null), (-5, SeekRelation.GreaterThan, 1),
+             (long.MaxValue, SeekRelation.LessOrEqual, int.MaxValue), (long.MaxValue, SeekRelation.GreaterThan, null), (2, SeekRelation.Equal, null), (1, SeekRelation.Equal, 1)])
+        {
+            Assert.Equal(StoreStatus.Ok, Slots(reader).Seek(probe, relation, out var found));
+            Assert.Equal(expected, found);
+        }
+        Assert.Equal(StoreStatus.Ok, Slots(reader).Edge(last: true, out var last));
+        Assert.Equal(int.MaxValue, last);
+        Assert.InRange(handle.ReadsPerformed - before, 0, 3);
+        Assert.Equal([1, 90_000_000, int.MaxValue], All(reader).Keys);
+    }
+
+    /// <summary>How many slots wait for a checkpoint.</summary>
+    private static int Waiting(PagedFile store) => ((RecordSlots)store.Current.Slots!).Changed;
+
+    /// <summary>A statement makes one record of the log and touches no slot; a checkpoint writes the slots, neighbours together.</summary>
+    [Fact]
+    public void A_statement_writes_the_log_and_a_checkpoint_the_slots()
+    {
+        var medium = new MemoryPageMedium();
+        var handle = medium.Open("A");
+        var store = Created(handle);
+        for (int n = 1; n <= 600; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, [1, 2, 3])));
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());   // it proves the log; the slots are the next one's
+        Assert.Equal(600, Waiting(store));
+        int before = handle.LogWritesPerformed;
+        for (int n = 1; n <= 10; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, [4])));
+        Assert.Equal(10, handle.LogWritesPerformed - before);
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(10, Waiting(store));                  // proven when that checkpoint began: all but the ten
+        Assert.InRange(handle.LogWritesPerformed - before, 12, 16);
+        Assert.Equal([4], Get(store, 10)!);
+        Assert.Equal([1, 2, 3], Get(store, 11)!);
+        Assert.Equal([1, 2, 3], Get(store, 600)!);
+    }
+
+    /// <summary>A damaged slot is '30', whichever bit it is, for the READ of that record alone; the others stand.</summary>
+    [Fact]
+    public void A_damaged_slot_is_never_a_record()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        for (int n = 1; n <= 40; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, [(byte)n, 7, 7, 7])));
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(0, Waiting(store));
+        var kind = Kind().Slots!.Value;
+        uint first = 0;
+        store.Current.Slots!.Reach(run => first = run.First);
+        var contents = medium.Contents();
+        foreach (int at in (int[])[0, 9, 17, 20, 21, 25, 28, 31])
+        {
+            var damaged = (byte[])contents.Clone();
+            damaged[kind.OffsetOf(first, 6) + at] ^= 0x10;
+            var read = Opened(MemoryPageMedium.Holding(damaged).Open("R"));
+            Assert.Equal(StoreStatus.PermanentError, Slots(read).Get(7, inOrder: false, out var frame));
+            Assert.Null(frame);
+            Assert.Equal([8, 7, 7, 7], Get(read, 8)!);
+            Assert.Equal(StoreStatus.Ok, Change(read, (7, [9])));   // a REWRITE makes the slot whole again
+            Assert.Equal([9], Get(read, 7)!);
+        }
+    }
+
+    /// <summary>An extent has the number of the log record that made it, and an extent made again a later one. The run unit that made it, one that applies the log's records, one that opens the file after a
+    /// death and one that finds it in the pages all say the same.</summary>
+    [Fact]
+    public void An_extent_has_the_number_of_the_record_that_made_it()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        ulong Birth(PagedFile of)
+        {
+            Assert.Equal(StoreStatus.Ok, of.Tree(TreeId.Prime).TryGet(KeyOrders.RecordNumberKey(0), out var entry));
+            return new ExtentEntry(entry).Birth;
+        }
+        ulong first = store.Position.Next;
+        Assert.Equal(StoreStatus.Ok, Change(store, (1, [1])));
+        Assert.Equal(StoreStatus.Ok, Change(store, (2, [2]), (3, [3])));   // the whole entry is in this record: the birth stays
+        Assert.Equal(first, Birth(store));
+        Assert.Equal(first, Birth(Opened(MemoryPageMedium.Holding(medium.Contents()).Open("dead"))));
+
+        ulong second = store.Position.Next + 1;
+        Assert.Equal(StoreStatus.Ok, Change(store, (1, null), (2, null), (3, null)));
+        Assert.Equal(StoreStatus.Ok, Change(store, (4, [4])));
+        Assert.Equal(second, Birth(store));
+        Assert.Equal(second, Birth(Opened(MemoryPageMedium.Holding(medium.Contents()).Open("dead"))));
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        var reader = Opened(medium.Open("B"), writable: false);
+        Assert.Equal(second, Birth(reader));
+        Assert.Equal([4], Get(reader, 4)!);
+    }
+
+    /// <summary>A slot that is whole, with the right number and check, but of an extent that lay in these pages before, is '30' and never the record.</summary>
+    [Fact]
+    public void A_slot_of_an_older_extent_is_never_a_record()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        for (int n = 1; n <= 3; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, [(byte)n])));
+        for (int n = 0; n < 2; n++) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(0, Waiting(store));
+        var layout = Kind().Slots!.Value;
+        uint first = 0;
+        store.Current.Slots!.Reach(run => first = run.First);
+        Assert.Equal(StoreStatus.Ok, store.Tree(TreeId.Prime).TryGet(KeyOrders.RecordNumberKey(0), out var entry));
+        ulong birth = new ExtentEntry(entry).Birth;
+        foreach (var (age, expected) in ((ulong, StoreStatus)[])[(0, StoreStatus.Ok), (1, StoreStatus.PermanentError)])
+        {
+            var contents = medium.Contents();
+            Slot.Write(contents.AsSpan((int)layout.OffsetOf(first, 1), layout.SlotBytes), LogRecord.FirstChain(store.Meta.StoreId), 2, birth - age, SlotHolds.Record, StoredHow.Whole, [77]);
+            var read = Opened(MemoryPageMedium.Holding(contents).Open("R"));
+            Assert.Equal(expected, Slots(read).Get(2, inOrder: false, out var frame));
+            Assert.Equal(expected == StoreStatus.Ok ? [77] : null, frame);
+            Assert.Equal([3], Get(read, 3)!);
+        }
+    }
+
+    /// <summary>A file that is used as a queue: a record is added at the end of the numbers and the oldest one is deleted, so extents are emptied all the time. The new ones get the pages of those, and the
+    /// file is hardly longer after many of them than after few: by less than it grows by at once, when the pages of the checkpoints leave no run long enough free. No slot of an extent that lay there before is taken for a record.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(100)]
+    [InlineData(5000)]
+    public void Records_that_move_through_the_numbers_do_not_make_the_file_longer(int step)
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        int statements = Math.Max(2000, 200 * Kind().Slots!.Value.SlotsPerExtent / step);
+        long length = 0;
+        for (int n = 1; n <= statements; n++)
+        {
+            Assert.Equal(StoreStatus.Ok, Change(store, ((long)n * step, BitConverter.GetBytes(n))));
+            if (n > 50) Assert.Equal(StoreStatus.Ok, Change(store, ((long)(n - 50) * step, null)));
+            if (n % 100 == 0) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+            if (n == statements / 4) length = medium.Length;
+        }
+        Assert.InRange(medium.Length, length, length + 256 * PageHeader.PageSize);
+        store.Account();
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        var left = All(Opened(medium.Open("B")));
+        Assert.Equal(Enumerable.Range(statements - 49, 50).Select(n => (long)n * step), left.Keys);
+        Assert.Equal(Enumerable.Range(statements - 49, 50), left.Values.Select(static f => BitConverter.ToInt32(f)));
+    }
+
+    /// <summary>What became of the medium after the statements ended: the process died and the host has everything, or the power failed and of what no sync had made durable that many of a hundred writes are left.</summary>
+    private const int ProcessDied = -1;
+
+    /// <summary>The process dies at any operation of the medium: every statement answered before is there, and every record can be read. The power fails there: the file is the state after some completed
+    /// statement, and at least that of the last CLOSE. With a cache of one page a checkpoint begins with nearly every statement that adds or takes a record; <paramref name="held"/>: the host answers its
+    /// sync some statements later. <paramref name="moves"/>: the records move through the numbers, so extents are emptied and made again in the same pages.</summary>
+    [Theory]
+    [InlineData(11, false, false, false, false)]
+    [InlineData(12, false, true, true, false)]
+    [InlineData(13, true, false, true, false)]
+    [InlineData(14, true, true, false, false)]
+    [InlineData(15, false, false, true, true)]
+    [InlineData(16, true, true, false, true)]
+    public void A_death_and_a_power_failure_at_every_operation(int seed, bool maps, bool held, bool diesAfter, bool moves)
+    {
+        foreach (int fate in (int[])[ProcessDied, 0, 50, 100])
+            for (int at = 1; Dies(seed, maps, held, moves, diesAfter ? MemoryPageMedium.Fault.DeathAfter : MemoryPageMedium.Fault.Death, at, fate); at++) { }
+    }
+
+    /// <summary>Run the statements up to operation <paramref name="at"/> and judge what is left; false when they ended before it.</summary>
+    private static bool Dies(int seed, bool maps, bool held, bool moves, MemoryPageMedium.Fault fault, int at, int fate)
+    {
+        string where = $"seed {seed}, operation {at}, fate {fate}";
+        var random = new Random(seed);
+        var medium = new MemoryPageMedium();
+        var handle = medium.Open("A");
+        handle.Maps = maps;
+        var store = Created(handle, cachePages: 1);
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        store = Opened(handle, cachePages: 1);
+        var model = new SortedDictionary<long, byte[]>();
+        var states = new List<string> { "" };
+        int promised = 0;
+        bool died = false;
+        try
+        {
+            handle.FaultAtOperation(at, fault);
+            handle.HoldSyncs = held;
+            for (int i = 0; i < 60; i++)
+            {
+                long number = random.Next(3) == 0 ? 1 + random.Next(4) * 1000 : random.Next(1, 25);
+                byte[]? frame = random.Next(4) == 0 ? null : Frame(random, i % 10 == 0 ? 200 : 60);
+                if (moves)
+                {
+                    number = i % 2 == 0 || model.Count < 2 ? 1 + i / 4 * 700L + random.Next(3) : model.First().Key;
+                    frame = i % 2 == 0 || model.Count < 2 ? Frame(random, 60) : null;
+                }
+                if (frame is null) model.Remove(number);
+                else model[number] = frame;
+                states.Add(Show(model));
+                Assert.Equal(StoreStatus.Ok, Change(store, (number, frame)));
+                if (i % 4 == 3 && handle.IsHoldingSync) handle.Answer();
+                if (i % 23 != 22) continue;
+                if (handle.IsHoldingSync) handle.Answer();
+                Assert.Equal(StoreStatus.Ok, store.Close());
+                promised = states.Count - 1;
+                store = Opened(handle, cachePages: 1);
+            }
+        }
+        catch (SimulatedDeath) { died = true; }
+        if (fate != ProcessDied)
+        {
+            var survivors = new Random(at * 3 + fate);
+            medium.PowerLoss(_ => survivors.Next(100) < fate);
+        }
+        var next = Opened(medium.Open("next"));
+        string left = Show(All(next));
+        if (fate == ProcessDied) Assert.True(left == states[^1] || died && left == states[^2], where);
+        else Assert.True(states.Skip(promised).Contains(left), where);
+        next.Account();
+        Assert.Equal(StoreStatus.Ok, Change(next, (3, [1])));
+        Assert.Equal(StoreStatus.Ok, next.Close());
+        return died;
+    }
+}

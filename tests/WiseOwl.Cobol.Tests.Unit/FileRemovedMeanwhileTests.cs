@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -82,9 +83,13 @@ public sealed class FileRemovedMeanwhileTests
             var log = new ColumnRequestLog();
             log.Before = at => { if (at == 0) File.Delete(f); };
             using var scope = log.Install();
-            var reg = new FileRegistry();
+            // The transaction holds a keyed file that it gives new content by itself, with no column: the note of its transaction is made at the point in question.
+            bool hasNoColumn = covered && mode is FileOpenMode.Output && org is not FileOrg.Sequential;
+            var medium = new FaultHostMedium { BeforeOperation = op => { if (hasNoColumn && op.Contains(" made-", StringComparison.Ordinal)) { hasNoColumn = false; File.Delete(f); } } };
+            var reg = new FileRegistry { Medium = medium };
             Declare(reg, f, org, covered, optional);
             reg.OpenStatic("F", mode);
+            Assert.False(hasNoColumn);
             string status = reg.Status("F");
             bool creates = mode is FileOpenMode.Output || optional && mode is FileOpenMode.IO or FileOpenMode.Extend;
             string expected = mode switch
@@ -121,8 +126,9 @@ public sealed class FileRemovedMeanwhileTests
             int attempts = 0;
             // Each attempt's entry step finds the file made again (the other run unit), so the probe answers Present; the column
             // request after the probe removes it before the handle.
-            var medium = new FaultHostMedium { OnEntryMutex = () => File.WriteAllText(f, "AAAAAAAA", Encoding.Latin1) };
-            var log = new ColumnRequestLog { Before = _ => { attempts++; File.Delete(f); } };
+            var medium = new FaultHostMedium { OnListing = () => File.WriteAllText(f, "AAAAAAAA", Encoding.Latin1) };
+            string lockDirectory = Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f)).FullName;   // each attempt's entry step lists it, and takes the empty one away
+            var log = new ColumnRequestLog { Before = _ => { attempts++; File.Delete(f); Directory.CreateDirectory(lockDirectory); } };
             using var scope = log.Install();
             var reg = new FileRegistry { Medium = medium };
             Declare(reg, f, FileOrg.Sequential, covered: true, optional: false);

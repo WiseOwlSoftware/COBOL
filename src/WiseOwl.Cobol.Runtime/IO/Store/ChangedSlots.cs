@@ -79,12 +79,4 @@ internal sealed class ChangedSlots
             if (block.Bytes.Length == BlockBytes && _spare.Count < SpareBlocks) _spare.Push(block);
         }
     }
-
-    /// <summary>Nothing changed. The blocks go and do not serve again: a checkpoint that was given up can still be reading them.</summary>
-    public void Clear()
-    {
-        _slots.Clear();
-        _blocks.Clear();
-        _filling = null;
-    }
 }

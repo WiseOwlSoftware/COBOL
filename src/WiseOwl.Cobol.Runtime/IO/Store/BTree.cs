@@ -25,8 +25,8 @@ internal sealed class BTree
     /// <summary>The longest key a tree holds (a longer key is refused at the OPEN with '39').</summary>
     public const int MaxKeyBytes = 1016;
 
-    /// <summary>The longest key of a tree of the store's own: a key of a record behind a transaction's id.</summary>
-    public const int MaxStoredKeyBytes = MaxKeyBytes + sizeof(ulong);
+    /// <summary>The longest key of a tree of the store's own: a key of a record behind a transaction's id and a content's number.</summary>
+    public const int MaxStoredKeyBytes = MaxKeyBytes + sizeof(ulong) + sizeof(uint);
 
     /// <summary>The longest value kept inline in its leaf (a quarter of a page body); a longer one is an overflow chain.</summary>
     public const int MaxInlineValueBytes = 1016;
