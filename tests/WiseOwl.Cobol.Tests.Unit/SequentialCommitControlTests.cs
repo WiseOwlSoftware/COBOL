@@ -628,10 +628,13 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Where_nothing_holds_the_end_of_a_file_no_other_writer_comes_beside_a_transaction(bool hasLockFilesAlone)
+    [Fact]
+    public void An_other_writer_beside_a_transaction_is_admitted_where_the_host_can_hold_the_end_of_the_file() => AnotherWriterBesideATransaction(hasLockFilesAlone: false);
+
+    [LockFileHostFact]
+    public void Where_nothing_holds_the_end_of_a_file_no_other_writer_comes_beside_a_transaction() => AnotherWriterBesideATransaction(hasLockFilesAlone: true);
+
+    private static void AnotherWriterBesideATransaction(bool hasLockFilesAlone)
     {
         // A COMMIT writes its records from the place where it found the end, and §2023:14.9.51.4 GR19 keeps the records of both writers. A host without byte locks (macOS) cannot hold the
         // end, so the file admits readers only there: the other writer's OPEN is '61' (§2023:9.1.13.9 GR1), and a reader's is not.
