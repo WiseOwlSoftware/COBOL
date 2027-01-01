@@ -397,6 +397,36 @@ SHIM
     want "a canonicalization that fails is FILES NO-VERDICT, never a difference and never a pass" \
          "no-verdict|FILES NO-VERDICT (canonicalizing xxxxx014.txt for the comparison failed)" "$(fa_case sed present)"
 
+    # ── A RELATIVE OR INDEXED FILE IS COMPARED AS THE TEXT OF WHAT IT HOLDS, which a program renders. A stand-in
+    #    for `dotnet` prints that text, so no compiler is needed; the real program is held to real files by
+    #    NistKeyedFilesTests. A golden that is the text is a MATCH whatever the bytes of the file are, another text is a
+    #    REGRESSION, a program that fails or is not there is NO-VERDICT, and a file that only looks like a keyed one
+    #    (the program answers 3) is compared as every other file. ──
+    fk_case() {      # fk_case GOLDEN-TEXT RENDERED-TEXT PROGRAM-EXIT PROGRAM(present|missing) -> "CLASS|VERDICT"
+        local fd="$d/fk" shimdir="$d/fk-shim"
+        rm -rf "$fd" "$shimdir"; mkdir -p "$fd/run" "$fd/gold" "$shimdir"
+        { head -c 32 /dev/zero; printf 'CBNFSTR\010I'; } > "$fd/run/tf024.txt"
+        printf '%b' "$1" > "$fd/gold/tf024.txt"
+        : > "$fd/marker"; touch -d '2000-01-01 00:00:00' "$fd/marker"
+        : > "$fd/stdout"; : > "$fd/text.dll"
+        printf '#!/bin/bash\nprintf "%%b" "%s"\nexit %s\n' "$2" "$3" > "$shimdir/dotnet"; chmod +x "$shimdir/dotnet"
+        [ "$4" = present ] || rm "$fd/text.dll"
+        (
+            export PATH="$shimdir:$PATH" GUARD_KEYED_FILE_TEXT="$fd/text.dll"
+            . "$ROOT/scripts/guard-verdict.sh"
+            GUARD_CLASS="match"; GUARD_VERDICT="MATCH"
+            guard_files_apply WT001A "$fd/gold" "$fd/run" "$fd/marker" "wt001a.txt" "$fd/stdout" "$fd/problems.txt" 2>/dev/null
+            printf '%s|%s' "$GUARD_CLASS" "$GUARD_VERDICT"
+        )
+    }
+    want "an indexed file whose text is its golden is a MATCH" "match|MATCH" "$(fk_case 'INDEXED A' 'INDEXED A' 0 present)"
+    want "an indexed file that holds something else is a REGRESSION" "tf024.txt differs" "$(fk_case 'INDEXED A' 'INDEXED B' 0 present)"
+    want "a rendering that fails is FILES NO-VERDICT, never a difference and never a pass" \
+         "no-verdict|FILES NO-VERDICT (canonicalizing tf024.txt for the comparison failed)" "$(fk_case 'INDEXED A' 'INDEXED A' 1 present)"
+    want "a rendering program that is not there is FILES NO-VERDICT, never a pass" \
+         "no-verdict|FILES NO-VERDICT (canonicalizing tf024.txt for the comparison failed)" "$(fk_case 'INDEXED A' 'INDEXED A' 0 missing)"
+    want "a file that is no keyed one after all is compared as it is" "tf024.txt differs" "$(fk_case 'INDEXED A' '' 3 present)"
+
     # ── THE COMPILE ARM — unchanged rules, re-witnessed because they now run from the shared library. ──
     want "no .dll and no exit status is a COMPILE NO-VERDICT" \
          "COMPILE NO-VERDICT (the compile never reported an exit status)" "$(compile_case '' '')"

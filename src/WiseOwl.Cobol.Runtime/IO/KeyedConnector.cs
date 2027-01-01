@@ -759,7 +759,7 @@ internal abstract partial class KeyedConnector : FileConnector
 
     /// <summary>The order of the UNDO and HOLDINGS trees the file is opened under (<see cref="HoldingsKeyOrder"/>):
     /// the organization's own key orders, so two keys the file's collating sequence makes equal are one holding.</summary>
-    private protected abstract StoreOrders Orders { get; }
+    internal abstract StoreOrders Orders { get; }
 
     /// <summary>The record identity (the HOLDINGS tree's bytes) of a §2023:9.1.16 record lock identity string
     /// (<see cref="FileConnector.LastReadRecordId"/>'s form); null when it names no record the file can hold.</summary>

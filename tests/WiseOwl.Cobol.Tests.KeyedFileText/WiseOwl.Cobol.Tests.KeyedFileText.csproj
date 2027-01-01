@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Tests.KeyedFileText: what a relative or indexed file holds, as text (KeyedFile.cs). The NIST differential
+    compares the files that the programs write, and the bytes of a keyed file are not the same in every run: its log is in the
+    file, and so is the moment of a checkpoint. Both arms of the differential use this one rendering: the Conformance tests call
+    it, and scripts/guard-verdict.sh runs it as a process. NOT a test project: it asserts nothing.
+
+    TFM / LangVersion / Nullable / ImplicitUsings / TreatWarningsAsErrors come from the repository-root
+    Directory.Build.props (imported by tests/Directory.Build.props); nothing here re-declares them.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- tests/Directory.Build.props links tests/_shared/**/*.cs into every project under tests/; this one uses none of it
+         (the WiseOwl.Cobol.Tests.TerminalDriver precedent). -->
+    <Compile Remove="$(MSBuildThisFileDirectory)../_shared/**/*.cs" />
+    <EmbeddedResource Remove="$(MSBuildThisFileDirectory)../_shared/**/*.json" />
+  </ItemGroup>
+
+</Project>

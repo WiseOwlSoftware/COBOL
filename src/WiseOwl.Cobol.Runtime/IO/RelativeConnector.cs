@@ -122,7 +122,7 @@ internal sealed class RelativeConnector : KeyedConnector
     private protected override RestoreRecord Restoring => RelativeStore.Restore;
 
     /// <inheritdoc/>
-    private protected override StoreOrders Orders => StoreOrders.RecordNumbers with { For = DeclaredAttributes };
+    internal override StoreOrders Orders => StoreOrders.RecordNumbers with { For = DeclaredAttributes };
 
     /// <inheritdoc/>  (a relative record's lock identity is its record number in decimal, <see cref="LastReadRecordId"/>)
     private protected override byte[]? IdentityOf(string recordId) =>

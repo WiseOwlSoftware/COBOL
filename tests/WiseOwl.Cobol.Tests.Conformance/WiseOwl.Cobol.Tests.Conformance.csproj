@@ -37,6 +37,7 @@
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.CSharp\WiseOwl.Cobol.Backend.CSharp.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
+    <ProjectReference Include="..\WiseOwl.Cobol.Tests.KeyedFileText\WiseOwl.Cobol.Tests.KeyedFileText.csproj" />
     <!--
       The cobol command, built (in this configuration) AND referenced: the runner-drift tests run the conformance suite's
       run.py through the Wise Owl adapter, which drives the cobol command (DESIGN-conformance-suite.md §5, kb/Work PB3176), and

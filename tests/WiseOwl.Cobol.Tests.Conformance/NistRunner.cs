@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Tests.KeyedFileText;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -143,11 +144,16 @@ internal static partial class NistRunner
 /// while <c>rw104a.txt</c> stayed byte-identical to its golden.</para>
 /// <para>So the files a run WROTE (created or modified since just before the program ran — the compiler's artefacts
 /// and a chain predecessor's files predate that point) are each compared BYTE-FOR-BYTE (<see cref="Canonical"/>: a
-/// text file's host newline aside) with <c>tests/nist/valid-files/&lt;TEST&gt;/&lt;file&gt;</c>, and the two sets must
+/// text file's host newline aside) with <c>tests/nist/valid-files/&lt;TEST&gt;/&lt;file&gt;</c>, a relative or
+/// indexed file as the text of what it holds (<see cref="KeyedFile.TextOf"/>), and the two sets must
 /// be EQUAL: a file written with no golden is red (capture it), and a golden the program does not write is red.
 /// The next program that writes a second file is graded with no change here. <c>scripts/guard-verdict.sh</c>
 /// (<c>guard_files_apply</c>) is the shell guard's arm of the same rule, so CI's NIST leg grades the same files.</para>
-/// <para>The expected bytes are the program's own output — the size and layout of records on the storage medium
+/// <para>THE BYTES OF A RELATIVE OR INDEXED FILE ARE NOT THE SAME IN EVERY RUN: its log is in the file, and the moment
+/// at which the host has made a checkpoint durable decides which pages the next changes take. What the file holds is the
+/// same, so its golden is a text with the file's attributes, every record by the prime key or the record number, and
+/// the order of the records by each alternate key; the same text says so when a page of the file has two owners or none.</para>
+/// <para>The expected bytes of the other files are the program's own output — the size and layout of records on the storage medium
 /// are the implementor's (ISO §2023:13.18.43.4 GR2: "The size of records on physical storage media may be different due
 /// to control information required by the operating environment"), so these goldens pin Wise Owl COBOL's behavior,
 /// not the standard's: a deliberate format change re-captures them
@@ -184,7 +190,7 @@ internal static class NistOutputs
     /// <summary>The files <paramref name="dir"/> holds that were created or modified since
     /// <paramref name="before"/>, except the program's report file <paramref name="reportName"/> (graded as the
     /// report; <see langword="null"/> when the run has no report to separate out, as after an abnormal end):
-    /// name → bytes.</summary>
+    /// name → bytes, those of a relative or indexed file's text (<see cref="KeyedFile.TextOf"/>) for such a file.</summary>
     internal static SortedDictionary<string, byte[]> Written(string dir, IReadOnlyDictionary<string, long> before, string? reportName)
     {
         var written = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
@@ -192,7 +198,7 @@ internal static class NistOutputs
         {
             if (reportName is not null && string.Equals(f.Name, reportName, StringComparison.Ordinal)) continue;
             if (before.TryGetValue(f.Name, out long ticks) && ticks == f.LastWriteTimeUtc.Ticks) continue;
-            written[f.Name] = File.ReadAllBytes(f.FullName);
+            written[f.Name] = KeyedFile.TextOf(f.FullName) is { } text ? Encoding.ASCII.GetBytes(text) : File.ReadAllBytes(f.FullName);
         }
         return written;
     }
@@ -208,7 +214,7 @@ internal static class NistOutputs
     }
 
     /// <summary>True for a file that holds only TEXT: horizontal tab, line feed, form feed, carriage return and the
-    /// printable ASCII characters. Anything else (a NUL, a binary field, a keyed store's header) is a binary file.</summary>
+    /// printable ASCII characters. Anything else (a NUL, a binary field) is a binary file.</summary>
     internal static bool IsText(ReadOnlySpan<byte> bytes)
     {
         foreach (byte b in bytes)
@@ -221,7 +227,8 @@ internal static class NistOutputs
     /// line delimiter") — so a TEXT file is compared with each CR LF taken as LF, and the goldens hold that form
     /// (they read the same on both hosts). A CR not followed by LF is record data and stays. A binary file is
     /// compared as written: a record file's bytes do not depend on the host, so a newline translation there is a
-    /// defect this must see. <c>scripts/guard-verdict.sh</c> (<c>guard_canonical_into</c>) is the same rule.</summary>
+    /// defect this must see. <c>scripts/guard-verdict.sh</c> (<c>guard_canonical_into</c>) is the same rule. A relative or
+    /// indexed file is not compared as written but as its text (<see cref="Written"/>).</summary>
     internal static byte[] Canonical(byte[] bytes)
     {
         if (!IsText(bytes) || Array.IndexOf(bytes, (byte)'\r') < 0) return bytes;

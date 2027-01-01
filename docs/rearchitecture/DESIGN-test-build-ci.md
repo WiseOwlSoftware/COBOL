@@ -38,8 +38,9 @@ runs in it.
 
 Every one runs under the shared test framework `GateTestFramework` (§3.14.3). The other projects under `tests/` are
 programs, not test projects: `WiseOwl.Cobol.ArchOracle` (the architecture oracle and the nightly census),
-`WiseOwl.Cobol.Benchmarks`, and two processes Unit starts, `WiseOwl.Cobol.Tests.OptimizeAll` and
-`WiseOwl.Cobol.Tests.TerminalDriver`.
+`WiseOwl.Cobol.Benchmarks`, two processes Unit starts, `WiseOwl.Cobol.Tests.OptimizeAll` and
+`WiseOwl.Cobol.Tests.TerminalDriver`, and `WiseOwl.Cobol.Tests.KeyedFileText`, which shows what a relative or indexed file
+holds (§3.2.1).
 
 ### 1.2 The differential goldens
 `CompilerUnderTest.cs` defines `WiseOwlCobolCompiler` (drives `CompilerDriver`) and `CutRunner`. The `*DifferentialTests.cs`
@@ -223,8 +224,19 @@ program that writes a second file is graded with no change anywhere.
 - **Two arms, one rule.** `NistRunner`/`NistOutputs` (`tests/WiseOwl.Cobol.Tests.Conformance/NistRunner.cs`, graded by
   `NistDifferentialTests`) and `guard-verdict.sh#guard_files_apply` (called by `guard-run-group.sh`, so the nightly
   `guard` job grades the same files).
-- **Bytes, not text.** The files are compared byte-for-byte (`-text` in `.gitattributes`): a sequential or relative
-  file has no line terminator, an indexed store is binary. They hold Wise Owl COBOL's own file format (the standard
+- **A relative or indexed file is compared by what it holds.** Its bytes are not the same in every run: the log is in the
+  file, and the moment at which the host has made a checkpoint durable decides which pages the next changes take
+  (DESIGN-runtime-library 2.2.1). Its golden is a text that a person can read, made by one program that both arms use,
+  `tests/WiseOwl.Cobol.Tests.KeyedFileText` (`KeyedFile.TextOf`; `NistOutputs.Written` calls it, and
+  `guard-verdict.sh#guard_written_into` runs it): the organization, the record type and sizes, every key with its place,
+  sequence, DUPLICATES and SUPPRESS WHEN; every record in the order of the prime key, or with its relative record number; and
+  for each alternate key its value and the prime key's of each record, in the order in which READ NEXT gives them. The
+  runtime reads the file as a program does, with START and READ NEXT. The text also says when a page of the file has two
+  owners or none, and when something cannot be read, so a damaged file never equals its golden. `NistKeyedFilesTests` makes each
+  of these differences red. A key in a sequence other than the native one is refused: the file has only the identity of the
+  weights, and no NIST program has such a file.
+- **Every other file: bytes, not text.** The files are compared byte-for-byte (`-text` in `.gitattributes`): a record sequential
+  file has no line terminator. They hold Wise Owl COBOL's own file format (the standard
   leaves the storage layout to the implementor, ISO §2023:13.18.43.4 GR2); the standard-defined content is what the CCVS
   program reads back and reports in its print file. Two exceptions, each because the HOST decides the bytes: a TEXT
   file (only tab, line feed, form feed, carriage return and printable ASCII) is compared with each CR LF taken as LF,
@@ -236,7 +248,7 @@ program that writes a second file is graded with no change anywhere.
   a console of only blanks printed nothing and is no written file). `NistOutputs.Canonical` and
   `guard-verdict.sh#guard_canonical_into` are the one rule for a written file in its two arms.
   `guard_files_apply` has its own failure modes, each a `FILES NO-VERDICT` and never a pass or a difference: a missing
-  run directory or marker, a `find` that fails, a canonicalization that fails.
+  run directory or marker, a `find` that fails, a canonicalization that fails, the text of a keyed file that cannot be made.
 - **Re-capture** after a deliberate format change: `WISEOWL_COBOL_UPDATE_NIST_FILES=1 dotnet test … --filter
   NistDifferentialTests` rewrites `tests/nist/valid-files` (§3.3's table).
 - **A `TERMINATES` row is graded for files too** (the owner's requirement that the abnormal paths are covered as fully as the success paths). Its run ends abnormally by declaration, and what it had written by then — the closed data files, the print file, the console output — is graded with the same rule: a run that exits non-zero has NO report to separate out, so `NistRunner` returns every file it wrote (print file included) and its console output whenever it printed anything (`NistRunResult.Written`), and `guard_files_apply` is called with an empty report name on the termination arm. ST146A is the witness: `xxxxx014.txt` (SQ-FS1, closed before the end), `xxxxx015.txt` and its partial `st146a.txt` have goldens. `NC401M` terminates before it writes any file, so it has no directory.

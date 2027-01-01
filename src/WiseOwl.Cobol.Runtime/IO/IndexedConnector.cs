@@ -302,7 +302,7 @@ internal sealed class IndexedConnector : KeyedConnector
     private RestoreRecord? _restoring;
 
     /// <inheritdoc/>
-    private protected override StoreOrders Orders => new(_orders.Prime, _orders.Trees, new HoldingsKeyOrder(_orders.Prime, _orders.Alternates)) { For = DeclaredAttributes, AreKeysValidated = KeyCheck };
+    internal override StoreOrders Orders => new(_orders.Prime, _orders.Trees, new HoldingsKeyOrder(_orders.Prime, _orders.Alternates)) { For = DeclaredAttributes, AreKeysValidated = KeyCheck };
 
     /// <inheritdoc/>
     private protected override byte[]? IdentityOf(string recordId) => recordId.Length == 0 ? null : KeyBytes(recordId);
