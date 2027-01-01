@@ -74,7 +74,7 @@ internal sealed class DroppedTrees(PagedFile file)
             var slot = leaf.Slot(i);
             if (slot.Pending is { } value) file.CountDirty(-OverflowChain.PagesFor(value.Length));
             else if (!slot.IsInline) _rest.Add(new Rest(slot.Head, Holds.Chain, 0));
-            else if (extentPages > 0) file.GiveUp(new PageRun(new ExtentEntry(slot.Inline).First, extentPages));
+            else if (extentPages > 0) file.GiveUp(new PageRun(new ExtentEntry(slot.Inline).First, extentPages), new ExtentEntry(slot.Inline).Birth);
         }
     }
 

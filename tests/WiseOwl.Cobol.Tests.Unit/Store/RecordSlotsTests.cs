@@ -423,6 +423,64 @@ public sealed class RecordSlotsTests
         Assert.Equal(Enumerable.Range(statements - 49, 50), left.Values.Select(static f => BitConverter.ToInt32(f)));
     }
 
+    /// <summary>A file that is filled and emptied again and again between two checkpoints: an extent that was made since the last one is in no meta, so the next record that needs an extent gets it. The file has
+    /// room for the extents of the records, those that the two checkpoints before had, and the spare ones. With <paramref name="others"/> a second run unit takes turns, and each has to know of the other's extents
+    /// what it knows of its own.</summary>
+    [Theory]
+    [InlineData(1, 1, false)]
+    [InlineData(1, 1, true)]
+    [InlineData(1000, 1, false)]
+    [InlineData(1000, 7, true)]
+    public void A_file_that_is_emptied_again_and_again_stays_as_long_as_it_is(int numbers, int live, bool others)
+    {
+        var medium = new MemoryPageMedium();
+        PagedFile Coherent(string unit)
+        {
+            Assert.Equal(StoreStatus.Ok, PagedFile.Open(medium.Open(unit), writable: true, coherent: others, Orders, out var store, new(4096)));
+            return store!;
+        }
+        Assert.Equal(StoreStatus.Ok, Created(medium.Open("0")).Close());
+        PagedFile[] stores = others ? [Coherent("A"), Coherent("B")] : [Coherent("A")];
+        var there = new Queue<long>();
+        for (int n = 1; n <= 20_000; n++)
+        {
+            long number = 1 + (long)n * 7919 % numbers * 100_000;   // each in an extent of its own
+            if (!there.Contains(number))
+            {
+                Assert.Equal(StoreStatus.Ok, Change(stores[n % stores.Length], (number, BitConverter.GetBytes(number))));
+                there.Enqueue(number);
+            }
+            if (there.Count >= live) Assert.Equal(StoreStatus.Ok, Change(stores[(n + 1) % stores.Length], (there.Dequeue(), null)));
+        }
+        foreach (var store in stores) Assert.Equal(StoreStatus.Ok, store.Enter());
+        Assert.InRange(Extents(stores[0]), 1, 4 * live + 4);
+        foreach (var store in stores) Assert.Equal(StoreStatus.Ok, store.Close());
+        Assert.Equal(there.Order(), All(Opened(medium.Open("C"))).Keys);
+    }
+
+    /// <summary>How many extents the file has pages for: those with records, the spare ones, and those that wait for a checkpoint or two.</summary>
+    private static int Extents(PagedFile store) =>
+        store.Account().Values.Count(static whose => whose is "extent" or "spare extent" or "given up" or "wait") / (int)store.Current.Kind.Slots!.Value.PagesPerExtent;
+
+    /// <summary>A window of records moves through the numbers between two checkpoints: the file has room for the window, not for every extent that it was in.</summary>
+    [Fact]
+    public void A_window_of_records_has_the_room_of_the_window()
+    {
+        const int Window = 120, Longest = 1930;
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"), Longest);
+        int slots = Kind(Longest).Slots!.Value.SlotsPerExtent;
+        var random = new Random(5);
+        for (int n = 1; n <= 30_000; n++)
+        {
+            Assert.Equal(StoreStatus.Ok, Change(store, (n, new byte[random.Next(30, Longest)])));
+            if (n > Window) Assert.Equal(StoreStatus.Ok, Change(store, (n - Window, null)));
+        }
+        Assert.InRange(Extents(store), 1, 4 * (Window / slots + 2));
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        Assert.Equal(Enumerable.Range(30_001 - Window, Window).Select(static n => (long)n), All(Opened(medium.Open("B"))).Keys);
+    }
+
     /// <summary>What became of the medium after the statements ended: the process died and the host has everything, or the power failed and of what no sync had made durable that many of a hundred writes are left.</summary>
     private const int ProcessDied = -1;
 

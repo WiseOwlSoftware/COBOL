@@ -73,7 +73,10 @@ internal sealed class PagedFile : ILogPages
     /// <summary>The extents the log told of that lie behind the pages this store counts, so that it does not count them as free.</summary>
     private readonly List<PageRun> _takenAhead = [];
 
-    /// <summary>How many slots and extents the statements since the last checkpoint began have changed and taken.</summary>
+    /// <summary>The number of the log's first record that the newest checkpoint begun, by whichever run unit, does not know. An extent that a record from there on made is in no meta.</summary>
+    private ulong _unknownFrom;
+
+    /// <summary>How many slots the statements since the last checkpoint began have changed, and how many extents they have taken and not given up again.</summary>
     private int _slotEdits, _extentsTaken;
 
     /// <summary>A checkpoint is due after this many changed slots, or this many bytes of log: a run unit has them in memory, and the next OPEN reads them.</summary>
@@ -390,7 +393,7 @@ internal sealed class PagedFile : ILogPages
             if (status != StoreStatus.Ok) return status;
         }
         Writable = true;
-        return _log.IsNowhere || _log.MendHeader() ? StoreStatus.Ok : StoreStatus.PermanentError;
+        return _log.MendHeader() ? StoreStatus.Ok : StoreStatus.PermanentError;
     }
 
     /// <summary>Give back what uses the handle, before it goes: the views of the log, and a sync that is on its way.</summary>
@@ -414,6 +417,7 @@ internal sealed class PagedFile : ILogPages
         var meta = slots.Newest!;
         _nextSlot = slots.OtherSlot;
         StandOnMeta();
+        _unknownFrom = meta.Log.Start.Next;
         _pending = null;
         if (_wroteAhead) Pages.DropCache();
         else Pages.ForgetSlots();
@@ -496,7 +500,10 @@ internal sealed class PagedFile : ILogPages
                     (_proven, _syncUnanswered) = (_announced, false);
                     break;
                 case LogKind.CheckpointSyncing:
-                    _checkpointUnanswered = true;
+                    (_checkpointUnanswered, _unknownFrom) = (true, _log.Position.Next);
+                    // What is spare here can be free for the run unit whose checkpoint it is, and have a page of it.
+                    _free.Add(_spare);
+                    _spare.Clear();
                     break;
                 case LogKind.Checkpoint when BinaryPrimitives.ReadUInt64LittleEndian(payload) is var made && made > Meta.Generation:
                     _highestMet = Math.Max(_highestMet, made);
@@ -900,8 +907,18 @@ internal sealed class PagedFile : ILogPages
         if (run.End > _pageCount) _takenAhead.Add(run);
     }
 
-    /// <summary>The table of the extents does not lead to <paramref name="run"/> any more. A meta on the medium may.</summary>
-    internal void GiveUp(PageRun run) => _givenRuns.Add(run);
+    /// <summary>The table of the extents does not lead to <paramref name="run"/> any more, which the log's record <paramref name="birth"/> made an extent. A meta on the medium may, or the checkpoint on its
+    /// way. When none does, nobody has written there, and the next record that needs an extent gets this one: a program that fills and empties a file again and again stays in one place.</summary>
+    internal void GiveUp(PageRun run, ulong birth)
+    {
+        if (birth < _unknownFrom)
+        {
+            _givenRuns.Add(run);
+            return;
+        }
+        _spare.Insert(0, run);
+        _extentsTaken--;
+    }
 
     // ── Durability ──────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1174,6 +1191,7 @@ internal sealed class PagedFile : ILogPages
         _wroteAhead = true;
         if (!checkpoint.Write(Pages) || !Announce(LogKind.CheckpointSyncing)) return StoreStatus.PermanentError;
         meta = meta with { Log = log with { Start = _log.StateFrom(log.Segments[0], []).Start } };   // behind the record: what follows it is not in these pages
+        _unknownFrom = meta.Log.Start.Next;
         checkpoint.Settle(Pages);
         _free = checkpoint.Free;
         _given.Clear();

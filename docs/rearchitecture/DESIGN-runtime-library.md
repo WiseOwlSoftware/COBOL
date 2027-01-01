@@ -1201,9 +1201,14 @@ slot, a change is one record of the log.
   therefore has two places in the log: `SlotState.From`, from where a recovery takes the edits of slots alone, and `LogState.Start`, from
   where it takes all. An OPEN after a CLOSE reads what is between them: at most what makes one checkpoint due, 32,768 slots or 8 MiB of
   log, whatever the size of the file.
-- **An extent that is emptied** is given up like the pages of a tree.
+- **An extent that is emptied** is given up like the pages of a tree when a meta can lead to it: one on the medium, or the one of a checkpoint on its way, whichever run unit makes it. Its birth says so, a
+  number below the log's place where the newest checkpoint began (`PagedFile.GiveUp`). An extent made since then is in no meta and no slot of it was ever written, so it is spare at once and the next record that
+  needs an extent gets it. A program that fills and empties a file again and again therefore stays in the same few extents, and a window of records that moves through the numbers has the room of the window.
+- **Spare extents and the checkpoint of another run unit.** What one store has as spare can be free for another, whose checkpoint may write pages there. So a store that meets the record of such a
+  checkpoint counts its own spare ones as free, and takes none of them until it stands on the new meta.
 - **Version 6** (`FormatSixRecords`). The first OPEN that may write walks the old tree in order and writes each extent once, whole, on
-  pages the old state does not need; the new meta is written when all of it is durable. An OPEN INPUT reads the old tree as it is, for
+  pages the old state does not need; the new meta is written when all of it is durable. That OPEN can be one of a run unit that has the file open to read already, through the same connector or another one
+  (`PagedFile.BecomeWriter`): the store it has goes on in the new form, as the stores of other run units do at their next statement. An OPEN INPUT reads the old tree as it is, for
   relative files as for indexed ones, so a file on a medium that cannot be written stays readable.
 
 **2.2.1.21 New content inside the store.** (`KeyedConnector.Replace.cs`, `KeyedStore.ReplaceContent`, `Store/StoreContent.cs`, `Store/ContentPage.cs`.) An OPEN OUTPUT under commit
