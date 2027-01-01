@@ -402,6 +402,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         _regions?.Dispose();
         _regions = HostRegionLocks.Open(host.SafeFileHandle, HostPath, writable: host.CanWrite);
         _regionsOn = host;
+        PublishTheKeptRecordLocks();
     }
 
     /// <summary>The host stream <see cref="_regions"/> was made for.</summary>

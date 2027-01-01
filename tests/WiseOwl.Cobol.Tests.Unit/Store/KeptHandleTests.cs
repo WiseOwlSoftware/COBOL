@@ -174,4 +174,65 @@ public sealed class KeptHandleTests
         }
         finally { ScratchDirectory.Remove(directory); }
     }
+
+    /// <summary>An OPEN that another connector of the run unit refuses leaves the closed connector what its CLOSE kept (§2023:14.9.27.4 GR25), also when the OPEN has asked the host with the kept handle
+    /// out of the way: the COMMIT or ROLLBACK that follows ends the transaction in the file, and a program outside meets the file lock until then.</summary>
+    [Theory]
+    [MemberData(nameof(Refusals))]
+    public void An_open_that_is_refused_leaves_what_the_close_kept(FileOrg org, FileOpenMode other, bool commits)
+    {
+        string directory = ScratchDirectory.Create("kept-"), path = Path.Combine(directory, "F.dat");
+        try
+        {
+            var reg = new FileRegistry();
+            foreach (string select in new[] { "F", "G" }) Register(reg, select, path, org, FileSharing.AllOther);
+            reg.OpenStatic("F", FileOpenMode.Output);
+            Assert.Equal("00", Write(reg, "F", org, 1, "AAAA"));
+            reg.Close("F");
+            reg.Transactions.RegisterCommitControl("F");
+            reg.OpenStatic("F", FileOpenMode.IO);
+            Assert.Equal("00", Rewrite(reg, "F", org, 1, "BBBB"));
+            reg.Close("F");
+            reg.OpenStatic("G", other);
+            Assert.Equal("00", reg.Status("G"));
+
+            for (int again = 0; again < 2; again++)
+            {
+                reg.OpenStatic("F", FileOpenMode.Output);
+                Assert.Equal("61", reg.Status("F"));
+            }
+            reg.Close("G");
+            var outside = new FileRegistry();
+            Register(outside, "F", path, org, FileSharing.AllOther);
+            outside.OpenStatic("F", FileOpenMode.Output);
+            Assert.Equal("61", outside.Status("F"));
+
+            Assert.Null(commits ? reg.Transactions.Commit() : reg.Transactions.Rollback());
+            outside.OpenStatic("F", FileOpenMode.IO);
+            Assert.Equal("00", outside.Status("F"));
+            Assert.Equal("00", Read(outside, "F", org, 1, out string image));
+            Assert.Equal(commits ? "0001BBBB" : "0001AAAA", image);
+            outside.CloseAll();
+            reg.OpenStatic("F", FileOpenMode.Output);
+            Assert.Equal("00", reg.Status("F"));
+            Assert.Equal("00", Write(reg, "F", org, 2, "CCCC"));
+            Assert.Null(reg.Transactions.Commit());
+            Assert.Equal("00", Write(reg, "F", org, 3, "CCCC"));
+            Assert.Null(reg.Transactions.Commit());
+            reg.CloseAll();
+            outside.OpenStatic("F", FileOpenMode.Input);
+            Assert.Equal(["23", "00", "00"], Enumerable.Range(1, 3).Select(n => Read(outside, "F", org, n, out _)));
+            outside.CloseAll();
+        }
+        finally { ScratchDirectory.Remove(directory); }
+    }
+
+    public static TheoryData<FileOrg, FileOpenMode, bool> Refusals()
+    {
+        var cases = new TheoryData<FileOrg, FileOpenMode, bool>();
+        foreach (var org in new[] { FileOrg.Relative, FileOrg.Indexed })
+            foreach (var other in new[] { FileOpenMode.IO, FileOpenMode.Input })
+                foreach (bool commits in new[] { true, false }) cases.Add(org, other, commits);
+        return cases;
+    }
 }

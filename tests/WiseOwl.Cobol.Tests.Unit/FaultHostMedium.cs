@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
@@ -333,7 +334,7 @@ internal sealed class FaultHostMedium : IHostMedium
     {
         if (_dead) throw new Death();
         Track(path);
-        using var file = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+        using var file = HostStream.Open(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None);
         long at = file.Position;
         file.Write(bytes);
         file.Flush();
@@ -352,7 +353,7 @@ internal sealed class FaultHostMedium : IHostMedium
         Track(path);
         if (access != FileAccess.Read) Operation(kind, path);
         else if (_dead) throw new Death();
-        var stream = new FaultFileStream(this, path, mode, access, share, options);
+        var stream = FaultFileStream.Open(this, path, mode, access, share, options);
         _streams.Add(stream);
         return stream;
     }
@@ -477,26 +478,36 @@ internal sealed class FaultHostMedium : IHostMedium
         HostMedium.Production.RetireDirectory(directory);
     }
 
-    /// <summary>A real file stream whose every write, sync and truncation is one of the medium's operations.</summary>
-    private sealed class FaultFileStream(FaultHostMedium medium, string hostPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
-        : FileStream(hostPath, mode, access, share, bufferSize: 1, options)
+    /// <summary>The runtime's own stream, whose every write, sync and truncation is one of the medium's operations.</summary>
+    private sealed class FaultFileStream : HostStream
     {
-        private readonly string _path = hostPath;
+        private readonly FaultHostMedium _medium;
+        private readonly string _path;
+
+        private FaultFileStream(FaultHostMedium medium, string path, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+            : base(path, mode, access, share, bufferSize: 1, options) => (_medium, _path) = (medium, path);
+
+        private FaultFileStream(FaultHostMedium medium, string path, SafeFileHandle handle, string full, FileAccess access)
+            : base(handle, full, access, bufferSize: 1) => (_medium, _path) = (medium, path);
+
+        internal static FaultFileStream Open(FaultHostMedium medium, string path, FileMode mode, FileAccess access, FileShare share, FileOptions options) =>
+            Open(path, mode, access, share, options, () => new FaultFileStream(medium, path, mode, access, share, options),
+                (handle, full) => new FaultFileStream(medium, path, handle, full, access));
 
         /// <summary>Set while an overridden member runs, so the base's own calls to another overridden member count once.</summary>
         private bool _inside;
 
-        public override bool CanSeek => base.CanSeek && !(medium.NonSeekableReads && !CanWrite);
+        public override bool CanSeek => base.CanSeek && !(_medium.NonSeekableReads && !CanWrite);
 
         private void Count(string kind)
         {
-            if (!_inside) medium.Operation(kind, _path);
+            if (!_inside) _medium.Operation(kind, _path);
         }
 
         /// <summary>The run unit is to die in this write, when a part of it is in the file.</summary>
         private void TakeAPart(ReadOnlySpan<byte> buffer)
         {
-            if (_inside || !medium.DiesInPartOfTheNext) return;
+            if (_inside || !_medium.DiesInPartOfTheNext) return;
             long toTheBlocksEnd = CacheBlock - Position % CacheBlock;
             if (buffer.Length <= toTheBlocksEnd) return;
             _inside = true;
@@ -513,20 +524,20 @@ internal sealed class FaultHostMedium : IHostMedium
             long at = CanSeek ? Position : 0;
             try { base.Write(buffer, offset, count); }
             finally { if (outer) _inside = false; }
-            if (outer) medium.Written(_path, at, buffer.AsSpan(offset, count));
+            if (outer) _medium.Written(_path, at, buffer.AsSpan(offset, count));
         }
 
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             TakeAPart(buffer);
             try { Count("write"); }
-            catch (IOException) when (!_inside && medium.TakenOfTheRefused(Position, buffer.Length) is > 0 and var taken)
+            catch (IOException) when (!_inside && _medium.TakenOfTheRefused(Position, buffer.Length) is > 0 and var taken)
             {
                 _inside = true;
                 long from = Position;
                 try { base.Write(buffer[..taken]); }
                 finally { _inside = false; }
-                medium.Written(_path, from, buffer[..taken]);
+                _medium.Written(_path, from, buffer[..taken]);
                 throw;
             }
             bool outer = !_inside;
@@ -534,7 +545,7 @@ internal sealed class FaultHostMedium : IHostMedium
             long at = CanSeek ? Position : 0;
             try { base.Write(buffer); }
             finally { if (outer) _inside = false; }
-            if (outer) medium.Written(_path, at, buffer);
+            if (outer) _medium.Written(_path, at, buffer);
         }
 
         public override void WriteByte(byte value) => Write([value], 0, 1);
@@ -545,11 +556,11 @@ internal sealed class FaultHostMedium : IHostMedium
             try { Count("sync"); }
             catch (IOException)
             {
-                medium.SyncRefused(_path);
+                _medium.SyncRefused(_path);
                 throw;
             }
             base.Flush(false);   // what a power loss leaves is the medium's to say, so nothing waits for the disk
-            medium.Synced(_path, Contents());
+            _medium.Synced(_path, Contents());
         }
 
         /// <summary>The file's bytes as this handle reads them (the file may be held with a share mode that refuses any other
@@ -569,7 +580,7 @@ internal sealed class FaultHostMedium : IHostMedium
         {
             Count("setlength");
             base.SetLength(value);
-            medium.Wrote(_path, value, null);
+            _medium.Wrote(_path, value, null);
         }
     }
 }
