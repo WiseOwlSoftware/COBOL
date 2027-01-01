@@ -4,14 +4,29 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>The pages of a checkpoint, from when they are made until the medium has them. In a store nobody else changes they are written on the thread that waits for the medium, and the store goes on
 /// meanwhile: it reads a page that is still on its way here (<see cref="TryGive"/>), and the page's array is not used for another page before (<see cref="Holds"/>). No statement changes a page
-/// of a checkpoint: an edit copies the node. Only the checksum is put in late, by whoever writes the page or reads a copy of it.</summary>
+/// of a checkpoint: an edit copies the node. Only the checksum is put in late, by whoever writes the page or reads a copy of it.
+/// <para>A store keeps one of these for all its checkpoints (<see cref="Clear"/>): thousands of pages make a list that the garbage collector treats as a large object, and a few of those bring on a
+/// collection of everything in memory.</para></summary>
 internal sealed class CheckpointPages
 {
-    private readonly List<(uint Page, byte[] Bytes)> _pages = [];
+    /// <summary>A page: its bytes, whole but for the checksum, the node on it when there is one, and whether the cache takes it.</summary>
+    public readonly record struct Entry(uint Page, byte[] Bytes, BTreeNode? Node, bool Cached);
+
+    private readonly List<Entry> _pages = [];
     private volatile bool _areWritten;
 
-    /// <summary>Add page <paramref name="page"/>, whole but for its checksum.</summary>
-    public void Add(uint page, byte[] bytes) => _pages.Add((page, bytes));
+    /// <summary>Add a page.</summary>
+    public void Add(Entry page) => _pages.Add(page);
+
+    /// <summary>The pages.</summary>
+    public IReadOnlyList<Entry> All => _pages;
+
+    /// <summary>None, for the next checkpoint. Nobody writes them any more.</summary>
+    public void Clear()
+    {
+        _pages.Clear();
+        (_areWritten, Calls) = (false, 0);
+    }
 
     /// <summary>There are no more: they are put in the order of their numbers.</summary>
     public void Close()

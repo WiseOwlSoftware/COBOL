@@ -49,6 +49,12 @@ internal sealed class PagedFile : ILogPages
     /// <summary>The pages a checkpoint may write now, the ones the last checkpoint gave up, and the ones given up since it.</summary>
     private PageSet _free = new();
     private PageSet _wait = new();
+
+    /// <summary>What a checkpoint works with, kept for the next one (<see cref="CheckpointPages"/>): its pages, the sets that take the place of <see cref="_free"/> and <see cref="_wait"/>, and the one
+    /// it writes into the meta's list.</summary>
+    private readonly CheckpointPages _checkpointPages = new();
+    private readonly PageSet _freeListed = new();
+    private PageSet _spareFree = new(), _spareWait = new();
     private readonly List<uint> _given = [];
     private readonly List<PageRun> _givenRuns = [];
 
@@ -1125,11 +1131,13 @@ internal sealed class PagedFile : ILogPages
         _free.Add(_spare.Except(kept));
         _spare.Clear();
         _spare.AddRange(kept);
-        var given = new PageSet();
+        var given = _spareWait;
+        given.Clear();
         given.Add(_given);
         given.Add(_givenRuns);
         given.Add(_lists.ConvertAll(static page => page.Page));
-        var checkpoint = new Checkpoint(Math.Max(slots.Highest, Math.Max(Meta.Generation, _highestMet)) + 1, _free.Copy());
+        _checkpointPages.Clear();   // of one that was given up
+        var checkpoint = new Checkpoint(Math.Max(slots.Highest, Math.Max(Meta.Generation, _highestMet)) + 1, _free.CopyTo(_spareFree), _checkpointPages);
         var meta = Meta.With(Current.Stage(checkpoint)) with
         {
             Generation = checkpoint.Generation,
@@ -1154,7 +1162,7 @@ internal sealed class PagedFile : ILogPages
         PageSet free = checkpoint.Free;
         var freeList = FreeList.Write(checkpoint, FreeList.PagesFor(checkpoint.Free.Runs + _wait.Runs + dropped.Count), () =>
         {
-            free = checkpoint.Free.Copy();
+            free = checkpoint.Free.CopyTo(_freeListed);
             free.Add(_wait.Ascending);
             free.Add(dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));
             return free;
@@ -1169,7 +1177,7 @@ internal sealed class PagedFile : ILogPages
         if (!beside && !Pages.TryWrite(checkpoint.Pages) || !Announce(LogKind.CheckpointSyncing)) return StoreStatus.PermanentError;
         meta = meta with { Log = log with { Start = _log.StateFrom(log.Segments[0], []).Start } };   // behind the record: what follows it is not in these pages
         checkpoint.Settle(Pages);
-        _free = checkpoint.Free;
+        (_free, _spareFree) = (checkpoint.Free, _free);
         _given.Clear();
         _givenRuns.Clear();
         _lists.Clear();
@@ -1230,6 +1238,8 @@ internal sealed class PagedFile : ILogPages
             (_pending, _changed) = (pending, true);
             return StoreStatus.PermanentError;
         }
+        Pages.ForgetPagesOnTheirWay();
+        pending.Pages.Clear();
         Meta = pending.Meta;
         _wroteAhead = false;
         StandOnMeta();
@@ -1241,7 +1251,7 @@ internal sealed class PagedFile : ILogPages
         _nextSlot = MetaPage.SlotA + MetaPage.SlotB - _nextSlot;
         _free.Add(_wait.Ascending);
         _free.Add(pending.Dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));
-        _wait = pending.Given;
+        (_wait, _spareWait) = (pending.Given, _wait);
         _log.Take(pending.Meta.Log, pending.Dropped, pending.LogBytes);
         if (Coherent)
         {

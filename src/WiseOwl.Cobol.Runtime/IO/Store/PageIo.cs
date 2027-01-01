@@ -177,11 +177,14 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         _writeCalls += pages.Calls;
     }
 
-    /// <summary>The pages of the checkpoint that were written beside the statements last, or are being written (<see cref="BeginSync"/>).</summary>
+    /// <summary>The pages of the checkpoint that waits for its sync, which are written beside the statements (<see cref="BeginSync"/>).</summary>
     private CheckpointPages? _onTheirWay;
 
-    /// <summary>Whether the medium does not have all pages of the last checkpoint. Once the sync has its answer that says that the medium refused one, and that they can be written again.</summary>
+    /// <summary>Whether the medium does not have all pages of that checkpoint. Once the sync has its answer that says that the medium refused one, and that they can be written again.</summary>
     public bool ArePagesOnTheirWay => _onTheirWay is { AreWritten: false };
+
+    /// <summary>The checkpoint is over: nothing asks for its pages here any more.</summary>
+    public void ForgetPagesOnTheirWay() => _onTheirWay = null;
 
     /// <summary>Hold <paramref name="page"/>, which a checkpoint of this store wrote, in the cache, as the node <paramref name="node"/> when it is one.</summary>
     public void Keep(uint number, byte[] page, BTreeNode? node) => _cache.PutChanged(number, page).Node = node;
@@ -316,11 +319,7 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
     public PageCache Arrays => _cache;
 
     /// <inheritdoc cref="PageCache.Recycle"/>
-    public void Recycle()
-    {
-        if (_onTheirWay is { AreWritten: true }) _onTheirWay = null;
-        _cache.Recycle(_onTheirWay);
-    }
+    public void Recycle() => _cache.Recycle(_onTheirWay);
 
     /// <summary>What <see cref="Read"/> answers for a page read once, around the cache.</summary>
     public PageCheck ReadAround(PagePointer pointer, Span<byte> page) =>

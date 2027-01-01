@@ -30,7 +30,9 @@ internal sealed class PageWriteOut
     private const int MostStretches = 1 << 16;
 
     private readonly Lock _gate = new();
-    private List<(long At, long Bytes)> _written = [];
+
+    /// <summary>What was written since the last <see cref="Run"/>, and the list the run before had.</summary>
+    private List<(long At, long Bytes)> _written = [], _spare = [];
 
     /// <summary><paramref name="bytes"/> bytes were written at <paramref name="at"/>.</summary>
     public void Wrote(long at, int bytes)
@@ -47,10 +49,12 @@ internal sealed class PageWriteOut
     public void Run(SafeFileHandle file)
     {
         List<(long At, long Bytes)> written;
-        lock (_gate) (written, _written) = (_written, []);
-        if (written.Count < WorthThreads) return;
-        if (OperatingSystem.IsWindows()) ThroughView(file, written);
-        else if (HostAbi.IsLinux64) ByStretches(file, written);
+        lock (_gate) (written, _written, _spare) = (_written, _spare, []);
+        if (written.Count >= WorthThreads)
+            if (OperatingSystem.IsWindows()) ThroughView(file, written);
+            else if (HostAbi.IsLinux64) ByStretches(file, written);
+        written.Clear();
+        lock (_gate) _spare = written;
     }
 
     /// <summary>How many stretches one call of <c>sync_file_range</c> begins to write.</summary>
