@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.4.2.1 SR5](../../../standard/1985/section-iv/#iv-4-2-1-sr5)
 
 A literal's opening delimiter is not immediately preceded by a space, left parenthesis or opening pseudo-text delimiter, or its closing delimiter is not immediately followed by a space, comma, semicolon, period, right parenthesis or closing pseudo-text delimiter.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A literal that touches the word before or after it: `DISPLAY"A"N`. The literal and the word beside it are read as if a space stood between them.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -34,7 +40,7 @@ To fix it, write a space between the literal and the next word.
 <!-- hand:example -->
 This program writes `TO` directly after a literal:
 
-```cobol edition=85 format=fixed expect=COBOL2633
+```cobol edition=85 format=fixed option=strict expect=COBOL2633
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LITSEP.
        DATA DIVISION.

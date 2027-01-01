@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # INV-1 CONTINUITY SWEEP (VERSION_TEST_MATRIX_DESIGN.md §3; RESTATED at the P2.7 flip — the §10 #1 migration
 # posture): every NIST CCVS-85 program that COMPILES at --std 85 must still compile at 2002 / 2014 / 2023
-# **UNDER --permissive** — under strict, later editions legitimately REJECT the removed '85 elements every
-# NIST program carries (LABEL RECORDS in every FD; gate live since DEVLOG 588), and every strict failure must
+# **UNDER --permissive** — without it, later editions legitimately REJECT the removed '85 elements every
+# NIST program carries (LABEL RECORDS in every FD; gate live since DEVLOG 588), and every failure without it must
 # trace to a recognized edition-band diagnostic code. A PERMISSIVE break is a REGRESSION, full stop.
 #
 # SPEED (DEVLOG 627): the sweep asks only "does this program COMPILE at edition X" — a verdict fully settled in
@@ -29,7 +29,7 @@ MANIFEST="$(mktemp)"
 RESULTS="$(mktemp)"
 trap 'rm -f "$MANIFEST" "$RESULTS"' EXIT
 
-# Build the manifest: the 85 baseline (strict) + 2002/2014/2023 (permissive) for every program.
+# Build the manifest: the 85 baseline (no option) + 2002/2014/2023 (permissive) for every program.
 # Line format: <source>\t<std>\t<nist-name>\t<permissive 0|1>  (source RELATIVE to the repo root).
 for SRC in tests/nist/programs/*.cob; do
   NAME="$(basename "$SRC" .cob)"

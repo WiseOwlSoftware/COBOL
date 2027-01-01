@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.6.15.3 SR4](../../../standard/1985/section-vi-6/#vi-6-15-3-sr4)
 
 A Format 1 GO TO statement is followed by an imperative statement in the same consecutive sequence of imperative statements, so control never reaches that statement. ISO [§2023:14.9.17.3 SR2](../../../standard/2023/clause-14-9-17/#14-9-17-3-sr2): "If a GO TO statement represented by format 1 appears in a consecutive sequence of imperative statements within a sentence, it shall appear as the last statement in that sequence." A conditional statement (ISO [§2023:14.5.1](../../../standard/2023/clause-14-5/#14-5-1): one whose conditional phrase is written without its explicit scope terminator, such as an IF with no END-IF) ends that sequence, so a GO TO may precede one. Move the GO TO to the end of its sequence, or end the sentence with a period; a Format 2 (DEPENDING) GO TO may be followed by a statement.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With `--permissive`: A statement after GO TO or STOP RUN in the same sequence of statements. The statements after it are never executed.
 <!-- /generated:summary -->
 
 ## Cause and fix

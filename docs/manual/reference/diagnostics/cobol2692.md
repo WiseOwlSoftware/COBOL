@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.4.2.2.1.1](../../../standard/1985/section-iv/#iv-4-2-2-1-1)
 
 A user-defined word is used as two different types of user-defined word in one source element — for example an alphabet-name that is also a data-name, a paragraph-name that is also a file-name, or a section-name that is also a condition-name. ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2): "Within a source element, a given user-defined word may be used as only one type of user-defined word"; the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the one group of constant-name, data-name, property-name, record-key-name and record-name. Rename one of the declarations.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: The program-name used as a data-name, paragraph-name, section-name or file-name of the same program. The word names the program in PROGRAM-ID and END PROGRAM and the other thing everywhere else.
 <!-- /generated:summary -->
 
 ## Cause and fix

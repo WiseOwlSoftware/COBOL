@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -144,7 +145,7 @@ public sealed class DirectiveLiteralScreenTests
     [InlineData(">>IF NOSUCH IS DEFINED\n>>DEFINE Y AS 12345678901234567890123456789012\n>>END-IF", true)]
     public void NumericLiteralDigitCapacity_IsAskedInACompiledBranchOnly(string directives, bool legal)
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(Program("DLC", directives), 2023);
+        var (ok, errors, _) = EditionHarness.CompileFull(Program("DLC", directives), legal ? EditionInfo.Of(2023) : EditionHarness.Strict(2023));
         if (legal) Assert.True(ok, string.Join("\n", errors));
         else
         {

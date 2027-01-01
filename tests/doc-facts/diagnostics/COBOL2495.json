@@ -9,5 +9,12 @@
       "rule": "ISO §2023:6.2.3.2 SR2",
       "no1985Rule": "The floating comment indicator (*>) is not in ANSI X3.23-1985, whose reference format knows only the column-7 comment indicator, so there is no 1985 rule to cite; the facility begins in COBOL-2002."
     }
+  ],
+  "relaxed": [
+    {
+      "id": "comment-without-space",
+      "accepted": "A comment that touches the text before it: `PIC 9.*> count`.",
+      "effect": "the comment begins at `*>`."
+    }
   ]
 }

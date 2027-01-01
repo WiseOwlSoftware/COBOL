@@ -66,13 +66,13 @@ public static class RelaxedRules
     public static readonly RelaxedRule KeyCategory = MayHideMistake("record-key-category", "§2023:12.4.5.12.3 SR2",
         [DiagnosticCatalog.FileKeyClauseRule.Code],
         "A RECORD KEY or ALTERNATE RECORD KEY that is a numeric or an edited item.",
-        "the records are ordered by the bytes of the key as it is stored: keys of zero and above are in the order of their values, and negative keys are not.",
+        "the records are ordered by the bytes of the key as it is stored: keys of zero and above are in the order of their values, and negative keys are not. For a signed DISPLAY key without SIGN SEPARATE that needs --sign-encoding ascii; with ibm, the default, keys above zero are out of order too, and a WRITE of the next higher value can fail.",
         "A key of category alphanumeric or national; redefine a numeric item as one.");
 
     public static readonly RelaxedRule MoreThan31Digits = Clear("more-than-31-digits", "§2023:13.18.40.3 SR14",
         [DiagnosticCatalog.DigitCapacityOver31.Code, DiagnosticCatalog.ArithmeticCompositeTooWide.Code],
         "A numeric or numeric-edited item or a numeric literal of 32 to 38 digits, and a composite of operands of more than 31 digits, at COBOL-2002 and later.",
-        "Every digit is kept, and native arithmetic with the item is exact, except that a function whose value is an approximation or a quotient (SQRT, MEAN) gives 34 significant digits at most. Under ARITHMETIC IS STANDARD-DECIMAL an operation rounds the item to 34 digits (§2023:8.8.1.5.2 GR1), and under ARITHMETIC IS STANDARD it truncates it to 32 and rounds a result stored without ROUNDED to 31 (§2002:8.8.1.3.1.3), with the warning COBOL3150. FUNCTION NUMVAL, NUMVAL-C and NUMVAL-F keep the standard's limit of 31 digits.",
+        "Every digit is kept, and native arithmetic with the item is exact, except that a function whose value is an approximation or a quotient (SQRT, MEAN) gives 34 significant digits at most. Under ARITHMETIC IS STANDARD-DECIMAL an operation rounds the item to 34 digits, and under ARITHMETIC IS STANDARD it truncates it to 32 and rounds a result stored without ROUNDED to 31, with the warning COBOL3150. FUNCTION NUMVAL, NUMVAL-C and NUMVAL-F keep the standard's limit of 31 digits.",
         "An item of 31 digits at most, or two items that hold the parts of the number.");
 
     public static readonly RelaxedRule PointerInGroup = Clear("pointer-in-group", "§2023:13.18.60.3 SR14",

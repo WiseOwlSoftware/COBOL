@@ -92,7 +92,7 @@ public sealed class VaryingNameDefinedElsewhereTests
 
     private static void AssertRefused(string source, int edition, string code, string word)
     {
-        var (ok, errors) = EditionHarness.Compile(source, edition);
+        var (ok, errors) = EditionHarness.Compile(source, EditionHarness.Strict(edition));
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, code);
         EditionHarness.AssertHasDiagnostic(errors, $"'{word}'");

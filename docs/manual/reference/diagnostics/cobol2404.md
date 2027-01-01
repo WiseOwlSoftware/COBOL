@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.5.10.3 SR1](../../../standard/1985/section-vi-5/#vi-5-10-3-sr1) / [§1985:VI.5.3.4 GR1](../../../standard/1985/section-vi-5/#vi-5-3-4-gr1) / [§1985:VI.5.8.3 SR1](../../../standard/1985/section-vi-5/#vi-5-8-3-sr1) / [§1985:X.4.3.3 SR2](../../../standard/1985/section-x/#x-4-3-3-sr2) / [§1985:X.4.3.3 SR3](../../../standard/1985/section-x/#x-4-3-3-sr3) / [§1985:X.4.3.3 SR5](../../../standard/1985/section-x/#x-4-3-3-sr5) / [§1985:X.4.6.3 SR1](../../../standard/1985/section-x/#x-4-6-3-sr1)
 
 An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections that admit it, on an entry without a data-name, or (EXTERNAL) in the same entry as REDEFINES or BASED; or a TYPE or SAME AS clause brings the EXTERNAL clause of an external type declaration into such an entry ([§2023:13.18.22.4 GR3](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr3)); or an OCCURS clause was specified on an entry whose level-number is 01 or 77.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: An OCCURS clause in a data description entry of level 01 or 77. It stays refused in the FILE SECTION, beside EXTERNAL, BASED or TYPEDEF, and for an item that the procedure division header names. The entry describes a table, as an entry of level 02 does.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -52,7 +58,7 @@ EXTERNAL clause.
 <!-- hand:example -->
 This program writes OCCURS on a level 01 entry:
 
-```cobol edition=85 format=fixed expect=COBOL2404
+```cobol edition=85 format=fixed option=strict expect=COBOL2404
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OCC01.
        DATA DIVISION.

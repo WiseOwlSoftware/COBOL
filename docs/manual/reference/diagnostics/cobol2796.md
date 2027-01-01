@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.6.4.2.1.1](../../../standard/1985/section-iv/#iv-6-4-2-1-1) / [§1985:IV.6.4.2.3.1](../../../standard/1985/section-iv/#iv-6-4-2-3-1)
 
 A conditional statement is written where the general format requires an imperative-statement. Any statement with a conditional phrase that is not terminated by its explicit scope terminator is a conditional statement, and an imperative statement may be a conditional statement only when it is delimited by its explicit scope terminator (Table 12). A conditional phrase belongs to the most-recently preceding unterminated statement with which it may be syntactically associated, so a NOT phrase written after a nested statement that can take it is that statement's phrase. Close the inner statement with its END- terminator (END-IF, END-READ, END-ADD, END-SEARCH, …).
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With `--permissive`: A statement with a conditional phrase and no scope terminator where an imperative statement is required: an IF without END-IF in an inline PERFORM. The statement ends where the phrase or the statement that holds it ends.
 <!-- /generated:summary -->
 
 ## Cause and fix

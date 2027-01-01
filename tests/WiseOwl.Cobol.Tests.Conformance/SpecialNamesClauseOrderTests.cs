@@ -46,7 +46,7 @@ public sealed class SpecialNamesClauseOrderTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Prog(pid + "A", clauseA, clauseB), 2023);
         Assert.True(ok, $"[{pid}A] must COMPILE with '{clauseA}' before '{clauseB}': {string.Join("\n", errors)}");
-        var (reversedOk, reversedErrors, _) = EditionHarness.CompileFull(Prog(pid + "B", clauseB, clauseA), 2023);
+        var (reversedOk, reversedErrors, _) = EditionHarness.CompileFull(Prog(pid + "B", clauseB, clauseA), EditionHarness.Strict(2023));
         Assert.False(reversedOk, $"[{pid}B] '{clauseA}' after '{clauseB}' is out of §2023:12.3.7.2's sequence");
         var error = Assert.Single(reversedErrors);
         Assert.Equal("COBOL2987", error.Code);

@@ -97,7 +97,7 @@ public sealed class FileControlKeyRuleSpecTests
     private static string OccursBanCitationAt(string citation2023, int edition) =>
         edition == 2014 ? "§2014:8.4.1.2.2 SR5" : CitationAt(citation2023, edition);
 
-    private static IReadOnlyList<Diagnostic> Diagnostics(string source, int edition)
+    private static IReadOnlyList<Diagnostic> Diagnostics(string source, int edition, Acceptance acceptance = Acceptance.Default)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Fckr_");
         try
@@ -105,7 +105,7 @@ public sealed class FileControlKeyRuleSpecTests
             string src = Path.Combine(dir, "prog.cob");
             src = CompiledProgramCache.StageSource(src, source);
             var r = CompiledProgramCache.Compile(
-                new WiseOwl.Cobol.Compiler.CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), SourceFormat: TestSourceFormat.Inline));
+                new WiseOwl.Cobol.Compiler.CompilerDriver.Options(src, EditionInfo.Of(edition, acceptance), Path.Combine(dir, "prog.dll"), SourceFormat: TestSourceFormat.Inline));
             return [.. r.Diagnostics.Errors()];
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -535,7 +535,7 @@ public sealed class FileControlKeyRuleSpecTests
     {
         foreach (int edition in AllEditions.Where(e => e >= minEdition))
         {
-            int hits = Diagnostics(SortMerge(clauses), edition)
+            int hits = Diagnostics(SortMerge(clauses), edition, Acceptance.Strict)
                 .Count(e => e.Code == "COBOL1900"
                     && e.Message.Contains($"(ISO {CitationAt($"§2023:12.4.5.2 {rule}", edition)})", StringComparison.Ordinal));
             Assert.True(hits == 1, $"[SD + {clauses.Trim()}] @ {edition}: {rule} reported {hits}×, expected 1");
@@ -549,7 +549,7 @@ public sealed class FileControlKeyRuleSpecTests
     {
         foreach (int edition in AllEditions.Where(e => e >= 2002))
         {
-            var d = Diagnostics(SortMerge("        FILE STATUS IS F-FS\n        RECORD DELIMITER IS STANDARD-1."), edition);
+            var d = Diagnostics(SortMerge("        FILE STATUS IS F-FS\n        RECORD DELIMITER IS STANDARD-1."), edition, Acceptance.Strict);
             Assert.Equal(1, d.Count(e => e.Message.Contains($"(ISO {CitationAt("§2023:12.4.5.2 SR13", edition)})", StringComparison.Ordinal)));
             Assert.Equal(1, d.Count(e => e.Message.Contains($"(ISO {CitationAt("§2023:12.4.5.2 SR11", edition)})", StringComparison.Ordinal)));
         }

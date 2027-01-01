@@ -17,6 +17,9 @@
 - A STRING or UNSTRING pointer too small to hold the length of the item plus 1. It loses its value.
 - An index-name as a receiving operand of MOVE, ADD or ACCEPT. Write SET.
 
+**The digits an operation keeps.** Under ARITHMETIC IS STANDARD-DECIMAL an operand is rounded to 34 digits (§2023:8.8.1.5.2 GR1). Under ARITHMETIC IS
+STANDARD it is truncated to 32, and a result stored without ROUNDED is rounded to 31 (§2002:8.8.1.3.1.3). Both apply to an item or a literal of 32 to 38 digits.
+
 **Differences from GnuCOBOL.**
 
 - `COMPUTE N = A+1` means A plus 1. GnuCOBOL reads `+1` as a signed literal and refuses the statement.

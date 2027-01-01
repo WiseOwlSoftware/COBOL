@@ -9,5 +9,37 @@
       "rule": "ISO §2023:5.2.1 · §2023:5.2.6.2 · §2023:8.3.3.1 · §2023:8.3.3.3.2 · §2023:8.3.2.1 · §2023:8.3.5 SR4 · §2023:8.9 · §2023:8.10 · §2023:14.5.1 · §2023:14.5.3.1 · §2023:E.3.3 13)",
       "rule1985": "§1985:IV.2.1 / §1985:IV.4.2.1 SR4 / §1985:IV.6.4.1.2"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "alternate-key-without-record",
+      "accepted": "ALTERNATE KEY without the word RECORD.",
+      "effect": "it is the ALTERNATE RECORD KEY clause."
+    },
+    {
+      "id": "label-record-are",
+      "accepted": "LABEL RECORD ARE or LABEL RECORDS IS in a file description entry, and the same for DATA RECORD.",
+      "effect": "the clause has no effect, as LABEL RECORDS ARE has none."
+    },
+    {
+      "id": "paragraph-before-program-id",
+      "accepted": "AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY before the PROGRAM-ID paragraph.",
+      "effect": "the paragraph is a comment."
+    },
+    {
+      "id": "program-name-literal",
+      "accepted": "A literal as the program-name in PROGRAM-ID and END PROGRAM: `PROGRAM-ID. \"MY-PROG\".`. At COBOL-85 its characters shall be those of a word.",
+      "effect": "the characters of the literal are the name of the program, and CALL finds the program by them."
+    },
+    {
+      "id": "program-name-reserved-word",
+      "accepted": "A reserved word as the program-name: `PROGRAM-ID. TEST.`.",
+      "effect": "the word is the name of the program here, and its meaning elsewhere is what it was."
+    },
+    {
+      "id": "separator-space-after-comma",
+      "accepted": "A comma or semicolon with no space after it: `ADD A,B TO C`, `T(1,I)`, and `ADD 1,2 TO C` in a source with no DECIMAL-POINT IS COMMA clause.",
+      "effect": "the comma or semicolon separates the operands."
+    }
   ]
 }

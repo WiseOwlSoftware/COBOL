@@ -25,18 +25,18 @@ internal static class ManipulatedText
 {
     /// <summary>A text that names no library text.</summary>
     public static string Of(string text, IReadOnlySet<string>? leaveDirectives = null, DiagnosticBag? diagnostics = null,
-        string? sourcePath = null, int dialectLevel = 2023, bool permissive = false) =>
-        Of(text, new CopyProcessor([], diagnostics ?? new DiagnosticBag(), EditionInfo.Of(dialectLevel, permissive)), leaveDirectives, diagnostics, sourcePath,
-            dialectLevel, permissive);
+        string? sourcePath = null, int dialectLevel = 2023, Acceptance acceptance = Acceptance.Default) =>
+        Of(text, new CopyProcessor([], diagnostics ?? new DiagnosticBag(), EditionInfo.Of(dialectLevel, acceptance)), leaveDirectives, diagnostics, sourcePath,
+            dialectLevel, acceptance);
 
     public static string Of(string text, CopyProcessor copyProcessor, IReadOnlySet<string>? leaveDirectives, DiagnosticBag? diagnostics,
-        string? sourcePath, int dialectLevel, bool permissive = false) =>
+        string? sourcePath, int dialectLevel, Acceptance acceptance = Acceptance.Default) =>
         Mapped(MappedText.Identity(text, sourcePath ?? "<source>"), copyProcessor, leaveDirectives, diagnostics, sourcePath, dialectLevel,
-            permissive).Text;
+            acceptance).Text;
 
     public static MappedText Mapped(MappedText text, CopyProcessor copyProcessor, IReadOnlySet<string>? leaveDirectives,
-        DiagnosticBag? diagnostics, string? sourcePath, int dialectLevel, bool permissive = false, CompilationInputs? inputs = null) =>
+        DiagnosticBag? diagnostics, string? sourcePath, int dialectLevel, Acceptance acceptance = Acceptance.Default, CompilationInputs? inputs = null) =>
         TextManipulationDriver.Manipulate(text, copyProcessor, leaveDirectives, diagnostics ?? new DiagnosticBag(), sourcePath,
-            EditionInfo.Of(dialectLevel, permissive), inputs,
+            EditionInfo.Of(dialectLevel, acceptance), inputs,
             implicitOps: []).Text;
 }

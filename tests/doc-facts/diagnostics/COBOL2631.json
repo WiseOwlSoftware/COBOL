@@ -9,5 +9,12 @@
       "rule": "ISO §2023:8.3.5 2)",
       "rule1985": "§1985:IV.4.2.1 SR2"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "separator-space-after-comma",
+      "accepted": "A comma or semicolon with no space after it: `ADD A,B TO C`, `T(1,I)`, and `ADD 1,2 TO C` in a source with no DECIMAL-POINT IS COMMA clause.",
+      "effect": "the comma or semicolon separates the operands."
+    }
   ]
 }

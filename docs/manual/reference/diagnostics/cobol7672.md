@@ -18,6 +18,12 @@ sidebar:
 - **Rule:** [§1985:VI.6.3.1.1](../../../standard/1985/section-vi-6/#vi-6-3-1-1) · [§1985:VI.6.3.2](../../../standard/1985/section-vi-6/#vi-6-3-2)
 
 A relational operator (each of its words and relation characters) or a logical operator (AND, OR, NOT) of a condition is not immediately preceded and followed by a separator space (COBOL-85).
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: An operator with no space beside it: `COMPUTE N = A+B`, `IF A=B`. A hyphen between two words stays part of one word. The operator is read as if a space stood on each side of it.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -41,7 +47,7 @@ To fix it, write a space before and after each operator: `QTY > 10`.
 <!-- hand:example -->
 This program writes the relation character `>` with no space on either side, and is compiled at `--std 85`:
 
-```cobol edition=85 format=fixed expect=COBOL7672
+```cobol edition=85 format=fixed option=strict expect=COBOL7672
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPSPACE.
        DATA DIVISION.

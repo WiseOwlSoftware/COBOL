@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) / [§1985:VII.2.10.2](../../../standard/1985/section-vii/#vii-2-10-2) / [§1985:IV.4.2.1 SR3](../../../standard/1985/section-iv/#iv-4-2-1-sr3)
 
 A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an I-O-CONTROL paragraph has one more than its format prints. Each of these general formats prints ONE separator period after the paragraph's entries (ISO [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2), [§2023:12.3.8.2](../../../standard/2023/clause-12/#12-3-8-2); [§2023:12.4.6.2](../../../standard/2023/clause-12/#12-4-6-2) prints a second one only around the APPLY COMMIT clause, which is a sentence of its own), and [§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1) binds the punctuation a format prints. Delete the period and keep the one after the last entry.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A period that ends no statement or entry: a second period, or a period alone. The period is ignored.
 <!-- /generated:summary -->
 
 ## Cause and fix

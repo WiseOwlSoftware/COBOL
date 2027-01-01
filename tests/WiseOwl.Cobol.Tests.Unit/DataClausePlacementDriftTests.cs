@@ -158,7 +158,7 @@ public sealed class DataClausePlacementDriftTests
     [InlineData("LINKAGE", "       01  A PIC X OCCURS 3.")]
     public void OccursAtLevel01Or77_IsRefused(string section, string entry)
     {
-        Bind("OCCLVL", section, "       77  N PIC 9.\r\n" + entry + "\r\n", out var diags);
+        Bind("OCCLVL", section, "       77  N PIC 9.\r\n" + entry + "\r\n", out var diags, Acceptance.Strict);
         Assert.Contains(diags, d => d.Contains("COBOL2404", StringComparison.Ordinal)
                                     && d.Contains("§2023:13.18.38.3 SR1 a)", StringComparison.Ordinal));
     }
@@ -250,7 +250,7 @@ public sealed class DataClausePlacementDriftTests
         return diags;
     }
 
-    private static DataBinder Bind(string label, string section, string entries, out List<string> binderDiagnostics)
+    private static DataBinder Bind(string label, string section, string entries, out List<string> binderDiagnostics, Acceptance acceptance = Acceptance.Default)
     {
         string id = "CP" + new string(label.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
         string src = "       IDENTIFICATION DIVISION.\r\n"
@@ -270,7 +270,7 @@ public sealed class DataClausePlacementDriftTests
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var program = tree!.programUnit().First();
-            var binder = new DataBinder();
+            var binder = new DataBinder(new EditionContext(EditionInfo.Of(2023, acceptance)));
             binder.Bind(program);
             binderDiagnostics = binder.Edition.Diagnostics.ToList();
             return binder;

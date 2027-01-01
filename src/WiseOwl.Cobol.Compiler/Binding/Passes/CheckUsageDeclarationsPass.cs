@@ -217,8 +217,8 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // A usage the edition lacks is refused by its gate alone (DataDescriptionGates.UsageRefused).
         if (GroupPhrase(item) is { } phraseA && !item.FaultIsOfCopySource(d => GroupPhrase(d) is not null))
         {
-            binder.Edition.Error(DiagnosticArms.UsageDeclarationPlacement.DataItemGroupItemDescribedUsage, name, phraseA,
-                Sr14PhraseList(binder.Edition.Edition));
+            binder.Edition.Relaxed(Sr14Relaxation(phraseA),
+                DiagnosticArms.UsageDeclarationPlacement.DataItemGroupItemDescribedUsage.With(name, phraseA, Sr14PhraseList(binder.Edition.Edition)));
             return;
         }
 
@@ -318,10 +318,15 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         if (item.OwnUsage is null && item.TypeName is null && item.SameAsSource is null && Sr14PhraseGroupAbove(item)) return;
 
         string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $")" : "";
-        binder.Edition.Relaxed(phrase is "POINTER" or "PROGRAM-POINTER" or "FUNCTION-POINTER" ? RelaxedRules.PointerInGroup : null,
+        binder.Edition.Relaxed(Sr14Relaxation(phrase),
             DiagnosticArms.UsageDeclarationPlacement.DataItemDescribedUsageAtLevel.With(name, phrase, acquired,
                 $"{item.Level:00}", item.Parent?.DisplayName, Sr14PhraseList(binder.Edition.Edition)));
     }
+
+    /// <summary>The relaxed rule under which a group may hold an item of the usage <paramref name="phrase"/>, or null: a pointer, and no object
+    /// reference or message-tag. One answer for both spellings of the item, its own USAGE clause and its group's.</summary>
+    private static RelaxedRule? Sr14Relaxation(string phrase) =>
+        phrase is "POINTER" or "PROGRAM-POINTER" or "FUNCTION-POINTER" ? RelaxedRules.PointerInGroup : null;
 
     /// <summary>Is <paramref name="item"/> an elementary item with one of SR14's phrases at neither of the two placements the rule permits? This pass
     /// reports it, at its entry or at the clause or the copied entry that gave it the phrase, so a judgment of the storage area it lies in says nothing of it.</summary>

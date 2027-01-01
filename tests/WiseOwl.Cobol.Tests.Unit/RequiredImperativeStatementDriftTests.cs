@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -126,7 +127,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
                         + "               WHEN R (I) = 7\n           END-SEARCH", "COBOL2072")]
     public void AnEmptyRequiredImperative_IsRejected(string id, string body, string code)
     {
-        var (ok, _, detail) = CompileAndRun(Program(id, body));
+        var (ok, _, detail) = CompileAndRun(Program(id, body), acceptance: Acceptance.Strict);
         Assert.False(ok, $"{id} compiled and ran: an imperative-statement the general format leaves unbracketed "
             + "was accepted empty (ISO §2023:5.2.6.2 / §2023:5.2.6.3).");
         Assert.Contains(code, detail, StringComparison.Ordinal);
@@ -141,7 +142,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void AWhollyEmptyInlinePerform_IsRejected_WithTheNamedDiagnostic()
     {
-        var (ok, _, detail) = CompileAndRun(Program("PB396I", "           PERFORM\n           END-PERFORM"));
+        var (ok, _, detail) = CompileAndRun(Program("PB396I", "           PERFORM\n           END-PERFORM"), acceptance: Acceptance.Strict);
         Assert.False(ok, "an inline PERFORM with no imperative-statement-1 was accepted (ISO §2023:14.9.28.2 Format 2).");
         Assert.Contains("COBOL2072", detail, StringComparison.Ordinal);
         Assert.Contains("The PERFORM statement's general format", detail, StringComparison.Ordinal);
@@ -199,7 +200,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     [InlineData("PB3832AF", true, "SEARCH R AT END WHEN R (I) = 7 DISPLAY \"F\" END-SEARCH", "SEARCH")]
     public void ATrulyEmptyBlock_IsNamedByItsOwnStatement_AtEveryDepth(string id, bool nested, string statement, string owner)
     {
-        var (ok, _, detail) = CompileAndRun(Program(id, (nested ? OpenNest : "") + "           " + statement), 2023);
+        var (ok, _, detail) = CompileAndRun(Program(id, (nested ? OpenNest : "") + "           " + statement), 2023, Acceptance.Strict);
         Assert.False(ok, $"{id}: an empty imperative-statement compiled");
         Assert.Contains("COBOL2072", detail, StringComparison.Ordinal);
         Assert.Contains($"The {owner} statement's general format", detail, StringComparison.Ordinal);
@@ -382,7 +383,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     public void AnEmptyRequiredBlock_AtEveryRulePosition_DrawsExactlyOneCOBOL2072(string rule, string statement, bool nested, int row)
     {
         string id = $"PB911R{row}";
-        var (ok, _, detail) = CompileAndRun(Program(id, (nested ? OpenNest : "") + "           " + statement), 2023);
+        var (ok, _, detail) = CompileAndRun(Program(id, (nested ? OpenNest : "") + "           " + statement), 2023, Acceptance.Strict);
         Assert.False(ok, $"{rule}: an empty imperative-statement compiled: {statement}");
         Assert.Equal(new[] { "COBOL2072" }, Codes(detail));
         Assert.DoesNotContain("appears without a matching", detail, StringComparison.Ordinal);

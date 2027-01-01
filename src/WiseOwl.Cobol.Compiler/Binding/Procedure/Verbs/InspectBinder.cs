@@ -277,7 +277,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
                     replacing.Add(new BoundInspectReplace(InspectReplaceKind.Characters, null, rep, cBefore, cAfter, repFigurative));
                     continue;
                 }
-                if (item.TRAILING() is not null && ins.BACKWARD() is null) ctx.Edition.Extension(ExtensionIds.InspectTrailing, "INSPECT ... REPLACING TRAILING");
+                if (item.TRAILING() is not null && ins.BACKWARD() is null) ctx.Edition.Extension(ExtensionIds.InspectTrailing, "the TRAILING phrase of the INSPECT statement");
                 else if (item.TRAILING() is not null)
                     return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.ReplacingPhrasePrintsOnlyCharactersAll);
                 InspectReplaceKind kind = item.ALL() is not null ? InspectReplaceKind.All

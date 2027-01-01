@@ -33,8 +33,18 @@ public static class EditionHarness
         string source, int edition, bool permissive = false, IReadOnlyDictionary<string, string>? copybooks = null,
         bool flagExtensions = false, InitialReferenceFormat format = TestSourceFormat.Inline,
         IReadOnlyList<string>? suppress = null, bool conformanceChecking = true) =>
-        CompileStaged(source, EditionInfo.Of(edition, permissive), copybooks, flagExtensions, static (_, r) => Outcome(r), format, suppress,
-            conformanceChecking);
+        CompileFull(source, EditionInfo.Of(edition, permissive), copybooks, flagExtensions, format, suppress, conformanceChecking);
+
+    /// <summary><see cref="CompileFull(string, int, bool, IReadOnlyDictionary{string, string}?, bool, InitialReferenceFormat, IReadOnlyList{string}?, bool)"/> for
+    /// an edition that says what is accepted beyond it: <see cref="Strict"/> where a test asks for the refusal of source that a relaxed rule accepts.</summary>
+    public static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) CompileFull(
+        string source, EditionInfo edition, IReadOnlyDictionary<string, string>? copybooks = null,
+        bool flagExtensions = false, InitialReferenceFormat format = TestSourceFormat.Inline,
+        IReadOnlyList<string>? suppress = null, bool conformanceChecking = true) =>
+        CompileStaged(source, edition, copybooks, flagExtensions, static (_, r) => Outcome(r), format, suppress, conformanceChecking);
+
+    /// <summary>The edition under <c>--strict</c>.</summary>
+    public static EditionInfo Strict(int edition) => EditionInfo.Of(edition, Acceptance.Strict);
 
     /// <summary>
     /// THE staging-and-compile path every source-text compile of this harness takes: stage
@@ -69,9 +79,14 @@ public static class EditionHarness
         CompilerDriver.Result r) =>
         (r.Success, r.Success ? [] : [.. r.Diagnostics.Errors().DefaultIfEmpty(Diagnostic.OfTheHost($"status {r.Status}"))], r.Diagnostics.Warnings());
 
-    /// <summary>Compile <paramref name="source"/> targeting <paramref name="edition"/> (strict); returns success
-    /// and the diagnostics (empty on success). Delegates to <see cref="CompileFull"/>.</summary>
+    /// <summary>Compile <paramref name="source"/> targeting <paramref name="edition"/> with no option; returns success
+    /// and the errors (empty on success).</summary>
     public static (bool Ok, IReadOnlyList<Diagnostic> Diagnostics) Compile(string source, int edition,
+        IReadOnlyDictionary<string, string>? copybooks = null, InitialReferenceFormat format = TestSourceFormat.Inline) =>
+        Compile(source, EditionInfo.Of(edition), copybooks, format);
+
+    /// <summary><see cref="Compile(string, int, IReadOnlyDictionary{string, string}?, InitialReferenceFormat)"/> for an edition that says what is accepted beyond it.</summary>
+    public static (bool Ok, IReadOnlyList<Diagnostic> Diagnostics) Compile(string source, EditionInfo edition,
         IReadOnlyDictionary<string, string>? copybooks = null, InitialReferenceFormat format = TestSourceFormat.Inline)
     {
         var (ok, errors, _) = CompileFull(source, edition, copybooks: copybooks, format: format);
@@ -130,6 +145,9 @@ public static class EditionHarness
     /// <summary>The diagnostics of compiling <paramref name="source"/> at <paramref name="edition"/> (empty when it
     /// compiles clean).</summary>
     public static IReadOnlyList<Diagnostic> GetDiagnostics(string source, int edition) => Compile(source, edition).Diagnostics;
+
+    /// <inheritdoc cref="GetDiagnostics(string, int)"/>
+    public static IReadOnlyList<Diagnostic> GetDiagnostics(string source, EditionInfo edition) => Compile(source, edition).Diagnostics;
 
     /// <summary>Assert some diagnostic contains <paramref name="expectedSubstring"/> (case-insensitive). The negative
     /// corpus asserts the QUALITY of a rejection this way — e.g. that a too-new construct's diagnostic names the

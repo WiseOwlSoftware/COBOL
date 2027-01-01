@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.5.15.3 SR3](../../../standard/1985/section-vi-5/#vi-5-15-3-sr3) / [§1985:XIII.3.22.3 SR2](../../../standard/1985/section-xiii/#xiii-3-22-3-sr2)
 
 ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) syntax rule 4: "Alphanumeric literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause. Alphanumeric literals in the VALUE clause of an alphanumeric group item shall not exceed the size of the group item." (The national and boolean twins of the same sentence pair — SR5 and SR10 — report in the COBOL0898 band.)
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With `--permissive`: An alphanumeric VALUE literal of more characters than the item has. A numeric literal out of the item's range stays refused. The characters beyond the size of the item are left out.
 <!-- /generated:summary -->
 
 ## Cause and fix

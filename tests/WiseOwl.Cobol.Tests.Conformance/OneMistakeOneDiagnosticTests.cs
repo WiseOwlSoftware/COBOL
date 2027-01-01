@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class OneMistakeOneDiagnosticTests
 {
-    /// <summary>The single error of <paramref name="source"/> at <paramref name="edition"/>: it carries <paramref name="code"/>.</summary>
+    /// <summary>The single error of <paramref name="source"/> at <paramref name="edition"/> under <c>--strict</c>: it carries <paramref name="code"/>.</summary>
     private static Diagnostic SingleError(string source, int edition, string code)
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
+        var (ok, errors, _) = EditionHarness.CompileFull(source, EditionHarness.Strict(edition));
         Assert.False(ok);
         var error = Assert.Single(errors);
         Assert.Equal(code, error.Code);

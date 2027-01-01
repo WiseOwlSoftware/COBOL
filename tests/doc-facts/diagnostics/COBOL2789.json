@@ -9,5 +9,12 @@
       "rule": "ISO §2023:13.18.38.2; §2023:5.2.1",
       "rule1985": "§1985:VI.5.8.2"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "occurs-depending-without-to",
+      "accepted": "DEPENDING ON without integer-1 TO: `OCCURS 5 DEPENDING ON N`.",
+      "effect": "the table has as many elements as the item says, up to the number written."
+    }
   ]
 }

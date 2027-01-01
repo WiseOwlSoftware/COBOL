@@ -71,12 +71,12 @@ public sealed class TextManipulationStageOrderTests : WiseOwlCobolTestBase
         Assert.Equal("42 ABC", stdout);
     }
 
-    private (string Text, DiagnosticBag Diagnostics) Manipulate(string text, int edition)
+    private (string Text, DiagnosticBag Diagnostics) Manipulate(string text, int edition, Acceptance acceptance = Acceptance.Default)
     {
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([TempDir], bag, EditionInfo.Of(edition, false));
+        var copy = new CopyProcessor([TempDir], bag, EditionInfo.Of(edition, acceptance));
         string result = ManipulatedText.Of(text, copy,
-            WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
+            WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition, acceptance: acceptance);
         return (result, bag);
     }
 
@@ -107,7 +107,7 @@ public sealed class TextManipulationStageOrderTests : WiseOwlCobolTestBase
     [Theory, MemberData(nameof(IncorrectElements))]
     public void AnIncorrectElementInTheFalsePath_IsRefused(int edition, string line, string code)
     {
-        var (text, diagnostics) = Manipulate(InFalsePath(line), edition);
+        var (text, diagnostics) = Manipulate(InFalsePath(line), edition, Acceptance.Strict);
         Assert.Contains(diagnostics.Diagnostics, d => d.IsError && d.Code == code);
         Assert.Equal(1, diagnostics.Diagnostics.Count(d => d.IsError));
         Assert.Contains("KEPT", text);

@@ -19,6 +19,14 @@ sidebar:
 - **At `--std 85`:** Every spelling this descriptor refuses (BY VALUE, a literal or expression argument, OMITTED) is a 2002 construct gated at --std 85 (call-by-value-2002, call-literal-expression-argument-2002, omitted-arguments-2002); the 1985 CALL statement prints one USING list of identifier-2 BY REFERENCE or BY CONTENT ([§1985:X.5.2.2](../../../standard/1985/section-x/#x-5-2-2)), and each operand must be a data item ([§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3)).
 
 This CALL argument belongs to the program-prototype CALL format. A CALL that names no prototype admits in its USING phrase "[ BY REFERENCE ] { identifier-2 } …" and "BY CONTENT { identifier-2 } …" and nothing else (ISO [§2023:14.9.4.2 Format 1](../../../standard/2023/clause-14-9-4/#14-9-4-2)); BY VALUE, the OMITTED phrase and the expression operands (arithmetic-expression-1, boolean-expression-1, literal-2) are the program-prototype format's (Format 2, which a CALL selects by writing NESTED or a program-prototype-name; Format 3 in COBOL-2002 and COBOL-2014).
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A literal or a figurative constant in the USING phrase of a CALL that names no program-prototype, after BY CONTENT, BY REFERENCE or no phrase. An expression stays refused. The value of the literal is passed in storage of its own: a numeric literal is converted to the parameter, and any other literal is its characters. What the called program stores in it is lost.
+- With no option: OMITTED as an argument of a CALL that names no program-prototype. Nothing is passed for the parameter, and the called program finds the condition `IS OMITTED` true of it.
+- With no option: BY VALUE in a CALL that names no program-prototype, of an integer literal, a numeric function, or an item of class numeric, object or pointer. The value is converted to the parameter, which the called program must describe with BY VALUE.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -44,7 +52,7 @@ it. Or declare a program prototype for the called program and call it through th
 <!-- hand:example -->
 This program passes a literal in a CALL that names no prototype:
 
-```cobol edition=2023 format=fixed expect=COBOL9500
+```cobol edition=2023 format=fixed option=strict expect=COBOL9500
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
        PROCEDURE DIVISION.

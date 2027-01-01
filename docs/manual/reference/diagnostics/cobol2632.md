@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.4.2.1 SR3](../../../standard/1985/section-iv/#iv-4-2-1-sr3)
 
 A period is not followed by a space, so it is not a separator period.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A period with no space after it: `DISPLAY A.DISPLAY B.`. The period ends the sentence.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -34,7 +40,7 @@ To fix it, write a space after the period, or end the line there.
 <!-- hand:example -->
 This program writes a second statement directly after the period:
 
-```cobol edition=85 format=fixed expect=COBOL2632
+```cobol edition=85 format=fixed option=strict expect=COBOL2632
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PERIODSP.
        PROCEDURE DIVISION.

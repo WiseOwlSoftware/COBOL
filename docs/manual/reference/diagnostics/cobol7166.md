@@ -18,6 +18,12 @@ sidebar:
 - **Rule:** [§1985:III](../../../standard/1985/section-iii/#iii); [§1985:IV.2.1.6](../../../standard/1985/section-iv/#iv-2-1-6)
 
 [§1985:III](../../../standard/1985/section-iii/#iii) defines a paragraph header as "A reserved word, followed by the separator period", and [§1985:IV.2.1.6](../../../standard/1985/section-iv/#iv-2-1-6) says: "The separator period, when used in the formats, has the status of a required word." The header of an AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph has no period after its word. Write the period directly after the word, before the comment-entry.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY with no period after the word. The rest of the line is the comment-entry.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -39,7 +45,7 @@ in the indicator area) is the form that serves every edition.
 <!-- hand:example -->
 This program writes the AUTHOR paragraph without its period:
 
-```cobol edition=85 format=fixed expect=COBOL7166
+```cobol edition=85 format=fixed option=strict expect=COBOL7166
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AUTHPER.
        AUTHOR JANE PROGRAMMER.

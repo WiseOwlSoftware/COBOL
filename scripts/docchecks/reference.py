@@ -53,6 +53,8 @@ CODE = re.compile(r"^[A-Z]+[0-9]{4}$")
 #: The keys an example's info string may state.
 INFO_KEYS = ("edition", "format", "option", "expect")
 #: The value of `option=`: the program is compiled with --strict, which makes an error of each code it draws.
+#: What an `expect=` code carries when the source is accepted and the error's code is its warning.
+ACCEPTED = ":warning"
 STRICT = "strict"
 #: The line a diagnostics page's Example region carries in place of its two programs when no single source file compiled
 #: with no option can draw the diagnostic (a command-line option, a second compilation unit, a source file's bytes):
@@ -230,20 +232,24 @@ def _info(info: list[str]) -> dict[str, str] | None:
 
 
 def _expected_diagnostics(codes_text: str, own: str | None, severity: dict[str, set[str]], strict: bool) -> tuple[list[dict], str]:
-    """The diagnostics an `expect=` value names, each with its one severity (an error in a `strict` compile), or the finding that refuses it."""
-    codes = codes_text.split(",")
+    """The diagnostics an `expect=` value names, each with its one severity (an error in a `strict` compile, and a warning where
+    `CODE:warning` says that a relaxed rule accepts the form), or the finding that refuses it."""
+    accepted = {c.removesuffix(ACCEPTED) for c in codes_text.split(",") if c.endswith(ACCEPTED)}
+    codes = [c.removesuffix(ACCEPTED) for c in codes_text.split(",")]
     if any(not CODE.match(c) for c in codes) or len(set(codes)) != len(codes):
         return [], f"expect= lists diagnostic codes as their pages write them, upper case, comma-separated, each once: " \
                    f"not {codes_text!r}"
     unknown = [c for c in codes if c not in severity]
     if unknown:
         return [], f"expect= names {', '.join(unknown)}, which no diagnostic of the compiler has ({DIAGNOSTIC_FACTS})"
+    if accepted and (strict or any(severity[c] != {"error"} for c in accepted)):
+        return [], f"expect= marks {', '.join(sorted(accepted))} with {ACCEPTED}: only a code that is an error is so marked, and not with option=strict"
     split = [] if strict else [c for c in codes if len(severity[c]) != 1]
     if split:
         return [], f"the descriptors of {', '.join(split)} disagree on the severity, so the example cannot state one"
     if own is not None and own not in codes:
         return [], f"an example on the page of {own} draws {own}, not only {', '.join(codes)}"
-    return [{"code": c, "severity": "error" if strict else next(iter(severity[c]))} for c in codes], ""
+    return [{"code": c, "severity": "error" if strict else "warning" if c in accepted else next(iter(severity[c]))} for c in codes], ""
 
 
 def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list[dict], list[dict], list[str]]:
@@ -254,7 +260,7 @@ def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list
     `expect=CODE[,CODE...]` it draws
     exactly those diagnostics, each at the severity its descriptors state (`severity`, the facts its page is generated
     from), and no output block follows it. `option=strict` beside it compiles it with --strict, for source the compiler accepts
-    with a warning, and each code is an error. On a diagnostics page every `expect=` names the page's own code, every
+    with a warning, and each code is an error; `CODE:warning` is an error's code drawn as the warning of such source. On a diagnostics page every `expect=` names the page's own code, every
     example that runs is a corrected form and must compile with no diagnostic at all (`clean`), and a written Example
     region prints at least one of each, or carries the NOT_DRAWABLE line with its reason."""
     found: list[dict] = []
@@ -480,6 +486,12 @@ def self_test() -> list[str]:
         ("a program compiled with --strict draws each code as an error",
          [(e.get("strict"), e["diagnostics"]) for e in examples({"a.md": drawing.replace("expect=COBOL1639", "option=strict expect=COBOL7609")}, sev)[1]],
          [(True, [{"code": "COBOL7609", "severity": "error"}])]),
+        ("an error's code marked as a warning is drawn as one",
+         [e["diagnostics"] for e in examples({"a.md": drawing.replace("expect=COBOL1639", "expect=COBOL1639:warning")}, sev)[1]],
+         [[{"code": "COBOL1639", "severity": "warning"}]]),
+        ("a warning's code is not so marked", n_problems({"a.md": drawing.replace("COBOL1639", "COBOL7609:warning")}), 1),
+        ("no code is so marked in a strict compile",
+         n_problems({"a.md": drawing.replace("expect=COBOL1639", "option=strict expect=COBOL1639:warning")}), 1),
         ("an option other than strict is a finding", n_problems({"a.md": drawing.replace("expect=", "option=permissive expect=")}), 1),
         ("a program that runs has no option", n_problems({"a.md": example.replace("format=fixed", "format=fixed option=strict")}), 1),
         ("a page's drawing program and its corrected form have no finding", d_problems, []),

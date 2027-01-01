@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.6.4.1.4.2](../../../standard/1985/section-iv/#iv-6-4-1-4-2) / [§1985:IV.6.4.1.2](../../../standard/1985/section-iv/#iv-6-4-1-2) / [§1985:IV.6.4.1.1](../../../standard/1985/section-iv/#iv-6-4-1-1)
 
 The procedure division body is neither [§2023:14.2.1 Format 1](../../../standard/2023/clause-14-2/#14-2-1) (with-sections) nor Format 2 (without-sections). Format 1 prints nothing between the procedure division header (or END DECLARATIVES) and the first section header and one DECLARATIVES portion; [§2023:14.4.1](../../../standard/2023/clause-14-4/#14-4-1): 'If one paragraph is in a section, all paragraphs shall be in sections.' Put the leading sentences and paragraphs in a section, or remove the sections and DECLARATIVES.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: Sentences and paragraphs before the first section header of a procedure division that has sections. They are executed in the order written, before the sections, and PERFORM and GO TO reach the paragraphs.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -42,7 +48,7 @@ fix.
 <!-- hand:example -->
 This program writes its first paragraph before any section header, and a section after it:
 
-```cobol edition=85 format=fixed expect=COBOL2797
+```cobol edition=85 format=fixed option=strict expect=COBOL2797
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MIXSECT.
        PROCEDURE DIVISION.

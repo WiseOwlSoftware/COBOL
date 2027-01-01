@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VII.3.8.3 SR1](../../../standard/1985/section-vii/#vii-3-8-3-sr1) / [§1985:VII.3.8.3 SR2](../../../standard/1985/section-vii/#vii-3-8-3-sr2)
 
 A record description entry associated with a file description entry describes a record whose size is outside the range its RECORD clause states. ISO [§2023:13.18.43.3](../../../standard/2023/clause-13-18-43/#13-18-43-3) syntax rule 3 says of the Format 1 clause "No record description entry for the file may specify a number of bytes greater than integer-1", and syntax rule 4 says of the Format 2 clause "Record descriptions for the file shall describe neither records that contain a lesser number of bytes than that specified by integer-2 nor records that contain a greater number of bytes than that specified by integer-3". A record description's byte count is [§2023:13.18.43.4 GR8](../../../standard/2023/clause-13-18-43/#13-18-43-4-gr8)'s: the sum over its elementary items excluding redefinitions and renamings, with an occurs-depending table contributing its minimum occurrences for the lower comparison (GR8 a) and its maximum for the upper (GR8 b), and a dynamic-length elementary item contributing zero for the lower and its maximum size ([§2023:8.5.1.10.1](../../../standard/2023/clause-8-5/#8-5-1-10-1): the smallest of its LIMIT phrase, the largest integer its prefixed usage can store and the implementor maximum) for the upper — so a record with an unbounded dynamic-length member is refused by a fixed or bounded RECORD clause.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With `--permissive`: A record description larger than the integer of RECORD CONTAINS. The records of the file have the size of the largest record description.
 <!-- /generated:summary -->
 
 ## Cause and fix

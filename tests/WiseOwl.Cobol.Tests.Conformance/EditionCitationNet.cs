@@ -283,6 +283,7 @@ public static class EditionCitationNet
                 ["COBOL1548"] = "the constant-name is that of a level-number 78 entry, an extension accepted at every edition",
                 ["COBOL1627"] = "the operand is described with COMP-1 or COMP-2, which the message calls an extension at COBOL-85",
                 ["COBOL2685"] = "a national literal is written, a literal of COBOL-2002",
+                ["COBOL2894"] = "the message names a nonstandard extension, whose own words may be a later edition's, and the edition that brings its standard form",
             },
             ["2002"] = new Dictionary<string, string>(StringComparer.Ordinal)
             {

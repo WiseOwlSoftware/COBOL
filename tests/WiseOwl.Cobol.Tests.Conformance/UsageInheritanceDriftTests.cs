@@ -70,9 +70,11 @@ public sealed class UsageInheritanceDriftTests
         // The keyword itself refused (documented non-support COBOL1564): neither spelling is SR8 evidence,
         // because no picture rule is ever reached.
         if (withPicture.Contains("COBOL1564")) return;
-        // §2023:13.18.60.3 SR14 refuses the five pointer/object phrases at level 05 whatever the picture — the
-        // placement rule fires first, so again neither spelling is SR8 evidence here.
+        // §2023:13.18.60.3 SR14 refuses an object reference and a message-tag at level 05 whatever the picture — the
+        // placement rule fires first, so again neither spelling is SR8 evidence here. (A pointer there is a warning.)
         if (withPicture.Contains("COBOL1724") && without.Contains("COBOL1724")) return;
+        // A function-pointer names its prototype in the TO phrase, which this entry leaves out (COBOL1958): no picture rule either.
+        if (without.Contains("COBOL1958")) return;
 
         if (UsageFamilies.IsPictureless(usage))
         {

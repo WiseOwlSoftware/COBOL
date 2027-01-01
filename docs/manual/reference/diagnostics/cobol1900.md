@@ -18,6 +18,12 @@ sidebar:
 - **Rule:** ISO [§2023:12.4.5.1 Format 1](../../../standard/2023/clause-12/#12-4-5-1), Format 2, Format 3, Format 4 / [§2023:12.4.5.2 SR8](../../../standard/2023/clause-12/#12-4-5-2-sr8), SR9, SR11, SR13 / [§1985:XI.2.3.3 SR2](../../../standard/1985/section-xi/#xi-2-3-3-sr2) / [§1985:XI.2.3.2](../../../standard/1985/section-xi/#xi-2-3-2) / SR11 / SR13
 
 A file control entry written for a file that is described by a SORT-MERGE file description entry (an SD) goes beyond ISO [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1)'s Format 4, which carries only SELECT [OPTIONAL], ASSIGN and [ [ ORGANIZATION IS ] SEQUENTIAL ]. Format 1 (indexed) is specified by an ORGANIZATION IS INDEXED clause, a RECORD KEY, ALTERNATE RECORD KEY or COLLATING SEQUENCE clause; Format 2 (relative) by an ORGANIZATION IS RELATIVE or a RELATIVE KEY clause; Format 3 (sequential) by an ORGANIZATION IS LINE SEQUENTIAL or a RECORD DELIMITER clause; and an ACCESS MODE, FILE STATUS, LOCK MODE, RESERVE or SHARING clause belongs to several formats and to none of them is Format 4. [§2023:12.4.5.2 SR8](../../../standard/2023/clause-12/#12-4-5-2-sr8), SR9 and SR11 each close with "The associated file description entry shall not be a sort-merge file description entry"; SR13 requires the entry of a sort-merge file to be Format 4. At --std 85 the entry is narrower still: [§1985:XI.2.3.3 SR2](../../../standard/1985/section-xi/#xi-2-3-3-sr2), "only the ASSIGN clause is permitted to follow file-name-1 in the FILE-CONTROL paragraph", so OPTIONAL and ORGANIZATION IS SEQUENTIAL are refused too.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: ORGANIZATION IS LINE SEQUENTIAL or RECORD DELIMITER in the file control entry of a sort or merge file. The clause has no effect.
 <!-- /generated:summary -->
 
 ## Cause and fix

@@ -91,7 +91,7 @@ public sealed class WideNumericTests
     {
         foreach (int edition in EditionHarness.Editions)
         {
-            var (ok, diags) = EditionHarness.Compile(Program("01 W PIC 9(32) VALUE 1.", "DISPLAY W."), edition);
+            var (ok, diags) = EditionHarness.Compile(Program("01 W PIC 9(32) VALUE 1.", "DISPLAY W."), EditionHarness.Strict(edition));
             Assert.False(ok, $"PIC 9(32) must be REJECTED at --std {edition} (the ISO 31-digit cap)");
             EditionHarness.AssertHasDiagnostic(diags, "COBOL0801");
         }

@@ -9,5 +9,13 @@
       "rule": "ISO §2023:14.9.14.3 SR1",
       "rule1985": "§1985:VI.6.14.3 SR1"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "exit-not-alone",
+      "option": "--permissive",
+      "accepted": "An EXIT statement among other statements, or in a paragraph that has other sentences.",
+      "effect": "EXIT does nothing and control goes on with the next statement; it does not leave the paragraph."
+    }
   ]
 }

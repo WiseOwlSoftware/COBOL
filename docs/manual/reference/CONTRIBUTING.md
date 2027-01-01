@@ -161,6 +161,8 @@ over at another edition, link that code's page by its relative address, `../cobo
      when all are warnings it must still succeed.
    - `option=strict` before `expect=` compiles the program with `--strict`, and each code it lists is then an error. Use it for source that is
      only warned about, or not reported at all, without an option: `edition=2023 format=fixed option=strict expect=COBOL2633`. The page's text says so.
+   - `CODE:warning` marks a code that is an error on its page and a warning here, because the compiler accepts the form:
+     `expect=COBOL3150,COBOL0801:warning`.
    - On a diagnostics page, every `expect=` names the page's own code: `expect=COBOL1640` on `cobol1639.md` is a
      finding.
 2. **The corrected form**: an ordinary example, with its Output block of what it displays (see "Examples"). On a

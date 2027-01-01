@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The USING phrase of a CALL that names no program prototype takes no vendor spelling, under <c>--permissive</c> either (owner decision;
-/// docs/CONFORMANCE.md D-CALLV). Its format prints <c>[ BY REFERENCE ] { identifier-2 } …</c> and <c>BY CONTENT { identifier-2 } …</c> and
+/// The vendor spellings of the USING phrase of a CALL that names no program prototype: <c>--strict</c> refuses each, and without it the relaxed rules
+/// accept all but an expression, with a warning, <c>--permissive</c> or not (docs/CONFORMANCE.md D-CALLV, section 3.14). Its format prints <c>[ BY REFERENCE ] { identifier-2 } …</c> and <c>BY CONTENT { identifier-2 } …</c> and
 /// nothing else (§2023:14.9.4.2 Format 1; Formats 1 and 2 of §2014:14.9.4.1 and §2002:14.8.4.1; §1985:X.5.2.2). BY VALUE, OMITTED, and a
 /// literal or expression argument belong to the program-prototype CALL (COBOL9500 from 2002 on; at 85, which has no such CALL, COBOL0900).
 /// A function-identifier is identifier-2 and references no data item of a section (COBOL1677). The controls are the same spellings in a
@@ -40,19 +40,29 @@ public sealed class FormatOneVendorCallPermissiveTests
 
     private const int SpellingCount = 9;
 
+    /// <summary>The two spellings that are expressions, which no option accepts.</summary>
+    private const int ExpressionCount = 2;
+
     /// <summary>From 2002 on each spelling is COBOL9500, which cites the program-prototype format of the edition and names the way to
-    /// select it, and <c>--permissive</c> changes neither the errors nor the warnings.</summary>
+    /// select it: an error under <c>--strict</c>, and otherwise a warning but for an expression. <c>--permissive</c> changes neither the errors nor the warnings.</summary>
     [Theory]
     [InlineData(2002, "§2002:14.8.4.1 Format 3")]
     [InlineData(2014, "§2014:14.9.4.1 Format 3")]
     [InlineData(2023, "§2023:14.9.4.2 Format 2")]
-    public void VendorSpellings_AreRefusedInBothModes(int edition, string prototypeFormat)
+    public void VendorSpellings_AreRefusedUnderStrict_AndOnlyAnExpressionWithoutIt(int edition, string prototypeFormat)
     {
+        bool Names(Diagnostic d) => d.Code == "COBOL9500" && d.ToString().Contains(prototypeFormat)
+            && d.Message.Contains("a CALL selects by writing NESTED or a program-prototype-name");
+        var (strictOk, strictErrors, _) = EditionHarness.CompileFull(Spellings, EditionHarness.Strict(edition));
+        Assert.False(strictOk, "the format of a CALL that names no prototype admits identifier-2 only");
+        Assert.Equal(SpellingCount, strictErrors.Count(Names));
+        Assert.Equal(SpellingCount, strictErrors.Count);
+
         var (ok, errors, warnings) = EditionHarness.CompileFull(Spellings, edition);
-        Assert.False(ok, "the format of a CALL that names no prototype admits identifier-2 only");
-        Assert.Equal(SpellingCount, errors.Count(e => e.Code == "COBOL9500" && e.ToString().Contains(prototypeFormat)
-            && e.Message.Contains("a CALL selects by writing NESTED or a program-prototype-name")));
-        Assert.Equal(SpellingCount, errors.Count);
+        Assert.False(ok, "an expression is no argument of a CALL that names no prototype");
+        Assert.Equal(ExpressionCount, errors.Count(Names));
+        Assert.Equal(ExpressionCount, errors.Count);
+        Assert.Equal(SpellingCount - ExpressionCount, warnings.Count(Names));
         AssertPermissiveAnswersAlike(Spellings, edition, errors, warnings);
     }
 
@@ -69,12 +79,12 @@ public sealed class FormatOneVendorCallPermissiveTests
         AssertPermissiveAnswersAlike(Spellings, 85, errors, warnings);
     }
 
-    private static void AssertPermissiveAnswersAlike(string source, int edition, IEnumerable<Diagnostic> strictErrors, IEnumerable<Diagnostic> strictWarnings)
+    private static void AssertPermissiveAnswersAlike(string source, int edition, IEnumerable<Diagnostic> defaultErrors, IEnumerable<Diagnostic> defaultWarnings)
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, permissive: true);
         Assert.False(ok);
-        Assert.Equal(strictErrors.Select(WithoutDirectory), errors.Select(WithoutDirectory));
-        Assert.Equal(strictWarnings.Select(WithoutDirectory), warnings.Select(WithoutDirectory));
+        Assert.Equal(defaultErrors.Select(WithoutDirectory), errors.Select(WithoutDirectory));
+        Assert.Equal(defaultWarnings.Select(WithoutDirectory), warnings.Select(WithoutDirectory));
     }
 
     /// <summary>The diagnostic from its source file's name on: two compiles stage the source in two directories.</summary>
@@ -185,8 +195,8 @@ public sealed class FormatOneVendorCallPermissiveTests
             stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
     }
 
-    // A function-identifier BY CONTENT is identifier-2 (§2023:14.9.4.4 GR8) and no vendor spelling: --permissive refuses it as strict
-    // does (docs/CONFORMANCE.md D-CALLV). One CALL per spelling: the phrase written, the phrase prevailing from the operand before
+    // A function-identifier BY CONTENT is identifier-2 (§2023:14.9.4.4 GR8) and no vendor spelling: a relaxed rule accepts it, and --strict
+    // refuses it (docs/CONFORMANCE.md D-CALLV). One CALL per spelling: the phrase written, the phrase prevailing from the operand before
     // (GR5), the word FUNCTION omitted (§2023:8.4.3.2.3 SR2) after each, a reference-modified function, and one with no arguments.
     private const string FunctionProgram = """
        IDENTIFICATION DIVISION.
@@ -210,21 +220,24 @@ public sealed class FormatOneVendorCallPermissiveTests
 
     /// <summary>"Identifier-2 shall reference an address-identifier or a data item defined in the file, working-storage, local-storage,
     /// or linkage section" (§2023:14.9.4.3 SR3; §2014:14.9.4.2 SR3; §2002:14.8.4.2 SR3 with the communication section), and a
-    /// function-identifier references a temporary one: an error for each spelling, in strict and under <c>--permissive</c>.</summary>
+    /// function-identifier references a temporary one: under <c>--strict</c> an error for each spelling, and otherwise a warning that cites the same rule.</summary>
     [Theory]
-    [InlineData(2002, false, "§2002:14.8.4.2 SR3")]
-    [InlineData(2002, true, "§2002:14.8.4.2 SR3")]
-    [InlineData(2014, false, "§2014:14.9.4.2 SR3")]
-    [InlineData(2014, true, "§2014:14.9.4.2 SR3")]
-    [InlineData(2023, false, "§2023:14.9.4.3 SR3")]
-    [InlineData(2023, true, "§2023:14.9.4.3 SR3")]
-    public void FunctionIdentifierByContent_IsRefusedInBothModes(int edition, bool permissive, string rule)
+    [InlineData(2002, "§2002:14.8.4.2 SR3")]
+    [InlineData(2014, "§2014:14.9.4.2 SR3")]
+    [InlineData(2023, "§2023:14.9.4.3 SR3")]
+    public void FunctionIdentifierByContent_IsRefusedUnderStrict_AndAcceptedWithAWarningWithoutIt(int edition, string rule)
     {
-        var (ok, errors, warnings) = EditionHarness.CompileFull(FunctionProgram, edition, permissive);
-        Assert.False(ok, "a function-identifier references no data item of a section");
-        Assert.Equal(6, errors.Count(e => e.Code == "COBOL1677" && e.Message.Contains("the function's value") && e.ToString().Contains(rule)));
-        Assert.Equal(6, errors.Count);
-        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1677");
+        bool Names(Diagnostic d) => d.Code == "COBOL1677" && d.Message.Contains("the function's value") && d.ToString().Contains(rule);
+        var (strictOk, strictErrors, _) = EditionHarness.CompileFull(FunctionProgram, EditionHarness.Strict(edition));
+        Assert.False(strictOk, "a function-identifier references no data item of a section");
+        Assert.Equal(6, strictErrors.Count(Names));
+        Assert.Equal(6, strictErrors.Count);
+        foreach (bool permissive in (bool[])[false, true])
+        {
+            var (ok, errors, warnings) = EditionHarness.CompileFull(FunctionProgram, edition, permissive);
+            Assert.True(ok, string.Join("\n", errors));
+            Assert.Equal(6, warnings.Count(Names));
+        }
     }
 
     /// <summary>§1985:X.5.2.3 SR4, "Identifier-2 must not be a function-identifier": COBOL-85 refuses it in both modes too.</summary>

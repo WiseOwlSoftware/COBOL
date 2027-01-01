@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.4.3.8.2.3 SR4](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr4) / [§1985:VII.2.5.3 SR2](../../../standard/1985/section-vii/#vii-2-5-3-sr2)
 
 The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO [§2023:12.4.5.8.3](../../../standard/2023/clause-12/#12-4-5-8-3)): SR1 — it shall not be subject to any OCCURS clauses; SR2 — it shall reference a two-character data item of the category alphanumeric, defined in the working-storage, local-storage, or linkage section; SR3 — it shall not reference a dynamic-length elementary item or a variable-length group (from COBOL-2014); SR4 — it shall not be subject to a BASED clause (from COBOL-2023: COBOL-2002 and COBOL-2014 have no such rule, and the status goes to the item the address refers to). The site names the rule it caught.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A FILE STATUS item that is a two-digit integer of USAGE DISPLAY: `PIC 99`. An item with an OCCURS or a BASED clause stays refused. The two digits of the I-O status are stored in it.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -36,7 +42,7 @@ To fix it, describe the status item as `PIC XX` in the Working-Storage Section, 
 <!-- hand:example -->
 This program describes its status item as numeric:
 
-```cobol edition=85 format=fixed expect=COBOL2455
+```cobol edition=85 format=fixed option=strict expect=COBOL2455
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FSTAT.
        ENVIRONMENT DIVISION.

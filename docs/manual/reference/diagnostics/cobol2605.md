@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** Line sequential files (ORGANIZATION LINE SEQUENTIAL) are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 The file description entry of a LINE SEQUENTIAL file specifies a BLOCK CONTAINS clause or a RECORD CONTAINS clause. ISO [§2023:13.4.5.3 SR4](../../../standard/2023/clause-13-4/#13-4-5-3-sr4): "If the LINE SEQUENTIAL phrase of the ORGANIZATION clause of the sequential format of the 12.4.5, File control entry is specified neither the BLOCK CONTAINS clause nor the RECORD CONTAINS clause shall be specified." A line sequential record's length is set by its line delimiter ([§2023:9.1.7.2](../../../standard/2023/clause-9/#9-1-7-2)). The variable-length RECORD IS VARYING clause is not a RECORD CONTAINS clause and remains available ([§2023:14.9.51.4 GR22](../../../standard/2023/clause-14-9-51/#14-9-51-4-gr22) describes a line sequential file whose RECORD clause has the DEPENDING phrase).
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: BLOCK CONTAINS or RECORD CONTAINS in the file description entry of a line sequential file. The clause has no effect; the record descriptions give the size of a line.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -34,7 +40,7 @@ To fix it, remove the clause. The record description entries set the record area
 <!-- hand:example -->
 This program gives a line sequential file a RECORD CONTAINS clause:
 
-```cobol edition=2023 format=fixed expect=COBOL2605
+```cobol edition=2023 format=fixed option=strict expect=COBOL2605
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LSBLOCK.
        ENVIRONMENT DIVISION.

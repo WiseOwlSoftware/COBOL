@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them.
 
 A CALL statement's argument or returning item is described with the ANY LENGTH clause. [§2023:14.9.4.3 SR11](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr11): "Identifier-2 and identifier-3 shall not be described with the ANY LENGTH clause."; SR18: "Identifier-4 shall not be described with the ANY LENGTH clause."
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: An item described with ANY LENGTH as an argument of a CALL that names no program-prototype. The item is passed with the length it has.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -40,7 +46,7 @@ program-prototype, an ANY LENGTH item may be passed BY REFERENCE.
 <!-- hand:example -->
 This contained program passes its ANY LENGTH parameter on to another program:
 
-```cobol edition=2023 format=fixed expect=COBOL5981
+```cobol edition=2023 format=fixed option=strict expect=COBOL5981
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTER.
        DATA DIVISION.

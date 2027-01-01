@@ -1,6 +1,6 @@
 ---
 title: "COBOL3147"
-description: "A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the message names the rule and says what the…"
+description: "A source form that the standard does not have is accepted because its meaning is clear: the message names the rule and says what the program does."
 sidebar:
   order: 649
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)
 - **At `--std 85`:** ANSI X3.23-1985 asks for no warning mechanism for violations of its formats and rules. The message names the 1985 rule the source breaks.
 
-A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the message names the rule and says what the program does. Without --compat the same source is a syntax error. The conformance statement lists the forms (section 3.14).
+A source form that the standard does not have is accepted because its meaning is clear: the message names the rule and says what the program does. With --strict the same source is a syntax error. The conformance statement lists the forms (section 3.14).
 <!-- /generated:summary -->
 
 ## Cause and fix

@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.6.2.2](../../../standard/1985/section-vi-6/#vi-6-2-2)
 
 An arithmetic operator (+ - * / **), a concatenation operator (&amp;) or an invocation operator (::) is not immediately preceded and followed by a separator space (a unary arithmetic operator may instead touch a left parenthesis).
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: An operator with no space beside it: `COMPUTE N = A+B`, `IF A=B`. A hyphen between two words stays part of one word. The operator is read as if a space stood on each side of it.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -44,7 +50,7 @@ To fix it, write a space before and after the operator.
 <!-- hand:example -->
 This program writes `+` with no space on either side:
 
-```cobol edition=85 format=fixed expect=COBOL2993
+```cobol edition=85 format=fixed option=strict expect=COBOL2993
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPSPACE.
        DATA DIVISION.

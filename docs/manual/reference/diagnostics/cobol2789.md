@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:VI.5.8.2](../../../standard/1985/section-vi-5/#vi-5-8-2)
 
 An OCCURS clause in a data description entry is in none of ISO [§2023:13.18.38.2](../../../standard/2023/clause-13-18-38/#13-18-38-2)'s formats for one: Format 1 `OCCURS integer-2 TIMES`, Format 2 `OCCURS integer-1 TO integer-2 TIMES DEPENDING ON data-name-1` (no part of it optional), or Format 4 `OCCURS DYNAMIC [ CAPACITY IN data-name-3 ] [ FROM integer-4 ] [ TO integer-5 ] [ INITIALIZED ]` (each phrase once, in that order, [§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1)), each followed by its KEY and INDEXED BY phrases. The optional TO, the optional DEPENDING and the STEP phrase belong to Format 3, the report writer's.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: DEPENDING ON without integer-1 TO: `OCCURS 5 DEPENDING ON N`. The table has as many elements as the item says, up to the number written.
 <!-- /generated:summary -->
 
 ## Cause and fix

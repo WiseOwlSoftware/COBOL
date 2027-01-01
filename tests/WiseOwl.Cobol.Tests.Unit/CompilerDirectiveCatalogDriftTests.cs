@@ -664,7 +664,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         var bag = new DiagnosticBag();
         ManipulatedText.Of(
             $"{before}>>IF {condition}\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
-            dialectLevel: edition, permissive: permissive);
+            dialectLevel: edition, acceptance: permissive ? Acceptance.Permissive : Acceptance.Default);
         return bag.Diagnostics;
     }
 

@@ -165,7 +165,7 @@ public sealed partial class RefusedOperandSecondMessageTests
             01  X PIC 9.
             PROCEDURE DIVISION.
                 GOBACK.
-            """, edition).Select(d => d.Code));
+            """, EditionHarness.Strict(edition)).Select(d => d.Code));
     }
 
     /// <summary>The diagnostics of a source that does not parse stand in source order, whichever stage found each: the category

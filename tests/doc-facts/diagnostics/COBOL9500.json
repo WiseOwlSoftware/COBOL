@@ -9,5 +9,22 @@
       "rule": "ISO §2023:14.9.4.2 Formats 1 and 2",
       "no1985Rule": "Every spelling this descriptor refuses (BY VALUE, a literal or expression argument, OMITTED) is a 2002 construct gated at --std 85 (call-by-value-2002, call-literal-expression-argument-2002, omitted-arguments-2002); the 1985 CALL statement prints one USING list of identifier-2 BY REFERENCE or BY CONTENT (§1985:X.5.2.2), and each operand must be a data item (§1985:X.5.2.3 SR3)."
     }
+  ],
+  "relaxed": [
+    {
+      "id": "call-argument-literal",
+      "accepted": "A literal or a figurative constant in the USING phrase of a CALL that names no program-prototype, after BY CONTENT, BY REFERENCE or no phrase. An expression stays refused.",
+      "effect": "the value of the literal is passed in storage of its own: a numeric literal is converted to the parameter, and any other literal is its characters. What the called program stores in it is lost."
+    },
+    {
+      "id": "call-argument-omitted",
+      "accepted": "OMITTED as an argument of a CALL that names no program-prototype.",
+      "effect": "nothing is passed for the parameter, and the called program finds the condition `IS OMITTED` true of it."
+    },
+    {
+      "id": "call-by-value",
+      "accepted": "BY VALUE in a CALL that names no program-prototype, of an integer literal, a numeric function, or an item of class numeric, object or pointer.",
+      "effect": "the value is converted to the parameter, which the called program must describe with BY VALUE."
+    }
   ]
 }

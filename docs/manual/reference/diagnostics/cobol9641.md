@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.6.4.1.2](../../../standard/1985/section-iv/#iv-6-4-1-2)
 
 A separator period in the procedure division ends no statement. A sentence is a sequence of one or more statements, the last of which is ended by a separator period ([§2023:14.5.1](../../../standard/2023/clause-14-5/#14-5-1)). Remove the period, or write CONTINUE before it.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: A period that ends no statement or entry: a second period, or a period alone. The period is ignored.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -37,7 +43,7 @@ To fix it, remove the extra period. Where a paragraph is meant to do nothing, wr
 <!-- hand:example -->
 This program has a stray period on a line of its own:
 
-```cobol edition=85 format=fixed expect=COBOL9641
+```cobol edition=85 format=fixed option=strict expect=COBOL9641
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STRAY.
        DATA DIVISION.

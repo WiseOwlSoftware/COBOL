@@ -281,9 +281,9 @@ it names. When that line is printed whole as written, a caret marks the column; 
 the column and the message, continued under itself when it is longer than the page is wide:
 
 ```text
-     5         5        01 BIG PIC 9(32).
+     5         5        01 BIG PIC 9(40).
                         ^
-                 ==> error COBOL0801 (col 8): data item 'BIG' (PICTURE 9(32)) has 32 digit
+                 ==> error COBOL0801 (col 8): data item 'BIG' (PICTURE 9(40)) has 40 digit
                      positions; ISO/IEC 1989 limits a numeric item to 31 digit positions (ISO
                      §2023:13.18.40.3 SR14)
 ```
@@ -298,7 +298,7 @@ messages, then every diagnostic in listing order with its listing line, file, li
 ```text
 Errors: 1   Warnings: 0   Information: 0
 
-     5  error COBOL0801 demo.cob(5,8): data item 'BIG' (PICTURE 9(32)) has 32 digit positions;
+     5  error COBOL0801 demo.cob(5,8): data item 'BIG' (PICTURE 9(40)) has 40 digit positions;
         ISO/IEC 1989 limits a numeric item to 31 digit positions (ISO §2023:13.18.40.3 SR14)
 ```
 

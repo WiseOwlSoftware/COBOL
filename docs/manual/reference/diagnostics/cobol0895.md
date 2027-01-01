@@ -62,7 +62,7 @@ This program exchanges comma and period, then writes a literal with a period:
 
 This one writes a comma in a literal without the clause:
 
-```cobol edition=85 format=fixed expect=COBOL0895
+```cobol edition=85 format=fixed option=strict expect=COBOL0895
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DECLIT.
        DATA DIVISION.

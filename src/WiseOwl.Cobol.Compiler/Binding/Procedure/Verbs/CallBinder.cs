@@ -72,7 +72,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         else if (call.callReturningPhrase() is { } rp)
         {
             if (rp.GIVING() is not null)
-                using (ctx.Edition.At(rp)) ctx.Edition.Extension(ExtensionIds.CallGiving, "CALL ... GIVING");
+                using (ctx.Edition.At(rp)) ctx.Edition.Extension(ExtensionIds.CallGiving, "the GIVING phrase of the CALL statement");
             // call-returning-2002: the VersionConformancePass owns the edition gate.
             // Identifier-3 is a pure receiver: the chokepoint's screens apply.
             // A RETURNING identifier that is no data reference (SELF, NULL, an address-identifier, a view) was refused

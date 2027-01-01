@@ -9,5 +9,12 @@
       "rule": "ISO §2023:13.18.2.3 SR2",
       "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
     }
+  ],
+  "relaxed": [
+    {
+      "id": "any-length-in-outermost-program",
+      "accepted": "ANY LENGTH for a formal parameter of an outermost program.",
+      "effect": "the item has the length of the argument the caller passes."
+    }
   ]
 }

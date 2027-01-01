@@ -19,6 +19,12 @@ sidebar:
 - **At `--std 85`:** [§1985:IV.2.1.4](../../../standard/1985/section-iv/#iv-2-1-4) / [§1985:VI.6.13.2](../../../standard/1985/section-vi-6/#vi-6-13-2)
 
 An imperative-statement operand that the general format leaves unbracketed was written empty.
+
+### Accepted with a warning
+
+The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
+
+- With no option: An inline PERFORM with no statement before END-PERFORM. The loop runs with no statement in it: the operands of VARYING change and the condition is tested.
 <!-- /generated:summary -->
 
 ## Cause and fix

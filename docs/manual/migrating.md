@@ -82,7 +82,7 @@ place: the program may do something else than its author meant.
 | an `IF` with no `END-IF` inside an inline `PERFORM` | The statement ends where the phrase or the statement that holds it ends |
 | `PIC X(3) VALUE "ABCDE"` | The characters beyond the size of the item are left out |
 | `STRING` of a `PIC 9(3)V99` item | Its digits are sent and no decimal point |
-| a numeric or edited RECORD KEY | The records are ordered by the bytes of the key as it is stored. Keys of zero and above are in the order of their values, and negative keys are not |
+| a numeric or edited RECORD KEY | The records are ordered by the bytes of the key as it is stored. Keys of zero and above are in the order of their values, and negative keys are not. A key described with S and without SIGN SEPARATE needs `--compat gnucobol` (or `--sign-encoding ascii`) for that order |
 | a record larger than its RECORD CONTAINS clause | The records of the file have the size of the largest record description |
 
 Section 3.14 of the conformance statement has the whole list, with the rule and the standard form for each. Three things to know:
@@ -95,7 +95,7 @@ Section 3.14 of the conformance statement has the whole list, with the rule and 
 
 This program breaks four rules whose meaning is clear. It compiles with warnings:
 
-```cobol title="miggnu.cob" edition=2023 format=fixed expect=COBOL2633,COBOL2993,COBOL5506
+```cobol title="miggnu.cob" edition=2023 format=fixed expect=COBOL0901,COBOL2404,COBOL2633,COBOL2993
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TEST.
        DATA DIVISION.

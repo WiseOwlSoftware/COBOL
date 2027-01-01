@@ -75,9 +75,10 @@
      "edition": 2023,
      "format": "fixed",
      "expect": [
+      "COBOL0901",
+      "COBOL2404",
       "COBOL2633",
-      "COBOL2993",
-      "COBOL5506"
+      "COBOL2993"
      ],
      "stdout": "N IS 004\n"
     }

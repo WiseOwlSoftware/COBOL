@@ -9,5 +9,12 @@
       "rule": "ISO §2023:13.18.43.3 SR6",
       "rule1985": "§1985:VII.3.8.3 SR4"
     }
+  ],
+  "relaxed": [
+    {
+      "id": "record-depending-on-signed-item",
+      "accepted": "A signed integer item in the DEPENDING ON phrase of the RECORD clause: `PIC S9(4) COMP`.",
+      "effect": "the item holds the length of the record, as an unsigned one does."
+    }
   ]
 }

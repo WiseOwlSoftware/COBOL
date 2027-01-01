@@ -9,5 +9,12 @@
       "rule": "ISO §2023:13.4.5.3 SR4",
       "no1985Rule": "Line sequential files (ORGANIZATION LINE SEQUENTIAL) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
+  ],
+  "relaxed": [
+    {
+      "id": "line-sequential-record-contains",
+      "accepted": "BLOCK CONTAINS or RECORD CONTAINS in the file description entry of a line sequential file.",
+      "effect": "the clause has no effect; the record descriptions give the size of a line."
+    }
   ]
 }
