@@ -64,7 +64,12 @@ public sealed class CommitControlWalkTests : SequentialCommitControlHarness
         private readonly List<string> _said = [];
         private int _next;
 
-        internal Walk(string directory, int seed, int files, int connectorsOnAFile)
+        /// <param name="directory">The directory of the files.</param>
+        /// <param name="otherPath">The path by which every second connector of a file finds the directory.</param>
+        /// <param name="seed">The number of the walk.</param>
+        /// <param name="files">How many files there are.</param>
+        /// <param name="connectorsOnAFile">How many connectors each file has.</param>
+        internal Walk(string directory, string otherPath, int seed, int files, int connectorsOnAFile)
         {
             _random = new(seed);
             _line = _random.Next(3) == 0;
@@ -85,7 +90,7 @@ public sealed class CommitControlWalkTests : SequentialCommitControlHarness
                     var sharing = connectorsOnAFile > 1 ? FileSharing.AllOther : _random.Next(3) switch { 0 => FileSharing.NoOther, 1 => FileSharing.ReadOnly, _ => FileSharing.AllOther };
                     var connector = new ModelConnector($"{(char)('F' + _connectors.Count)}", file, sharing);
                     _connectors.Add(connector);
-                    _registry.Registration.Register(connector.Name, file.Path, recordWidth: 2, lineSequential: _line, optional: _optional, varyMin: -1, varyMax: -1, edition: 2023);
+                    _registry.Registration.Register(connector.Name, c % 2 == 0 ? file.Path : System.IO.Path.Combine(otherPath, $"f{i}.dat"), recordWidth: 2, lineSequential: _line, optional: _optional, varyMin: -1, varyMax: -1, edition: 2023);
                     _registry.Sharing.RegisterSharing(connector.Name, sharing, LockModeRequiredBy(sharing), multiple: false);
                     _registry.Transactions.RegisterCommitControl(connector.Name);
                 }
@@ -290,21 +295,27 @@ public sealed class CommitControlWalkTests : SequentialCommitControlHarness
     }
 
     [Theory]
-    [InlineData(1, 1)]
-    [InlineData(1, 2)]
-    [InlineData(2, 1)]
-    public void Random_statements_do_what_the_reference_says(int files, int connectorsOnAFile)
+    [InlineData(1, 1, false)]
+    [InlineData(1, 2, false)]
+    [InlineData(1, 2, true)]
+    [InlineData(2, 1, false)]
+    public void Random_statements_do_what_the_reference_says(int files, int connectorsOnAFile, bool byTwoPaths)
     {
-        string root = ScratchDirectory.Create("walk-");
+        string root = ScratchDirectory.Create("walk-"), links = ScratchDirectory.Create("walk-by-"), other = byTwoPaths ? Path.Combine(links, "other") : root;
+        if (byTwoPaths) LinkDirectory(other, root);
         try
         {
             for (int seed = 0; seed < 250; seed++)
             {
                 string directory = Directory.CreateDirectory(Path.Combine(root, $"{seed}")).FullName;
-                try { new Walk(directory, seed, files, connectorsOnAFile).Run(statements: 45); }
+                try { new Walk(directory, Path.Combine(other, $"{seed}"), seed, files, connectorsOnAFile).Run(statements: 45); }
                 catch (InvalidOperationException e) { throw new InvalidOperationException($"seed {seed}: {e.Message}\n{e.InnerException!.Message}", e.InnerException); }
             }
         }
-        finally { ScratchDirectory.Remove(root); }
+        finally
+        {
+            ScratchDirectory.Remove(links);
+            ScratchDirectory.Remove(root);
+        }
     }
 }

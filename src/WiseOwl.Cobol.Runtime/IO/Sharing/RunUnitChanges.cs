@@ -4,8 +4,8 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
-/// <summary>The run unit's transaction as it stands: its id, and its changes to each physical file (<see cref="FileChanges"/>), found by the file's path as every table of the run unit
-/// finds a physical file (<see cref="HostFile.PhysicalFileComparer"/>). And the logs of the files that it commits to (<see cref="Logs"/>), which it keeps from one COMMIT to the next.</summary>
+/// <summary>The run unit's transaction as it stands: its id, and its changes to each physical file (<see cref="FileChanges"/>), found by any path that leads to the file
+/// (<see cref="OfFull"/>). And the logs of the files that it commits to (<see cref="Logs"/>), which it keeps from one COMMIT to the next.</summary>
 /// <param name="medium">The run unit's host medium.</param>
 /// <param name="nextOrder">Draws the place of a file in the order in which the run unit came to its files.</param>
 internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
@@ -28,6 +28,10 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
 
     private readonly Dictionary<string, FileChanges> _files = new(HostFile.PhysicalFileComparer);
     private readonly Dictionary<PhysicalFileIdentity, FileChanges> _byIdentity = [];
+    private readonly Dictionary<LogLockPlace, FileChanges> _byPlace = [];
+
+    /// <summary>Where the paths lead by which the transaction has no changes, asked of the host once in a transaction.</summary>
+    private readonly Dictionary<string, (LogLockPlace Place, PhysicalFileIdentity? Identity)> _whereTo = new(HostFile.PhysicalFileComparer);
     private TransactionId? _id;
 
     /// <summary>The files that the run unit leaves at the end of the COMMIT or ROLLBACK, unless it has them open then: those that it has changed or closed.</summary>
@@ -52,8 +56,23 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal FileChanges? Of(string hostPath) =>
         _files.Count == 0 || hostPath.Length == 0 ? null : OfFull(Path.GetFullPath(hostPath));
 
-    /// <summary><see cref="Of"/> for an absolute path.</summary>
-    internal FileChanges? OfFull(string fullPath) => _files.GetValueOrDefault(fullPath);
+    /// <summary><see cref="Of"/> for an absolute path. Another path leads to the same file when it is the same name in the same directory, which a link or a junction gives several paths, or a hard link.
+    /// The transaction's file that is removed, or not there yet for others, is that of its name only: another hard link names what the removal leaves.</summary>
+    internal FileChanges? OfFull(string fullPath)
+    {
+        if (_files.Count == 0) return null;
+        if (_files.TryGetValue(fullPath, out var changes)) return changes;
+        if (!_whereTo.TryGetValue(fullPath, out var where)) _whereTo[fullPath] = where = (PlaceOf(fullPath), HostFile.IdentityAt(fullPath));
+        if (!_byPlace.TryGetValue(where.Place, out changes)) changes = OfIdentity(where.Identity);
+        if (changes is null) return null;
+        changes.Names.Add(fullPath);
+        return _files[fullPath] = changes;
+    }
+
+    private static LogLockPlace PlaceOf(string fullPath) => LogLockPlace.Of(SidecarLockFiles.LockDirectoryOf(fullPath));
+
+    private FileChanges? OfIdentity(PhysicalFileIdentity? identity) =>
+        identity is { } file && _byIdentity.TryGetValue(file, out var changes) && changes.Changes is { Removed: null, Created: null } && HostFile.IdentityAt(changes.HostPath) == file ? changes : null;
 
     /// <summary>The changes to the physical file at <paramref name="hostPath"/>, begun when there are none. A file that the transaction already changes by another name is that file.</summary>
     /// <param name="hostPath">The physical file's path as the connector has it.</param>
@@ -62,9 +81,10 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     {
         if (Of(hostPath) is { } standing) return standing;
         string full = Path.GetFullPath(hostPath);
-        if (identity is not { } file || !_byIdentity.TryGetValue(file, out var changes) || changes.Changes is not { Removed: null, Created: null } || HostFile.IdentityAt(changes.HostPath) != file)
+        if (OfIdentity(identity) is not { } changes)
         {
-            changes = new(Medium, full, nextOrder());
+            var place = PlaceOf(full);
+            changes = _byPlace[place] = new(Medium, full, nextOrder()) { FoundAt = (place, identity) };
             if (identity is { } own) _byIdentity[own] = changes;
         }
         changes.Names.Add(full);
@@ -112,7 +132,9 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal void End(FileChanges changes)
     {
         foreach (string path in changes.Names) _files.Remove(path);
-        foreach (var identity in _byIdentity.Where(f => ReferenceEquals(f.Value, changes)).Select(f => f.Key).ToArray()) _byIdentity.Remove(identity);
+        _byPlace.Remove(changes.FoundAt.Place);
+        if (changes.FoundAt.Identity is { } identity && ReferenceEquals(_byIdentity.GetValueOrDefault(identity), changes)) _byIdentity.Remove(identity);
+        if (_files.Count == 0) _whereTo.Clear();
         _toLeave.Add(changes.HostPath);
         changes.Dispose();
     }
@@ -152,6 +174,8 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         foreach (var changes in InOrder.ToArray()) changes.Dispose();
         _files.Clear();
         _byIdentity.Clear();
+        _byPlace.Clear();
+        _whereTo.Clear();
         _toLeave.Clear();
         foreach (string path in Logs.Paths)
             if (open.Contains(path)) Logs.Abandon(path);
@@ -160,7 +184,11 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     }
 
     /// <summary>The run unit's transaction is over: its next change begins another.</summary>
-    internal void NextTransaction() => _id = null;
+    internal void NextTransaction()
+    {
+        _id = null;
+        _whereTo.Clear();
+    }
 }
 
 /// <summary>The logs of the files to which a run unit commits, by the absolute path of the file, from its first COMMIT to a file until it has the file open no more. While it is a user of a log nobody

@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
@@ -20,9 +19,9 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
     /// <summary>A run unit with a file connector under commit control for each of the files.</summary>
     private static FileRegistry RunUnit(params string[] files) => RunUnit(static _ => false, recordWidth: 2, files);
 
-    private static FileRegistry RunUnit(Predicate<int> isRelative, int recordWidth, string[] files)
+    private static FileRegistry RunUnit(Predicate<int> isRelative, int recordWidth, string[] files, FaultHostMedium? medium = null)
     {
-        var registry = new FileRegistry();
+        var registry = medium is null ? new FileRegistry() : new FileRegistry { Medium = medium };
         for (int i = 0; i < files.Length; i++)
         {
             if (isRelative(i)) registry.Registration.RegisterRelative(Name(i), files[i], recordWidth, optional: false, FileAccessMode.Sequential, relativeKeyDigits: 0, varyMin: -1, varyMax: -1);
@@ -52,19 +51,6 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         string[] files = [.. Enumerable.Range(0, count).Select(i => Path.Combine(directory, $"f{i}.dat"))];
         foreach (string file in files) File.WriteAllBytes(file, []);
         return files;
-    }
-
-    /// <summary>A second name for a directory: a junction on Windows, which needs no right, and a symbolic link elsewhere.</summary>
-    private static void LinkDirectory(string name, string target)
-    {
-        if (!OperatingSystem.IsWindows())
-        {
-            Directory.CreateSymbolicLink(name, target);
-            return;
-        }
-        using var made = Process.Start(new ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", name, target]) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
-        made.WaitForExit();
-        Assert.Equal(0, made.ExitCode);
     }
 
     private static void InADirectory(Action<string> test)
@@ -115,6 +101,65 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         left = 1;
         using var log = medium.CreateHeldFile(place, "log-of-a-test");
         Assert.True(File.Exists(log.Name));
+    });
+
+    /// <summary>Programs that COMMIT without a pause take turns. Each of those that wait here is stopped in a pause, so it asks for nothing while the others go on: however often the holder gives the
+    /// lock back and asks for it again, and whoever comes new, nobody gets it before the one that came first.</summary>
+    [Fact]
+    public void Who_waits_for_a_lock_is_overtaken_by_nobody() => InADirectory(directory =>
+    {
+        const int Waiting = 4;
+        string place = SidecarLockFiles.LockDirectoryOf(Files(directory, 1)[0]);
+        var order = new List<int>();
+        var mayGoOn = new ManualResetEventSlim[Waiting];
+        var hasGone = new ManualResetEventSlim[Waiting];
+        var threads = new Thread[Waiting];
+        int overtaken = 0;
+        var held = Hold(TimeSpan.FromMinutes(1));
+        for (int i = 0; i < Waiting; i++)
+        {
+            int number = i;
+            using var waits = new ManualResetEventSlim();
+            (mayGoOn[i], hasGone[i]) = (new(), new());
+            threads[i] = new(() =>
+            {
+                SidecarLockFiles.PauseObserver.Value = retry =>
+                {
+                    if (retry < 2) return;   // the first pause of each place: it goes as far as it can
+                    waits.Set();
+                    mayGoOn[number].Wait();
+                    Thread.Sleep(1);
+                };
+                using var mine = Hold(TimeSpan.FromMinutes(1));
+                lock (order) order.Add(number);
+                hasGone[number].Set();
+            });
+            threads[i].Start();
+            waits.Wait();
+            for (int again = 0; again < 10; again++)
+            {
+                held?.Dispose();
+                held = TryHold();
+                if (held is not null) overtaken++;
+            }
+        }
+        held?.Dispose();
+        for (int i = Waiting - 1; i >= 0; i--)   // the last one asks first
+        {
+            mayGoOn[i].Set();
+            if (i > 0) Assert.False(hasGone[i].Wait(50));
+        }
+        foreach (var thread in threads) thread.Join();
+        Assert.Equal(0, overtaken);
+        Assert.Equal(Enumerable.Range(0, Waiting), order);
+
+        LogLock Hold(TimeSpan longest) => LogLock.Hold(HostMedium.Production, place, makes: true, longest)!;
+
+        LogLock? TryHold()
+        {
+            try { return Hold(TimeSpan.Zero); }
+            catch (LogLockTimeoutException) { return null; }
+        }
     });
 
     /// <summary>Two run units commit to the same two files, which each names through links whose order is the other way round. With an order of the names each held what the other one waited for. Of
@@ -305,4 +350,45 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         }
         Parallel.Invoke(Write, Read);
     });
+
+    /// <summary>A program dies at each step of a COMMIT, and another one adds a record. The COMMIT is whole or not there. By the same name its record stands first, because the other one finishes it
+    /// before it adds. By a hard link the other one does not find the log, so its own can come first (DESIGN-runtime-library 2.2.2.13); both are there, once.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_record_added_after_a_death_in_a_commit_stands_behind_it(bool byAHardLink)
+    {
+        var found = new HashSet<string>();
+        bool hasFired = true;
+        for (int step = 1; hasFired; step++)
+            InADirectory(directory =>
+            {
+                string file = Files(directory, 1)[0], other = byAHardLink ? Path.Combine(directory, "other.dat") : file;
+                File.WriteAllText(file, "zz");
+                if (byAHardLink) HardLink.Create(other, file);
+                var medium = new FaultHostMedium(FaultHostMedium.Fault.Die, step);
+                var dies = RunUnit(static _ => false, recordWidth: 2, [file], medium);
+                try
+                {
+                    dies.OpenStatic(Name(0), FileOpenMode.Extend);
+                    Write(dies, 0);
+                    dies.Transactions.Commit();
+                }
+                catch (FaultHostMedium.Death) { }
+                hasFired = medium.Fired;
+                medium.Kill();
+                var adds = RunUnit(other);
+                OpenAll(adds, 1);
+                Assert.Equal("00", adds.WriteShared(Name(0), TransferRecord.Undivided("cd"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                Assert.Null(adds.Transactions.Commit());
+                adds.CloseAll();
+                var reads = RunUnit(file);
+                reads.OpenStatic(Name(0), FileOpenMode.Input);
+                reads.CloseAll();
+                found.Add(File.ReadAllText(file));
+            });
+        Assert.Subset(new HashSet<string>(byAHardLink ? ["zzcd", "zzabcd", "zzcdab"] : ["zzcd", "zzabcd"]), found);
+        Assert.Contains("zzabcd", found);
+        Assert.Contains("zzcd", found);
+    }
 }

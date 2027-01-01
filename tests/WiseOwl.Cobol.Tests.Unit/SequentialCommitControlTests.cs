@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Diagnostics;
 using System.Text;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime.IO;
@@ -28,6 +29,19 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public abstract class SequentialCommitControlHarness
 {
+    /// <summary>A second name for a directory: a junction on Windows, which needs no right, and a symbolic link elsewhere.</summary>
+    private protected static void LinkDirectory(string name, string target)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Directory.CreateSymbolicLink(name, target);
+            return;
+        }
+        using var made = Process.Start(new ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", name, target]) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
+        made.WaitForExit();
+        Assert.Equal(0, made.ExitCode);
+    }
+
     /// <summary>A statement answered '30': the fatal EC-I-O-PERMANENT-ERROR of a file under commit control.</summary>
     private protected sealed class Fatal() : Exception("a statement answered '30' (fatal: item 8's ROLLBACK follows)");
 
