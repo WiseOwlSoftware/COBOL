@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Tests.Unit.Store;
 using static WiseOwl.Cobol.Tests.Shared.FileHarness;
 
 namespace WiseOwl.Cobol.Tests.Unit.CommitProof;
@@ -73,7 +72,7 @@ internal sealed class CommitRun
     private readonly Schedule _schedule;
     private readonly string _directory = ScratchDirectory.Create("interleaved-");
     private readonly FaultHostMedium.Machine _machine = new();
-    private readonly MemoryPageMedium?[] _pages;
+    private readonly ScenePages _pages;
     private readonly string[] _paths;
     private readonly List<Commit> _commits = [];
     private readonly List<string> _wrong = [];
@@ -88,8 +87,9 @@ internal sealed class CommitRun
     private CommitRun(CommitScene scene, Schedule schedule)
     {
         (_scene, _schedule) = (scene, schedule);
-        _pages = [.. scene.Files.Select(static f => f is FileOrg.Sequential ? null : new MemoryPageMedium())];
-        _paths = NamesInOrder();
+        _pages = new(_machine);
+        _paths = ScenePages.Names(_directory, scene.Files.Length);
+        ScenePages.MakeInOrder(_paths, scene.AreEndsInOrder);
         foreach (var (plan, unit) in scene.Units.Select(static (p, i) => (p, i))) _commits.AddRange(plan.Commits.Select((files, c) => new Commit(plan, files, RecordOf(unit, c), scene.PerCommit)));
         _there = [.. Enumerable.Range(1000, scene.Fill).Append(1), .. scene.Rewrites ? _commits.SelectMany(static c => c.Records) : []];
     }
@@ -105,32 +105,18 @@ internal sealed class CommitRun
 
     private static int RecordOf(int unit, int commit) => (10 * (unit + 1)) + commit + 1;
 
-    /// <summary>Make the files, so that the locks of their logs and their identities, which say in what order a COMMIT takes the two, are as the scene wants them.</summary>
-    private string[] NamesInOrder()
-    {
-        string[] names = [.. Enumerable.Range(0, _scene.Files.Length).Select(i => Path.Combine(_directory, $"f{i}.dat")).OrderBy(static f => LogLockPlace.Of(SidecarLockFiles.LockDirectoryOf(f)))];
-        string[] made = [.. names.Select(static n => n + ".new")];
-        foreach (string file in made) File.WriteAllBytes(file, []);
-        made = [.. made.OrderBy(static f => HostFile.IdentityAt(f), Comparer<PhysicalFileIdentity?>.Create(PhysicalFileIdentity.Order))];
-        for (int i = 0; i < names.Length; i++) File.Move(made[_scene.AreEndsInOrder ? i : names.Length - 1 - i], names[i]);
-        return names;
-    }
-
     private RunResult Run()
     {
         var decisions = new Decisions(_schedule);
         var all = new Interleaving(decisions, _directory, _machine)
         {
-            WhenThePowerFails = survives =>
-            {
-                foreach (var pages in _pages) pages?.PowerLoss(_ => survives());
-            },
+            WhenThePowerFails = _pages.LosePower,
         };
         MakeTheContent();
         for (int unit = 0; unit < _scene.Units.Length; unit++) Add(all, unit);
         all.Run();
         _wrong.AddRange(all.Failures);
-        if (!decisions.IsSpent) _wrong.Add("the run did not repeat itself");
+        if (decisions.Missed is { } missed) _wrong.Add(missed);
         if (_wrong.Count == 0) Judge();
         return new(decisions, _wrong, all.Trace);
     }
@@ -144,9 +130,9 @@ internal sealed class CommitRun
             foreach (int n in _there) Require(registry, file, "WRITE", Write(registry, Name(file), _scene.Files[file], n, Seed));
         }
         registry.CloseAll();
-        for (int file = 0; file < _scene.Files.Length; file++)   // what was there is on the medium
-            if (_pages[file] is { } pages) pages.Open("seed").Sync();
-            else using (var stream = new FaultHostMedium { On = _machine }.OpenAuxiliary(_paths[file], FileMode.Open, FileAccess.ReadWrite)) stream.Flush(flushToDisk: true);
+        _pages.Sync();   // what was there is on the medium
+        for (int file = 0; file < _scene.Files.Length; file++)
+            using (var stream = new FaultHostMedium { On = _machine }.OpenAuxiliary(_paths[file], FileMode.Open, FileAccess.ReadWrite)) stream.Flush(flushToDisk: true);
         new FaultHostMedium { On = _machine }.SyncDirectory(_directory);
     }
 
@@ -161,13 +147,9 @@ internal sealed class CommitRun
         return registry;
     }
 
-    private void Open(FileRegistry registry, int file, FileOpenMode mode, Func<IPageMedium, IPageMedium>? stepping = null)
+    private void Open(FileRegistry registry, int file, FileOpenMode mode, Interleaving.Actor? actor = null)
     {
-        IPageMedium Pages(int of) => _pages[of]!.Open(Guid.NewGuid().ToString("N")) is var pages && stepping is not null ? stepping(pages) : pages;
-        PageMediumObserver.AtPath = path => Array.IndexOf(_paths, path) is >= 0 and var of && _pages[of] is not null ? Pages(of) : null;
-        if (_pages[file] is not null) PageMediumObserver.Value = _ => Pages(file);
-        try { registry.OpenStatic(Name(file), mode); }
-        finally { PageMediumObserver.Value = null; }
+        _pages.Open(registry, _scene.Files[file], _paths[file], actor, () => registry.OpenStatic(Name(file), mode));
         Require(registry, file, $"OPEN {mode}", registry.Status(Name(file)));
     }
 
@@ -189,26 +171,24 @@ internal sealed class CommitRun
         var plan = _scene.Units[unit];
         var commits = _commits.Where(c => c.Name[0] == plan.Name[0]).ToList();
         FileRegistry registry = null!;
-        Func<IPageMedium, IPageMedium> stepping = null!;
-        void OpenThem()
+        void OpenThem(Interleaving.Actor actor)
         {
             foreach (int file in plan.Opens)
-                Open(registry, file, commits.Count == 0 ? FileOpenMode.Input : _scene.Rewrites || _scene.Files[file] is not FileOrg.Sequential ? FileOpenMode.IO : FileOpenMode.Extend, stepping);
+                Open(registry, file, commits.Count == 0 ? FileOpenMode.Input : _scene.Rewrites || _scene.Files[file] is not FileOrg.Sequential ? FileOpenMode.IO : FileOpenMode.Extend, actor);
         }
 
         all.Add(plan.Name, plan.MayDie, _scene.StopsAtReads, actor =>
         {
-            stepping = pages => new SteppingPageMedium(pages, actor.Stop, () => actor.IsDead);
             registry = Registry(actor.Medium, isCovered: commits.Count > 0);
             if (plan.DiesDecided) actor.LogSyncsToLive = commits[0].Files.Length;   // one for each section, and the last of them decides
             if (_scene.IsSpoilt && commits.Count == 0) actor.BeforeItSyncs = CutTheTornEnd;
-            if (plan.IsOpenBefore) OpenThem();
+            if (plan.IsOpenBefore) OpenThem(actor);
         }, actor =>
         {
             try
             {
                 int began = all.Now;
-                if (!plan.IsOpenBefore) OpenThem();
+                if (!plan.IsOpenBefore) OpenThem(actor);
                 foreach (var commit in commits) Do(all, actor, registry, commit);
                 if (commits.Count == 0)
                     foreach (int file in plan.Opens) SeeThatNothingIsMissing(plan.Name, file, Contents(registry, file), began);
@@ -342,44 +322,4 @@ internal sealed class CommitRun
         }
         finally { PageMediumObserver.AtPath = null; }
     }
-}
-
-/// <summary>The pages of a store, whose every write, sync and truncation is a step of a run unit. Nothing of a dead one reaches them.</summary>
-internal sealed class SteppingPageMedium(IPageMedium inner, Action<string, bool> step, Func<bool> isDead) : IPageMedium
-{
-    private void Do(string what, Action operation)
-    {
-        step(what, true);
-        if (!isDead()) operation();
-    }
-
-    public long Length => inner.Length;
-
-    public void Read(uint page, Span<byte> destination) => inner.Read(page, destination);
-
-    public void Write(uint page, ReadOnlySpan<byte> source)
-    {
-        step($"write page {page}", true);
-        inner.Write(page, source);
-    }
-
-    public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => PageWiseMedium.WriteRun(this, first, pages);
-
-    public void ReadAt(long offset, Span<byte> destination) => PageWiseMedium.ReadAt(this, offset, destination);
-
-    public void WriteAt(long offset, ReadOnlySpan<byte> source) => PageWiseMedium.WriteAt(this, offset, source);
-
-    public void Allocate(long length)
-    {
-        if (length > inner.Length) Do("make room", () => inner.Allocate(length));
-    }
-
-    /// <summary>None: the log is written, so that every record of it is a step.</summary>
-    public ILogView? Map(long offset, int length, int? storedFrom) => null;
-
-    public void Sync() => Do("sync pages", inner.Sync);
-
-    public void SyncName() => Do("sync name", inner.SyncName);
-
-    public void SetLength(long bytes) => Do("setlength pages", () => inner.SetLength(bytes));
 }

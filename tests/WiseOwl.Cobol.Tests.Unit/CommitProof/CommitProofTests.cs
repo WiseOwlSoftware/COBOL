@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
-using System.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
@@ -11,11 +10,11 @@ namespace WiseOwl.Cobol.Tests.Unit.CommitProof;
 /// <summary>
 /// COMMITs of several run units over several files, in every order of their steps that a budget allows (<see cref="Interleaving"/>), with a run unit that dies at each step, a host that refuses each
 /// step, and a power failure at each step with the states of the disk that it permits. What is right is the standard's (<see cref="CommitRun"/>).
-/// <para>Each case makes as many of its runs as take seconds, spread over all. With <c>WISEOWL_COBOL_TEST_WHOLE_SWEEP</c> set (<see cref="Sweep"/>), it makes many more, and as many of a larger
+/// <para>Each case makes as many of its runs as take seconds, spread over all. With <c>WISEOWL_COBOL_TEST_WHOLE_SWEEP</c> set (<see cref="ProofTests.Sweep"/>), it makes many more, and as many of a larger
 /// budget, which takes hours. What is wrong is told with its schedule, and <c>CommitRun.Of(scene, Schedule.Parse("..."))</c> makes that run again.</para>
 /// </summary>
 [Trait("Host", "ReFS")]
-public sealed class CommitProofTests(ITestOutputHelper output)
+public sealed class CommitProofTests(ITestOutputHelper output) : ProofTests(output)
 {
     private static readonly int[] Both = [0, 1], All = [0, 1, 2];
 
@@ -50,31 +49,7 @@ public sealed class CommitProofTests(ITestOutputHelper output)
         ["one alone, one of each"] = new(OneOfEach, [Dies("D", All, All, All)]),
     };
 
-    /// <summary>Set in the environment for a change of the protocol: each case then makes as many runs as the variable says (200,000 when it says 1), and as many of a larger budget.</summary>
-    private static readonly string? Sweep = Environment.GetEnvironmentVariable("WISEOWL_COBOL_TEST_WHOLE_SWEEP");
-
-    /// <summary>The runs of a case that take seconds.</summary>
-    private const int Few = 200;
-
-    private void Prove(string scene, Budget budget, Budget larger, int most = Few)
-    {
-        if (Sweep is null)
-        {
-            Search(scene, budget, most, threads: 3);
-            return;
-        }
-        int wanted = int.TryParse(Sweep, out int said) && said > 1 ? said : 200_000;
-        Search(scene, budget, wanted, threads: 6);
-        Search(scene, larger, wanted, threads: 6);
-    }
-
-    private void Search(string scene, Budget budget, int most, int threads)
-    {
-        long started = Stopwatch.GetTimestamp();
-        var search = new ScheduleSearch(Scenes[scene], budget, most).Run(threads);
-        output.WriteLine($"{scene}, {budget}: {search}\n{Stopwatch.GetElapsedTime(started).TotalSeconds:F0} s");
-        Assert.True(search.Wrong.Count == 0, search.ToString());
-    }
+    private void Prove(string scene, Budget budget, Budget larger, int most = Few) => Prove(scene, s => CommitRun.Of(Scenes[scene], s), budget, larger, most);
 
     /// <summary>A run unit dies at any step, and two others go on, in any order of their steps with one that is stopped.</summary>
     [Theory]
@@ -137,8 +112,8 @@ public sealed class CommitProofTests(ITestOutputHelper output)
     [Fact]
     public void The_search_finds_a_reader_that_cuts_what_a_living_run_unit_writes()
     {
-        var search = new ScheduleSearch(Scenes["a living one and a reader, decided"] with { IsSpoilt = true }, new(Switches: 1), 1_000).Run(3);
-        output.WriteLine(search.ToString());
+        var search = new ScheduleSearch(s => CommitRun.Of(Scenes["a living one and a reader, decided"] with { IsSpoilt = true }, s), new(Switches: 1), 1_000).Run(3);
+        Output.WriteLine(search.ToString());
         Assert.True(search.IsWhole);
         Assert.NotEmpty(search.Wrong);
     }

@@ -22,24 +22,31 @@ internal readonly record struct Budget(int Switches = 0, int Deaths = 0, int Ref
         b.Switches <= Switches && b.Deaths <= Deaths && b.Refusals <= Refusals && b.PowerFailures <= PowerFailures && b.Survivors <= Survivors;
 }
 
-/// <summary>A run, as the decisions that were not the plain ones. It can be run again.</summary>
-internal sealed record Schedule((int At, int Option)[] Deviations)
+/// <summary>
+/// A run, as the decisions that were not the plain ones. It can be run again. A search tells them by their numbers. A test that keeps one tells them by their names, which a change of the runtime
+/// leaves as they are as long as the step itself is there: <c>D: sync log#0 [2] -> refused</c> is the second time that D was about to sync the first log.
+/// </summary>
+internal sealed record Schedule((int At, int Option)[] Deviations, (string At, string Option)[] Named)
 {
-    internal static readonly Schedule Plain = new([]);
+    internal static readonly Schedule Plain = new([], []);
 
-    internal Schedule With(int at, int option) => new([.. Deviations, (at, option)]);
+    internal Schedule With(int at, int option) => new([.. Deviations, (at, option)], []);
 
     /// <inheritdoc/>
     public override string ToString() => Deviations.Length == 0 ? "plain" : string.Join(' ', Deviations.Select(static d => $"{d.At}:{d.Option}"));
 
     internal static Schedule Parse(string text) =>
-        text == "plain" ? Plain : new([.. text.Split(' ').Select(static d => d.Split(':')).Select(static d => (int.Parse(d[0]), int.Parse(d[1])))]);
+        text == "plain" ? Plain
+        : text.Contains("->", StringComparison.Ordinal) ? new([], [.. text.Split("; ").Select(static d => d.Split(" -> ")).Select(static d => (d[0], d[1]))])
+        : new([.. text.Split(' ').Select(static d => d.Split(':')).Select(static d => (int.Parse(d[0]), int.Parse(d[1])))], []);
 }
 
 /// <summary>The decisions of one run, in the order in which they are asked for. What the schedule does not say is the plain course: option 0, which costs nothing.</summary>
 internal sealed class Decisions(Schedule schedule)
 {
     private int _next;
+    private readonly Dictionary<string, int> _times = [];
+    private readonly List<string> _deviations = [];
 
     /// <summary>What each decision of the run could have been, by its costs, and a number for all that the run had done before it.</summary>
     internal List<(Budget[] Costs, int Before)> Made { get; } = [];
@@ -47,16 +54,32 @@ internal sealed class Decisions(Schedule schedule)
     /// <summary>Gives the number for what the run has done so far.</summary>
     internal Func<int> Before { get; set; } = static () => 0;
 
-    internal int Of(params Budget[] costs)
+    /// <summary>The deviations by their names.</summary>
+    internal string Names => string.Join("; ", _deviations);
+
+    /// <summary>Decide what happens at <paramref name="at"/>, the name of this decision.</summary>
+    internal int Of(string at, params (string Name, Budget Cost)[] options)
     {
-        int taken = _next < schedule.Deviations.Length && schedule.Deviations[_next].At == Made.Count ? schedule.Deviations[_next++].Option : 0;
-        if (taken >= costs.Length) throw new InvalidOperationException($"decision {Made.Count} has {costs.Length} options and the schedule takes number {taken}: the run did not repeat itself");
-        Made.Add((costs, Before()));
+        _times[at] = _times.GetValueOrDefault(at) + 1;
+        string name = $"{at} [{_times[at]}]";
+        int taken = 0;
+        if (_next < schedule.Named.Length && schedule.Named[_next].At == name)
+        {
+            taken = Array.FindIndex(options, o => o.Name == schedule.Named[_next].Option);
+            if (taken < 0) throw new InvalidOperationException($"at '{name}' there is no '{schedule.Named[_next].Option}', only {string.Join(", ", options.Select(static o => o.Name))}");
+            _next++;
+        }
+        else if (_next < schedule.Deviations.Length && schedule.Deviations[_next].At == Made.Count) taken = schedule.Deviations[_next++].Option;
+        if (taken >= options.Length) throw new InvalidOperationException($"decision {Made.Count} has {options.Length} options and the schedule takes number {taken}: the run did not repeat itself");
+        if (taken > 0) _deviations.Add($"{name} -> {options[taken].Name}");
+        Made.Add(([.. options.Select(static o => o.Cost)], Before()));
         return taken;
     }
 
-    /// <summary>Whether every deviation of the schedule was made.</summary>
-    internal bool IsSpent => _next == schedule.Deviations.Length;
+    /// <summary>What the run did not come to of the schedule; null when it made every deviation.</summary>
+    internal string? Missed =>
+        _next < schedule.Named.Length ? $"the run did not come to '{schedule.Named[_next].At}': look for the schedule anew"
+        : _next < schedule.Deviations.Length ? "the run did not repeat itself" : null;
 }
 
 /// <summary>
@@ -77,10 +100,15 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
     private readonly SemaphoreSlim _stopped = new(0);
     private readonly Dictionary<string, string> _aliases = [];
     private int _releases;
-    private bool _hasLostPower;
+    /// <summary>The power has failed.</summary>
+    internal bool HasLostPower { get; private set; }
 
     /// <summary>The host has refused one of them something.</summary>
     internal bool HasRefused { get; private set; }
+
+    /// <summary>Whether another run unit than <paramref name="one"/> has not come to its end.</summary>
+    internal bool HasOthersThan(Actor one) => _actors.Exists(a => a != one && a.IsAlive);
+
     private int _done;
 
     /// <summary>The steps of all run units so far: the time of a run.</summary>
@@ -320,21 +348,21 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
             }
             bool goesOn = current.CanGoOn;
             if (!goesOn) current = _actors.Find(static a => a.CanGoOn)!;
-            List<(Budget Cost, Action Do)> options = [(default, () => Do(current, static a => a.Go(), ""))];
+            List<(string Name, Budget Cost, Action Do)> options = [("goes on", default, () => Do(current, static a => a.Go(), ""))];
             foreach (var other in _actors)
-                if (other != current && other.CanGoOn) options.Add((new(Switches: goesOn ? 1 : 0), () => Do(current = other, static a => a.Go(), "")));
+                if (other != current && other.CanGoOn) options.Add(($"{other.Name} goes on", new(Switches: goesOn ? 1 : 0), () => Do(current = other, static a => a.Go(), "")));
             if (current.CanBeRefused)
-                options.Add((new(Refusals: 1), () =>
+                options.Add(("refused", new(Refusals: 1), () =>
                 {
                     HasRefused = current.HasBeenRefused = true;
                     Do(current, static a => a.Refuse(), " REFUSED");
                 }));
             foreach (var one in _actors)
-                if (one.MayDie) options.Add((new(Deaths: 1), () => Do(one, static a => a.Die(), " DEAD BEFORE IT")));
-            options.Add((new(PowerFailures: 1), FailThePower));
-            options[decisions.Of([.. options.Select(static o => o.Cost)])].Do();
+                if (one.MayDie) options.Add(($"{one.Name} dies", new(Deaths: 1), () => Do(one, static a => a.Die(), " DEAD BEFORE IT")));
+            options.Add(("the power fails", new(PowerFailures: 1), FailThePower));
+            options[decisions.Of($"{current.Name}: {Alias(current.Next)}", [.. options.Select(static o => (o.Name, o.Cost))])].Do();
         }
-        if (!_hasLostPower && Failures.Count == 0 && decisions.Of(default, new(PowerFailures: 1)) == 1) FailThePower();
+        if (!HasLostPower && Failures.Count == 0 && decisions.Of("the end", ("nothing", default), ("the power fails", new(PowerFailures: 1))) == 1) FailThePower();
         KillThemAll();
     }
 
@@ -378,11 +406,11 @@ internal sealed class Interleaving(Decisions decisions, string directory, FaultH
     /// <summary>The medium has nothing of what was not synced, or all of it; and from that it may differ in single parts, or from one part on.</summary>
     private void FailThePower()
     {
-        _hasLostPower = true;
+        HasLostPower = true;
         Trace.Add("THE POWER FAILS");
         KillThemAll();
-        bool usually = decisions.Of(default, default) == 1;
-        bool Survives() => decisions.Of(default, new(Survivors: 1), new(Survivors: 1)) switch
+        bool usually = decisions.Of("what was not synced", ("is lost", default), ("is there", default)) == 1;
+        bool Survives() => decisions.Of("a part", ("as the others", default), ("not as the others", new(Survivors: 1)), ("from here on not as before", new(Survivors: 1))) switch
         {
             0 => usually,
             1 => !usually,

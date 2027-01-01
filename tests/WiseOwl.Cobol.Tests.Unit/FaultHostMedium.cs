@@ -60,10 +60,16 @@ internal sealed class FaultHostMedium : IHostMedium
         internal Dictionary<string, List<(long At, long Length)>> WrittenSinceARefusedSync { get; } = new(HostFile.PhysicalFileComparer);
 
         /// <summary>Where a removed file waits whose removal is not durable: a power loss brings back THAT file, with its identity.</summary>
-        internal Dictionary<string, string> Removed { get; } = new(HostFile.PhysicalFileComparer);
+        internal Dictionary<string, (string Waits, byte[] Bytes)> Removed { get; } = new(HostFile.PhysicalFileComparer);
 
         /// <summary>The path that a file had before it was given this one, where no directory has been made durable since: a power loss gives it the old one again.</summary>
         internal Dictionary<string, string> Moved { get; } = new(HostFile.PhysicalFileComparer);
+
+        /// <summary>The file at <paramref name="path"/> keeps its name from here on, whether its directory is made durable or not.</summary>
+        internal void NameIsDurable(string path)
+        {
+            if (Durable.TryGetValue(path, out var file)) file.Exists = true;
+        }
     }
 
     private readonly Disk _own = new();
@@ -253,7 +259,11 @@ internal sealed class FaultHostMedium : IHostMedium
             if (durable.Exists)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                if (OnDisk.Removed.Remove(path, out string? waits)) File.Move(waits, path, overwrite: true);
+                if (OnDisk.Removed.Remove(path, out var aside))
+                {
+                    File.Move(aside.Waits, path, overwrite: true);
+                    durable.Bytes = aside.Bytes;
+                }
                 File.WriteAllBytes(path, durable.Bytes);
             }
             else if (File.Exists(path)) File.Delete(path);
@@ -266,7 +276,7 @@ internal sealed class FaultHostMedium : IHostMedium
     {
         OnDisk.Durable[to] = new() { Exists = true, Bytes = OnDisk.Durable[from].Bytes };
         OnDisk.Durable[from].Exists = false;
-        if (OnDisk.Removed.Remove(to, out string? waits)) File.Delete(waits);
+        if (OnDisk.Removed.Remove(to, out var aside)) File.Delete(aside.Waits);
         OnDisk.Moved.Remove(to);
     }
 
@@ -361,8 +371,13 @@ internal sealed class FaultHostMedium : IHostMedium
         return () => dice.Next(2) == 0;
     }
 
+    /// <summary>The path of the file that a symbolic link at <paramref name="path"/> leads to, which may not be there: the medium has one file, whatever names lead to it.</summary>
+    private static string EndOf(string path) =>
+        new FileInfo(path) is { LinkTarget: not null } link ? link.ResolveLinkTarget(returnFinalTarget: true)!.FullName : path;
+
     private FileStream Open(string kind, string path, FileMode mode, FileAccess access, FileShare share, FileOptions options)
     {
+        path = EndOf(path);
         Track(path);
         if (access != FileAccess.Read) Operation(kind, path);
         else if (_dead) throw new Death();
@@ -412,7 +427,8 @@ internal sealed class FaultHostMedium : IHostMedium
         {
             string waits = Path.Combine(Path.GetTempPath(), $"wo-removed-{Guid.NewGuid():N}");
             File.Move(hostPath, waits);
-            OnDisk.Removed[hostPath] = waits;
+            OnDisk.Removed[hostPath] = (waits, OnDisk.Durable[hostPath].Bytes);
+            OnDisk.Durable[hostPath].Bytes = [];   // a file that is made there later has nothing of this one
         }
         else File.Delete(hostPath);
     }
@@ -430,7 +446,7 @@ internal sealed class FaultHostMedium : IHostMedium
             {
                 string waits = Path.Combine(Path.GetTempPath(), $"wo-removed-{Guid.NewGuid():N}");
                 HardLink.Create(waits, to);
-                OnDisk.Removed[to] = waits;
+                OnDisk.Removed[to] = (waits, OnDisk.Durable[to].Bytes);
             }
             OnDisk.Moved[to] = from;
         }
@@ -450,7 +466,7 @@ internal sealed class FaultHostMedium : IHostMedium
             if (HostFile.PhysicalFileComparer.Equals(Path.GetDirectoryName(path), directory))
             {
                 durable.Exists = File.Exists(path);
-                if (OnDisk.Removed.Remove(path, out string? waits)) File.Delete(waits);
+                if (OnDisk.Removed.Remove(path, out var aside)) File.Delete(aside.Waits);
             }
     }
 
