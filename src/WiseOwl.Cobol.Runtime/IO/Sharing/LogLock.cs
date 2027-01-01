@@ -30,14 +30,19 @@ internal sealed class LogLock : IDisposable
     {
         string path = Path.Combine(directory, FileName);
         long started = Environment.TickCount64;
+        bool IsOver() => Environment.TickCount64 - started > longest.TotalMilliseconds;
         for (int attempt = 0; ; attempt++)
         {
+            if (attempt > 0 && IsOver()) throw new LogLockTimeoutException(path);
             SidecarLockFiles.PauseBeforeRetry(Math.Min(attempt, 6));
             if (makes) HostFile.CreateLockDirectory(directory);
             FileStream file;
             try { file = medium.OpenTransient(path, FileMode.OpenOrCreate, FileAccess.ReadWrite); }
-            catch (DirectoryNotFoundException) when (!makes) { return null; }
-            catch (DirectoryNotFoundException) when (attempt < SidecarLockFiles.PublishAttempts) { continue; }   // its last user has just removed it
+            catch (IOException e) when (HostFaultClassifier.IsRemoved(e))   // its last user has removed it, or is removing it: then the name is there, and nothing can be made in it
+            {
+                if (makes) continue;
+                return null;
+            }
             RegionLocks? endpoint = null;
             bool isHeld = false;
             try
@@ -49,10 +54,10 @@ internal sealed class LogLock : IDisposable
                     var answer = endpoint.Hold(HostRegionLocks.LogLockByte, exclusive: true, wait: false);
                     if (answer is RegionLockResult.Unavailable) throw new IOException($"the host cannot lock '{path}', so it can carry no COMMIT on that file (DOC-A.1-75)");
                     if (answer is RegionLockResult.Ok) break;
-                    if (Environment.TickCount64 - started > longest.TotalMilliseconds) throw new LogLockTimeoutException(path);
+                    if (IsOver()) throw new LogLockTimeoutException(path);
                     SidecarLockFiles.PauseBeforeRetry(Math.Min(asked, 4));
                 }
-                isHeld = HostFile.IdentityAt(path) is { } there ? there == HostFile.IdentityOf(file.SafeFileHandle) : File.Exists(path);
+                isHeld = HostFile.LeadsTo(path, file.SafeFileHandle) && File.Exists(path);   // the second question is for a host that gives no identity
                 if (isHeld) return new(medium, directory, file, endpoint);
             }
             finally

@@ -20,6 +20,7 @@ internal sealed class PowerFailureRedo
 
     private readonly IHostMedium _medium;
     private readonly TransactionLog _log;
+    private readonly IReadOnlyList<LogSection> _sections;
     private readonly PlainFile _file;
     private readonly string _hostPath;
     private readonly RecordForm _form;
@@ -40,18 +41,25 @@ internal sealed class PowerFailureRedo
 
     private readonly record struct PlacedRewrite(int Section, LoggedRewrite Rewrite);
 
-    internal PowerFailureRedo(IHostMedium medium, string hostPath, TransactionLog log, PlainFile file)
+    /// <summary>Bring the file to what the COMMITs make of it. <see cref="ApplyResult.Busy"/> when another program keeps the lock of a record.</summary>
+    internal static ApplyResult Run(IHostMedium medium, string hostPath, TransactionLog log, PlainFile file)
     {
-        (_medium, _hostPath, _log, _file) = (medium, hostPath, log, file);
-        _form = log.Sections.Select(s => s.Changes.Form).LastOrDefault(f => f is not null) ?? default;
-        for (int i = 0; i < log.Sections.Count; i++) Collect(i);
+        using var reader = log.ReadWithEverySection(out var sections);
+        return new PowerFailureRedo(medium, hostPath, log, sections, file).Run();
+    }
+
+    private PowerFailureRedo(IHostMedium medium, string hostPath, TransactionLog log, IReadOnlyList<LogSection> sections, PlainFile file)
+    {
+        (_medium, _hostPath, _log, _sections, _file) = (medium, hostPath, log, sections, file);
+        _form = sections.Select(s => s.Changes.Form).LastOrDefault(f => f is not null) ?? default;
+        for (int i = 0; i < sections.Count; i++) Collect(i);
         _rewrites.Sort((a, b) => a.Rewrite.Offset != b.Rewrite.Offset ? a.Rewrite.Offset.CompareTo(b.Rewrite.Offset) : a.Section.CompareTo(b.Section));
         _tags.Sort((a, b) => a.At.CompareTo(b.At));
     }
 
     private void Collect(int number)
     {
-        var section = _log.Sections[number];
+        var section = _sections[number];
         if (section.IsNotCommitted) return;
         if (section.Mark is not null)
         {
@@ -93,8 +101,7 @@ internal sealed class PowerFailureRedo
         foreach (var (from, length) in _form.Split(bytes)) _places.Add(new(at + from, length, section, others.At + from));
     }
 
-    /// <summary>Bring the file to what the COMMITs make of it. <see cref="ApplyResult.Busy"/> when another program keeps the lock of a record.</summary>
-    internal ApplyResult Run()
+    private ApplyResult Run()
     {
         using var end = _file.HoldTheEnd();
         long length = _file.Length;
@@ -117,12 +124,12 @@ internal sealed class PowerFailureRedo
     private byte[] Expected(Place place, ReadOnlySpan<byte> have, out bool fits)
     {
         byte[] wanted = new byte[place.Length];
-        if (place.IsLead) _log.Sections[place.Section].Space!.Lead.CopyTo(wanted, 0);
+        if (place.IsLead) _sections[place.Section].Space!.Lead.CopyTo(wanted, 0);
         else _log.Read(place.LogAt, wanted);
         List<byte[]> versions = [wanted];
         foreach (var (section, rewrite) in Overlapping(place.At, place.End).Where(r => r.Section >= place.Section).OrderBy(r => r.Section))
         {
-            var changes = _log.Sections[section].Changes;
+            var changes = _sections[section].Changes;
             foreach (byte[] image in new[] { changes.BytesBefore(rewrite), changes.BytesAfter(rewrite) })
             {
                 wanted = [.. wanted];
@@ -276,7 +283,7 @@ internal sealed class PowerFailureRedo
                     var isOurs = new bool[have.Length];   // zeros are not: the record was on the medium before
                     foreach (var (section, rewrite) in together.OrderBy(r => r.Section))
                     {
-                        var changes = _log.Sections[section].Changes;
+                        var changes = _sections[section].Changes;
                         byte[] before = changes.BytesBefore(rewrite), after = changes.BytesAfter(rewrite);
                         Overlay(from, wanted, rewrite, after);
                         for (int i = 0, at = (int)(rewrite.Offset - from); i < before.Length; i++) isOurs[at + i] |= have[at + i] == before[i] || have[at + i] == after[i];
@@ -306,9 +313,9 @@ internal sealed class PowerFailureRedo
         if (_places[first].IsLead) first++;   // it ended a record that is not before it any more
         using var buffer = new ChangeBuffer(_medium, _hostPath);
         buffer.Form(_form);
-        if (_log.Sections.Select(s => s.Changes.LineEnd).LastOrDefault(r => r is not null) is { } rule) buffer.LineEnd(rule with { ContinuedLineEnd = -1 });
+        if (_sections.Select(s => s.Changes.LineEnd).LastOrDefault(r => r is not null) is { } rule) buffer.LineEnd(rule with { ContinuedLineEnd = -1 });
         for (int i = first; i < _places.Count; i++) buffer.Appended(Expected(_places[i], [], out _));
-        var participants = _log.Sections.SelectMany(s => s.Others).Distinct().ToList();
+        var participants = _sections.SelectMany(s => s.Others).Distinct().ToList();
         long length = _file.Length;
         _log.AppendSection(LogSection.RedoId, _medium.BootId, buffer.Changes, (length, []), PlainFileCommit.Measure(_file, buffer.Changes, buffer.Changes.AppendedLength), first: null, participants);
         _log.Sync();
