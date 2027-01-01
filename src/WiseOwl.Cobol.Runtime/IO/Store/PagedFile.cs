@@ -49,11 +49,8 @@ internal sealed class PagedFile : ILogPages
     private IKeyOrder? _holdingsOrder;
     private readonly DroppedTrees _dropped;
 
-    /// <summary>The pages a checkpoint may write now, the ones the last checkpoint gave up, and the ones given up since it.</summary>
-    private PageSet _free = new();
-    private PageSet _wait = new();
-    private readonly List<uint> _given = [];
-    private readonly List<PageRun> _givenRuns = [];
+    /// <summary>The pages nobody uses, by what may be done with them, and how many pages the store counts. Spare extents are kept from the free pages: the checkpoints would write pages there.</summary>
+    private readonly PageSpace _space = new();
 
     /// <summary>The records everybody works with.</summary>
     public StoreContent Current { get; private set; } = null!;
@@ -70,12 +67,6 @@ internal sealed class PagedFile : ILogPages
     /// <summary>The slots of the records of every content.</summary>
     private IEnumerable<RecordSlots> Slots => new[] { Current.Slots, New?.Slots }.OfType<RecordSlots>();
 
-    /// <summary>The extents nobody uses. A run unit that made one keeps it from the free pages: the checkpoints would write pages there.</summary>
-    private readonly List<PageRun> _spare = [];
-
-    /// <summary>The extents the log told of that lie behind the pages this store counts, so that it does not count them as free.</summary>
-    private readonly List<PageRun> _takenAhead = [];
-
     /// <summary>The number of the log's first record that the newest checkpoint begun, by whichever run unit, does not know. An extent that a record from there on made is in no meta.</summary>
     private ulong _unknownFrom;
 
@@ -85,17 +76,17 @@ internal sealed class PagedFile : ILogPages
     /// <summary>A checkpoint is due after this many changed slots, or this many bytes of log: a run unit has them in memory, and the next OPEN reads them.</summary>
     private const int DueSlots = 32768, DueSlotLogBytes = 8 << 20;
 
+    /// <summary>The pages of the newest meta's two lists.</summary>
+    private readonly List<PagePointer> _lists = [];
+
+    private uint _nextSlot;
+
     /// <summary>The most pages of dropped trees that one checkpoint reads.</summary>
     private const int MostDroppedReads = 1024;
 
     /// <summary>The fewest extents made for the statements that go on while the host writes the file to its disk.</summary>
     private const int LeastSpare = 4;
 
-    /// <summary>The pages of the newest meta's two lists.</summary>
-    private readonly List<PagePointer> _lists = [];
-
-    private uint _nextSlot;
-    private ulong _pageCount;
     private int _dirty
     {
         get;
@@ -277,7 +268,7 @@ internal sealed class PagedFile : ILogPages
     private void StandOn(MetaPage meta, uint slot)
     {
         _nextSlot = MetaPage.SlotA + MetaPage.SlotB - slot;
-        _pageCount = meta.PageCount;
+        _space.Start(meta.PageCount, new PageSet(), new PageSet());
         TakeTrees(meta, null);
     }
 
@@ -299,11 +290,9 @@ internal sealed class PagedFile : ILogPages
         New = begun is null ? null : Planted(New, begun);
         PlantHoldings(meta.UndoRoot, meta.HoldingsRoot);
         _dirty = _slotEdits = _extentsTaken = 0;
-        _spare.Clear();
-        _takenAhead.Clear();
         if (meta.Slots is not { } slots) return;
         uint pages = meta.Kind.Slots?.PagesPerExtent ?? 0;
-        _spare.AddRange(slots.SpareExtents.Select(first => new PageRun(first, pages)));
+        foreach (uint first in slots.SpareExtents) _space.MakeSpare(new PageRun(first, pages));
     }
 
     /// <summary>The trees of what transactions hold begin at these roots, in the order that the keys of the current content say.</summary>
@@ -335,7 +324,8 @@ internal sealed class PagedFile : ILogPages
     /// <summary>A store that has the trees <paramref name="meta"/> names and no log: a file of a format that has none, read as it is.</summary>
     internal static PagedFile Over(PageIo io, StoreOrders orders, MetaPage meta)
     {
-        var file = new PagedFile(io, writable: false, coherent: false, orders) { _pageCount = meta.PageCount };
+        var file = new PagedFile(io, writable: false, coherent: false, orders);
+        file._space.Start(meta.PageCount, new PageSet(), new PageSet());
         file.TakeTrees(meta, null);
         return file;
     }
@@ -425,13 +415,11 @@ internal sealed class PagedFile : ILogPages
         if (_wroteAhead) Pages.DropCache();
         else Pages.ForgetSlots();
         _wroteAhead = false;
-        _given.Clear();
-        _givenRuns.Clear();
         _lists.Clear();
-        _free = new PageSet();
-        _wait = new PageSet();
-        if (FreeList.Read(Pages, meta.FreeList, _free, _lists) != PageCheck.Whole || FreeList.Read(Pages, meta.PendingList, _wait, _lists) != PageCheck.Whole)
+        PageSet free = new(), waiting = new();
+        if (FreeList.Read(Pages, meta.FreeList, free, _lists) != PageCheck.Whole || FreeList.Read(Pages, meta.PendingList, waiting, _lists) != PageCheck.Whole)
             return StoreStatus.PermanentError;
+        _space.Start(meta.PageCount, free, waiting);
         _dropped.Clear();
         ContentState? begun = null;
         if (!meta.NewContent.IsNone)
@@ -442,7 +430,6 @@ internal sealed class PagedFile : ILogPages
         }
         if (_dropped.Read(meta.Dropped, _lists) != PageCheck.Whole) return StoreStatus.PermanentError;
         TakeTrees(meta, begun);
-        _pageCount = meta.PageCount;
         _applied = false;
         if (meta.Slots is not { } behind || Orders.TransactionsAlone) _log.Start(meta.Log.Segments, meta.Log.Held, meta.Log.Start, meta.Log.Lead);
         else if (!TakeSlots(meta.Log, behind)) return StoreStatus.PermanentError;
@@ -505,8 +492,7 @@ internal sealed class PagedFile : ILogPages
                 case LogKind.CheckpointSyncing:
                     (_checkpointUnanswered, _unknownFrom) = (true, _log.Position.Next);
                     // What is spare here can be free for the run unit whose checkpoint it is, and have a page of it.
-                    _free.Add(_spare);
-                    _spare.Clear();
+                    _space.FreeSpares();
                     break;
                 case LogKind.Checkpoint when BinaryPrimitives.ReadUInt64LittleEndian(payload) is var made && made > Meta.Generation:
                     _highestMet = Math.Max(_highestMet, made);
@@ -664,9 +650,8 @@ internal sealed class PagedFile : ILogPages
     private bool CanGetBack(int more)
     {
         if (_dropped.Pages > 0) return true;
-        long back = _wait.Count + _given.Count + (_pending?.Given.Count ?? 0);
-        foreach (var run in _givenRuns.Concat(_spare)) back += run.Pages;
-        return back > 0 && _free.Count + back >= PagesOfCheckpoint + more;
+        long back = _space.ComingBack + (_pending?.Given.Count ?? 0);
+        return back > 0 && _space.Free + back >= PagesOfCheckpoint + more;
     }
 
     /// <inheritdoc/>
@@ -676,41 +661,36 @@ internal sealed class PagedFile : ILogPages
     uint? ILogPages.TakeFree(uint pages)
     {
         if (_checkpointUnanswered) return null;   // as for an extent: another run unit's checkpoint can have pages there
-        var first = new List<uint>();
-        _free.TakePieces(1, pages, first);
-        return first.Count == 0 ? null : first[0];
+        return _space.Take(1, pages) is [var first] ? first : null;
     }
 
     /// <inheritdoc/>
-    void ILogPages.GiveBack(LogSegment segment) => _free.Add([new PageRun(segment.First, segment.Pages)]);
+    void ILogPages.GiveBack(LogSegment segment) => _space.MakeFree([new PageRun(segment.First, segment.Pages)]);
 
     /// <inheritdoc/>
-    void ILogPages.Entered(LogSegment segment)
-    {
-        _free.Remove([new PageRun(segment.First, segment.Pages)]);
-    }
+    void ILogPages.Entered(LogSegment segment) => _space.Use(new PageRun(segment.First, segment.Pages));
 
     /// <summary>Make sure that a checkpoint made now, with <paramref name="more"/> pages more than there are to write, finds a free page for each: the file grows when it does not
     /// (rule 5), and by more than is missing when statements are to follow (<paramref name="ahead"/>). False when the medium refused, or the format has no more pages.</summary>
     private bool HaveRoom(int more, bool ahead = true)
     {
         long needed = PagesOfCheckpoint + more;
-        if (_free.Count >= needed) return true;
+        if (_space.Free >= needed) return true;
         // Never at a number in memory: another run unit may have made the file longer.
         if (!SeeGrowth()) return false;
-        if (_free.Count >= needed) return true;
-        ulong missing = (ulong)(needed - _free.Count);
-        if (_pageCount + missing > FormatPages) return Pages.Refuse(StoreStatus.Boundary);
-        ulong step = ahead ? Math.Min(Math.Max(missing, Math.Clamp(_pageCount / 2, LeastGrowth, MostGrowth)), FormatPages - _pageCount) : missing;
-        if (!Pages.TryAllocate((long)(_pageCount + step) * PageHeader.PageSize) && (step == missing || !Pages.TryAllocate((long)(_pageCount + missing) * PageHeader.PageSize)))
+        if (_space.Free >= needed) return true;
+        ulong missing = (ulong)(needed - _space.Free);
+        if (_space.Count + missing > FormatPages) return Pages.Refuse(StoreStatus.Boundary);
+        ulong step = ahead ? Math.Min(Math.Max(missing, Math.Clamp(_space.Count / 2, LeastGrowth, MostGrowth)), FormatPages - _space.Count) : missing;
+        if (!Pages.TryAllocate((long)(_space.Count + step) * PageHeader.PageSize) && (step == missing || !Pages.TryAllocate((long)(_space.Count + missing) * PageHeader.PageSize)))
             return false;
         // The medium is asked, not believed: a page nobody made room for is not written.
-        return SeeGrowth() && (_free.Count >= needed || Pages.Refuse(StoreStatus.PermanentError));
+        return SeeGrowth() && (_space.Free >= needed || Pages.Refuse(StoreStatus.PermanentError));
     }
 
     /// <summary>The pages that a checkpoint made now writes: the changed nodes, and beside them the lists and the page of a new content.</summary>
     private long PagesOfCheckpoint =>
-        (long)_dirty + _dropped.Pages + 2 + FreeList.PagesFor(_given.Count + _givenRuns.Count + _lists.Count + 1) + FreeList.PagesFor(_free.Runs + _wait.Runs + StatementLog.MaxSegments);
+        (long)_dirty + _dropped.Pages + 2 + FreeList.PagesFor(_space.RunsGiven + _lists.Count + 1) + FreeList.PagesFor(_space.Runs + StatementLog.MaxSegments);
 
     /// <summary>Count the pages behind the last one known as free, but for the log's: another run unit made the file longer, or this one. False when the medium will not say how
     /// long the file is.</summary>
@@ -718,10 +698,8 @@ internal sealed class PagedFile : ILogPages
     {
         if (!Pages.TryLength(out long length)) return Pages.Refuse(StoreStatus.PermanentError);
         ulong pages = (ulong)(length / PageHeader.PageSize);
-        if (pages <= _pageCount) return true;
-        _free.AddBetween(_pageCount, pages, _log.Segments.Select(static s => new PageRun(s.First, s.Pages)).Concat(_takenAhead));
-        _takenAhead.Clear();
-        _pageCount = pages;
+        if (pages <= _space.Count) return true;
+        _space.Grow(pages, _log.Segments.Select(static s => new PageRun(s.First, s.Pages)));
         return true;
     }
 
@@ -847,7 +825,7 @@ internal sealed class PagedFile : ILogPages
     /// <summary>The trees are not on <paramref name="page"/> any more. A meta on the medium may be: it is written again after the second checkpoint from here.</summary>
     internal void GiveUp(PagePointer page)
     {
-        _given.Add(page.Page);
+        _space.GiveUp(new PageRun(page.Page, 1));
         Pages.Forget(page.Page);
     }
 
@@ -859,9 +837,9 @@ internal sealed class PagedFile : ILogPages
     {
         // What is free is nobody's: another run unit writes the pages of its checkpoint and its record of the sync inside one hold of the mutex, so whoever comes later has met the record.
         int needed = _promised + first.Length, met = 0;
-        if (Spare(pages) < needed && !_checkpointUnanswered) TakeFreeExtents(needed - Spare(pages), pages);
+        if (Spare(pages) < needed && !_checkpointUnanswered) _space.SpareFree(needed - Spare(pages), pages);
         if (Spare(pages) < needed && !MakeExtents(needed - Spare(pages), pages)) return false;
-        foreach (var run in _spare)
+        foreach (var run in _space.Spare)
             if (run.Pages == pages && met++ >= _promised && met <= needed) first[met - 1 - _promised] = run.First;
         _promised = needed;
         return true;
@@ -871,17 +849,9 @@ internal sealed class PagedFile : ILogPages
     private int Spare(uint pages)
     {
         int spare = 0;
-        foreach (var run in _spare)
+        foreach (var run in _space.Spare)
             if (run.Pages == pages) spare++;
         return spare;
-    }
-
-    private void TakeFreeExtents(int extents, uint pages)
-    {
-        if (extents <= 0) return;
-        var first = new List<uint>();
-        _free.TakePieces(extents, pages, first);
-        foreach (uint page in first) _spare.Add(new PageRun(page, pages));
     }
 
     /// <summary>How many spare extents the statement that is being built has: it can change two contents, which have extents of one size then.</summary>
@@ -890,13 +860,13 @@ internal sealed class PagedFile : ILogPages
     private bool MakeExtents(int extents, uint pages)
     {
         if (extents <= 0) return true;
-        if (!SeeGrowth()) return false;
-        ulong end = _pageCount + (ulong)extents * pages;
+        if (!SeeGrowth() || _space.IsBehindTheLog) return false;
+        ulong end = _space.Count + (ulong)extents * pages;
         if (end > FormatPages) return Pages.Refuse(StoreStatus.Boundary);
         if (!Pages.TryAllocate((long)end * PageHeader.PageSize)) return false;
         // The medium is asked, not believed.
         if (!Pages.TryLength(out long length) || length < (long)end * PageHeader.PageSize) return Pages.Refuse(StoreStatus.PermanentError);
-        for (; _pageCount < end; _pageCount += pages) _spare.Add(new PageRun((uint)_pageCount, pages));
+        _space.GrowBySpares(extents, pages);
         return true;
     }
 
@@ -904,10 +874,7 @@ internal sealed class PagedFile : ILogPages
     internal void ExtentTaken(PageRun run)
     {
         _extentsTaken++;
-        if (_spare.Remove(run)) return;
-        // After a death the pages this store knows can end before the extent or within it: the rest of it is found with the growth. It can be free all the same, when the log made it an extent before.
-        _free.Remove([run]);
-        if (run.End > _pageCount) _takenAhead.Add(run);
+        _space.Use(run);
     }
 
     /// <summary>The table of the extents does not lead to <paramref name="run"/> any more, which the log's record <paramref name="birth"/> made an extent. A meta on the medium may, or the checkpoint on its
@@ -916,10 +883,10 @@ internal sealed class PagedFile : ILogPages
     {
         if (birth < _unknownFrom)
         {
-            _givenRuns.Add(run);
+            _space.GiveUp(run);
             return;
         }
-        _spare.Insert(0, run);
+        _space.MakeSpare(run, next: true);
         _extentsTaken--;
     }
 
@@ -976,7 +943,7 @@ internal sealed class PagedFile : ILogPages
     }
 
     /// <inheritdoc cref="ILogPages.LogCap"/>
-    internal long LogCap => Math.Clamp((long)_pageCount * PageHeader.PageSize / 4, LeastLogBytes, Current.Slots is null && New?.Slots is null ? MostLogBytes : DueSlotLogBytes);
+    internal long LogCap => Math.Clamp((long)_space.Count * PageHeader.PageSize / 4, LeastLogBytes, Current.Slots is null && New?.Slots is null ? MostLogBytes : DueSlotLogBytes);
 
     /// <summary>Whether what is in memory is all of the store: the orders of all its trees are known, or those that are not had no statement.</summary>
     private bool KnowsAll => !Orders.TransactionsAlone && !Current.IsBehind && New is not { IsBehind: true };
@@ -1099,7 +1066,7 @@ internal sealed class PagedFile : ILogPages
                 case RegionLockResult.Unavailable: turn = false; break;
             }
         // The others can use a spare segment or a spare extent that this checkpoint would give up.
-        wait |= Coherent && (!turn || _log.IsNearlyFull || _spare.Count > SlotState.MostSpare);
+        wait |= Coherent && (!turn || _log.IsNearlyFull || _space.Spare.Count > SlotState.MostSpare);
         var status = WriteCheckpoint(wait, keepsSpares);
         if (_pending is null) Turn?.GiveBack();
         return status;
@@ -1124,26 +1091,25 @@ internal sealed class PagedFile : ILogPages
         // each byte of log as since the last checkpoint, over the log they may write until then, with the lists of the pages they free and the statement that passes the limit; in a small file for half as
         // many as it has pages. A file whose statements change the same few nodes so stays small. They can do without: it is no error when there is no room, or when they change more.
         int changes = Math.Min(Pages.ChangedForWaiting, (MostLogCaps + 1) * _dirty + LeastAhead);
-        if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 2, (ulong)(changes + changes / 32 + 32)), ahead: false);
+        if (!wait) _ = HaveRoom((int)Math.Min(_space.Count / 2, (ulong)(changes + changes / 32 + 32)), ahead: false);
         // The meta names spare extents of one size, those of the content the statements go on in.
         uint extentPages = Current.Kind.Slots?.PagesPerExtent ?? 0;
         if (extentPages > 0)
         {
             // The extents that were emptied come back here, as every page does that no meta needs any more, so records that move through the numbers do not make the file longer.
             int spares = keepsSpares ? Math.Clamp(_extentsTaken, LeastSpare, SlotState.MostSpare) : 0;
-            TakeFreeExtents((int)Math.Min(spares - Spare(extentPages), (_free.Count - PagesOfCheckpoint) / extentPages), extentPages);
+            _space.SpareFree((int)Math.Min(spares - Spare(extentPages), (_space.Free - PagesOfCheckpoint) / extentPages), extentPages);
             if (!wait) _ = MakeExtents(spares - Spare(extentPages), extentPages);
         }
         if (!HaveRoom(0, ahead: false))
         {
             // The spare extents are pages as well. Where others go on meanwhile they can take one of them.
-            if (!wait || _spare.Count == 0) return StoreStatus.PermanentError;
-            _free.Add(_spare);
-            _spare.Clear();
+            if (!wait || _space.Spare.Count == 0) return StoreStatus.PermanentError;
+            _space.FreeSpares();
             if (!HaveRoom(0, ahead: false)) return StoreStatus.PermanentError;
         }
         // As much of the dropped trees as the lists have free pages for: a full medium does not keep a checkpoint from being made.
-        _dropped.Work(MostDroppedReads, (_free.Count - FreeList.PagesFor(_given.Count + _givenRuns.Count) - _dirty - 64L) * FreeList.RunsPerPage / 2);
+        _dropped.Work(MostDroppedReads, (_space.Free - FreeList.PagesFor(_space.RunsGiven) - _dirty - 64L) * FreeList.RunsPerPage / 2);
         if (!HaveRoom(0, ahead: false)) return StoreStatus.PermanentError;
         // The slots of the records the meta has proven, at their places of now. Those of the records behind it wait for the next checkpoint.
         var changed = new List<SlotWrites>();
@@ -1152,21 +1118,15 @@ internal sealed class PagedFile : ILogPages
             foreach (var of in Slots) changed.Add(of.Begin(Meta.Log.Start.Next));
         }
         catch (TornPage) { return StoreStatus.PermanentError; }
-        var kept = _spare.Where(run => run.Pages == extentPages).Take(keepsSpares ? SlotState.MostSpare : 0).ToList();
-        _free.Add(_spare.Except(kept));
-        _spare.Clear();
-        _spare.AddRange(kept);
-        var given = new PageSet();
-        given.Add(_given);
-        given.Add(_givenRuns);
-        given.Add(_lists.ConvertAll(static page => page.Page));
-        var checkpoint = new Checkpoint(Math.Max(slots.Highest, Math.Max(Meta.Generation, _highestMet)) + 1, _free.Copy());
+        _space.FreeSpares(keepsSpares ? SlotState.MostSpare : 0, extentPages);
+        var given = _space.Given(_lists.Select(static page => page.Page));
+        var checkpoint = new Checkpoint(Math.Max(slots.Highest, Math.Max(Meta.Generation, _highestMet)) + 1, _space.CopyOfFree());
         var meta = Meta.With(Current.Stage(checkpoint)) with
         {
             Generation = checkpoint.Generation,
             ReleaseMint = ReleaseMint,
             TransactionMint = TransactionMint,
-            PageCount = _pageCount,
+            PageCount = _space.Count,
             ContentMint = ContentMint,
             TransactionsRoot = Tree(TreeId.Transactions).Stage(checkpoint),
             UndoRoot = Tree(TreeId.Undo).Stage(checkpoint),
@@ -1177,16 +1137,16 @@ internal sealed class PagedFile : ILogPages
         var log = _log.StateFrom(Meta.OldestSegment, dropped);
         // Once this checkpoint's sync is answered the slots have what its meta before it had proven.
         var from = Meta.Log.Start with { Segment = Meta.Log.Start.Segment - (Meta.Slots?.From ?? Meta.Log.Start).Segment };
-        meta = meta with { Slots = changed.Count == 0 ? null : new SlotState(from, Meta.Log.Lead, [.. _spare.Select(static run => run.First)]) };
+        meta = meta with { Slots = changed.Count == 0 ? null : new SlotState(from, Meta.Log.Lead, [.. _space.Spare.Select(static run => run.First)]) };
         var lists = new List<PagePointer>();
         meta = meta with { NewContent = New is { } begun ? ContentPage.Write(checkpoint, begun.Stage(checkpoint)) : PagePointer.None, Dropped = _dropped.Write(checkpoint, lists) };
         if (!meta.NewContent.IsNone) lists.Add(meta.NewContent);
         var pending = FreeList.Write(checkpoint, FreeList.PagesFor(given.Runs), () => given, lists);
         PageSet free = checkpoint.Free;
-        var freeList = FreeList.Write(checkpoint, FreeList.PagesFor(checkpoint.Free.Runs + _wait.Runs + dropped.Count), () =>
+        var freeList = FreeList.Write(checkpoint, FreeList.PagesFor(checkpoint.Free.Runs + _space.Waiting.Runs + dropped.Count), () =>
         {
             free = checkpoint.Free.Copy();
-            free.Add(_wait.Ascending);
+            free.Add(_space.Waiting.Ascending);
             free.Add(dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));
             return free;
         }, lists);
@@ -1197,9 +1157,7 @@ internal sealed class PagedFile : ILogPages
         meta = meta with { Log = log with { Start = _log.StateFrom(log.Segments[0], []).Start } };   // behind the record: what follows it is not in these pages
         _unknownFrom = meta.Log.Start.Next;
         checkpoint.Settle(Pages);
-        _free = checkpoint.Free;
-        _given.Clear();
-        _givenRuns.Clear();
+        _space.Begin(checkpoint.Free);
         _lists.Clear();
         _lists.AddRange(lists);
         _log.LetGo(dropped);
@@ -1261,9 +1219,8 @@ internal sealed class PagedFile : ILogPages
             foreach (var of in Slots) of.Settle(proven.From.Next);
         }
         _nextSlot = MetaPage.SlotA + MetaPage.SlotB - _nextSlot;
-        _free.Add(_wait.Ascending);
-        _free.Add(pending.Dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));
-        _wait = pending.Given;
+        _space.End(pending.Given);
+        _space.MakeFree(pending.Dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));
         _log.Take(pending.Meta.Log, pending.Dropped, pending.LogBytes);
         if (Coherent)
         {
@@ -1319,12 +1276,7 @@ internal sealed class PagedFile : ILogPages
         Current.Reach(page => Claim(page.Page, "tree"), run => ClaimRun(run, "extent"));
         New?.Reach(page => Claim(page.Page, "tree"), run => ClaimRun(run, "extent"));
         _dropped.Reach(page => Claim(page.Page, "dropped"), run => ClaimRun(run, "dropped"));
-        foreach (var run in _spare) ClaimRun(run, "spare extent");
-        foreach (var run in _givenRuns) ClaimRun(run, "given up");
-        foreach (var (set, owner) in new[] { (_free, "free"), (_wait, "wait") })
-            foreach (var run in set.Ascending)
-                for (uint i = 0; i < run.Pages; i++) Claim(run.First + i, owner);
-        foreach (uint page in _given) Claim(page, "given up");
+        foreach (var (run, state) in _space.States()) ClaimRun(run, state);
         if (_pending is { } pending)
         {
             foreach (var run in pending.Given.Ascending)

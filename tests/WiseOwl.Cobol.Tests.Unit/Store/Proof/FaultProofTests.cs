@@ -48,6 +48,12 @@ public sealed class FaultProofTests
     public void Pages_that_were_an_extent_twice_have_one_owner_in_a_recovery() =>
         Assert.Null(FaultProof.Run(30015, ScenarioKind.Transactions, FaultKind.PowerFailure, 120, out _));
 
+    /// <summary>A power failure can take a meta and leave the log behind it. The recovery then starts from the meta before, whose list says that pages wait, and the log says that an extent was made of them:
+    /// they are in use, and no checkpoint makes them free.</summary>
+    [Fact]
+    public void Pages_that_wait_for_the_older_meta_are_in_use_when_the_log_says_so() =>
+        Assert.Null(FaultProof.Run(81, ScenarioKind.Transactions, FaultKind.PowerFailureWhenFull, 200, out _));
+
     /// <summary>Over a medium that answers every sync and makes none, no store can keep what it promises, and the proof notices.</summary>
     [Theory]
     [InlineData(nameof(ScenarioKind.Alone))]
