@@ -38,7 +38,7 @@ public sealed class FileBoundaryTests : IDisposable
     {
         for (int n = first; ; n += step)
         {
-            Assert.InRange(n, first, 9_999);
+            Assert.InRange(n, first, 200_000);
             if ((answered = statement(n)) != FileStatusCode.Success) return n;
         }
     }
@@ -389,8 +389,8 @@ public sealed class FileBoundaryTests : IDisposable
         c.SetPendingKey(0);
         Assert.Equal(FileStatusCode.PermanentBoundary, c.Write("ABCD"));
         Assert.Equal(FileStatusCode.Success, c.Close());
-        // Three meta pages and a handful of tree and bookkeeping pages: the key's size costs nothing.
-        Assert.True(new FileInfo(host).Length <= 18 * WiseOwl.Cobol.Runtime.IO.Store.PageHeader.PageSize, $"{new FileInfo(host).Length} bytes");
+        // An extent of 16 pages for each of the three, and a handful of bookkeeping pages: the key's size costs nothing.
+        Assert.True(new FileInfo(host).Length <= (3 * 16 + 18) * WiseOwl.Cobol.Runtime.IO.Store.PageHeader.PageSize, $"{new FileInfo(host).Length} bytes");
         Assert.Equal(["5=K005", "536870888=K888", "2147483647=K647"], Records(host));
     }
 
@@ -438,6 +438,7 @@ public sealed class FileBoundaryTests : IDisposable
         int hresult = tooLarge
             ? OperatingSystem.IsWindows() ? unchecked((int)0x800700DF) : 27     // ERROR_FILE_TOO_LARGE / EFBIG
             : OperatingSystem.IsWindows() ? unchecked((int)0x80070070) : 28;    // ERROR_DISK_FULL / ENOSPC
+        const int Held = 500;
         int written = 0, refusedAt = 0;
         bool refusing = false;
         // The host refuses to GROW the file, as a full medium and a file at its maximum
@@ -450,10 +451,10 @@ public sealed class FileBoundaryTests : IDisposable
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
             string Change(int n)
             {
-                c.SetPendingKey(n);
+                c.SetPendingKey(rewrite ? (n - 1) % Held + 1 : n);
                 return rewrite ? c.Rewrite("BBBB") : c.Write(Four(n));
             }
-            for (written = 1; written < (rewrite ? 9_000 : 1); written++)
+            for (written = 1; written < (rewrite ? Held + 1 : 1); written++)
             {
                 c.SetPendingKey(written);
                 Assert.Equal(FileStatusCode.Success, c.Write(Four(written)));
@@ -464,9 +465,9 @@ public sealed class FileBoundaryTests : IDisposable
                 Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.IO));
             }
             refusing = true;
-            // The pages the next checkpoint will write need growth: a WRITE's, or one more leaf for a REWRITE; refused,
-            // the record is not written or rewritten and the file is unchanged (2.2.1.9).
-            refusedAt = UntilRefused(Change, first: 1, step: rewrite ? 50 : 1, out string answered);
+            // A WRITE needs growth for its extent. A REWRITE has its place, and needs growth when the log is full; refused, the record is not written or rewritten and the file is
+            // unchanged (2.2.1.9).
+            refusedAt = UntilRefused(Change, first: 1, step: 1, out string answered);
             Assert.Equal(tooLarge ? "24" : "30", answered);
             Assert.Equal(tooLarge ? "24" : "30", c.Status);
             refusing = false;
@@ -476,7 +477,7 @@ public sealed class FileBoundaryTests : IDisposable
             Assert.Equal(FileStatusCode.Success, c.Close());
         }
         finally { PageMediumObserver.Value = null; }
-        var expected = Enumerable.Range(1, rewrite ? written - 1 : refusedAt - 1).Select(n => $"{n}={(rewrite && n < refusedAt && n % 50 == 1 ? "BBBB" : Four(n))}").ToList();
+        var expected = Enumerable.Range(1, rewrite ? written - 1 : refusedAt - 1).Select(n => $"{n}={(rewrite && n < refusedAt ? "BBBB" : Four(n))}").ToList();
         if (tooLarge) expected.Add("9500=CCCC");
         Assert.Equal(expected, Records(host));
     }
@@ -514,11 +515,18 @@ public sealed class FileBoundaryTests : IDisposable
             Assert.Equal(FileStatusCode.Success, c.Close());
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.IO));   // §2023:14.9.10.4 GR1: DELETE needs the I-O mode
             refusing = true;
+            // A DELETE needs growth when the log is full. REWRITEs fill it, up to the one that is refused, which releases no record; what it left a few DELETEs take.
+            _ = UntilRefused(n =>
+            {
+                c.SetPendingKey(9_000);
+                return c.Rewrite(Four(9_000));
+            }, first: 1, step: 1, out string full);
+            Assert.Equal(FileStatusCode.BoundaryViolation, full);
             kept = UntilRefused(n =>
             {
                 c.SetPendingKey(n);
                 return c.Delete();
-            }, first: 1, step: 50, out string answered);
+            }, first: 1, step: 1, out string answered);
             Assert.Equal(FileStatusCode.PermanentError, answered);
             Assert.True(refused > 0, "the DELETE grew the file, and the host refused it");
             refusing = false;
@@ -534,7 +542,7 @@ public sealed class FileBoundaryTests : IDisposable
             refusing = false;
         }
         finally { PageMediumObserver.Value = null; }
-        Assert.Equal(Enumerable.Range(1, 9_000).Where(n => n >= kept || n % 50 != 1).Select(n => $"{n}={Four(n)}"), Records(host));
+        Assert.Equal(Enumerable.Range(1, 9_000).Where(n => n >= kept).Select(n => $"{n}={Four(n)}"), Records(host));
     }
 
     /// <summary>⛔ THE INDEXED SIBLING OF THE RELATIVE CASE ABOVE: the boundary's

@@ -16,12 +16,17 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 internal sealed class StatementEdits
 {
     private const int CountOffset = 16;
-    private const int FirstEdit = 20;
+    private const int ContentOffset = 20;
+    private const int FirstEdit = 24;
     private const int EditHeaderBytes = 8;
     private const byte PutOperation = 1;
     private const byte DeleteOperation = 2;
     private const byte SetBitOperation = 3;
     private const byte ClearBitOperation = 4;
+    private const byte InOperation = 5;
+    private const byte BeginOperation = 6;
+    private const byte TakeOperation = 7;
+    private const byte DropOperation = 8;
 
     /// <summary>The room before the payload for a record's header and its random bytes.</summary>
     private const int Front = LogRecord.HeaderBytes + LogRecord.RandomBytes;
@@ -38,6 +43,8 @@ internal sealed class StatementEdits
     /// <summary>The transaction id the statement is the first to carry, or 0.</summary>
     public ulong DrawnTransaction { get; set; }
 
+    private uint _first, _in;
+
     /// <summary>The payload as it stands.</summary>
     public ReadOnlySpan<byte> Payload => _bytes.AsSpan(Front, _end - Front);
 
@@ -45,8 +52,35 @@ internal sealed class StatementEdits
     public StatementEdits Clear()
     {
         _end = Front + FirstEdit;
-        (Count, Ordinals, DrawnTransaction) = (0, 0, 0);
+        (Count, Ordinals, DrawnTransaction, _first, _in) = (0, 0, 0, 0, 0);
         return this;
+    }
+
+    /// <summary>The edits that follow are of the records of content <paramref name="content"/>. Where nobody says it, they are of the current one. The log names the content of every edit, because a recovery
+    /// reads records from before a COMMIT that changed it (<see cref="PagedFile"/>).</summary>
+    public StatementEdits In(uint content)
+    {
+        if (_in == content) return this;
+        if (Count == 0) _first = content;
+        else AddOf(content, InOperation, 0);
+        _in = content;
+        return this;
+    }
+
+    /// <summary>Begin <paramref name="content"/>, which has no record, beside the current one.</summary>
+    public void Begin(ContentState content) => ContentPage.Encode(content).CopyTo(AddOf(content.Number, BeginOperation, PageHeader.PageSize));
+
+    /// <summary>Make the content that was begun as <paramref name="content"/> the current one; the one before it is dropped.</summary>
+    public void Take(uint content) => AddOf(content, TakeOperation, 0);
+
+    /// <summary>Drop the content that was begun as <paramref name="content"/>.</summary>
+    public void Drop(uint content) => AddOf(content, DropOperation, 0);
+
+    private Span<byte> AddOf(uint content, byte operation, int valueBytes)
+    {
+        scoped Span<byte> key = stackalloc byte[sizeof(uint)];
+        BinaryPrimitives.WriteUInt32BigEndian(key, content);
+        return Add(0, operation, key, valueBytes);
     }
 
     /// <summary>Make <paramref name="value"/> the value of <paramref name="key"/> in <paramref name="tree"/>.</summary>
@@ -64,7 +98,7 @@ internal sealed class StatementEdits
     /// <summary>Take <paramref name="key"/> out of <paramref name="tree"/>.</summary>
     public void Delete(byte tree, ReadOnlySpan<byte> key) => Add(tree, DeleteOperation, key, 0);
 
-    private Span<byte> Add(byte tree, byte operation, ReadOnlySpan<byte> key, int valueBytes)
+    private Span<byte> Add(byte tree, byte operation, scoped ReadOnlySpan<byte> key, int valueBytes)
     {
         if (key.Length > BTree.MaxStoredKeyBytes)
             throw new ArgumentException($"a key holds at most {BTree.MaxStoredKeyBytes} bytes, not {key.Length}; the OPEN refuses the declaration first", nameof(key));
@@ -87,12 +121,14 @@ internal sealed class StatementEdits
             Array.Resize(ref _bytes, checked((int)Math.Min(Array.MaxLength, Math.Max(2L * _bytes.Length, end + (long)LogRecord.ChecksumBytes))));
     }
 
-    /// <summary>Set the payload's head: the two mints as the statement leaves them, and the count of its edits.</summary>
-    internal void SetMints(ulong release, ulong transaction)
+    /// <summary>Set the payload's head: the two mints as the statement leaves them, the count of its edits, and the content the first of them is of, which is <paramref name="current"/> unless
+    /// <see cref="In"/> said otherwise.</summary>
+    internal void SetHead(ulong release, ulong transaction, uint current)
     {
         BinaryPrimitives.WriteUInt64LittleEndian(_bytes.AsSpan(Front), release);
         BinaryPrimitives.WriteUInt64LittleEndian(_bytes.AsSpan(Front + 8), transaction);
         BinaryPrimitives.WriteInt32LittleEndian(_bytes.AsSpan(Front + CountOffset), Count);
+        BinaryPrimitives.WriteUInt32LittleEndian(_bytes.AsSpan(Front + ContentOffset), _first != 0 ? _first : current);
     }
 
     /// <summary>The whole record around the payload, with nothing but the payload in place (<see cref="LogRecord.Seal"/> does the rest).</summary>
@@ -115,6 +151,7 @@ internal sealed class StatementEdits
             ReleaseMint = BinaryPrimitives.ReadUInt64LittleEndian(payload);
             TransactionMint = BinaryPrimitives.ReadUInt64LittleEndian(payload[8..]);
             _left = BinaryPrimitives.ReadInt32LittleEndian(payload[CountOffset..]);
+            Content = BinaryPrimitives.ReadUInt32LittleEndian(payload[ContentOffset..]);
             _rest = payload[FirstEdit..];
         }
 
@@ -123,6 +160,12 @@ internal sealed class StatementEdits
 
         /// <summary>The transaction mint after the statement.</summary>
         public ulong TransactionMint { get; }
+
+        /// <summary>The content the current edit is of.</summary>
+        public uint Content { get; private set; }
+
+        /// <summary>What the edit does to <see cref="Content"/> as a whole; <see cref="ContentChange.None"/> for an edit of a tree or a slot.</summary>
+        public ContentChange Change { get; private set; }
 
         /// <summary>The current edit's tree.</summary>
         public byte Tree { get; private set; }
@@ -148,9 +191,15 @@ internal sealed class StatementEdits
         /// <summary>Go to the next edit; false behind the last, and at one that <see cref="IsUnknown"/>.</summary>
         public bool Next()
         {
+            while (_left > 0 && _rest[1] == InOperation)
+            {
+                Content = BinaryPrimitives.ReadUInt32BigEndian(_rest[EditHeaderBytes..]);
+                _rest = _rest[(EditHeaderBytes + sizeof(uint))..];
+                _left--;
+            }
             if (_left == 0) return false;
             _left--;
-            if (_rest[1] is not (PutOperation or DeleteOperation or SetBitOperation or ClearBitOperation))
+            if (_rest[1] is < PutOperation or > DropOperation)
             {
                 IsUnknown = true;
                 return false;
@@ -159,9 +208,30 @@ internal sealed class StatementEdits
             (Tree, IsDelete, IsBit) = (_rest[0], _rest[1] == DeleteOperation, _rest[1] is SetBitOperation or ClearBitOperation);
             Key = _rest.Slice(EditHeaderBytes, keyBytes);
             Value = _rest.Slice(EditHeaderBytes + keyBytes, valueBytes);
+            Change = _rest[1] switch
+            {
+                BeginOperation => ContentChange.Begin, TakeOperation => ContentChange.Take, DropOperation => ContentChange.Drop, _ => ContentChange.None,
+            };
+            if (Change != ContentChange.None) Content = BinaryPrimitives.ReadUInt32BigEndian(Key);
             if (IsBit) Bit = (BinaryPrimitives.ReadInt32LittleEndian(Value), _rest[1] == SetBitOperation);
             _rest = _rest[(EditHeaderBytes + keyBytes + valueBytes)..];
             return true;
         }
     }
+}
+
+/// <summary>What an edit does to a content as a whole.</summary>
+internal enum ContentChange
+{
+    /// <summary>Nothing: it is of a tree or a slot.</summary>
+    None,
+
+    /// <summary>It is there from now on, with no record, beside the current one (<see cref="PagedFile.New"/>).</summary>
+    Begin,
+
+    /// <summary>It is the current one from now on, and the one before it is dropped.</summary>
+    Take,
+
+    /// <summary>It is dropped.</summary>
+    Drop,
 }

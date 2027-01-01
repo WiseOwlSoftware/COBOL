@@ -81,7 +81,7 @@ public sealed class WeightedKeyOrderLocaleTests
 
             byte[] a = Holding(random), b = Holding(random);
             var prepared = holdings.Prepare(b, prefix: false);
-            if (b[0] == TransactionKeys.ValueKind && b[2] == 1) Assert.Null(prepared);   // a key with no order: its bytes
+            if (b[0] == TransactionKeys.ValueKind && b[6] == 1) Assert.Null(prepared);   // a key with no order: its bytes
             else Assert.Equal(Math.Sign(holdings.Compare(a, b)), Math.Sign(prepared!.Against(a)));
         }
     }
@@ -131,10 +131,10 @@ public sealed class WeightedKeyOrderLocaleTests
     /// <summary>A holding key of either kind: a record identity, or a value of alternate key 0 or 1 (1 has no order of its
     /// own, so it compares as bytes).</summary>
     private static byte[] Holding(Random random) =>
-        random.Next(3) switch
+        TransactionKeys.In((uint)random.Next(1, 3), random.Next(3) switch
         {
             0 => TransactionKeys.Record(Key(random)),
             1 => TransactionKeys.Value(0, Key(random)),
             _ => TransactionKeys.Value(1, Key(random)),
-        };
+        });
 }

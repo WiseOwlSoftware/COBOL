@@ -22,6 +22,12 @@ internal enum PageKind : byte
     /// <see cref="PageHeader.Next"/> (<see cref="OverflowChain"/>).</summary>
     Overflow = (byte)'O',
 
+    /// <summary>What a content that a transaction is going to give the store consists of (<see cref="ContentPage"/>).</summary>
+    Content = (byte)'C',
+
+    /// <summary>A page of the list of dropped trees (<see cref="DroppedTrees"/>).</summary>
+    Dropped = (byte)'D',
+
     /// <summary>A page no tree references; it keeps its header so a stale read of it is recognizable.</summary>
     Free = (byte)'F',
 }

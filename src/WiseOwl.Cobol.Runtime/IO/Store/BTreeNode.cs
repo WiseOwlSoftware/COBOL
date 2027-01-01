@@ -80,6 +80,25 @@ internal sealed class BTreeNode
     /// however many others go on beside it (an alternate key WITH DUPLICATES has one for every value) and however long ago its leaf was in memory.</summary>
     public int RunGoesTo { get; private set; }
 
+    /// <summary>Whether a value below the node may be an overflow chain. A page that says no leads to leaves which lead to nothing (<see cref="DroppedTrees"/>); one that says yes may have had such a value
+    /// once.</summary>
+    public bool LeadsToChains { get; private set; }
+
+    private const byte ChainsFlag = 1;
+
+    /// <summary>The flags of the page a checkpoint writes. Its children have been written.</summary>
+    public byte FlagsToWrite()
+    {
+        if (IsLeaf)
+        {
+            LeadsToChains = false;
+            for (int i = 0; !LeadsToChains && i < Count; i++) LeadsToChains = !Slot(i).IsInline;
+        }
+        else
+            for (int i = 0; !LeadsToChains && _nodes is not null && i < ChildCount; i++) LeadsToChains = _nodes[i] is { LeadsToChains: true };
+        return LeadsToChains ? ChainsFlag : (byte)0;
+    }
+
     private bool _held;
 
     /// <summary>Somebody keeps the node beyond the operation that read it: its array is not used for another page (<see cref="PageCache"/>).</summary>
@@ -151,7 +170,7 @@ internal sealed class BTreeNode
         var starts = new int[header.Entries + 1];
         var node = new BTreeNode(leaf, page, starts, header.Entries) 
         {
-            Marks = header.Marks, Page = pointer, RunGoesTo = leaf && header.Next <= header.Entries ? (int)header.Next : 0,
+            Marks = header.Marks, Page = pointer, RunGoesTo = leaf && header.Next <= header.Entries ? (int)header.Next : 0, LeadsToChains = (header.Flags & ChainsFlag) != 0,
         };
         int at = starts[0] = node.FirstEntry;
         for (int i = 0; i < header.Entries; i++)
@@ -183,7 +202,7 @@ internal sealed class BTreeNode
         Array.Copy(_starts, starts, Count + 1);
         return new BTreeNode(IsLeaf, page, starts, Count)
         {
-            Marks = Marks, RunGoesTo = RunGoesTo, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
+            Marks = Marks, RunGoesTo = RunGoesTo, LeadsToChains = LeadsToChains, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
         };
     }
 
@@ -313,7 +332,7 @@ internal sealed class BTreeNode
         _page.AsSpan(from, End - from).CopyTo(page.AsSpan(PageHeader.Bytes));
         var starts = new int[count + 3];
         for (int i = 0; i <= count; i++) starts[i] = _starts[first + i] - from + PageHeader.Bytes;
-        var right = new BTreeNode(IsLeaf, page, starts, count) { RunGoesTo = Math.Max(0, RunGoesTo - kept) };
+        var right = new BTreeNode(IsLeaf, page, starts, count) { RunGoesTo = Math.Max(0, RunGoesTo - kept), LeadsToChains = LeadsToChains };
         if (RunGoesTo > kept) RunGoesTo = 0;
         if (_pending is not null) right._pending = Part(_pending, first, count, starts.Length);
         if (_nodes is not null) right._nodes = Part(_nodes, first, count + 1, starts.Length);
@@ -351,6 +370,7 @@ internal sealed class BTreeNode
         }
         right._page.AsSpan(PageHeader.Bytes, right.Bytes).CopyTo(_page.AsSpan(body));
         Count = own + right.Count;
+        LeadsToChains |= right.LeadsToChains;
         if (Count >= _starts.Length) Array.Resize(ref _starts, Count + 3);
         for (int i = 0; i <= right.Count; i++) _starts[own + i] = right._starts[i] - PageHeader.Bytes + body;
         if (IsLeaf) Join(ref _pending, own, right._pending, right.Count);

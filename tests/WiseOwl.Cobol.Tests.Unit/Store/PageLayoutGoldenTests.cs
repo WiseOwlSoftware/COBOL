@@ -77,7 +77,8 @@ public sealed class PageLayoutGoldenTests
         PagePointer At(uint n) => new(n, n * 1_000_003ul);
         var meta = new MetaPage(StoreKind.Of(StoreKit.TwoKeyIndexed), Guid.Parse("00112233-4455-6677-8899-aabbccddeeff"), Generation: 1ul << 40, PageCount: 0xFFFF_FFFF,
             ReleaseMint: 1ul << 50, TransactionMint: 77, At(11), At(12), At(13), At(14), At(15), At(16),
-            new LogState(segments, Held: 3, new LogPosition(Segment: 2, Offset: 48, Next: 1ul << 33, Chain: 0xDEADBEEF), Lead: 0x12345678), [At(18)]);
+            new LogState(segments, Held: 3, new LogPosition(Segment: 2, Offset: 48, Next: 1ul << 33, Chain: 0xDEADBEEF), Lead: 0x12345678), [At(18)],
+            Content: 19, ContentMint: 21, NewContent: At(22), Dropped: At(23));
         var back = MetaPage.Decode(meta.Encode(1), 1)!;
         Assert.Equal(segments, back.Log.Segments);
         Assert.Equal(meta.AlternateRoots, back.AlternateRoots);
@@ -237,9 +238,15 @@ public sealed class PageLayoutGoldenTests
         Assert.Equal(1, page[173]);                                                           //    held
         Assert.Equal(0, page[174]);                                                           //    where the log starts: segment,
         Assert.Equal(StatementLog.SegmentHeaderBytes, BinaryPrimitives.ReadInt32LittleEndian(page.AsSpan(176)));   // offset
-        Assert.Equal(2u, BinaryPrimitives.ReadUInt32LittleEndian(page.AsSpan(196)));          // the first segment's first page
-        Assert.Equal(StatementLog.FirstPages, BinaryPrimitives.ReadUInt32LittleEndian(page.AsSpan(200)));   //    and its pages
-        Assert.True(page.AsSpan(204, 15 * 8).IndexOfAnyExcept((byte)0) < 0);                  //    no other
+        Assert.True(page.AsSpan(196, PagePointer.Bytes).IndexOfAnyExcept((byte)0) < 0);       // the tree of the frames that fit no slot
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(page.AsSpan(208)));          // the content's number,
+        Assert.Equal(2u, BinaryPrimitives.ReadUInt32LittleEndian(page.AsSpan(212)));          //    the next one's
+        Assert.True(page.AsSpan(216, 2 * PagePointer.Bytes).IndexOfAnyExcept((byte)0) < 0);   // no new content, no dropped tree
+        Assert.Equal(0xFF, page[240]);                                                        // no slots
+        Assert.True(page.AsSpan(241, 35).IndexOfAnyExcept((byte)0) < 0);                      //    and nothing of them
+        Assert.Equal(2u, BinaryPrimitives.ReadUInt32LittleEndian(page.AsSpan(276)));          // the first segment's first page
+        Assert.Equal(StatementLog.FirstPages, BinaryPrimitives.ReadUInt32LittleEndian(page.AsSpan(280)));   //    and its pages
+        Assert.True(page.AsSpan(284, 15 * 8).IndexOfAnyExcept((byte)0) < 0);                  //    no other
     }
 
     /// <summary>The PRODUCTION medium's length is the file's length in BYTES: over a 5 000-byte file — a
