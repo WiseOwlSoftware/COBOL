@@ -29,6 +29,13 @@ public abstract class ProofTests(ITestOutputHelper output)
         Search(scene, run, larger, wanted, threads: 6);
     }
 
+    /// <summary>A run that a test keeps.</summary>
+    private protected void Replay(RunResult result)
+    {
+        output.WriteLine(string.Join("\n  ", result.Trace));
+        Assert.Empty(result.Wrong);
+    }
+
     private void Search(string scene, Func<Schedule, RunResult> run, Budget budget, int most, int threads)
     {
         long started = Stopwatch.GetTimestamp();

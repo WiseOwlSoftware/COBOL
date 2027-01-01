@@ -76,9 +76,9 @@ internal sealed class Decisions(Schedule schedule)
         return taken;
     }
 
-    /// <summary>What the run did not come to of the schedule; null when it made every deviation.</summary>
+    /// <summary>What the run did not come to of the schedule; null when it made every deviation. A power failure that finds fewer parts unsynced than the schedule names has nothing to decide for the rest.</summary>
     internal string? Missed =>
-        _next < schedule.Named.Length ? $"the run did not come to '{schedule.Named[_next].At}': look for the schedule anew"
+        _next < schedule.Named.Length && !schedule.Named[_next..].All(static d => d.At.StartsWith("a part [", StringComparison.Ordinal)) ? $"the run did not come to '{schedule.Named[_next].At}': look for the schedule anew"
         : _next < schedule.Deviations.Length ? "the run did not repeat itself" : null;
 }
 

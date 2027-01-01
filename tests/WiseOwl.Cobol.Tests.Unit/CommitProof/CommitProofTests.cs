@@ -51,6 +51,32 @@ public sealed class CommitProofTests(ITestOutputHelper output) : ProofTests(outp
 
     private void Prove(string scene, Budget budget, Budget larger, int most = Few) => Prove(scene, s => CommitRun.Of(Scenes[scene], s), budget, larger, most);
 
+    /// <summary>Runs in which a wrong rule was wrong, named before each: a change of the protocol that brings it back fails here at once. A schedule that the runtime no longer comes to is looked for anew,
+    /// with the wrong rule in the product code for the time of the search.</summary>
+    [Theory]
+    // The decision is not synced.
+    [InlineData("one dies, two go on", "A: write log#0 [6] -> the power fails")]
+    [InlineData("one alone, one of each", "D: write page 2 [20] -> the power fails")]
+    // The sections of the other files are not synced before the decision.
+    [InlineData("one alone", "D: write log#0 [6] -> the power fails")]
+    [InlineData("one alone, rewritten", "D: unlock all of turn [4] -> the power fails")]
+    // A section stays in the log after a refused decision.
+    [InlineData("one alone, one of each", "D: sync log#0 [1] -> refused")]
+    [InlineData("opened the other way round", "D: transient turn [1] -> D dies; A: sync log#0 [1] -> refused")]
+    // What was written before a refused sync is not written again.
+    [InlineData("one alone, rewritten", "D: sync f1.dat [2] -> refused; D: lock the lock of turn [8] -> the power fails")]
+    // Nobody notes that the space for the records is made.
+    [InlineData("one dies, two go on", "D: write log#0 [3] -> D dies")]
+    [InlineData("one alone over the border", "D: the second block of write f0.dat [2] -> D dies")]
+    // The log that decides goes before every other file has its answer.
+    [InlineData("three files, each pair", "D: write log#1 [4] -> D dies")]
+    [InlineData("a living one and a reader", "D: write log#1 [3] -> R goes on; D: write log#1 [4] -> D dies")]
+    // Who asks a log for a decision cuts what a living run unit writes there.
+    [InlineData("a living one and a reader, decided", "A: the middle of write log#0 [1] -> R goes on")]
+    [InlineData("a living one and a reader, decided", "A: the middle of write log#0 [4] -> R goes on")]
+    [InlineData("a living one and a reader, decided", "A: the middle of write log#0 [7] -> R goes on")]
+    public void A_run_that_a_wrong_rule_got_wrong_is_right(string scene, string schedule) => Replay(CommitRun.Of(Scenes[scene], Schedule.Parse(schedule)));
+
     /// <summary>A run unit dies at any step, and two others go on, in any order of their steps with one that is stopped.</summary>
     [Theory]
     [InlineData("one dies, two go on")]

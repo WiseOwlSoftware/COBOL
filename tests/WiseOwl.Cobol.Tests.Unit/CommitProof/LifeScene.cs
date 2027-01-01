@@ -43,7 +43,7 @@ internal sealed record LifePlan(string Name, Transaction[] Transactions, bool Ma
 /// <param name="AreThere">The files are there before the first run unit begins, with one record each.</param>
 /// <param name="LinkedFor">The names of the run units that reach each file by a symbolic link in another directory, and <see cref="LifeRun.Afterwards"/> when those who come afterwards do. The log is beside the link
 /// (DESIGN-runtime-library.md 2.2.2.13), so a scene whose run units come by different names shows that limit.</param>
-/// <param name="IsVarying">A sequential file has records of varying length, and one of them is longer than a block of the host's cache has room for.</param>
+/// <param name="IsVarying">A sequential file has records of varying length, and a death in the middle of a WRITE leaves the part of it that is in the first of two blocks of the host's cache.</param>
 /// <param name="IsOfAnotherForm">What is there as a relative or indexed file is a text, so an OPEN OUTPUT puts another file in its place.</param>
 internal sealed record LifeScene(FileOrg[] Files, LifePlan[] Units, bool AreThere = true, string LinkedFor = "", bool IsVarying = false, bool IsOfAnotherForm = false);
 
@@ -77,7 +77,7 @@ internal sealed class LifeRun
     /// <summary>The name of the programs that look at the files when all is over.</summary>
     internal const string Afterwards = "Z";
 
-    private const int Width = 8, Widest = 2000;
+    private const int Width = 8, Widest = 4000;
 
     private readonly LifeScene _scene;
     private readonly Schedule _schedule;
@@ -114,7 +114,7 @@ internal sealed class LifeRun
     private string LinkTo(int file) => Path.Combine(_directory, "links", Path.GetFileName(_paths[file]));
 
     /// <summary>The record that number <paramref name="n"/> is at first.</summary>
-    private string TextOf(int file, int n) => Rec(n, _scene.IsVarying && _scene.Files[file] is FileOrg.Sequential ? "DONE" + new string((char)('a' + n % 26), 1000 + 13 * n) : "DONE");
+    private string TextOf(int file, int n) => Rec(n, _scene.IsVarying && _scene.Files[file] is FileOrg.Sequential ? "DONE" + new string((char)('a' + n % 26), 3000 + 13 * n) : "DONE");
 
     private static string Changed(string record) => record[..4] + "LATE" + record[8..];
 

@@ -23,7 +23,7 @@ public sealed class FileLifeProofTests(ITestOutputHelper output) : ProofTests(ou
 
     private static readonly Transaction[] Lifetime = [RollsBack(Each(Replace)), Commits(Each(Replace)), RollsBack(Each(Replace)), Commits((0, Replace), (1, Add), (2, Replace))];
 
-    internal static readonly Dictionary<string, LifeScene> Scenes = new()
+    private static readonly Dictionary<string, LifeScene> Scenes = new()
     {
         ["created"] = new(OneOfEach, [Dies(Commits(Each(Replace)), Commits(Each(Add)))], AreThere: false),
         ["created by adding"] = new(OneOfEach, [Dies(Commits(Each(Add)), Commits(Each(Add)))], AreThere: false),
@@ -41,11 +41,27 @@ public sealed class FileLifeProofTests(ITestOutputHelper output) : ProofTests(ou
         ["varying"] = new(TwoPlain, [new("W", [Commits((1, Add), (1, Add), (1, Add), (1, Add))], MayDie: true, IsCovered: false), Lives(Commits((0, Add), (1, Add)))], IsVarying: true),
         ["varying, all with a COMMIT"] = new(TwoPlain, [Dies(Commits((0, Add), (1, Add)), Commits((1, Add), (1, Add))), Lives(Commits((0, Add), (1, Add)))], IsVarying: true),
         ["varying, and a COMMIT that is not finished"] = new(TwoPlain,
-            [Dies(Commits((0, Add), (1, Add))), new("W", [Commits((1, Add), (1, Add), (1, Add), (1, Add))], MayDie: true, IsCovered: false), Lives(Commits((0, Add), (1, Add)))], IsVarying: true),
+            [new("W", [Commits((1, Add), (1, Add))], MayDie: true, IsCovered: false), Dies(Commits((0, Add), (1, Add))), Lives(Commits((0, Add), (1, Add)))], IsVarying: true),
         ["changed afterwards without a COMMIT"] = new(TwoPlain, [Dies(Commits((0, Add), (1, Add))), new("W", [Commits((0, Rewrite), (1, Rewrite))], IsCovered: false)]),
     };
 
     private void Prove(string scene, Budget budget, Budget larger) => Prove(scene, s => LifeRun.Of(Scenes[scene], s), budget, larger, Few);
+
+    /// <summary>Runs in which a wrong rule was wrong, named before each: a change of the protocol that brings it back fails here at once. A schedule that the runtime no longer comes to is looked for anew,
+    /// with the wrong rule in the product code for the time of the search.</summary>
+    [Theory]
+    // A log is removed before its checkpoint is on the medium.
+    [InlineData("changed afterwards without a COMMIT", "W: lock the end of f0.dat [1] -> the power fails; a part [9] -> from here on not as before")]
+    // A created file stays when its creation died before the first page.
+    [InlineData("one of each deed", "D: write page 0 [3] -> D dies")]
+    [InlineData("created by adding", "D: write page 1 [2] -> D dies")]
+    // A created file goes though its content is committed.
+    [InlineData("created by adding", "D: unlock 6000000000000001 of f0.dat [1] -> D dies")]
+    // A section stays in the log after a refused decision.
+    [InlineData("deleted and made anew", "D: sync log#0 [1] -> refused")]
+    // Nobody notes that the space for the records is made.
+    [InlineData("created by a link", "D: write log#0 [3] -> D dies")]
+    public void A_run_that_a_wrong_rule_got_wrong_is_right(string scene, string schedule) => Replay(LifeRun.Of(Scenes[scene], Schedule.Parse(schedule)));
 
     public static TheoryData<string> Of(params string[] scenes) => [.. scenes];
 
@@ -71,7 +87,7 @@ public sealed class FileLifeProofTests(ITestOutputHelper output) : ProofTests(ou
     public void A_log_that_comes_back_does_nothing_over_what_was_changed_afterwards() =>
         Prove("changed afterwards without a COMMIT", new(PowerFailures: 1, Survivors: 2), new(Refusals: 1, PowerFailures: 1, Survivors: 2));
 
-    /// <summary>A record of varying length that is not whole stands where the COMMIT of a dead run unit has its place.</summary>
+    /// <summary>A record of varying length that is not whole stands where the COMMIT of a dead run unit has its place: its writer has had the file open since before that COMMIT.</summary>
     [Fact]
-    public void A_record_cut_off_by_a_death_is_not_before_an_unfinished_commit() => Prove("varying, and a COMMIT that is not finished", new(Deaths: 2), new(Switches: 1, Deaths: 2));
+    public void A_record_cut_off_by_a_death_is_not_before_an_unfinished_commit() => Prove("varying, and a COMMIT that is not finished", new(Switches: 1, Deaths: 2), new(Switches: 2, Deaths: 2));
 }
