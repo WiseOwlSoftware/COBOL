@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// the first byte of every page, so a page read from anywhere says what it claims to be before its body is trusted.</summary>
 internal enum PageKind : byte
 {
-    /// <summary>Pages 0 and 1 (the two committed slots) and page 2 (the work slot): <see cref="MetaPage"/>.</summary>
+    /// <summary>Pages 0 and 1, the two slots of the meta: <see cref="MetaPage"/>.</summary>
     Meta = (byte)'M',
 
     /// <summary>A B+ tree internal page.</summary>

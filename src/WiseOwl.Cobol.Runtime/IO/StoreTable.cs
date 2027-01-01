@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The run unit's open stores, one per physical file (ISO §2023:14.9.10.4 GR5, "the identified record has been logically removed from THE
 /// PHYSICAL FILE and can no longer be accessed").
 /// Every connector of the run unit over one physical file attaches to the
-/// one keyed store engine handle for it (<see cref="KeyedStore"/>: the run unit's page I/O, the page cache, the ledger and
+/// one keyed store engine handle for it (<see cref="KeyedStore"/>: the run unit's page I/O, the page cache, the log and
 /// the trees), keyed by resolved host path (the same key the <see cref="PhysicalFileTable"/> arbitrates sharing and locks
 /// by) so a sibling's change is visible at once: there is one cache and one set of trees. The first opener opens the
 /// store through its handle, later openers attach to the live store, and the last detach drops the entry, so a later OPEN
 /// opens the file again. Position and key state (the file position indicator, the key of reference, the sequential-WRITE
 /// slot, GR38's high key) stays per connector. Two SELECTs to one ASSIGN target need no SHARING clause to reach this, so
 /// the table is unconditional for the keyed organizations; sequential connectors keep their streams (the file system is
-/// their shared store). Across run units the file is the truth, and each run unit's store follows it through page 2.
+/// their shared store). Across run units the file is the truth, and each run unit's store follows it through the log.
 /// Owned by the <see cref="FileRegistry"/>; cleared at run-unit Reset.
 /// <para>A path names a physical file only at the instant it is asked. Each entry remembers the host's
 /// identity of the file its store was opened on (<see cref="HostFile.IdentityOf"/>, from the attaching connector's handle), and

@@ -2235,7 +2235,7 @@ answer that every organization's WRITE and REWRITE asks, in the connector, befor
    page at a time (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.9), so its externally-defined boundary
    (§2023:9.1.13.5 GR4; Annex A.1 item 107) is the host file system's maximum file size, capped by the format at
    `PagedFile.FormatPages` pages: a WRITE or REWRITE whose pages would pass it is answered §2023:14.9.51.4 GR33b / GR42 d)'s
-   '24' at the statement (`PagedFile.Begin`'s reservation, `StoreStatus.Boundary`), as the host's own refusal to grow
+   '24' at the statement (the pages it may need are taken before its record, `StoreStatus.Boundary`), as the host's own refusal to grow
    the file is. An empty relative record number has a slot only when a neighbour of its extent holds a record, so a record in the billions costs one extent.
    GR29 b)'s highest permitted RRN is `RelativeConnector.HighestRelativeRecordNumber`; above it (or below 1) is '34' from 2014 (§2014:14.9.47.3 GR26b is the first text with the sentence), and '24' below 2014 (`DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError`).
 3. **Does the host medium take it?** A sequential file's boundary is the host medium's capacity (§2023:9.1.13.6
@@ -2788,13 +2788,12 @@ permanent error rather than silently reading something else.
   a fresh seek from those two values, so nothing is ever renumbered (so no renumbering defect can exist) and a
   connector partway through a duplicate set keeps its place across another run unit's DELETE.
 - A coherent statement's ENTRY has only I-O statuses as outcomes: `KeyedConnector.Enter` (the store
-  mutex and the read of page 2, 2.2.1.7 — also the re-entry after a RETRY wait, `WaitOutsideStatement`) maps a host
+  mutex and the records other run units added to the log, 2.2.1.7 — also the re-entry after a RETRY wait, `WaitOutsideStatement`) maps a host
   failure (`IOException`, `UnauthorizedAccessException` — one predicate,
-  `KeyedConnector.IsHostStoreFailure`) and a page 2 that does not validate under a writer to the permanent error '30'
-  (§2023:9.1.13.6 GR1), exactly as OPEN maps the same adoption. The statement is entered all the same, so its depth and mutex
+  `KeyedConnector.IsHostStoreFailure`) and a file whose meta pages do not verify to the permanent error '30'
+  (§2023:9.1.13.6 GR1), exactly as OPEN maps the same. The statement is entered all the same, so its depth and mutex
   unwind through the ordinary `Dispose`; the status starts the §2023:9.1.13.1 permanent error, and the verb's own first
-  line, `FileConnector.PermanentErrorReplay`, ends the statement before it reads anything. The same holds for a page 2
-  torn by another run unit, for every keyed verb on both organizations, and for a page write or a sync the host
+  line, `FileConnector.PermanentErrorReplay`, ends the statement before it reads anything. The same holds for every keyed verb on both organizations, and for a write or a sync the host
   refuses at the statement and at the CLOSE.
 - I-O status discipline: `FileConnector.Status`'s setter is the ONE assignment path — it records `EverAccessed` AND drops the §2023:9.1.13.7 GR3 '43' gate (READ terminals re-arm through `ReadSucceeded`); openness is the ONE bit `OpenModeMachine.IsOpen`, separate from the `OptionalAbsent` file-position state a CLOSE leaves unchanged (§2023:14.9.6.4 GR6); `FileRegistry` throws on an unregistered or misrouted name (never a fail-open '00' — the SD/organization screens reject at bind time, COBOL1692/1693); `FileConnector.Close` maps OS failures to '30' (§2023:9.1.13.6 GR1) with the sequential streams nulled either way; CLOSE WITH LOCK locks only on a successful close, and locks the file connector from 2002 and the physical file at 1985 (the Table 14 decision above).
 - Keyed-verb branch discipline: the ACCESS MODE is the SOLE discriminator of a keyed verb's branch, and it lives in ONE place — `KeyedConnector.Access`, the abstract base `RelativeConnector` and `IndexedConnector` share. Every branch the standard draws inside a keyed verb is drawn on it (§2023:14.9.51.4 GR29 a)/b), GR38/GR39; §2023:14.9.35.4 GR5 vs. GR21/GR22/GR23; §2023:14.9.10.4 GR2 vs. GR3/GR4), and the OPEN MODE enters only as the permission test that FOLLOWS — Table 20 (§2023:14.9.27.4 GR8), whose unsuccessful cells §2023:9.1.13.7 items 8 and 9 name. ⛔ An open mode in a branch PREDICATE inverts that dependency: "sequential access, or the extend mode" would make the runtime's answer depend on a bind-time screen (§2023:14.9.27.3 SR2) and turn Table 20's blank Random/Dynamic × WRITE × Extend cell into a successful append instead of item 8 b)'s '48'. The whole table is walked by conformance:cases/9.1.13.2-Successful-completion/l1_table20_seq_relative + l1_table20_indexed and, for the cell conforming source cannot reach, unit:Table20WriteOpenModeTests.

@@ -374,7 +374,7 @@ cannot admit this run unit's second connector while refusing a foreign process. 
   second handle for a page read or write would ask for access the connector's own `FileShare.None` forbids. The handle's ACCESS is `FileConnector.HostAccess`
   (every organization opens its handle, `FileConnector.FileLock`, with it and spells none of its own),
   not the open mode's floor, because the keyed store engine reads the physical file before it writes it in every
-  writable mode (the adoption rule's meta pages, 2.2.1.6 R6; §2023:14.9.51.4 GR29a's release number is a fact of the
+  writable mode (the meta pages and the log, 2.2.1.6, point 8; §2023:14.9.51.4 GR29a's release number is a fact of the
   records already there).
 
 There is NO widening and NO handle rebuild. Every pair of the three modes that Table 19 admits already has
@@ -483,7 +483,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   `RunUnitFileLock.Amend`, `Revert`): the new column is published on the same hold (Linux: a second byte of the one
   description; sidecar: a second holder file; Windows: a second byte through the holder's own handle) while the old
   stays published, the test ignores both, and the old goes only when the request is admitted — the connector's re-OPEN
-  after a CLOSE under commit control, whose kept lock must never be free (2.2.1.10 As built (3));
+  after a CLOSE under commit control, whose kept lock must never be free (2.2.1.10, "A CLOSE under commit control");
   `RunUnitFileLockAmendTests` observes it on every host of the machine with a racing run unit sent in at the entry of
   every establishment.
 - **The Windows host: a column is a byte RANGE (`HandleColumnLockHost`, `WindowsByteRangeLocks`).**
@@ -496,8 +496,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   (released at once, conflicting only with an exclusive hold, so testers never exclude each other) and its own column
   by two shared requests either side of its own byte. A collision with a holder or a tester's instant costs a retry.
   There is no cap on holders. **The owed-writes byte.** A holder whose connector is an INPUT opener with a
-  handle open for WRITING (the re-OPEN of a CLOSE under commit control while its transaction stands, 2.2.1.10 As built
-  (3); `FileConnector.OwesWrites`, `KeyedConnector.HandleAccess`) holds exclusively ONE byte more, of a sixth range of the
+  handle open for WRITING (the re-OPEN of a CLOSE under commit control while its transaction stands, 2.2.1.10; `FileConnector.OwesWrites`, `KeyedConnector.HandleAccess`) holds exclusively ONE byte more, of a sixth range of the
   same width right past the columns' (`HostRegionLocks.OwedWritesRangeStart`), published in the SAME `Establish` request as
   its column (`owesWrites`; both `RunUnitFileLock.Take` and `Amend` carry it, and `Revert` publishes the superseded state
   again). The column is taken BEFORE the OPEN body, so the connector says it from what the CLOSE kept
@@ -516,7 +515,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   holder being a HANDLE: a re-OPEN under `SHARING WITH NO OTHER` that replaces a kept lock tests the NO OTHER row through
   the kept holder and, admitted, gives the holder handle way to the connector's `FileShare.None` one (a hold that
   publishes nothing; `Revert` publishes the kept column again through a new handle), the one instant this host leaves,
-  the share-mode window of the kept handle (2.2.1.10 As built (3)); and the OUTPUT probe beside a kept holder is a READ
+  the share-mode window of the kept handle (2.2.1.10); and the OUTPUT probe beside a kept holder is a READ
   request that admits only readers (`HostFile.IsWrittenOrExcludedByAnother`, `FileConnector.ProbeHeldByAnother`), which
   the holder admits and every writer or reader-excluding handle refuses, while the OUTPUT rows' columns refuse every other
   run unit's connector. Witness: `RunUnitFileLockAmendTests`, through the host of the machine.
@@ -652,7 +651,7 @@ connector rewriting its own records). A reader that took record 1 and goes on se
 read/update pass compute from data the same run unit had already replaced; the invalidation rule covers a sibling's write, not only
 the connector's own seek (`SeekToRecord`).
 
-**And ACROSS RUN UNITS: the FILE is the truth, and every run unit's store follows it one page at a time (2.2.1.7).** §2023:9.1.15 GR3 admits concurrent writers in other run units — *"The sharing with all other
+**And ACROSS RUN UNITS: the FILE is the truth, and every run unit's store follows its log (2.2.1.7).** §2023:9.1.15 GR3 admits concurrent writers in other run units — *"The sharing with all other
 mode allows concurrent access to a physical file through other file connectors specifying input, I-O, or extend
 mode"*, and *"Multiple paths of access may exist … or runtime elements in different run units"* — and §2023:9.1.16 binds
 them to each other's record locks: *"While locked by a given file connector, a record is not accessible to another
@@ -660,30 +659,23 @@ file connector in the same or a different run unit, except by the execution of a
 phrase"*, answered by §2023:9.1.13.8 GR1's `51`. A run unit's `StoreTable` store is that run unit's alone, so the file has
 to carry what the run units tell each other. Three pieces do it, and each lives in one place:
 
-- **The GENERATION in the work meta (page 2, 2.2.1.4).** Every statement that changes the file ends by writing page 2
-  with its generation — its claim, one above the highest generation claimed on the file's history (`stamp mint`) — and a coherent statement's entry (`PagedFile.Enter`) reads that ONE page and compares its generation
-  with the one the store last saw there. Equal: nothing moved. Different: the store ADOPTS page 2 (its roots and, for a
-  writable store, the ledger a writer allocates from) and DROPS the run unit's page cache for the file instead of
-  reloading anything, so the statement then reads only the pages it touches — O(log n), an unshared statement's count
-  plus the one meta read (`StoreCoherenceTests`). It is the cross-run-unit twin of
-  `PhysicalFileTable.State.ReleaseGeneration` above, which can live in memory only because a sequential sibling is in
-  the same run unit.
+- **The LOG in the file (2.2.1.4).** Every statement that changes the file is one record of the log, and a coherent statement's entry (`PagedFile.Enter`) asks whether there is a record behind the last one it
+  knows. None: nothing moved. Some: it applies them, as an OPEN does, so the statement reads only the pages it touches, O(log n) (`StoreCoherenceTests`). It is the cross-run-unit twin of
+  `PhysicalFileTable.State.ReleaseGeneration` above, which can live in memory only because a sequential sibling is in the same run unit.
 - **The coherent STATEMENT (`KeyedConnector.BeginStatement` → `StoreStatement`).** A connector whose sharing mode admits
   ANY other run unit's connector — every mode but `SHARING WITH NO OTHER` (`HostFile.AdmitsAnotherRunUnit`) —
   runs every record statement inside the store's cross-run-unit MUTEX (`HostRegionLocks.StoreMutexByte`; exclusive
-  through a writable handle, shared through an `OPEN INPUT` connector's, whose entry is a reader's and writes nothing,
-  not even beside a writable sibling of its run unit): it enters (taking the mutex, waiting for another run unit's
-  statement to finish, and reading page 2), the statement runs its record-lock check, its operation and its lock
-  actions, and its change is ONE statement of the page layer whose pages and page 2 are written before the verb answers
+  for a change, shared for a READ or START): it enters (taking the mutex, waiting for another run unit's
+  statement to finish, and applying its record), the statement runs its record-lock check, its operation and its lock
+  actions, and its change is ONE record that is in the log before the verb answers
   (`KeyedStore.Change`). `FileRegistry` wraps every keyed record entry point in one, so to every other run unit a
   statement is one step — which is what §2023:12.4.5.9.4 GR8's *"The setting of a record lock is part of the operation of an
-  I-O statement"* needs, and why a check-then-act race between two run units cannot exist. The OPEN's adoption rule,
-  the CLOSE's promotion and a reader's re-adoption when its run unit's last writable connector closes run under the same
+  I-O statement"* needs, and why a check-then-act race between two run units cannot exist. The OPEN's recovery and the two ends of a checkpoint run under the same
   mutex. A `NO OTHER` connector cannot meet another run unit's connector (Table 19 refuses every other opener in every
-  run unit), so it runs the same statement path without the mutex and without the page-2 read. Every page is read
-  and written POSITIONALLY through a connector's own handle, one page per call (`Store.HandlePageMedium`), never through
-  the `FileStream`'s buffer, which would hand back a page another run unit has replaced; a page write or a sync the
-  medium refuses is the statement's own §2023:9.1.13.6 GR1 `30`, and nothing is deferred to the CLOSE.
+  run unit), so it runs the same statement path without the mutex. Every page is read
+  and written POSITIONALLY through a connector's own handle (`Store.HandlePageMedium`), never through
+  the `FileStream`'s buffer, which would hand back a page another run unit has replaced; a write of a record that the
+  medium refuses is the statement's own §2023:9.1.13.6 GR1 `30`.
   No whole-file read or write exists in `Runtime/IO`.
 - **Published RECORD LOCKS (`RecordLockTable.Acquire` / `HolderOf`, `HostRegionLocks.RecordLockByte`).** Every
   lock the run unit grants through a connector that has `RecordLocks` (the keyed organizations) is also held
@@ -978,7 +970,7 @@ file (`SidecarLockFiles`: *"delete it when its holder is dead"*), so "is this tr
 byte on every host, by the same primitive and with the same liveness the record locks have. **On Windows, the Table 19 COLUMN region at `ColumnRegionBase` = 2^62 + 2^61 + 2^60, one 2^32-byte range per column (`ColumnRangeStart`: base + wire
 number × 2^32), the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`), and a range that nothing takes at base + 6 × 2^32 (`UnusedRangeStart`),** each published as one random exclusive byte of
 its range through the holder's own read handle (`HandleColumnLockHost`; the owed-writes byte only by an INPUT opener that holds a handle open
-for writing, 2.2.1.10 As built (3)). A sequential file's transaction has no liveness byte (2.2.2.6): `OwnerLivenessByte` is the keyed engine's. `PhysicalFileTable` (the run
+for writing, 2.2.1.10). A sequential file's transaction has no liveness byte (2.2.2.6): `OwnerLivenessByte` is the keyed engine's. `PhysicalFileTable` (the run
 unit's lock table, `LockRecord`/`HolderOf`/`Unlock`, the ceilings 54 and 53), the presence-byte shortcut, the publish-then-test
 discipline for a reader on Linux, `RetryAttempt.HolderOutsideRunUnit` and the wait outside the mutex (`WaitOutsideStatement`)
 have their witnesses (`StoreCoherenceTests` holds the adoption cases of 2.2.1.7 and 2.2.1.12, and `ReadOnlyKeyedWriterStoreMutexTests` the rule that a
@@ -1037,6 +1029,9 @@ sequential description is the conflict '39', an OPEN INPUT is not validated.
   moment. Held: '51', and RETRY applies. Free: the owner is dead, and it is settled there, before the statement goes on, whose conditions are then asked again.
 - **A dead owner** is also settled at every exclusive entry and at every OPEN, a reader's too, so nobody is shown the changes of a dead transaction as they were. Several dead ones are settled one after the other.
 - **The ceilings** of DOC-A.1-154 and DOC-A.1-155 are not asked of a connector under commit control (`RecordLockTable.ExemptFromMaxima`): Annex D.2.5's deferred commits make its locks as many as the records.
+- **A CLOSE under commit control** keeps the connector's handle and locks until COMMIT or ROLLBACK (§2023:14.9.7.4 GR4): the transaction has still to be written, and its liveness byte is held through the handle. The run unit's next OPEN of the file takes a new handle first
+  and gives the kept one back then, so the file lock is never free between them; where the share mode of the kept handle refuses the new one (Windows), the kept one is given back first and taken again if the OPEN is refused. While a transaction stands, the new handle is open for writing also when
+  the OPEN is INPUT, and the connector publishes that it OWES WRITES (2.2.1.8).
 - **Abnormal termination** (§2023:9.1.18.5) rolls back where the runtime still runs, and by the dead owner's rule where it does not.
 
 **2.2.1.11 Performance targets, and how a test measures them without a clock.** `IoCounters` counts a store's reads and writes of pages, syncs, log records and cached reads; a test asks those, not the time (`CostProofTests`, `KeyedStorePerformanceWitnessTests`, `KeyedStoreStatementCostTests`):

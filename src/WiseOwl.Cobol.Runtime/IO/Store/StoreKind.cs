@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <c>R</c> and <c>I</c> for the RELATIVE and INDEXED files of §2023:9.1.6's organizations,
 /// whose <see cref="File"/> attributes the meta records, and <c>M</c> for the message control system's store, which is
 /// no file, has no record frames or keys, and so carries no <see cref="FixedFileAttributes"/>. The engine is one for every
-/// kind (pages, ledger, statement, adoption rule); only the meta page's layout of the kind differs.
+/// kind (pages, log, statement, checkpoint, recovery); only the meta page's layout of the kind differs.
 /// <para>A message store is never a file of §2023:9.1.6's organizations: <see cref="MetaPage.Describes"/> answers
 /// <see cref="StoreFormat.Message"/> for it, so an OPEN of the path that validates what it finds, a RELATIVE or INDEXED OPEN other than
 /// OUTPUT or a sequential OPEN I-O or EXTEND, answers '39' (§2023:14.9.27.4 GR10's conflict); a sequential OPEN INPUT reads bytes and OPEN
