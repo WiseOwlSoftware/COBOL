@@ -55,6 +55,7 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
     /// medium refused.</summary>
     public bool TryReadRaw(uint page, Span<byte> into)
     {
+        if (_onTheirWay is { } pages && pages.TryGive(page, into)) return true;
         try
         {
             medium.Read(page, into);
@@ -158,6 +159,30 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
     }
 
+    /// <summary>Write the pages of a checkpoint; false when the medium refused.</summary>
+    public bool TryWrite(CheckpointPages pages)
+    {
+        try
+        {
+            pages.Write(medium);
+            Count(pages);
+            return true;
+        }
+        catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
+    }
+
+    private void Count(CheckpointPages pages)
+    {
+        _writes += pages.Count;
+        _writeCalls += pages.Calls;
+    }
+
+    /// <summary>The pages of the checkpoint that were written beside the statements last, or are being written (<see cref="BeginSync"/>).</summary>
+    private CheckpointPages? _onTheirWay;
+
+    /// <summary>Whether the medium does not have all pages of the last checkpoint. Once the sync has its answer that says that the medium refused one, and that they can be written again.</summary>
+    public bool ArePagesOnTheirWay => _onTheirWay is { AreWritten: false };
+
     /// <summary>Hold <paramref name="page"/>, which a checkpoint of this store wrote, in the cache, as the node <paramref name="node"/> when it is one.</summary>
     public void Keep(uint number, byte[] page, BTreeNode? node) => _cache.PutChanged(number, page).Node = node;
 
@@ -224,17 +249,15 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         catch (Exception e) when (IsRefusal(e)) { return false; }
     }
 
-    /// <summary>Begin a sync of the medium and go on (<see cref="IPageMedium.BeginSync"/>), and before it, where the waiting is done, flush the views of the log and write <paramref name="slots"/>. The slots
+    /// <summary>Begin a sync of the medium and go on (<see cref="IPageMedium.BeginSync"/>), and before it, where the waiting is done, write <paramref name="pages"/>, flush the views of the log and write <paramref name="slots"/>. The slots
     /// that the records of the log since the last checkpoint changed are written by the next one, which has to find these records on the medium. The answer is false when any of it was refused.</summary>
-    public Task<bool> BeginSync(IReadOnlyList<SlotWrites> slots, IReadOnlyList<ILogView> views)
+    public Task<bool> BeginSync(CheckpointPages pages, IReadOnlyList<SlotWrites> slots, IReadOnlyList<ILogView> views)
     {
         _syncs++;
+        _onTheirWay = pages;
+        Count(pages);
         Task sync;
-        try { sync = medium.BeginSync(slots.Count == 0 ? null : () =>
-            {
-                foreach (var view in views) view.Flush();
-                foreach (var of in slots) of.Write(medium);
-            }); }
+        try { sync = medium.BeginSync(() => Write(pages, slots, views)); }
         catch (Exception e) when (IsRefusal(e)) { return Task.FromResult(false); }
         // On the thread that answers, so that the answer is there when the host has given it.
         return sync.ContinueWith(static answered =>
@@ -244,6 +267,23 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
             ExceptionDispatchInfo.Throw(refusal);
             return false;
         }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+    }
+
+    /// <summary>Do once more what <see cref="BeginSync"/> did when a page was refused, and wait for it; false when the medium refused again.</summary>
+    public bool TryWriteAgain(CheckpointPages pages, IReadOnlyList<SlotWrites> slots, IReadOnlyList<ILogView> views)
+    {
+        try { Write(pages, slots, views); }
+        catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
+        Count(pages);
+        return TrySync();
+    }
+
+    private void Write(CheckpointPages pages, IReadOnlyList<SlotWrites> slots, IReadOnlyList<ILogView> views)
+    {
+        pages.Write(medium);
+        if (slots.Count == 0) return;
+        foreach (var view in views) view.Flush();
+        foreach (var of in slots) of.Write(medium);
     }
 
     /// <summary>Read a page through a stamped pointer: <see cref="PageCheck.Whole"/> only when its checksum
@@ -276,7 +316,11 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
     public PageCache Arrays => _cache;
 
     /// <inheritdoc cref="PageCache.Recycle"/>
-    public void Recycle() => _cache.Recycle();
+    public void Recycle()
+    {
+        if (_onTheirWay is { AreWritten: true }) _onTheirWay = null;
+        _cache.Recycle(_onTheirWay);
+    }
 
     /// <summary>What <see cref="Read"/> answers for a page read once, around the cache.</summary>
     public PageCheck ReadAround(PagePointer pointer, Span<byte> page) =>

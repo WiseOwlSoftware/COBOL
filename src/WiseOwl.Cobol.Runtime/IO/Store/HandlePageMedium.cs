@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <param name="othersToo">Whether another run unit may have the file open.</param>
 internal sealed class HandlePageMedium(SafeFileHandle handle, bool othersToo = false) : IPageMedium
 {
-    /// <summary>What the next sync has to make durable, where writing it out first is worth something and safe: on Windows, in a file held alone.</summary>
+    /// <summary>What the next sync has to make durable, where writing it out first is worth something and safe: on Linux, and on Windows in a file held alone.</summary>
     private readonly PageWriteOut? _unsynced =
-        OperatingSystem.IsWindows() && !othersToo && HostSpace.WritesThroughMapping(handle) != HostSpace.MappedWrites.Unsafe ? new() : null;
+        HostAbi.IsLinux64 || OperatingSystem.IsWindows() && !othersToo && HostSpace.WritesThroughMapping(handle) != HostSpace.MappedWrites.Unsafe ? new() : null;
 
     /// <inheritdoc/>
     public long Length => RandomAccess.GetLength(handle);
