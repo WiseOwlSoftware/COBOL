@@ -50,7 +50,7 @@ internal static partial class CompilerOptionLines
     private static readonly HashSet<string> HarmlessSetOptions = new(CobolKeywords.Comparer)
     {
         "ANIM", "ASMLIST", "BRIEF", "CHANGE-MESSAGE", "CHANGEMESSAGE", "COBIDY", "CONFIRM", "COPYLIST", "DATAMAP", "DEBUG", "ECHO", "ECHOALL", "ERRFORMAT", "ERRLIST", "ERRQ",
-        "FLAG", "FLAGSTD", "FORM", "GNT", "HIDE-MESSAGE", "HIDEMESSAGE", "INFORETURN", "INT", "LINE-COUNT", "LIST", "LISTPATH", "LISTWIDTH", "LW", "MAXERROR", "MAX-ERROR", "OBJ", "OMF",
+        "FLAG", "FLAGSTD", "FORM", "GNT", "HIDE-MESSAGE", "HIDEMESSAGE", "INFORETURN", "INT", "LINE-COUNT", "LINKCOUNT", "LIST", "LISTPATH", "LISTWIDTH", "LW", "MAXERROR", "MAX-ERROR", "OBJ", "OMF",
         "OPT", "OPTSIZE", "OPTSPEED", "PRINT", "PROFILE", "QUERY", "REF", "REFNO", "SETTINGS", "SETTING", "SHOWDIR", "SHOW-DIR", "TESTCOVER", "TIME", "VERBOSE", "WARN", "WARNING", "WARNINGS", "XREF",
     };
 
