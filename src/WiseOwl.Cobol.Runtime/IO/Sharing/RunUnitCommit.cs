@@ -34,6 +34,10 @@ internal abstract class CommitPart(string hostPath)
     /// <summary>Another program has changed what the changes were made to, so the file was left as it is, though the COMMIT was decided.</summary>
     internal bool IsLeftAlone { get; private protected set; }
 
+    /// <summary>The COMMIT was decided, and its log does not have it any more before it was carried out: another program has changed or removed the log. The changes can never be brought into the
+    /// file.</summary>
+    internal bool IsLost { get; private protected set; }
+
     internal abstract CommitParticipant Participant { get; }
 
     /// <summary>Make everything this file needs durable, for a COMMIT that the log of another file decides. Throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> where the host
@@ -86,13 +90,15 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     {
         var own = Changes.Removed is not null ? null : changes.NewContentPath is not null ? changes.HoldAlone(medium, FileMode.Open, FileAccess.ReadWrite)
             : IsPlain && handle() is { CanRead: true, CanWrite: true } open ? open : null;
-        _identity = Changes.Removed is { } removed ? removed.Identity : own is not null ? HostFile.IdentityOf(own.SafeFileHandle) : HostFile.IdentityAt(HostPath);
-        var log = logs.Of(HostPath, _identity, out _wasKept);
+        if (!again) _identity = Changes.Removed is { } removed ? removed.Identity : own is not null ? HostFile.IdentityOf(own.SafeFileHandle) : HostFile.IdentityAt(HostPath);
+        var log = logs.Of(HostPath, _identity, locks, out _wasKept);
         _keeper = new(medium, HostPath, locks, log, own);
         if (again && Changes.Removed is not null) GiveTheHandlesBack();
         if (_keeper.CatchUp() is not PendingCommit.None) throw PendingCommits.Unfinished(HostPath);
         if (again)
         {
+            // Another program may have carried it out, and added to the log since. But that the COMMIT was decided the log must say: who finds nothing there has not finished anything.
+            IsLost = !log.HasDecided(_id);
             Conclude();
             return;
         }
@@ -240,7 +246,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         _isTried = true;
         try
         {
-            if (_keeper!.Finish(isFirst) is ApplyResult.Busy) throw new IOException($"another program keeps a record of '{HostPath}'");
+            if (_keeper!.Finish(_section!, isFirst) is ApplyResult.Busy) throw new IOException($"another program keeps a record of '{HostPath}'");
             Conclude();
         }
         finally { ReleaseTheEnd(); }   // refused too: whoever finishes it asks for the end again
@@ -248,6 +254,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
 
     private void Conclude()
     {
+        Log.OweNoMore();
         IsLeftAlone = _keeper!.HasLeftAlone;
         if ((Log.Last is { } last && last.Id == _section?.Id ? last : _section)?.Space is { } space) changes.NoteApplied(space.Offset + space.Lead.Length + _aheadLength);
         IsFinished = true;
@@ -259,7 +266,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     {
         if (_keeper is null) return;
         if (Log.Last is { } own && own.Id == _id) own.AreItsStoresSettled = true;   // of an earlier one each store is asked, once
-        if (IsLeftAlone || Log.Last is not { } last || !(last.IsBroughtAtOnce || LogKeeper.MustCheckpointAtOnce(medium, HostPath))) return;
+        if (IsLeftAlone || IsLost || Log.Last is not { } last || !(last.IsBroughtAtOnce || LogKeeper.MustCheckpointAtOnce(medium, HostPath))) return;
         try { _keeper.Checkpoint(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
@@ -270,9 +277,10 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         _end = null;
     }
 
-    /// <summary>Give back what is held of the file. The log stays the run unit's.</summary>
-    internal void LetGo()
+    /// <summary>Give back what is held of the file. The log stays the run unit's, and keeps its answer while the COMMIT is decided and not carried out (<paramref name="isOwed"/>).</summary>
+    internal void LetGo(bool isOwed)
     {
+        if (isOwed && !IsFinished && _keeper is not null) Log.Owe();
         ReleaseTheEnd();
         _keeper?.Dispose();
         _keeper = null;
@@ -403,9 +411,12 @@ internal sealed class RunUnitCommit
                 at = part;
                 part.Enter(_locks, _logs);
             }
+            PhysicalFileIdentity? before = null;
             foreach (var part in _logged.OrderBy(static p => p.Identity, Comparer<PhysicalFileIdentity?>.Create(PhysicalFileIdentity.Order)))
             {
                 at = part;
+                if (part.Identity is { } file && file == before) throw new IOException($"'{part.HostPath}' is another file of the same COMMIT by a second name, and the COMMIT would wait for itself");
+                before = part.Identity;
                 part.TakeTheEnd();
             }
             at = Decider;
@@ -446,7 +457,7 @@ internal sealed class RunUnitCommit
             try { Decider.TakeTheDecisionBack(); }
             catch (Exception e) when (IsRefusal(e)) { return Progress = CommitProgress.Unknown; }
             foreach (var part in _logged.Skip(1)) part.NoteNotCommitted();
-            LetGo();
+            LetGo(isOwed: false);
         }
         return Progress = CommitProgress.Refused;
     }
@@ -480,20 +491,20 @@ internal sealed class RunUnitCommit
         bool isComplete = Parts.All(p => p.IsFinished) && Decider.IsFinished;
         if (isComplete)   // before that no log may forget the answer
             foreach (var part in _logged) part.BringAtOnce();
-        LetGo();
-        Failed = Parts.FirstOrDefault(p => !p.IsFinished) ?? Parts.FirstOrDefault(p => p.IsLeftAlone);
+        LetGo(isOwed: !isComplete);
+        Failed = Parts.FirstOrDefault(p => !p.IsFinished) ?? Parts.FirstOrDefault(p => p.IsLost || p.IsLeftAlone);
         return Progress = isComplete ? CommitProgress.Committed : CommitProgress.Owed;
     }
 
-    private void LetGo()
+    private void LetGo(bool isOwed)
     {
-        foreach (var part in _logged) part.LetGo();
+        foreach (var part in _logged) part.LetGo(isOwed);
         _locks?.Dispose();
         _locks = null;
     }
 
     /// <summary>The run unit ends while the COMMIT did not: let go of what it holds, so that the entry step can finish what is left.</summary>
-    internal void Abandon() => LetGo();
+    internal void Abandon() => LetGo(isOwed: false);
 
     /// <summary>Execute a ROLLBACK of the parts (§2023:14.9.36.4 GR3), every one whatever becomes of another; it can be repeated for those that the host refused, which are not
     /// <see cref="CommitPart.IsFinished"/>.</summary>

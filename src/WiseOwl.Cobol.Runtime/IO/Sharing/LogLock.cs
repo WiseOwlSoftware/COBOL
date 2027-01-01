@@ -26,6 +26,9 @@ internal sealed class LogLock : IDisposable
     /// <summary>The directory.</summary>
     internal string Directory { get; }
 
+    /// <summary>Whether the lock has not been given back.</summary>
+    internal bool IsHeld { get; private set; } = true;
+
     /// <summary>Hold the lock of <paramref name="directory"/>, waiting for its holder; null when there is no such directory and <paramref name="makes"/> is false. Throws
     /// <see cref="LogLockTimeoutException"/> when its holder keeps it longer than <paramref name="longest"/>, <see cref="IOException"/> where the host has no such lock, and what a file operation throws where the directory cannot be
     /// written.</summary>
@@ -129,6 +132,7 @@ internal sealed class LogLock : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        IsHeld = false;
         try { _lock.Dispose(); }
         finally { _file.Dispose(); }
     }

@@ -88,6 +88,11 @@ internal static class LostRecords
         RunUnitReport.Write($"Wise Owl COBOL: the COMMIT is decided, but the operating system refused to write its changes to the file '{hostPath}' (I-O status 30). They are not lost and are "
             + "not rolled back: each statement on the file tries again, and so does the next program that opens it");
 
+    /// <summary>The COMMIT of this run unit was decided, and its log does not say so any more, before the changes were in the file at <paramref name="hostPath"/>.</summary>
+    public static void ReportLostFromItsLog(string hostPath) =>
+        RunUnitReport.Write($"Wise Owl COBOL: the COMMIT was decided, but another program has removed or changed the transaction log beside the file '{hostPath}' before its changes were all in the file: "
+            + "what is missing there is lost (I-O status 30)");
+
     /// <summary>The COMMIT of this run unit was decided, but another program had changed the file at <paramref name="hostPath"/> meanwhile, so that the changes could not be brought in.</summary>
     public static void ReportLeftAlone(string hostPath) =>
         RunUnitReport.Write($"Wise Owl COBOL: another program replaced the content of the file '{hostPath}' during a transaction on it: the changes of the COMMIT are not in the file");

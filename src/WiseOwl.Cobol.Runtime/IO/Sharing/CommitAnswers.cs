@@ -12,8 +12,10 @@ namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 /// </summary>
 internal static class CommitAnswers
 {
-    /// <summary>Whether transaction <paramref name="id"/> was committed, as the logs beside <paramref name="first"/> say. An answer is on the medium before it is given. No lock is taken: the run unit of
-    /// the COMMIT is dead, and nobody removes the answer while somebody may ask.</summary>
+    /// <summary>Whether transaction <paramref name="id"/> was committed, as the logs beside <paramref name="first"/> say. An answer is on the medium before it is given.
+    /// <para>No lock is taken, so the logs are only looked at (<see cref="TransactionLogView"/>). The caller holds what the run unit of the COMMIT held of his own file, so that run unit has ended the
+    /// COMMIT or is dead: its section is whole in the log, or never will be. Nobody removes an answer before the caller's file has it (<see cref="Settle"/>), and for that he would need what the caller
+    /// holds. So a log in which the section is not says that the transaction was not committed, also when others add to that log at this moment.</para></summary>
     internal static CommitDecision Ask(IHostMedium medium, FirstParticipant first, TransactionId id)
     {
         try
@@ -24,13 +26,9 @@ internal static class CommitAnswers
                 string directory = SidecarLockFiles.LockDirectoryOf(first.Path);
                 foreach (string name in medium.ListNames(directory, TransactionLogFormat.LogPrefix))
                 {
-                    using var log = TransactionLog.Open(medium, Path.Combine(directory, name));
+                    using var log = TransactionLogView.LookAt(medium, Path.Combine(directory, name));
                     if (log is null) continue;
-                    if (log.HasDecided(id))
-                    {
-                        log.Sync();
-                        return CommitDecision.Committed;
-                    }
+                    if (log.HasDecided(id)) return IsDurable(medium, log) ? CommitDecision.Committed : Unknown(first);
                     if (log.IsUnknown) return Unknown(first);
                 }
                 return CommitDecision.NotCommitted;
@@ -40,6 +38,23 @@ internal static class CommitAnswers
         return Unknown(first);
     }
 
+    /// <summary>Have what <paramref name="log"/> says on the medium. What the host has refused once must be written again, and that is for the holder of the lock. The caller may have a lock that the
+    /// present holder waits for, so the lock is taken only when it is free.</summary>
+    private static bool IsDurable(IHostMedium medium, TransactionLogView log)
+    {
+        try
+        {
+            log.MakeDurable();
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        using var locks = new LogLocks(medium);
+        if (!locks.TakeIfFree(Path.GetDirectoryName(log.Path)!)) return false;
+        using var held = TransactionLog.Open(medium, log.Path, locks);
+        held?.Sync();
+        return held is not null;
+    }
+
     private static CommitDecision Unknown(FirstParticipant first)
     {
         LostRecords.ReportUndecidable(first.Path);
@@ -47,28 +62,28 @@ internal static class CommitAnswers
     }
 
     /// <summary>Have <paramref name="other"/> keep the answers of <paramref name="log"/> itself, on the medium. False when it cannot be reached now: another program holds it, its volume is not there, or
-    /// the host refuses it.</summary>
+    /// the host refuses it. What <paramref name="log"/> says is on the medium (<see cref="TransactionLog.SyncWhatIsInDoubt"/>).</summary>
     internal static bool Settle(IHostMedium medium, LogLocks locks, CommitParticipant other, TransactionLog log)
     {
         try
         {
             if (other.Directory is not { } meant || HostFile.IdentityAt(Path.GetDirectoryName(other.Path)!) != meant) return false;
-            return other.IsStore ? DecidedTransactions.Note(other.Path, log.HasDecided) : SettleTheLogs(medium, locks, other.Path);
+            return other.IsStore ? DecidedTransactions.Note(other.Path, log.HasDecided) : SettleTheLogs(medium, locks, other.Path, log);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>A plain file that is another one's: what is not done in its logs is done, and is on the medium with its answers.</summary>
-    private static bool SettleTheLogs(IHostMedium medium, LogLocks locks, string hostPath)
+    private static bool SettleTheLogs(IHostMedium medium, LogLocks locks, string hostPath, TransactionLog decider)
     {
         string directory = SidecarLockFiles.LockDirectoryOf(hostPath);
         if (!locks.Take(directory, makes: false)) return true;   // it has no log any more, so it needs no answer
         foreach (string name in medium.ListNames(directory, TransactionLogFormat.LogPrefix))
         {
-            using var log = TransactionLog.Open(medium, Path.Combine(directory, name));
+            using var log = TransactionLog.Open(medium, Path.Combine(directory, name), locks);
             if (log is null || !log.Sections.IsAnothers) continue;
             using var keeper = new LogKeeper(medium, hostPath, locks, log);
-            if (keeper.CatchUp() is not PendingCommit.None) return false;
+            if (keeper.CatchUp(decider) is not PendingCommit.None) return false;
             log.Sync();
         }
         return true;

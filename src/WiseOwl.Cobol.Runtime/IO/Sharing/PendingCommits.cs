@@ -66,7 +66,7 @@ internal static class PendingCommits
     /// <summary>Whether the last COMMIT on the file with <paramref name="identity"/> is wholly in it, asked by a program that has had the file open since before that COMMIT and is about to read it, with
     /// the end of the file held so that no COMMIT is at it. No lock is taken.</summary>
     internal static bool IsQuiet(IHostMedium medium, string directory, PhysicalFileIdentity? identity) =>
-        !Directory.Exists(directory) || TransactionLog.IsQuiet(medium, Path.Combine(directory, TransactionLogFormat.LogName(identity)));
+        !Directory.Exists(directory) || TransactionLogView.IsQuiet(medium, Path.Combine(directory, TransactionLogFormat.LogName(identity)));
 
     /// <summary>Whether something may have to be ended or cleared here.</summary>
     private static bool IsOfATransaction(string name) =>
@@ -99,7 +99,7 @@ internal static class PendingCommits
             var worst = PendingCommit.None;
             foreach (string name in medium.ListNames(directory, TransactionLogFormat.LogPrefix))
             {
-                if (TransactionLog.Open(medium, Path.Combine(directory, name)) is not { } log) continue;
+                if (TransactionLog.Open(medium, Path.Combine(directory, name), locks) is not { } log) continue;
                 var keeper = new LogKeeper(medium, hostPath, locks, log);
                 logs.Add(keeper);
                 if (log.Identity is { } meant && meant != identity && log.HasOtherUsers) continue;   // of a file that a run unit still has open, though another came to the path: that run unit ends it
@@ -130,7 +130,7 @@ internal static class PendingCommits
         {
             foreach (string name in medium.ListNames(directory, TransactionLogFormat.LogPrefix))
             {
-                using var log = TransactionLog.Open(medium, Path.Combine(directory, name), FileAccess.Read);
+                using var log = TransactionLogView.LookAt(medium, Path.Combine(directory, name));
                 if (log is { IsUnknown: true } || log?.Last is { IsNotCommitted: false } last && !(last.IsApplied && last.Boot is { } boot && boot == medium.BootId)) return true;
             }
             return false;

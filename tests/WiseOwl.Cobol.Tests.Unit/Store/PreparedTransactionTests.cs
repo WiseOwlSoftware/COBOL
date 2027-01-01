@@ -48,7 +48,7 @@ public sealed partial class TransactionFaultMatrixTests
             using var locks = new LogLocks(HostMedium.Production);
             string directory = SidecarLockFiles.LockDirectoryOf(_path);
             locks.Take(directory, makes: true);
-            using var log = TransactionLog.Create(HostMedium.Production, directory, HostFile.IdentityAt(_path));
+            using var log = TransactionLog.Create(HostMedium.Production, directory, HostFile.IdentityAt(_path), locks);
             log.Begin(HostFile.IdentityAt(_path), 0);
             using var none = new ChangeBuffer(HostMedium.Production, _path);
             log.AppendSection(Commit.Id, HostMedium.Production.BootId, none.Changes, (0, []), space: null, first: null, [CommitParticipant.At(isStore: true, _store)]);

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 /// <summary>
 /// The note of an open transaction that has done something beside its changes which its death must undo: an OPEN created the physical file, empty, or a paged store with new content waits beside a
 /// relative or indexed file. It lies beside the file, is named by the transaction, and says which file was created. Its run unit holds it exclusively, so one that can be had is of a transaction that
-/// is over: committed when a log there says so (<see cref="TransactionLog.HasDecided"/>), and otherwise not.
+/// is over: committed when a log there says so (<see cref="TransactionLogView.HasDecided"/>), and otherwise not.
 /// <para>After the COMMIT the note of a creation stays until the log is removed: one that came back alone after a power failure would have a file taken away that is rightly empty.</para>
 /// </summary>
 internal sealed class TransactionNote : IDisposable
