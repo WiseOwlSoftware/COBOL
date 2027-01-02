@@ -28,7 +28,7 @@
   rate_limits, read by budget.py.
 
 .EXAMPLE
-  pwsh -NoProfile -File scripts/account-profile.ps1 -ConfigDir C:\Users\brent\.claude-acct2
+  pwsh -NoProfile -File scripts/account-profile.ps1 -ConfigDir C:\Users\brent\.claude-config-claude
 #>
 [CmdletBinding()]
 param(

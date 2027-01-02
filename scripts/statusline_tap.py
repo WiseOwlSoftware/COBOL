@@ -20,7 +20,7 @@ session whose figures changed most recently. `budget.py` anchors on `measured_at
 THE FILE. `<config dir>/rate-limits.json`: `measured_at`, `session_id` and `rate_limits` of the most recently measured
 session, and `sessions` (each session's `rate_limits`, `measured_at` and `seen_at`; a session unseen for eight days is
 dropped). The config dir is the session's own, through account.py's one rule (`account.config_dir`), so account 1's
-sessions write `~/.claude/rate-limits.json` and account 2's `~/.claude-acct2/rate-limits.json`. Nothing here reads a
+sessions write `~/.claude/rate-limits.json` and account 2's `~/.claude-config-claude/rate-limits.json`. Nothing here reads a
 credential or makes a request.
 
 IT NEVER BREAKS THE STATUS LINE. Anything that goes wrong in the tap (no stdin, not JSON, no `rate_limits`, an unwritable

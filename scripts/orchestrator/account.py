@@ -231,9 +231,9 @@ def resolve(name: str | None = None, rules: dict[str, Any] | None = None,
 
 
 def default_account(rules: dict[str, Any] | None = None) -> Account:
-    """The account of the default config dir: the source every named account is seeded from."""
+    """The first account of the table: the source every other account is seeded from."""
     rules = rules or coord.rules()
-    return current(rules, {})
+    return by_name(_table(rules)[0]["name"], rules)
 
 
 def main_checkout(repo: pathlib.Path = coord.REPO) -> pathlib.Path:
@@ -249,10 +249,10 @@ def main_checkout(repo: pathlib.Path = coord.REPO) -> pathlib.Path:
 
 def seed_plan(acct: Account, rules: dict[str, Any], repo: pathlib.Path) -> dict[str, Any]:
     """What `acct`'s config dir must carry, as concrete paths: {copy: [{from, to}], junction: [{link, target}],
-    flags: {path, set}, never}. Empty for the default account, which is the source."""
+    flags: {path, set}, never}. Empty for the first account, which is the source."""
     seed = rules["accounts"]["seed"]
     src = default_account(rules)
-    if not acct.explicit:
+    if same_dir(acct.config_dir, src.config_dir):
         return {"account": acct.name, "source": True, "copy": [], "junction": [], "flags": None, "never": seed["never"]}
     key = re.sub(r"[:\\/]", "-", str(main_checkout(repo)))
     return {"account": acct.name, "source": False,
@@ -372,23 +372,25 @@ def _self_test() -> int:
     home = pathlib.Path.home()
     rules = coord.rules()
     check("unset -> ~/.claude", config_dir({}), home / ".claude")
-    check("set -> that dir", config_dir({ENV: r"C:\x\.claude-acct2"}), pathlib.Path(r"C:\x\.claude-acct2"))
-    a1 = current(rules, {})
-    check("unset -> the default account", (a1.name, a1.explicit), ("account1", False))
-    check("default global config is ~/.claude.json", a1.global_config, home / ".claude.json")
+    check("set -> that dir", config_dir({ENV: r"C:\x\.claude-config-claude"}), pathlib.Path(r"C:\x\.claude-config-claude"))
+    a1 = current(rules, {ENV: str(home / ".claude-config-brent")})
+    check("account 1's dir -> account1", (a1.name, a1.explicit), ("account1", True))
+    check("account 1 is the source of the seed", seed_plan(default_account(rules), rules, coord.REPO)["source"], True)
+    bare = current(dict(rules, accounts={"list": [dict(_table(rules)[0], config_dir=None)]}), {})
+    check("a row without a dir is the default dir, launched with the variable unset", (bare.explicit, bare.child_config_dir), (False, ""))
+    check("default global config is ~/.claude.json", bare.global_config, home / ".claude.json")
     check("account 1 resets Sunday 10:00 UTC", (a1.weekly_reset["weekday"], a1.weekly_reset["hour"], a1.weekly_reset["tz"]),
           (6, 10, "UTC"))
-    a2 = current(rules, {ENV: str(home / ".claude-acct2")})
-    check("acct2 dir -> account2", (a2.name, a2.explicit), ("account2", True))
+    a2 = current(rules, {ENV: str(home / ".claude-config-claude")})
+    check("account 2's dir -> account2", (a2.name, a2.explicit), ("account2", True))
     check("account 2 resets Saturday 17:00 UTC", (a2.weekly_reset["weekday"], a2.weekly_reset["hour"], a2.weekly_reset["tz"]),
           (5, 17, "UTC"))
-    check("explicit global config is inside the dir", a2.global_config, home / ".claude-acct2" / ".claude.json")
-    check("by name", by_name("account2", rules).config_dir, home / ".claude-acct2")
-    check("project dir key", a2.project_dir(r"E:\COBOL"), home / ".claude-acct2" / "projects" / "E--COBOL")
-    x1 = current(rules, {ENV: str(home / ".claude")})
-    check("CLAUDE_CONFIG_DIR=~/.claude is account1, launched with the variable unset", (x1.name, x1.child_config_dir),
-          ("account1", ""))
-    check("account2 is launched with its dir", a2.child_config_dir, str(home / ".claude-acct2"))
+    check("explicit global config is inside the dir", a2.global_config, home / ".claude-config-claude" / ".claude.json")
+    check("by name", by_name("account2", rules).config_dir, home / ".claude-config-claude")
+    check("project dir key", a2.project_dir(r"E:\COBOL"), home / ".claude-config-claude" / "projects" / "E--COBOL")
+    check("account 2 is seeded from account 1's dir", seed_plan(a2, rules, coord.REPO)["junction"][0]["target"].startswith(
+        str(home / ".claude-config-brent")), True)
+    check("account2 is launched with its dir", a2.child_config_dir, str(home / ".claude-config-claude"))
     try:
         current(rules, {ENV: r"Z:\nowhere\.claude-x"})
         check("unknown dir refused", "no error", "UnknownAccount")

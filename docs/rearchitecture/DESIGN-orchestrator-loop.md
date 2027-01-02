@@ -15,8 +15,8 @@ mutex, held for the read-modify-write of one JSON file, never across a wait.
 
 ### 2.1 Two Claude accounts
 
-Two Claude accounts run at once: the OPERATOR session (`CLAUDE_CONFIG_DIR=C:\Users\brent\.claude-acct2`, account 2) and
-the MYTHOS session (the default config dir, account 1). Every coordination tool takes the account as a parameter:
+Two Claude accounts run at once: the OPERATOR session (`CLAUDE_CONFIG_DIR=C:\Users\brent\.claude-config-claude`, account 2) and
+the MYTHOS session (`C:\Users\brent\.claude-config-brent`, account 1, which is also the source of the other account's seed). Every coordination tool takes the account as a parameter:
 - **One resolver.** `account.py` is the only code that knows where Claude keeps its own files: the config dir is
   `CLAUDE_CONFIG_DIR` or `~/.claude`; the global config that names the signed-in account (`oauthAccount.accountUuid`) is
   `<config dir>\.claude.json` when the variable is set and `~\.claude.json` when it is not; a repository's transcripts are
