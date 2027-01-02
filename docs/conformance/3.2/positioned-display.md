@@ -1,7 +1,7 @@
 ---
 cells: ["`positioned-display`", "`DISPLAY` of a literal or a data item at a screen position: `(line, column)` before the operand, or `AT llcc`, `LINE n`, `COLUMN n`, `POSITION n` after it, with attributes; and `DISPLAY ERASE`", "Micro Focus and GnuCOBOL", "flagged", "a screen item of the SCREEN SECTION (§2023:14.9.11.2)"]
 ---
-**The statement runs on the screen of the SCREEN SECTION**, so everything [§5](#5-optional-elements-annex-a4) and the determinations of the screen say holds for it: the terminal, the colors, the cut at the right edge, ON EXCEPTION, and
+**The statement runs on the screen of the SCREEN SECTION**, so everything [§5](#5-annex-a4-optional-element-disposition-2023427) and the determinations of the screen say holds for it: the terminal, the colors, the cut at the right edge, ON EXCEPTION, and
 what happens without a terminal. With standard output redirected nothing of the statement is written there, as nothing of a screen is.
 
 - **Position.** `AT 0510` is line 5 column 10, `AT 005010` the same with three digits each; an item after AT has four or six digits. `LINE` without `COLUMN` is column 1 and `COLUMN` without `LINE` is line 1. An operand with no
