@@ -35,14 +35,17 @@ internal sealed class SlotWrites(SlotLayout layout, uint seed, List<(long Offset
         finally { ArrayPool<byte>.Shared.Return(together); }
     }
 
-    /// <summary>Put them into the pages that <paramref name="held"/> has; it has none for a page that is not in memory.</summary>
-    public void CopyTo(Func<uint, byte[]?> held)
+    /// <summary>The bytes of a page in memory; none for a page that is not.</summary>
+    public delegate Span<byte> HeldPage(uint page);
+
+    /// <summary>Put them into the pages that <paramref name="held"/> has.</summary>
+    public void CopyTo(HeldPage held)
     {
         if (slots.Count == 0) return;
         var rented = ArrayPool<byte>.Shared.Rent(layout.SlotBytes);
         var slot = rented.AsSpan(0, layout.SlotBytes);
         uint at = uint.MaxValue;   // the page asked for last: the slots are in the order of their places
-        byte[]? bytes = null;
+        Span<byte> bytes = default;
         foreach (var (offset, number, birth, change) in slots)
         {
             bool made = false;
@@ -50,12 +53,12 @@ internal sealed class SlotWrites(SlotLayout layout, uint seed, List<(long Offset
             {
                 uint page = (uint)((offset + done) / PageHeader.PageSize);
                 int within = (int)((offset + done) % PageHeader.PageSize), part = Math.Min(slot.Length - done, PageHeader.PageSize - within);
-                if (page != at) (at, bytes) = (page, held(page));
-                if (bytes is not null)
+                if (page != at) bytes = held(at = page);
+                if (!bytes.IsEmpty)
                 {
                     if (!made) Slot.Write(slot, seed, number, birth, change.Holds, change.How, change.Stored.Span);
                     made = true;
-                    slot.Slice(done, part).CopyTo(bytes.AsSpan(within));
+                    slot.Slice(done, part).CopyTo(bytes[within..]);
                 }
                 done += part;
             }

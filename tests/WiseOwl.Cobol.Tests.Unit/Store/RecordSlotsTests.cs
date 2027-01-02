@@ -345,6 +345,66 @@ public sealed class RecordSlotsTests
         for (int i = 0; i < 2000; i++) Assert.Equal((0, 0), Cost(random.Next(extents), random.Next(layout.SlotsPerExtent)));
     }
 
+    /// <summary>An extent that is read whole is in one array, which the medium read into. Every record of it is found there afterwards, those that lie on two pages too, and so is what a checkpoint writes over
+    /// them; no READ makes another array, and the host is not asked.</summary>
+    [Fact]
+    public void An_extent_that_is_read_whole_has_one_array()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        var layout = Kind().Slots!.Value;
+        int slots = layout.SlotsPerExtent;
+        Assert.NotEqual(0, PageHeader.PageSize % layout.SlotBytes);   // some slots lie on two pages
+        for (int n = 1; n <= slots; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, BitConverter.GetBytes(n))));
+        for (int i = 0; i < 2; i++) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(StoreStatus.Ok, store.Close());
+
+        var handle = medium.Open("B");
+        var memory = new StoreMemory(4096, static () => false);
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(handle, writable: true, coherent: false, Orders, out var opened, memory));
+        store = opened!;
+        for (int i = 0; i < PageIo.SlotsBeforeWhole; i++) Assert.Equal(BitConverter.GetBytes(1), Get(store, 1));
+        int made = memory.ArraysMade, calls = handle.ReadsPerformed;
+        for (int n = 1; n <= slots; n++) Assert.Equal(BitConverter.GetBytes(n), Get(store, n));
+        Assert.Equal((1, 1), (memory.ArraysMade - made, handle.ReadsPerformed - calls));
+
+        for (int n = 1; n <= slots; n += 3) Assert.Equal(StoreStatus.Ok, Change(store, (n, BitConverter.GetBytes(-n))));
+        for (int i = 0; i < 2; i++) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(0, Waiting(store));
+        calls = handle.ReadsPerformed;
+        for (int n = 1; n <= slots; n++) Assert.Equal(BitConverter.GetBytes(n % 3 == 1 ? -n : n), Get(store, n));
+        Assert.Equal(0, handle.ReadsPerformed - calls);
+    }
+
+    /// <summary>READ NEXT through a file that is larger than the memory, again and again: the arrays of the extents go round, and the pages stay within the memory.</summary>
+    [Fact]
+    public void Passes_over_a_file_larger_than_the_memory_use_the_same_arrays()
+    {
+        const int pages = 200;
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        var layout = Kind().Slots!.Value;
+        int records = 60 * layout.SlotsPerExtent;
+        for (int n = 1; n <= records; n += 500) Assert.Equal(StoreStatus.Ok, Change(store, [.. Enumerable.Range(n, Math.Min(500, records - n + 1)).Select(static r => ((long)r, (byte[]?)BitConverter.GetBytes(r)))]));
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        var memory = new StoreMemory(pages, static () => false);
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(medium.Open("B"), writable: false, coherent: false, Orders, out var read, memory));
+        store = read!;
+        int made = 0;
+        for (int pass = 0; pass < 4; pass++)
+        {
+            for (int n = 1; n <= records; n++)
+            {
+                store.Pages.Recycle();   // a statement begins
+                Assert.Equal(StoreStatus.Ok, Slots(store).Get(n, inOrder: true, out var frame));
+                Assert.Equal(BitConverter.GetBytes(n), frame);
+                Assert.InRange(memory.Used, 0, memory.Limit);
+            }
+            if (pass == 0) made = memory.ArraysMade;
+        }
+        Assert.InRange(memory.ArraysMade - made, 0, (int)(pages / layout.PagesPerExtent));
+    }
+
     /// <summary>What a store remembers of its extents is what they are after any statement: records that come and go in many extents, each asked for between the changes of the others.</summary>
     [Fact]
     public void An_extent_is_known_as_the_last_statement_left_it()
