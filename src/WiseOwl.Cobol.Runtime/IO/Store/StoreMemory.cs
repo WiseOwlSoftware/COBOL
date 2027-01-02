@@ -34,7 +34,10 @@ internal sealed class StoreMemory
 
     private readonly Lock _gate = new();
     private readonly List<Share> _shares = [];
-    private readonly Stack<byte[]> _arrays = [];
+
+    /// <summary>The arrays that wait, by their pages, and how many pages they are together.</summary>
+    private readonly Dictionary<int, Stack<byte[]>> _arrays = [];
+    private int _waiting;
     private readonly Func<bool> _isScarce;
     private int _used, _lookAt = 16;
     private long _now;
@@ -80,8 +83,8 @@ internal sealed class StoreMemory
     /// <summary>The time, for "used longest ago": how many pages were put into a cache so far.</summary>
     public long Now => Volatile.Read(ref _now);
 
-    /// <summary>A page is put into a cache: the time goes on.</summary>
-    public long Tick() => Interlocked.Increment(ref _now);
+    /// <summary><paramref name="pages"/> pages are put into a cache: the time goes on.</summary>
+    public long Tick(int pages) => Interlocked.Add(ref _now, pages);
 
     /// <summary>More pages for <paramref name="cache"/>, a <see cref="Step"/> if there are as many; at least <paramref name="least"/>, which it has in memory already and cannot do without. How many it got.
     /// <paramref name="starts"/>: it has less than every store may have.</summary>
@@ -108,24 +111,37 @@ internal sealed class StoreMemory
     /// <summary>How many arrays were made so far: what a test asks.</summary>
     internal int ArraysMade { get; private set; }
 
-    /// <summary>An array for a whole page, whatever is in it.</summary>
-    public byte[] TakeArray()
+    /// <summary>An array for <paramref name="pages"/> whole pages, neighbours, whatever is in it.</summary>
+    public byte[] TakeArray(int pages = 1)
     {
         lock (_gate)
         {
-            if (_arrays.TryPop(out byte[]? array)) return array;
+            if (_arrays.TryGetValue(pages, out var fitting) && fitting.TryPop(out byte[]? array))
+            {
+                _waiting -= pages;
+                return array;
+            }
             ArraysMade++;
+            // Those that wait are of no use here. What the stores have and what waits stay within the limit together.
+            foreach (var (length, others) in _arrays)
+                while (_used + _waiting + pages > Limit && others.TryPop(out _)) _waiting -= length;
         }
         // It is used again and again, so it is made where the collector moves nothing: pages copied from one generation to the next would take their size again until the collector gives the old place back.
-        return GC.AllocateUninitializedArray<byte>(PageHeader.PageSize, pinned: true);
+        return GC.AllocateUninitializedArray<byte>(pages * PageHeader.PageSize, pinned: true);
     }
 
     /// <summary>Nobody reads <paramref name="array"/> any more. It is kept, for one that is dropped leaves a gap nobody fills before the next full collection, and a new one is made beside it. A waiting
-    /// array is always used before another is made, so there are never more than were in use at one time; those beyond the limit go when they wait.</summary>
+    /// array is always used before another of its length is made, so there are never more of a length than were in use at one time; those beyond the limit go when they wait.</summary>
     public void GiveArray(byte[] array)
     {
+        int pages = array.Length / PageHeader.PageSize;
         lock (_gate)
-            if (_arrays.Count < Limit) _arrays.Push(array);
+        {
+            if (_waiting >= Limit) return;
+            if (!_arrays.TryGetValue(pages, out var waiting)) _arrays.Add(pages, waiting = []);
+            waiting.Push(array);
+            _waiting += pages;
+        }
     }
 
     /// <summary><paramref name="pages"/> pages come back from <paramref name="share"/>.</summary>
