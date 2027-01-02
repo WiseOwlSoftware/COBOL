@@ -243,6 +243,24 @@ public sealed class StoreMemoryTests
         Assert.Equal(4 * records, statements);
     }
 
+    /// <summary>The arrays that wait are of two lengths, and together they are never more than the memory: one that is made takes the place of those of the other length.</summary>
+    [Fact]
+    public void Arrays_that_wait_are_within_the_limit_whatever_their_length()
+    {
+        var memory = new StoreMemory(32, Plenty);
+        byte[][] pages = [.. Enumerable.Range(0, 32).Select(_ => memory.TakeArray())];
+        foreach (byte[] array in pages) memory.GiveArray(array);
+        Assert.Equal(32, memory.ArraysMade);
+        byte[] extent = memory.TakeArray(16);   // for 16 of them
+        Assert.Equal(33, memory.ArraysMade);
+        for (int i = 0; i < 16; i++) Assert.Contains(memory.TakeArray(), pages);
+        Assert.Equal(33, memory.ArraysMade);
+        memory.TakeArray();
+        Assert.Equal(34, memory.ArraysMade);
+        memory.GiveArray(extent);
+        Assert.Same(extent, memory.TakeArray(16));
+    }
+
     /// <summary>What a file has beside its records is set by the changes between two checkpoints, whatever the size of the file: the pages a checkpoint writes, those it replaces and those the one before it
     /// replaced, as many as may be changed when a statement waits; what the file grows by at once; and the log.</summary>
     [Theory]

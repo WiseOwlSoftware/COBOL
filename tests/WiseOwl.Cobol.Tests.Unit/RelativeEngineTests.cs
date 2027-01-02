@@ -592,6 +592,73 @@ public sealed class RelativeEngineTests
         finally { FileHarness.TryDelete(host); }
     }
 
+    /// <summary>A READ asks whether its record is locked (§2023:14.9.30.4 GR9) before it makes the record available. Both are about the one record, which is read from the file once, whatever lock the READ sets.</summary>
+    [Theory]
+    [InlineData(FileLockMode.Manual, FileRecordLock.None)]
+    [InlineData(FileLockMode.Manual, FileRecordLock.WithLock)]
+    [InlineData(FileLockMode.Automatic, FileRecordLock.None)]
+    public void A_random_READ_asks_the_file_once_for_its_record(FileLockMode lockMode, FileRecordLock phrase)
+    {
+        string host = FileHarness.Tmp("once");
+        try
+        {
+            FileHarness.SeedRecords(host, FileOrg.Relative, 40);
+            FileHarness.PutInSlots(host);
+            var reg = new FileRegistry();
+            FileHarness.Register(reg, "A", host, FileOrg.Relative, FileSharing.AllOther, lockMode);
+            reg.OpenStatic("A", FileOpenMode.IO);
+            Assert.Equal("00", FileHarness.Read(reg, "A", FileOrg.Relative, 40, out _, phrase));   // the way to the extent is known from here on
+            var store = reg.PagedStoreOf("A")!;
+            for (int n = 1; n < PageIo.SlotsBeforeWhole; n++)
+            {
+                long before = store.Counters.PagesRead;
+                Assert.Equal("00", FileHarness.Read(reg, "A", FileOrg.Relative, n, out string image, phrase));
+                Assert.Equal(FileHarness.Rec(n, "AAAA"), image);
+                Assert.Equal(1, store.Counters.PagesRead - before);
+            }
+            reg.Close("A");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>A READ that waits for the lock of another run unit attempts the whole operation again after the wait (§2023:14.7.9.3 GR1), so it gives the record as that run unit left it, and '23' when it is deleted
+    /// (§2023:9.1.13.5 3) a)).</summary>
+    [Theory]
+    [InlineData(false, "00", "0002ZZZZ")]
+    [InlineData(true, "23", "")]
+    public void A_READ_that_waited_gives_the_record_as_the_other_run_unit_left_it(bool deletes, string expected, string record)
+    {
+        using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
+        string host = FileHarness.Tmp("waited");
+        try
+        {
+            FileHarness.Seed(host, FileOrg.Relative, Seeded);
+            FileHarness.PutInSlots(host);
+            FileRegistry a = new(), b = new();
+            foreach (var (reg, name) in ((FileRegistry, string)[])[(a, "A"), (b, "B")])
+            {
+                FileHarness.Register(reg, name, host, FileOrg.Relative, FileSharing.AllOther);
+                reg.OpenStatic(name, FileOpenMode.IO);
+            }
+            Assert.Equal("00", FileHarness.Read(b, "B", FileOrg.Relative, 2, out string image, FileRecordLock.WithLock));
+            Assert.Equal("0002BBBB", image);
+            int pauses = 0;
+            RetryDiscipline.PauseObserver.Value = _ =>
+            {
+                if (pauses++ > 0) return;
+                Assert.Equal("00", deletes ? FileHarness.Delete(b, "B", FileOrg.Relative, 2) : FileHarness.Rewrite(b, "B", FileOrg.Relative, 2, "ZZZZ"));
+                b.Unlock("B", records: true);
+            };
+            try { Assert.Equal(expected, FileHarness.Read(a, "A", FileOrg.Relative, 2, out image, FileRecordLock.WithLock, retry: FileRetryKind.Times, amount: 5)); }
+            finally { RetryDiscipline.PauseObserver.Value = null; }
+            Assert.InRange(pauses, 1, 5);
+            if (expected == "00") Assert.Equal(record, image);
+            a.Close("A");
+            b.Close("B");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
     // ── 2.2.1.16's OPEN and CLOSE rows through the connector ───────────────────────────────────
 
     public static TheoryData<FileSharing> Sharings() => [FileSharing.AllOther, FileSharing.ReadOnly, FileSharing.NoOther];

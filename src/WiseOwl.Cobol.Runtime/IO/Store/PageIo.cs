@@ -320,7 +320,7 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         _cache.Put(number, copy);
     }
 
-    /// <summary>The cache, for its arrays (<see cref="PageCache.TakeArray"/>).</summary>
+    /// <summary>The cache, for its arrays (<see cref="PageCache.TakeArray()"/>).</summary>
     public PageCache Arrays => _cache;
 
     /// <inheritdoc cref="PageCache.Recycle"/>
@@ -369,7 +369,7 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
 
     // ── The pages with slots ───────────────────────────────────────────────────────────────────────
 
-    /// <summary>Where pages are read that are neighbours, and where a slot is put together that lies on more than one.</summary>
+    /// <summary>Where the pages of one slot are read together, and where a slot is put together that lies on more than one.</summary>
     private byte[]? _run, _slot;
 
     /// <summary>The <paramref name="length"/> bytes from byte <paramref name="at"/> of <paramref name="extent"/> on, from the cache where it has their pages. What it has not is read with one call: with
@@ -381,16 +381,21 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         bytes = default;
         uint page = extent.First + (uint)(at / PageHeader.PageSize), last = extent.First + (uint)((at + length - 1) / PageHeader.PageSize);
         int within = at % PageHeader.PageSize;
-        var on = SlotsOn(page);
-        if (on is not null && page == last)
+        if (_cache.Get(page) is { HoldsSlots: true } held && last < held.End)
         {
-            bytes = on.AsSpan(within, length);
+            bytes = held.Bytes.AsSpan((int)(page - held.Page) * PageHeader.PageSize + within, length);
             return true;
         }
-        if (_slot is null || _slot.Length < length) _slot = new byte[length];
         bool hasRoom = false;
-        whole = whole || PaysWhole(extent, length, out hasRoom) && hasRoom;
-        if (!whole && (hasRoom || (on is null && !_cache.IsReturning(page)) | (page != last && SlotsOn(last) is null && !_cache.IsReturning(last))))
+        if (whole || PaysWhole(extent, length, out hasRoom) && hasRoom)
+        {
+            if (ReadTogether(extent) is not { } all) return false;
+            bytes = all.AsSpan(at, length);
+            return true;
+        }
+        var on = SlotsOn(page);
+        if (_slot is null || _slot.Length < length) _slot = new byte[length];
+        if (hasRoom || (on.IsEmpty && !_cache.IsReturning(page)) | (page != last && SlotsOn(last).IsEmpty && !_cache.IsReturning(last)))
         {
             try { medium.ReadAt((long)extent.First * PageHeader.PageSize + at, _slot.AsSpan(0, length)); }
             catch (Exception e) when (IsRefusal(e)) { return false; }
@@ -398,30 +403,32 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
             bytes = _slot.AsSpan(0, length);
             return true;
         }
-        on ??= ReadSlots(extent, page, last, whole);
-        if (on is null) return false;
+        if (on.IsEmpty) on = ReadSlots(page, last);
+        if (on.IsEmpty) return false;
         for (int done = 0; ; within = 0)
         {
             int part = Math.Min(length - done, PageHeader.PageSize - within);
-            on.AsSpan(within, part).CopyTo(_slot.AsSpan(done));
+            on.Slice(within, part).CopyTo(_slot.AsSpan(done));
             done += part;
             if (page == last) break;
             page++;
-            on = SlotsOn(page) ?? ReadSlots(extent, page, last, whole);
-            if (on is null) return false;
+            on = SlotsOn(page);
+            if (on.IsEmpty) on = ReadSlots(page, last);
+            if (on.IsEmpty) return false;
         }
         bytes = _slot.AsSpan(0, length);
         return true;
     }
 
-    /// <summary>Read <paramref name="page"/>, and with it the pages up to <paramref name="last"/> or the <paramref name="whole"/> extent; its bytes, null when the medium refused.</summary>
-    private byte[]? ReadSlots(PageRun extent, uint page, uint last, bool whole)
+    /// <summary>Read the pages of <paramref name="run"/> with one call and keep them as one entry; their bytes, null when the medium refused. The medium reads into the array that is kept: most of what an
+    /// extent costs is the first touch of that memory, and a copy from another place costs as much as the read.</summary>
+    private byte[]? ReadTogether(PageRun run)
     {
-        if (whole) return ReadSlots(extent, page);
-        if (page < last) return ReadSlots(new PageRun(page, last - page + 1), page);
-        byte[] bytes = _cache.TakeArray();
-        if (!TryReadRaw(page, bytes)) return null;
-        _cache.Put(page, bytes, holdsSlots: true);
+        byte[] bytes = _cache.TakeArray((int)run.Pages);
+        try { medium.ReadAt((long)run.First * PageHeader.PageSize, bytes); }
+        catch (Exception e) when (IsRefusal(e)) { return null; }
+        _reads++;
+        _cache.Put(run.First, bytes, holdsSlots: true);
         return bytes;
     }
 
@@ -443,20 +450,26 @@ internal sealed class PageIo(IPageMedium medium, StoreMemory memory)
         return pays;
     }
 
-    private byte[]? SlotsOn(uint page) => _cache.Get(page) is { HoldsSlots: true } cached ? cached.Bytes : null;
+    /// <summary>The bytes of <paramref name="page"/> when its slots are here; none when they are not.</summary>
+    private Span<byte> SlotsOn(uint page) =>
+        _cache.Get(page) is { HoldsSlots: true } cached ? cached.Bytes.AsSpan((int)(page - cached.Page) * PageHeader.PageSize, PageHeader.PageSize) : default;
 
-    /// <summary>Read the pages of <paramref name="run"/> with one call and keep them; the bytes of <paramref name="wanted"/>, null when the medium refused.</summary>
-    private byte[]? ReadSlots(PageRun run, uint wanted)
+    /// <summary>Read the pages <paramref name="wanted"/> to <paramref name="last"/>, which one slot lies on, with one call and keep each by itself, for the slots beside it lie on some of them too; the bytes of
+    /// <paramref name="wanted"/>, none when the medium refused.</summary>
+    private Span<byte> ReadSlots(uint wanted, uint last)
     {
-        _run ??= new byte[SlotLayout.LargestExtent];
-        var read = _run.AsSpan(0, (int)run.Pages * PageHeader.PageSize);
+        var run = new PageRun(wanted, last - wanted + 1);
+        if (run.Pages == 1) return ReadTogether(run);
+        int length = (int)run.Pages * PageHeader.PageSize;
+        if (_run is null || _run.Length < length) _run = new byte[length];
+        var read = _run.AsSpan(0, length);
         try { medium.ReadAt((long)run.First * PageHeader.PageSize, read); }
-        catch (Exception e) when (IsRefusal(e)) { return null; }
+        catch (Exception e) when (IsRefusal(e)) { return default; }
         _reads++;
         byte[]? found = null;
         for (uint page = run.First; page < run.End; page++, read = read[PageHeader.PageSize..])
         {
-            if (page != wanted && SlotsOn(page) is not null) continue;
+            if (page != wanted && !SlotsOn(page).IsEmpty) continue;
             byte[] bytes = _cache.TakeArray();
             read[..PageHeader.PageSize].CopyTo(bytes);
             _cache.Put(page, bytes, holdsSlots: true);

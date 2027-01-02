@@ -206,6 +206,69 @@ public sealed class PageArrayReuseTests
         Assert.InRange(memory.ArraysMade - made, 0, pages);
     }
 
+    /// <summary>Pages that were read together are one entry: each is found in it, and when one of their numbers is another page's, none of them is there any more.</summary>
+    [Fact]
+    public void Pages_that_came_together_go_together()
+    {
+        var cache = new PageCache(new StoreMemory(64));
+        var extent = cache.Put(10, cache.TakeArray(16), holdsSlots: true);
+        for (uint page = 10; page < 26; page++) Assert.Same(extent, cache.Get(page));
+        Assert.Null(cache.Get(9));
+        Assert.Null(cache.Get(26));
+
+        var tree = cache.Put(13, cache.TakeArray());
+        for (uint page = 10; page < 26; page++) Assert.Same(page == 13 ? tree : null, cache.Get(page));
+
+        cache.Put(20, cache.TakeArray(4), holdsSlots: true);
+        extent = cache.Put(10, cache.TakeArray(16), holdsSlots: true);   // over both of them
+        for (uint page = 10; page < 26; page++) Assert.Same(extent, cache.Get(page));
+
+        cache.Put(40, cache.TakeArray());
+        cache.ForgetSlots();
+        for (uint page = 10; page < 26; page++) Assert.Null(cache.Get(page));
+        Assert.NotNull(cache.Get(40));
+
+        cache.Put(10, cache.TakeArray(16), holdsSlots: true);
+        cache.Forget(25);
+        for (uint page = 10; page < 26; page++) Assert.Null(cache.Get(page));
+    }
+
+    /// <summary>Extents beside single pages in a memory that is too small for both: what is in the cache is what was put there last, and the pages are never more than the memory has.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Extents_and_pages_share_a_small_memory(int seed)
+    {
+        var random = new Random(seed);
+        var memory = new StoreMemory(80, static () => false);
+        var cache = new PageCache(memory);
+        var model = new Dictionary<uint, byte>();
+        int found = 0;
+        for (int i = 0; i < 20_000; i++)
+        {
+            cache.Recycle();
+            uint page = (uint)random.Next(12) * 16;
+            if (random.Next(3) > 0)
+            {
+                page += (uint)random.Next(16);
+                if (cache.Get(page) is not { } entry) continue;
+                found++;
+                Assert.Equal(model[page], entry.Bytes[(int)(page - entry.Page) * PageHeader.PageSize]);
+                continue;
+            }
+            int pages = random.Next(2) == 0 ? 16 : 1;
+            if (pages == 1) page += (uint)random.Next(16);
+            byte[] bytes = cache.TakeArray(pages);
+            Assert.Equal(pages * PageHeader.PageSize, bytes.Length);
+            Array.Fill(bytes, (byte)i);
+            cache.Put(page, bytes, holdsSlots: true);
+            for (uint each = page; each < page + pages; each++) model[each] = (byte)i;
+            Assert.InRange(memory.Used, 0, memory.Limit);
+            Assert.InRange(Enumerable.Range(0, 12 * 16).Count(n => cache.Get((uint)n) is not null), pages, memory.Limit);
+        }
+        Assert.True(found > 1_000, $"{found} found");
+    }
+
     /// <summary>A node somebody holds keeps its bytes when its page leaves the cache, and one nobody holds has none afterwards: a late reader fails and reads no other page.</summary>
     [Theory]
     [InlineData(true)]
