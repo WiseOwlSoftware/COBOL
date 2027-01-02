@@ -18,7 +18,7 @@
   The ACCOUNT is a parameter: -ConfigDir names the Claude config dir of the account to start (default:
   the one CLAUDE_CONFIG_DIR selects, resolved by scripts/orchestrator/account.py, the one resolver). The session is started
   with exactly that account: CLAUDE_CONFIG_DIR set to the dir for a named account, UNSET for the default one.
-    pwsh -NoProfile -File scripts/start-session.ps1 -ConfigDir C:\Users\brent\.claude-acct2
+    pwsh -NoProfile -File scripts/start-session.ps1 -ConfigDir C:\Users\brent\.claude-config-claude
 
   Rules this file keeps (each was an owner report):
   - `-n COBOL`, never `--resume COBOL`: --resume takes a SESSION ID, and any other value opens the interactive session picker and
