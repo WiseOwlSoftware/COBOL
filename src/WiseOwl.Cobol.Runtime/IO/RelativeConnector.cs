@@ -253,9 +253,20 @@ internal sealed class RelativeConnector : KeyedConnector
     {
         _ = keyIndex; _ = recordImage;
         return ReadOpenModeGuard() is null && !OptionalAbsent
-            && Records.Get(_pendingKey, out var value) == StoreStatus.Ok && value is not null
-            ? _pendingKey.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            && Records.Get(_pendingKey, out _peeked) == StoreStatus.Ok && _peeked is not null
+            ? Identity(_pendingKey)
             : "";
+    }
+
+    /// <summary>The frame of the record that the peek of the random READ being executed named. Its retrieval makes that one available and asks the store for it no second time: nobody changes the file
+    /// between the two, unless the statement waits (<see cref="ForgetFound"/>).</summary>
+    private byte[]? _peeked;
+
+    /// <inheritdoc/>
+    internal override void ForgetFound()
+    {
+        base.ForgetFound();
+        _peeked = null;
     }
 
     private string ReadSequential(out string image, bool previous)
@@ -289,7 +300,8 @@ internal sealed class RelativeConnector : KeyedConnector
         image = Area.BlankRecordArea();
         if (ReadOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);            // '47' §2023:14.9.30.4 GR2
         if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3) b)
-        if (Records.Get(_pendingKey, out var value) != StoreStatus.Ok)
+        var value = _peeked;
+        if (value is null && Records.Get(_pendingKey, out value) != StoreStatus.Ok)
             return Unsuccessful(FileStatusCode.PermanentError);            // a torn page: '30' §2023:9.1.13.6 GR1
         if (value is null) return Unsuccessful(FileStatusCode.RecordNotFound);   // '23' §2023:9.1.13.5 3a
         if (Decoded(value) is not { } rec) return Unsuccessful(FileStatusCode.PermanentError);

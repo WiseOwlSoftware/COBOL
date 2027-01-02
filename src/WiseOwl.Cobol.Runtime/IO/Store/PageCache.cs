@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <c>self</c> and <c>generation</c> are the pointer's, so a page reused since it was cached, by this run unit or another, is read from the medium
 /// again. The checksum is not recomputed on a hit: the bytes were verified when they entered.</para>
 /// <para>The pages with the slots of a relative file are here too, and count as the others do. They have no stamp, so they are told from the pages with one (<see cref="CachedPage.HoldsSlots"/>), and
-/// <see cref="RecordSlots"/> says how long one is right.</para>
+/// <see cref="RecordSlots"/> says how long one is right. An extent that is read whole is one entry, in one array: the medium reads into it, nothing is copied, and the pages come and go together.</para>
 /// <para>A cached tree page keeps its decoded node. A tree walk asks for the node, not the bytes
 /// (<see cref="PagedFile.ReadNode"/>): the first read of a page decodes it once into <see cref="CachedPage.Node"/>, and every
 /// later read through the same stamp is served that node, with no page buffer and no key array allocated. The node is the
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// operation of this store can be reading them.</para>
 /// <para><b>Arrays are used again.</b> A page's array lives as long as the cache holds the page, long enough to be moved by a garbage collection and moved again, and a store that is larger than the
 /// cache needs one at every miss and at every first change of a node. An array has one owner, its cached page. When that page leaves the cache the array waits (<see cref="_left"/>), because the
-/// operation under way can still read it; <see cref="Recycle"/>, at the start of the next operation, takes it from the node that was on it and hands it out again (<see cref="TakeArray"/>); what this cache does not need soon goes to the memory, for any store (<see cref="StoreMemory.GiveArray"/>). So
+/// operation under way can still read it; <see cref="Recycle"/>, at the start of the next operation, takes it from the node that was on it and hands it out again (<see cref="TakeArray()"/>); what this cache does not need soon goes to the memory, for any store (<see cref="StoreMemory.GiveArray"/>). So
 /// a node has its bytes or none, and never those of another page. The root of a tree outlives the operations and is held
 /// (<see cref="BTreeNode.Hold"/>). Nothing else is: the path of a tree's last search, or of a cursor, is walked again when one of its nodes is gone. A node that is held never gives its array
 /// back, so a cursor that held what it passes would leave an array behind at every page that leaves the cache.</para></summary>
@@ -38,6 +38,8 @@ internal sealed class PageCache
 
     private readonly StoreMemory _memory;
     private readonly Lock _gate = new();
+
+    /// <summary>The entry each page is in. An entry of several pages is here under each of them, so the count is that of the pages.</summary>
     private readonly Dictionary<uint, CachedPage> _byPage = [];
 
     /// <summary>The numbers of the pages that left last, and of those that left before them: as many as the memory has pages, for one that left longer ago would not be here with all of it either.</summary>
@@ -113,17 +115,21 @@ internal sealed class PageCache
         }
     }
 
-    /// <summary>Hold <paramref name="bytes"/> (owned by the cache from now on) as page <paramref name="page"/>, with no
+    /// <summary>Hold <paramref name="bytes"/> (owned by the cache from now on) as page <paramref name="page"/> and, when they are more than one, the pages after it, with no
     /// decoded node yet; the entry.</summary>
     public CachedPage Put(uint page, byte[] bytes, bool holdsSlots = false)
     {
-        var entry = new CachedPage(page, bytes) { UsedAt = _memory.Tick(), HoldsSlots = holdsSlots };
+        var entry = new CachedPage(page, bytes) { HoldsSlots = holdsSlots };
+        entry.UsedAt = _memory.Tick(entry.Pages);
         lock (_gate)
         {
-            if (_byPage.TryGetValue(page, out var replaced)) Leave(replaced, mine: true);
-            else if (_gone.Remove(page) || _goneBefore.Remove(page)) _missed += 8;
+            for (uint each = page; each < entry.End; each++)
+            {
+                if (_byPage.TryGetValue(each, out var replaced)) Leave(replaced, mine: true);
+                else if (_gone.Remove(each) || _goneBefore.Remove(each)) _missed += 8;
+                _byPage.Add(each, entry);
+            }
             LinkNewest(entry);
-            _byPage[page] = entry;
         }
         MakeRoom();
         return entry;
@@ -162,8 +168,7 @@ internal sealed class PageCache
         {
             var oldest = _oldest!;
             Leave(oldest, mine);
-            _byPage.Remove(oldest.Page);
-            RememberGone(oldest.Page);
+            for (uint page = oldest.Page; page < oldest.End; page++) RememberGone(page);
         }
     }
 
@@ -224,7 +229,7 @@ internal sealed class PageCache
     {
         lock (_gate)
         {
-            _left.AddRange(_byPage.Values);
+            for (var entry = _newest; entry is not null; entry = entry.Older) _left.Add(entry);
             _byPage.Clear();
             _newest = _oldest = null;
             Capacity = 0;
@@ -239,7 +244,7 @@ internal sealed class PageCache
     public void Forget(uint page)
     {
         lock (_gate)
-            if (_byPage.Remove(page, out var entry)) Leave(entry, mine: true);
+            if (_byPage.TryGetValue(page, out var entry)) Leave(entry, mine: true);
     }
 
     /// <summary>Forget the pages with slots, all of them.</summary>
@@ -249,23 +254,24 @@ internal sealed class PageCache
             for (var entry = _newest; entry is not null;)
             {
                 var older = entry.Older;
-                if (entry.HoldsSlots)
-                {
-                    _byPage.Remove(entry.Page);
-                    Leave(entry, mine: true);
-                }
+                if (entry.HoldsSlots) Leave(entry, mine: true);
                 entry = older;
             }
     }
 
+    /// <summary>An entry goes, with all its pages.</summary>
     private void Leave(CachedPage entry, bool mine)
     {
         Unlink(entry);
+        for (uint page = entry.Page; page < entry.End; page++) _byPage.Remove(page);
         if (mine) _left.Add(entry);
     }
 
     /// <summary>An array for a whole page, whatever is in it.</summary>
     public byte[] TakeArray() => _arrays.TryPop(out byte[]? array) ? array : _memory.TakeArray();
+
+    /// <summary>An array for <paramref name="pages"/> whole pages that are read together and held as one, whatever is in it.</summary>
+    public byte[] TakeArray(int pages) => pages == 1 ? TakeArray() : _memory.TakeArray(pages);
 
     /// <summary>An array for a node that an edit made longer than a page, of <paramref name="length"/> bytes or more, whatever is in it.</summary>
     public byte[] TakeWide(int length)
@@ -286,9 +292,9 @@ internal sealed class PageCache
         if (_left.Count == 0 && _leftArrays.Count == 0) return;
         foreach (var entry in _left)
             if (beingWritten is not null && beingWritten.Holds(entry.Page)) _leftUnwritten.Add(entry);
-            else if (entry.GiveArray() is { } array) Keep(array);
+            else if (entry.GiveArray() is { } array) Keep(array, entry.Pages);
         _left.Clear();
-        foreach (byte[] array in _leftArrays) Keep(array);
+        foreach (byte[] array in _leftArrays) Keep(array, pages: 1);
         _leftArrays.Clear();
     }
 
@@ -300,13 +306,14 @@ internal sealed class PageCache
         _leftUnwritten.Clear();
     }
 
-    /// <summary>Nobody reads <paramref name="array"/> any more.</summary>
-    private void Keep(byte[] array)
+    /// <summary>Nobody reads <paramref name="array"/> any more, which was made for <paramref name="pages"/> pages.</summary>
+    private void Keep(byte[] array, int pages)
     {
 #if DEBUG
         Array.Fill(array, (byte)0xDB);   // a late reader finds no record
 #endif
-        if (array.Length != PageHeader.PageSize) _wide = array;
+        if (pages > 1) _memory.GiveArray(array);
+        else if (array.Length != PageHeader.PageSize) _wide = array;
         else if (_arrays.Count < StoreMemory.Step) _arrays.Push(array);
         else _memory.GiveArray(array);
     }
@@ -342,13 +349,19 @@ internal sealed class PageCache
 
 /// <summary>One page of a <see cref="PageCache"/>: the bytes a stamped read verified or a checkpoint of the store wrote, and
 /// (for a tree page a walk has read) the node they decode to (<see cref="BTreeNode.Decode"/>), made at the first such
-/// read and never changed.</summary>
+/// read and never changed. Or all pages of an extent of slots, which were read together.</summary>
 internal sealed class CachedPage(uint page, byte[] bytes)
 {
-    /// <summary>The page number.</summary>
+    /// <summary>The page number, the first one of several.</summary>
     public uint Page { get; } = page;
 
-    /// <summary>The whole page as verified or written.</summary>
+    /// <summary>How many pages it is.</summary>
+    public int Pages { get; } = bytes.Length / PageHeader.PageSize;
+
+    /// <summary>The page after the last.</summary>
+    public uint End => Page + (uint)Pages;
+
+    /// <summary>The whole page as verified or written, and those after it.</summary>
     public byte[] Bytes { get; private set; } = bytes;
 
     /// <summary>The page's array, which neither this nor its node has from now on; null when the node is held.</summary>
