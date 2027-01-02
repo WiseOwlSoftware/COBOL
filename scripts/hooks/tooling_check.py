@@ -262,7 +262,7 @@ def check(payload: dict | None = None):
     elif acct is not None:
         missing = account.seed_problems(acct, rules, REPO)
         add("OK" if not missing else "ASK-OWNER", f"Claude account seed ({acct.name})",
-            ("the default account, the source of every seed" if not acct.explicit else f"{CONFIG} is seeded")
+            ("the source of every seed" if account.seed_plan(acct, rules, REPO)["source"] else f"{CONFIG} is seeded")
             if not missing else f"{'; '.join(missing)} — ask the owner to run `pwsh scripts/account-profile.ps1 "
             f"-ConfigDir {CONFIG}` with no session of that account running; effective from the next session")
 
