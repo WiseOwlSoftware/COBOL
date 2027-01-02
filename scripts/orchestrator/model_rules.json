@@ -25,14 +25,14 @@
     "list": [
       {
         "name": "account1",
-        "config_dir": null,
+        "config_dir": "~/.claude-config-brent",
         "weekly_reset": {
           "weekday": 6,
           "hour": 10,
           "minute": 0,
           "tz": "UTC"
         },
-        "_source": "the default config dir; its week resets Sunday 03:00 America/Los_Angeles in daylight saving time (the owner's meter since 2026-09), a fixed instant, Sunday 10:00 UTC: after daylight saving time ended its /usage read 'Resets Nov 8, 2am (America/Los_Angeles)' (owner 2026-11-05, kb/Work PB4746)",
+        "_source": "its week resets Sunday 03:00 America/Los_Angeles in daylight saving time (the owner's meter since 2026-09), a fixed instant, Sunday 10:00 UTC: after daylight saving time ended its /usage read 'Resets Nov 8, 2am (America/Los_Angeles)' (owner 2026-11-05, kb/Work PB4746)",
         "quota_overrides": [
           {
             "from": "2026-11-28T09:00:00-08:00",
@@ -44,7 +44,7 @@
       },
       {
         "name": "account2",
-        "config_dir": "~/.claude-acct2",
+        "config_dir": "~/.claude-config-claude",
         "weekly_reset": {
           "weekday": 5,
           "hour": 17,
